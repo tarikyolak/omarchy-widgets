@@ -1,7 +1,7 @@
 // Money manager: income and spending by icon-tagged categories, with totals,
 // date-range queries and a category editor. All data lives in persisted state.
 app "money manager" {
-  meta { owl: 12; description: "Simple money manager with category icons, totals, date ranges and custom categories"; version: "1.0"; license: "MIT"; category: "finance" }
+  meta { owl: 12; description: "Simple money manager with category icons, totals, date ranges and custom categories"; version: "1.0.1"; license: "MIT"; category: "finance" }
 
   title: view == "main" ? "money manager" : (catEditor ? (catEditIndex < 0 ? "new category" : "edit category") : "categories")
   back: view != "main" || catEditor
@@ -78,6 +78,7 @@ app "money manager" {
   state catEditName = ""
   state catEditIcon = "tag"
   state catError = ""
+  state saveError = ""
 
   state kind = "out"
   state amountText = ""
@@ -120,8 +121,16 @@ app "money manager" {
   let rangeLabel = rangePreset == "all" ? "all time" : (rangePreset == "today" ? fmtTime(now, "EEE d MMM") : (rangePreset == "week" ? "${weekStartStr} - ${todayStr}" : (rangePreset == "month" ? fmtTime(now, "MMMM yyyy") : "${cf} - ${ct}")))
 
   on saveTick {
-    let amt = num(trim(amountText))
-    if amt > 0 {
+    // "12,50" and "1.250,50" have a decimal comma; in "1,250" and "1,250.50" it only separates thousands.
+    let typedAmt = trim(amountText)
+    let amt = num(match(typedAmt, ",\\d{1,2}$") != null ? replace(replace(typedAmt, ".", ""), ",", ".") : replace(typedAmt, ",", ""))
+    saveError = ""
+    if !(amt > 0) {
+      saveError = "Enter an amount above 0"
+    } else if editId == null && len(entries) >= 1000 {
+      // Lists hold 1000 items at most: one more would push out the oldest entry.
+      saveError = "Full at 1000 entries: delete old ones to add more"
+    } else {
       let typed = int(replace(trim(entryDay), "-", ""))
       let d = typed >= 20000101 && typed <= 21001231 ? typed : today
       let ds = str(d)
@@ -162,6 +171,7 @@ app "money manager" {
         if catEditIndex >= 0 {
           categories = set(categories, catEditIndex, {name: nm, icon: catEditIcon})
           if selectedCat == oldName { selectedCat = nm }
+          entries = entries.map(e => e.cat == oldName ? merge(e, {cat: nm}) : e)
         } else {
           categories = categories + [{name: nm, icon: catEditIcon}]
           selectedCat = nm
@@ -461,6 +471,8 @@ app "money manager" {
           }
         }
       }
+
+      if saveError != "" { Text { text: saveError; color: red; style: small } }
 
       // ---- Entries ----
       Text { text: "Transactions"; style: label; color: muted }
