@@ -864,6 +864,14 @@
         "description": "Switches the Omarchy theme at local sunrise and sunset, computed offline"
       }
     },
+    "dreamucxe/pins-slideshow": {
+      "name": "slideshow foto",
+      "description": "Slideshow foto dari folder ponsel: acak, berurutan, atau terbaru dulu, dengan jeda pilihanmu. Ketuk untuk kontrol",
+      "source": {
+        "name": "pins slideshow",
+        "description": "A photo slideshow from a phone folder: random, in order or newest first, at the interval you choose. Tap for controls."
+      }
+    },
     "edevsiv/artico-agentes": {
       "name": "arktik · agen",
       "description": "Ekosistem arktik pixel-art: seekor rubah untuk tiap sesi Codex atau OpenCode yang aktif, satwa yang menetap, serta cuaca dan cahaya menurut UTC",
@@ -1510,6 +1518,14 @@
       "source": {
         "name": "Snow Fall Kronikall",
         "description": "60 days of snow depth at a ski area you pick, rising over a tree line to a snow stake. Measured by USDA SNOTEL stations in the US, modelled by Open-Meteo anywhere else."
+      }
+    },
+    "gvarga091/ai-limits": {
+      "name": "batas ai",
+      "description": "Batas pemakaian Claude Code, Codex, dan Antigravity dalam satu ubin: pemakaian 5 jam dan mingguan dengan waktu reset, lewat login masing-masing CLI",
+      "source": {
+        "name": "ai limits",
+        "description": "Claude Code, Codex and Antigravity usage limits on one tile: 5-hour and weekly use with reset times, from each CLI's own login"
       }
     },
     "halil07/solis": {
@@ -2632,6 +2648,14 @@
         "description": "Animated folders on home: a 1x1 tile of app icons; tap for a centered card with app picker, rename and new empty folder."
       }
     },
+    "mr-zapi/processes": {
+      "name": "proses",
+      "description": "Pengelola proses Linux: CPU, memori, dan swap, daftar proses yang bisa diurutkan dan dicari, buka terminal tmux (tmux harus berjalan), dan KILL dengan konfirmasi. Ketuk untuk layar penuh",
+      "source": {
+        "name": "processes",
+        "description": "A live Linux process manager: CPU, memory and swap, a sortable/searchable process list, tmux terminal attach (tmux must be running), and KILL with confirmation. Tap the tile to open full screen."
+      }
+    },
     "mrx-arafat/feed-gate": {
       "name": "gerbang feed",
       "description": "Buka Instagram hanya lewat ini: 10 kali sehari, pengingat tiap 10 menit tentang waktu yang terbuang, hal lebih baik untuk dilakukan, dan teman piksel yang bersorak saat kamu menghapus aplikasinya",
@@ -3086,6 +3110,14 @@
       "source": {
         "name": "tasks",
         "description": "Tasks with reminders: due time typed in words, dictation, priority, sections, tags, subtasks, repeats, snooze and gestures (→ done, ← edit)."
+      }
+    },
+    "plugman16/buds-pixel": {
+      "name": "headphone piksel",
+      "description": "Baterai headphone Bluetooth yang terhubung bergaya piksel, dengan ikon headphone piksel saat terputus dan animasi saat tersambung atau terputus",
+      "source": {
+        "name": "buds pixel",
+        "description": "Pixel-style Bluetooth headphone battery widget: shows charge of the connected device only, and a pixel headphone icon when disconnected, with connect/disconnect animation."
       }
     },
     "prashantwosti/upbank-balance": {
@@ -4776,6 +4808,14 @@
         "description": "A daily Quran verse with Arabic, transliteration and an English meaning"
       }
     },
+    "zimixin/day-dial": {
+      "name": "jam agenda harian",
+      "description": "Perencana hari melingkar: acara kalender sebagai sektor pada dial 12/24 jam, dengan daftar agenda yang bisa digulir",
+      "source": {
+        "name": "day-dial",
+        "description": "Circular day planner: calendar events as sectors on a 12/24-hour dial with a scrollable agenda list."
+      }
+    },
     "zshadow168-hub/christmas-snow-globe": {
       "name": "bola salju natal",
       "description": "Bola salju Natal yang berwarna-warni: miringkan untuk memutar salju, kocok, dan hitung hari menuju Natal",
@@ -4860,10 +4900,10 @@
     },
     "aikudev/rail-rush": {
       "name": "rail rush",
-      "description": "Rail Rush: endless runner 3D layar penuh dengan pahlawan orisinal, drone patroli, hoverboard, upgrade, dan musik synth prosedural",
+      "description": "Lari tanpa akhir 3D melewati reruntuhan hutan: geser untuk menghindari kereta, kumpulkan koin, dan tingkatkan boost",
       "source": {
         "name": "rail rush",
-        "description": "Rail Rush: full-screen 3D endless runner with original heroes, patrol drones, hoverboards, upgrades, and procedural synth music"
+        "description": "A 3D endless runner through jungle ruins: swipe to dodge trains, collect coins and upgrade your boosts"
       }
     },
     "alexanderalimp/video-wallpapers": {
@@ -5064,6 +5104,14 @@
       "source": {
         "name": "wallpaper cycle",
         "description": "Auto-cycle theme wallpapers with per-theme time, order and resume position; marks the wallpaper on screen; add or exclude images, and save the theme's accent color to Documents"
+      }
+    },
+    "gustig/money-manager": {
+      "name": "pengelola uang",
+      "description": "Pengelola uang sederhana dengan ikon kategori, total, rentang tanggal, dan kategori buatan sendiri",
+      "source": {
+        "name": "money manager",
+        "description": "Simple money manager with category icons, totals, date ranges and custom categories"
       }
     },
     "hermes-os/die-trying": {
@@ -6742,6 +6790,14 @@
     }
   },
   "panels": {
+    "2smallblls/cube-drawer": {
+      "name": "laci kubus",
+      "description": "Semua aplikasimu sebagai bentuk 3D dari balok untuk diputar, dicari, dikelompokkan, dan diubah bentuknya, juga dengan bentuk buatanmu sendiri",
+      "source": {
+        "name": "cube drawer",
+        "description": "All your apps as a 3D figure of blocks to turn, search, group and reshape, with your own shapes too."
+      }
+    },
     "2smallblls/t-300-drawer": {
       "name": "laci aplikasi",
       "description": "Laci aplikasi launcher tanpa aplikasi yang kamu simpan di brankas T-300. Daftar brankas perlu Linux",
@@ -6788,6 +6844,14 @@
       "source": {
         "name": "holo control",
         "description": "A Ghost in the Shell style control panel for a swipe down: switches, volume, media, notifications and settings"
+      }
+    },
+    "gvarga091/category-dock": {
+      "name": "dock kategori",
+      "description": "Laci aplikasi yang mengurutkan aplikasi ke dalam kategori, satu halaman masing-masing, dengan dock di bawah untuk diketuk atau digeser; bisa buat sendiri",
+      "source": {
+        "name": "category dock",
+        "description": "An app drawer that sorts apps into categories, one page each, with a dock of them at the bottom to tap or swipe; make your own"
       }
     },
     "kgnt7/emberdeck": {

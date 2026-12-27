@@ -864,6 +864,14 @@
         "description": "Switches the Omarchy theme at local sunrise and sunset, computed offline"
       }
     },
+    "dreamucxe/pins-slideshow": {
+      "name": "照片幻灯片",
+      "description": "播放手机文件夹中的照片：随机、按顺序或最新优先，间隔自选。点按打开控制",
+      "source": {
+        "name": "pins slideshow",
+        "description": "A photo slideshow from a phone folder: random, in order or newest first, at the interval you choose. Tap for controls."
+      }
+    },
     "edevsiv/artico-agentes": {
       "name": "北极 · 代理",
       "description": "像素风北极生态：每个活跃的 Codex 或 OpenCode 会话对应一只狐狸，常驻的野生动物，以及按 UTC 变化的天气和光照",
@@ -1510,6 +1518,14 @@
       "source": {
         "name": "Snow Fall Kronikall",
         "description": "60 days of snow depth at a ski area you pick, rising over a tree line to a snow stake. Measured by USDA SNOTEL stations in the US, modelled by Open-Meteo anywhere else."
+      }
+    },
+    "gvarga091/ai-limits": {
+      "name": "ai 限额",
+      "description": "在一个磁贴上显示 Claude Code、Codex 和 Antigravity 的用量限额：5 小时和每周用量及重置时间，使用各 CLI 自己的登录",
+      "source": {
+        "name": "ai limits",
+        "description": "Claude Code, Codex and Antigravity usage limits on one tile: 5-hour and weekly use with reset times, from each CLI's own login"
       }
     },
     "halil07/solis": {
@@ -2632,6 +2648,14 @@
         "description": "Animated folders on home: a 1x1 tile of app icons; tap for a centered card with app picker, rename and new empty folder."
       }
     },
+    "mr-zapi/processes": {
+      "name": "进程",
+      "description": "Linux 进程管理器：CPU、内存和交换空间，可排序和搜索的进程列表，可进入 tmux 终端（需 tmux 正在运行），KILL 前会确认。点按进入全屏",
+      "source": {
+        "name": "processes",
+        "description": "A live Linux process manager: CPU, memory and swap, a sortable/searchable process list, tmux terminal attach (tmux must be running), and KILL with confirmation. Tap the tile to open full screen."
+      }
+    },
     "mrx-arafat/feed-gate": {
       "name": "信息流之门",
       "description": "只能通过这里打开 Instagram：每天 10 次，每 10 分钟提醒一次花掉的时间，推荐更好的事情，删掉应用后像素伙伴会为你欢呼",
@@ -3086,6 +3110,14 @@
       "source": {
         "name": "tasks",
         "description": "Tasks with reminders: due time typed in words, dictation, priority, sections, tags, subtasks, repeats, snooze and gestures (→ done, ← edit)."
+      }
+    },
+    "plugman16/buds-pixel": {
+      "name": "像素耳机",
+      "description": "像素风格显示已连接蓝牙耳机的电量，未连接时显示像素耳机图标，连接和断开时有动画",
+      "source": {
+        "name": "buds pixel",
+        "description": "Pixel-style Bluetooth headphone battery widget: shows charge of the connected device only, and a pixel headphone icon when disconnected, with connect/disconnect animation."
       }
     },
     "prashantwosti/upbank-balance": {
@@ -4776,6 +4808,14 @@
         "description": "A daily Quran verse with Arabic, transliteration and an English meaning"
       }
     },
+    "zimixin/day-dial": {
+      "name": "日程表盘",
+      "description": "圆形日程规划：日历事件以扇形显示在 12/24 小时表盘上，并附可滚动的日程列表",
+      "source": {
+        "name": "day-dial",
+        "description": "Circular day planner: calendar events as sectors on a 12/24-hour dial with a scrollable agenda list."
+      }
+    },
     "zshadow168-hub/christmas-snow-globe": {
       "name": "圣诞水晶球",
       "description": "多彩的圣诞水晶球：倾斜手机让雪花旋转，摇一摇，还有圣诞节倒计时",
@@ -4860,10 +4900,10 @@
     },
     "aikudev/rail-rush": {
       "name": "rail rush",
-      "description": "Rail Rush：全屏 3D 无尽跑酷，原创角色、巡逻无人机、悬浮滑板、升级和程序生成的合成器音乐",
+      "description": "穿越丛林遗迹的 3D 无尽跑酷：滑动躲避列车，收集金币，升级道具",
       "source": {
         "name": "rail rush",
-        "description": "Rail Rush: full-screen 3D endless runner with original heroes, patrol drones, hoverboards, upgrades, and procedural synth music"
+        "description": "A 3D endless runner through jungle ruins: swipe to dodge trains, collect coins and upgrade your boosts"
       }
     },
     "alexanderalimp/video-wallpapers": {
@@ -5064,6 +5104,14 @@
       "source": {
         "name": "wallpaper cycle",
         "description": "Auto-cycle theme wallpapers with per-theme time, order and resume position; marks the wallpaper on screen; add or exclude images, and save the theme's accent color to Documents"
+      }
+    },
+    "gustig/money-manager": {
+      "name": "记账本",
+      "description": "简单的记账应用，带分类图标、合计、日期范围和自定义分类",
+      "source": {
+        "name": "money manager",
+        "description": "Simple money manager with category icons, totals, date ranges and custom categories"
       }
     },
     "hermes-os/die-trying": {
@@ -6742,6 +6790,14 @@
     }
   },
   "panels": {
+    "2smallblls/cube-drawer": {
+      "name": "方块抽屉",
+      "description": "把所有应用拼成一个 3D 方块造型，可旋转、搜索、分组和变形，也可使用自己的形状",
+      "source": {
+        "name": "cube drawer",
+        "description": "All your apps as a 3D figure of blocks to turn, search, group and reshape, with your own shapes too."
+      }
+    },
     "2smallblls/t-300-drawer": {
       "name": "应用抽屉",
       "description": "启动器的应用抽屉，不显示你放进 T-300 保险箱的应用。保险箱列表需要 Linux",
@@ -6788,6 +6844,14 @@
       "source": {
         "name": "holo control",
         "description": "A Ghost in the Shell style control panel for a swipe down: switches, volume, media, notifications and settings"
+      }
+    },
+    "gvarga091/category-dock": {
+      "name": "分类底栏",
+      "description": "按分类整理应用的抽屉，每类一页，底部有分类栏可点按或滑动；也可自建分类",
+      "source": {
+        "name": "category dock",
+        "description": "An app drawer that sorts apps into categories, one page each, with a dock of them at the bottom to tap or swipe; make your own"
       }
     },
     "kgnt7/emberdeck": {

@@ -864,6 +864,14 @@
         "description": "Switches the Omarchy theme at local sunrise and sunset, computed offline"
       }
     },
+    "dreamucxe/pins-slideshow": {
+      "name": "fotoğraf gösterisi",
+      "description": "Telefondaki bir klasörden fotoğraf gösterisi: rastgele, sırayla veya en yeni önce, seçtiğiniz aralıkla. Kontroller için dokunun",
+      "source": {
+        "name": "pins slideshow",
+        "description": "A photo slideshow from a phone folder: random, in order or newest first, at the interval you choose. Tap for controls."
+      }
+    },
     "edevsiv/artico-agentes": {
       "name": "arktik · ajanlar",
       "description": "Piksel sanatı bir arktik ekosistem: her etkin Codex veya OpenCode oturumu için bir tilki, kalıcı yaban hayatı ve UTC'ye göre hava ve ışık",
@@ -1510,6 +1518,14 @@
       "source": {
         "name": "Snow Fall Kronikall",
         "description": "60 days of snow depth at a ski area you pick, rising over a tree line to a snow stake. Measured by USDA SNOTEL stations in the US, modelled by Open-Meteo anywhere else."
+      }
+    },
+    "gvarga091/ai-limits": {
+      "name": "yapay zeka limitleri",
+      "description": "Claude Code, Codex ve Antigravity kullanım limitleri tek karoda: 5 saatlik ve haftalık kullanım, sıfırlanma saatleriyle, her CLI'nin kendi girişiyle",
+      "source": {
+        "name": "ai limits",
+        "description": "Claude Code, Codex and Antigravity usage limits on one tile: 5-hour and weekly use with reset times, from each CLI's own login"
       }
     },
     "halil07/solis": {
@@ -2632,6 +2648,14 @@
         "description": "Animated folders on home: a 1x1 tile of app icons; tap for a centered card with app picker, rename and new empty folder."
       }
     },
+    "mr-zapi/processes": {
+      "name": "süreçler",
+      "description": "Linux süreç yöneticisi: CPU, bellek ve takas, sıralanabilir ve aranabilir liste, tmux terminalini açma (tmux çalışıyor olmalı) ve onaylı KILL. Tam ekran için dokunun",
+      "source": {
+        "name": "processes",
+        "description": "A live Linux process manager: CPU, memory and swap, a sortable/searchable process list, tmux terminal attach (tmux must be running), and KILL with confirmation. Tap the tile to open full screen."
+      }
+    },
     "mrx-arafat/feed-gate": {
       "name": "akış kapısı",
       "description": "Instagram'ı yalnızca buradan aç: günde 10 kez, her 10 dakikada harcanan zamanı hatırlatan bir uyarı, daha iyi şeyler ve uygulamayı sildiğinde sevinen piksel bir dost",
@@ -3086,6 +3110,14 @@
       "source": {
         "name": "tasks",
         "description": "Tasks with reminders: due time typed in words, dictation, priority, sections, tags, subtasks, repeats, snooze and gestures (→ done, ← edit)."
+      }
+    },
+    "plugman16/buds-pixel": {
+      "name": "piksel kulaklık",
+      "description": "Bağlı Bluetooth kulaklığın pili piksel tarzında; bağlantı yokken piksel kulaklık simgesi, bağlanma ve kopma animasyonuyla",
+      "source": {
+        "name": "buds pixel",
+        "description": "Pixel-style Bluetooth headphone battery widget: shows charge of the connected device only, and a pixel headphone icon when disconnected, with connect/disconnect animation."
       }
     },
     "prashantwosti/upbank-balance": {
@@ -4776,6 +4808,14 @@
         "description": "A daily Quran verse with Arabic, transliteration and an English meaning"
       }
     },
+    "zimixin/day-dial": {
+      "name": "gün kadranı",
+      "description": "Dairesel gün planlayıcı: takvim etkinlikleri 12/24 saatlik kadranda dilimler olarak, kaydırılabilir ajanda listesiyle",
+      "source": {
+        "name": "day-dial",
+        "description": "Circular day planner: calendar events as sectors on a 12/24-hour dial with a scrollable agenda list."
+      }
+    },
     "zshadow168-hub/christmas-snow-globe": {
       "name": "noel kar küresi",
       "description": "Rengârenk bir Noel kar küresi: karı savurmak için eğ, salla ve Noel'e kalan günleri say",
@@ -4860,10 +4900,10 @@
     },
     "aikudev/rail-rush": {
       "name": "rail rush",
-      "description": "Rail Rush: özgün kahramanlar, devriye dronları, uçan kaykaylar, geliştirmeler ve prosedürel synth müzikle tam ekran 3B sonsuz koşu oyunu",
+      "description": "Orman harabelerinde 3D sonsuz koşu: trenlerden kaçmak için kaydırın, jeton toplayın ve güçlendirmelerinizi geliştirin",
       "source": {
         "name": "rail rush",
-        "description": "Rail Rush: full-screen 3D endless runner with original heroes, patrol drones, hoverboards, upgrades, and procedural synth music"
+        "description": "A 3D endless runner through jungle ruins: swipe to dodge trains, collect coins and upgrade your boosts"
       }
     },
     "alexanderalimp/video-wallpapers": {
@@ -5064,6 +5104,14 @@
       "source": {
         "name": "wallpaper cycle",
         "description": "Auto-cycle theme wallpapers with per-theme time, order and resume position; marks the wallpaper on screen; add or exclude images, and save the theme's accent color to Documents"
+      }
+    },
+    "gustig/money-manager": {
+      "name": "para yöneticisi",
+      "description": "Kategori simgeleri, toplamlar, tarih aralıkları ve özel kategoriler içeren basit para yöneticisi",
+      "source": {
+        "name": "money manager",
+        "description": "Simple money manager with category icons, totals, date ranges and custom categories"
       }
     },
     "hermes-os/die-trying": {
@@ -6742,6 +6790,14 @@
     }
   },
   "panels": {
+    "2smallblls/cube-drawer": {
+      "name": "küp çekmece",
+      "description": "Tüm uygulamalarınız döndürebileceğiniz, arayabileceğiniz, gruplayıp yeniden şekillendirebileceğiniz bloklardan 3D bir figür; kendi şekilleriniz de olur",
+      "source": {
+        "name": "cube drawer",
+        "description": "All your apps as a 3D figure of blocks to turn, search, group and reshape, with your own shapes too."
+      }
+    },
     "2smallblls/t-300-drawer": {
       "name": "uygulama çekmecesi",
       "description": "Başlatıcının uygulama çekmecesi, T-300 kasasına koyduğunuz uygulamalar olmadan. Kasa listesi için Linux gerekir",
@@ -6788,6 +6844,14 @@
       "source": {
         "name": "holo control",
         "description": "A Ghost in the Shell style control panel for a swipe down: switches, volume, media, notifications and settings"
+      }
+    },
+    "gvarga091/category-dock": {
+      "name": "kategori doku",
+      "description": "Uygulamaları kategorilere ayıran uygulama çekmecesi: her birine bir sayfa, altta dokunup kaydırmak için bir dok; kendi kategorilerinizi oluşturun",
+      "source": {
+        "name": "category dock",
+        "description": "An app drawer that sorts apps into categories, one page each, with a dock of them at the bottom to tap or swipe; make your own"
       }
     },
     "kgnt7/emberdeck": {

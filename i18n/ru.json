@@ -864,6 +864,14 @@
         "description": "Switches the Omarchy theme at local sunrise and sunset, computed offline"
       }
     },
+    "dreamucxe/pins-slideshow": {
+      "name": "слайд-шоу фото",
+      "description": "Слайд-шоу из папки телефона: случайно, по порядку или сначала новые, с выбранным интервалом. Нажмите для управления",
+      "source": {
+        "name": "pins slideshow",
+        "description": "A photo slideshow from a phone folder: random, in order or newest first, at the interval you choose. Tap for controls."
+      }
+    },
     "edevsiv/artico-agentes": {
       "name": "арктика · агенты",
       "description": "Пиксельная арктическая экосистема: лиса на каждую активную сессию Codex или OpenCode, звери, что остаются, а погода и свет — по UTC",
@@ -1510,6 +1518,14 @@
       "source": {
         "name": "Snow Fall Kronikall",
         "description": "60 days of snow depth at a ski area you pick, rising over a tree line to a snow stake. Measured by USDA SNOTEL stations in the US, modelled by Open-Meteo anywhere else."
+      }
+    },
+    "gvarga091/ai-limits": {
+      "name": "лимиты ии",
+      "description": "Лимиты Claude Code, Codex и Antigravity на одной плитке: расход за 5 часов и за неделю со временем сброса, через вход каждого CLI",
+      "source": {
+        "name": "ai limits",
+        "description": "Claude Code, Codex and Antigravity usage limits on one tile: 5-hour and weekly use with reset times, from each CLI's own login"
       }
     },
     "halil07/solis": {
@@ -2632,6 +2648,14 @@
         "description": "Animated folders on home: a 1x1 tile of app icons; tap for a centered card with app picker, rename and new empty folder."
       }
     },
+    "mr-zapi/processes": {
+      "name": "процессы",
+      "description": "Диспетчер процессов Linux: процессор, память и swap, список с сортировкой и поиском, переход в терминал tmux (tmux должен быть запущен) и KILL с подтверждением. Нажмите для полного экрана",
+      "source": {
+        "name": "processes",
+        "description": "A live Linux process manager: CPU, memory and swap, a sortable/searchable process list, tmux terminal attach (tmux must be running), and KILL with confirmation. Tap the tile to open full screen."
+      }
+    },
     "mrx-arafat/feed-gate": {
       "name": "врата ленты",
       "description": "Открывайте Instagram только отсюда: 10 раз в день, напоминание каждые 10 минут о потраченном времени, занятия получше и пиксельный друг, который радуется, когда вы удалите приложение",
@@ -3086,6 +3110,14 @@
       "source": {
         "name": "tasks",
         "description": "Tasks with reminders: due time typed in words, dictation, priority, sections, tags, subtasks, repeats, snooze and gestures (→ done, ← edit)."
+      }
+    },
+    "plugman16/buds-pixel": {
+      "name": "пиксельные наушники",
+      "description": "Заряд подключённых Bluetooth-наушников в пиксельном стиле, значок наушников, когда ничего не подключено, и анимация подключения и отключения",
+      "source": {
+        "name": "buds pixel",
+        "description": "Pixel-style Bluetooth headphone battery widget: shows charge of the connected device only, and a pixel headphone icon when disconnected, with connect/disconnect animation."
       }
     },
     "prashantwosti/upbank-balance": {
@@ -4776,6 +4808,14 @@
         "description": "A daily Quran verse with Arabic, transliteration and an English meaning"
       }
     },
+    "zimixin/day-dial": {
+      "name": "циферблат дня",
+      "description": "Круговой планировщик дня: события календаря секторами на циферблате 12/24 часа и прокручиваемый список дел",
+      "source": {
+        "name": "day-dial",
+        "description": "Circular day planner: calendar events as sectors on a 12/24-hour dial with a scrollable agenda list."
+      }
+    },
     "zshadow168-hub/christmas-snow-globe": {
       "name": "рождественский снежный шар",
       "description": "Яркий рождественский снежный шар: наклоните, чтобы закружить снег, встряхните и считайте дни до Рождества",
@@ -4860,10 +4900,10 @@
     },
     "aikudev/rail-rush": {
       "name": "rail rush",
-      "description": "Rail Rush: полноэкранный 3D-раннер с оригинальными героями, патрульными дронами, ховербордами, улучшениями и процедурной синтезаторной музыкой",
+      "description": "Бесконечный 3D-раннер по руинам в джунглях: смахивайте, чтобы уклоняться от поездов, собирайте монеты и улучшайте бонусы",
       "source": {
         "name": "rail rush",
-        "description": "Rail Rush: full-screen 3D endless runner with original heroes, patrol drones, hoverboards, upgrades, and procedural synth music"
+        "description": "A 3D endless runner through jungle ruins: swipe to dodge trains, collect coins and upgrade your boosts"
       }
     },
     "alexanderalimp/video-wallpapers": {
@@ -5064,6 +5104,14 @@
       "source": {
         "name": "wallpaper cycle",
         "description": "Auto-cycle theme wallpapers with per-theme time, order and resume position; marks the wallpaper on screen; add or exclude images, and save the theme's accent color to Documents"
+      }
+    },
+    "gustig/money-manager": {
+      "name": "учёт денег",
+      "description": "Простой учёт денег: значки категорий, итоги, периоды и свои категории",
+      "source": {
+        "name": "money manager",
+        "description": "Simple money manager with category icons, totals, date ranges and custom categories"
       }
     },
     "hermes-os/die-trying": {
@@ -6742,6 +6790,14 @@
     }
   },
   "panels": {
+    "2smallblls/cube-drawer": {
+      "name": "меню из кубиков",
+      "description": "Все приложения как 3D-фигура из блоков: вращайте, ищите, группируйте и меняйте форму, в том числе на свою",
+      "source": {
+        "name": "cube drawer",
+        "description": "All your apps as a 3D figure of blocks to turn, search, group and reshape, with your own shapes too."
+      }
+    },
     "2smallblls/t-300-drawer": {
       "name": "меню приложений",
       "description": "Меню приложений лаунчера без тех, что убраны в сейф T-300. Для списка сейфа нужен Linux",
@@ -6788,6 +6844,14 @@
       "source": {
         "name": "holo control",
         "description": "A Ghost in the Shell style control panel for a swipe down: switches, volume, media, notifications and settings"
+      }
+    },
+    "gvarga091/category-dock": {
+      "name": "док категорий",
+      "description": "Меню приложений по категориям, у каждой своя страница, с доком внизу: нажимайте или листайте; можно создать свои категории",
+      "source": {
+        "name": "category dock",
+        "description": "An app drawer that sorts apps into categories, one page each, with a dock of them at the bottom to tap or swipe; make your own"
       }
     },
     "kgnt7/emberdeck": {
