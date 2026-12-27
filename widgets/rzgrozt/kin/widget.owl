@@ -1,5 +1,5 @@
 widget "Kin" {
-  meta { owl: 33; description: "Kin • A pocket woodland and a golden chinchilla companion who grows with you"; version: "1.3"; license: "MIT"; category: "fun" }
+  meta { owl: 33; description: "Kin • A pocket woodland and a golden chinchilla companion who grows with you"; version: "1.3.1"; license: "MIT"; category: "fun" }
   requires { pacman: [] }
   strings {
     en {
@@ -248,7 +248,7 @@ widget "Kin" {
   source bat = android.battery
   source modes = android.modes
   state born = 0 persist
-  state nick = "Pika" persist
+  state nick = "Kin" persist
   state xp = 0 persist
   state form = 0 persist
   state land = 0 persist
@@ -1064,9 +1064,9 @@ widget "Kin" {
                 }
                 if awake || panel==str.uiHatch {
                   Tag { caption: str.uiChinchillaNickname }
-                  Input { text: draft; onChange: draft = value; placeholder: "Pika"; color: cream; fontSize: 18; fill: width }
+                  Input { text: draft; onChange: draft = value; placeholder: "Kin"; color: cream; fontSize: 18; fill: width }
                   Box { fill: width; onTap: {
-                    nick = take(trim(draft),14) || "Pika"
+                    nick = take(trim(draft),14) || "Kin"
                     if !awake {
                       game = ""; aim = 0.5; pos = 0.5
                       born = now; dayKey = today; todayGoal = goal
@@ -1079,7 +1079,7 @@ widget "Kin" {
                     }
                     panel = ""; close()
                   }
-                    Choice { caption: awake ? str.uiSaveName : str.uiHatchAlt(take(trim(draft),14) || 'Pika'); chosen: true; fill: width }
+                    Choice { caption: awake ? str.uiSaveName : str.uiHatchAlt(take(trim(draft),14) || 'Kin'); chosen: true; fill: width }
                   }
                 }
                 if panel==str.uiHatch {
