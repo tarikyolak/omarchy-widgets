@@ -1,0 +1,523 @@
+// Money manager: income and spending by icon-tagged categories, with totals,
+// date-range queries and a category editor. All data lives in persisted state.
+app "money manager" {
+  meta { owl: 12; description: "Simple money manager with category icons, totals, date ranges and custom categories"; version: "1.0"; license: "MIT"; category: "finance" }
+
+  title: view == "main" ? "money manager" : (catEditor ? (catEditIndex < 0 ? "new category" : "edit category") : "categories")
+  back: view != "main" || catEditor
+  onBack: {
+    if catEditor {
+      catEditor = false
+      catError = ""
+    } else if view != "main" {
+      view = "main"
+    }
+  }
+
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#1A1B26"/>
+    <rect x="58" y="52" width="90" height="44" rx="12" fill="#E0AF68"/>
+    <rect x="74" y="74" width="90" height="44" rx="12" fill="#F0C97A"/>
+    <path d="M48 112h160a20 20 0 0 1 20 20v70a24 24 0 0 1-24 24H48a24 24 0 0 1-24-24v-70a20 20 0 0 1 24-20z" fill="#9ECE6A"/>
+    <path d="M24 132h208v22H24z" fill="#7AA2F7"/>
+    <rect x="160" y="158" width="64" height="42" rx="12" fill="#1A1B26"/>
+    <circle cx="190" cy="179" r="10" fill="#E0AF68"/>
+  </svg>"""
+
+  // Material-style 24x24 icons, filled with currentColor so tint follows the theme.
+  asset food = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTEgOUg5VjJIN3Y3SDVWMkgzdjdjMCAyLjEyIDEuNjYgMy44NCAzLjc1IDMuOTdWMjJoMi41di05LjAzQzExLjM0IDEyLjg0IDEzIDExLjEyIDEzIDlWMmgtMnY3em01LTN2OGgyLjV2OEgyMVYyYy0yLjc2IDAtNSAyLjI0LTUgNHoiLz48L3N2Zz4="
+  asset cart = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNNyAxOGMtMS4xIDAtMS45OS45LTEuOTkgMlM1LjkgMjIgNyAyMnMyLS45IDItMi0uOS0yLTItMnpNMSAydjJoMmwzLjYgNy41OS0xLjM1IDIuNDVjLS4xNi4yOC0uMjUuNjEtLjI1Ljk2IDAgMS4xLjkgMiAyIDJoMTJ2LTJINy40MmMtLjE0IDAtLjI1LS4xMS0uMjUtLjI1bC4wMy0uMTIuOS0xLjYzaDcuNDVjLjc1IDAgMS40MS0uNDEgMS43NS0xLjAzbDMuNTgtNi40OUExIDEgMCAwIDAgMjAgNEg1LjIxbC0uOTQtMkgxem0xNiAxNmMtMS4xIDAtMS45OS45LTEuOTkgMnMuODkgMiAxLjk5IDIgMi0uOSAyLTItLjktMi0yLTJ6Ii8+PC9zdmc+"
+  asset car = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTguOTIgNi4wMUMxOC43MiA1LjQyIDE4LjE2IDUgMTcuNSA1aC0xMWMtLjY2IDAtMS4yMS40Mi0xLjQyIDEuMDFMMyAxMnY4YzAgLjU1LjQ1IDEgMSAxaDFjLjU1IDAgMS0uNDUgMS0xdi0xaDEydjFjMCAuNTUuNDUgMSAxIDFoMWMuNTUgMCAxLS40NSAxLTF2LThsLTIuMDgtNS45OXpNNi41IDE2Yy0uODMgMC0xLjUtLjY3LTEuNS0xLjVTNS42NyAxMyA2LjUgMTNzMS41LjY3IDEuNSAxLjVTNy4zMyAxNiA2LjUgMTZ6bTExIDBjLS44MyAwLTEuNS0uNjctMS41LTEuNXMuNjctMS41IDEuNS0xLjUgMS41LjY3IDEuNSAxLjUtLjY3IDEuNS0xLjUgMS41ek01IDExbDEuNS00LjVoMTFMMTkgMTFINXoiLz48L3N2Zz4="
+  asset home = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTAgMjB2LTZoNHY2aDV2LThoM0wxMiAzIDIgMTJoM3Y4eiIvPjwvc3ZnPg=="
+  asset heart = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTIgMjEuMzVsLTEuNDUtMS4zMkM1LjQgMTUuMzYgMiAxMi4yOCAyIDguNSAyIDUuNDIgNC40MiAzIDcuNSAzYzEuNzQgMCAzLjQxLjgxIDQuNSAyLjA5QzEzLjA5IDMuODEgMTQuNzYgMyAxNi41IDMgMTkuNTggMyAyMiA1LjQyIDIyIDguNWMwIDMuNzgtMy40IDYuODYtOC41NSAxMS41NEwxMiAyMS4zNXoiLz48L3N2Zz4="
+  asset bag = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTggNmgtMmMwLTIuMjEtMS43OS00LTQtNFM4IDMuNzkgOCA2SDZjLTEuMSAwLTIgLjktMiAydjEyYzAgMS4xLjkgMiAyIDJoMTJjMS4xIDAgMi0uOSAyLTJWOGMwLTEuMS0uOS0yLTItMnptLTYtMmMxLjEgMCAyIC45IDIgMmgtNGMwLTEuMS45LTIgMi0yem02IDE2SDZWOGgydjJjMCAuNTUuNDUgMSAxIDFzMS0uNDUgMS0xVjhoNHYyYzAgLjU1LjQ1IDEgMSAxczEtLjQ1IDEtMVY4aDJ2MTJ6Ii8+PC9zdmc+"
+  asset receipt = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTggMTdINnYtMmgxMnYyem0wLTRINnYtMmgxMnYyem0wLTRINlY3aDEydjJ6TTMgMjJsMS41LTEuNUw2IDIybDEuNS0xLjVMOSAyMmwxLjUtMS41TDEyIDIybDEuNS0xLjVMMTUgMjJsMS41LTEuNUwxOCAyMmwxLjUtMS41TDIxIDIyVjJsLTEuNSAxLjVMMTggMmwtMS41IDEuNUwxNSAybC0xLjUgMS41TDEyIDJsLTEuNSAxLjVMOSAyIDcuNSAzLjUgNiAyIDQuNSAzLjUgMyAydjIweiIvPjwvc3ZnPg=="
+  asset game = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMjEuNTggMTYuMDlsLTEuMDktNy42NkEzLjk5NiAzLjk5NiAwIDAgMCAxNi41MyA1SDcuNDdDNS40OCA1IDMuNzkgNi40NiAzLjUxIDguNDNsLTEuMDkgNy42NkMyLjIgMTcuNjMgMy4zOSAxOSA0Ljk0IDE5Yy42OCAwIDEuMzItLjI3IDEuOC0uNzVMOSAxNmg2bDIuMjUgMi4yNWMuNDguNDggMS4xMy43NSAxLjgxLjc1IDEuNTUgMCAyLjc0LTEuMzcgMi41Mi0yLjkxek0xMSAxMUg5djJIN3YtMkg1di0yaDJWN2gydjJoMnYyem00LTFjLS41NSAwLTEtLjQ1LTEtMXMuNDUtMSAxLTEgMSAuNDUgMSAxLS40NSAxLTEgMXptMiAzYy0uNTUgMC0xLS40NS0xLTFzLjQ1LTEgMS0xIDEgLjQ1IDEgMS0uNDUgMS0xIDF6Ii8+PC9zdmc+"
+  asset plane = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMjEgMTZ2LTJsLTgtNVYzLjVjMC0uODMtLjY3LTEuNS0xLjUtMS41UzEwIDIuNjcgMTAgMy41VjlsLTggNXYybDgtMi41VjE5bC0yIDEuNVYyMmwzLjUtMSAzLjUgMXYtMS41TDEzIDE5di01LjVsOCAyLjV6Ii8+PC9zdmc+"
+  asset coffee = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMjAgM0g0djEwYzAgMi4yMSAxLjc5IDQgNCA0aDZjMi4yMSAwIDQtMS43OSA0LTR2LTNoMmMxLjExIDAgMi0uODkgMi0yVjVjMC0xLjExLS44OS0yLTItMnptMCA1aC0yVjVoMnYzek00IDE5aDE2djJINHoiLz48L3N2Zz4="
+  asset book = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMjEgNWMtMS4xMS0uMzUtMi4zMy0uNS0zLjUtLjUtMS45NSAwLTQuMDUuNC01LjUgMS41LTEuNDUtMS4xLTMuNTUtMS41LTUuNS0xLjVTMi40NSA0LjcgMSA1djE0LjY1YzAgLjI1LjI1LjUuNS41LjEgMCAuMTUtLjA1LjI1LS4wNUMzLjEgMTkuNDUgNS4wNSAxOSA2LjUgMTljMS45NSAwIDQuMDUuNCA1LjUgMS41IDEuNDUtMS4xIDMuNTUtMS41IDUuNS0xLjUgMS42NiAwIDMuNTUuNSA0Ljc1IDEuMS4yNS4xLjUuMDUuNzUtLjA1LjI1LS4wNS41LS4yNS41LS41VjVjLS4yNS0uMTUtLjUtLjI1LS43NS0uMzV6TTMgMTcuNzZWNi4wM2MxLjExLS4zNSAyLjMzLS41IDMuNS0uNSAxLjk1IDAgNC4wNS40IDUuNSAxLjV2MTEuNzNjLTEuNDUtMS4xLTMuNTUtMS41LTUuNS0xLjUtMS4xNyAwLTIuMzkuMTUtMy41LjV6Ii8+PC9zdmc+"
+  asset briefcase = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMjAgNmgtNFY0YzAtMS4xMS0uODktMi0yLTJoLTRjLTEuMTEgMC0yIC44OS0yIDJ2Mkg0Yy0xLjExIDAtMS45OS44OS0xLjk5IDJMMiAxOWMwIDEuMTEuODkgMiAyIDJoMTZjMS4xMSAwIDItLjg5IDItMlY4YzAtMS4xMS0uODktMi0yLTJ6bS02IDBoLTRWNGg0djJ6Ii8+PC9zdmc+"
+  asset laptop = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMjAgMThjMS4xIDAgMS45OS0uOSAxLjk5LTJMMjIgNmMwLTEuMS0uOS0yLTItMkg0Yy0xLjEgMC0yIC45LTIgMnYxMGMwIDEuMS45IDIgMiAySDB2MmgyNHYtMmgtNHpNNCA2aDE2djEwSDRWNnoiLz48L3N2Zz4="
+  asset gift = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMjAgNmgtMi4xOGMuMTEtLjMxLjE4LS42NS4xOC0xIDAtMS42Ni0xLjM0LTMtMy0zLTEuMDUgMC0xLjk2LjU0LTIuNSAxLjM1bC0uNS42Ny0uNS0uNjhDMTAuOTYgMi41NCAxMC4wNSAyIDkgMiA3LjM0IDIgNiAzLjM0IDYgNWMwIC4zNS4wNy42OS4xOCAxSDRjLTEuMTEgMC0xLjk5Ljg5LTEuOTkgMkwyIDE5YzAgMS4xMS44OSAyIDIgMmgxNmMxLjExIDAgMi0uODkgMi0yVjhjMC0xLjExLS44OS0yLTItMnptLTUtMmMuNTUgMCAxIC40NSAxIDFzLS40NSAxLTEgMS0xLS40NS0xLTEgLjQ1LTEgMS0xek05IDRjLjU1IDAgMSAuNDUgMSAxcy0uNDUgMS0xIDEtMS0uNDUtMS0xIC40NS0xIDEtMXptMTEgMTVINHYtMmgxNnYyem0wLTVINFY4aDUuMDhMNyAxMC44MyA4LjYyIDEyIDExIDguNzZsMS0xLjM2IDEgMS4zNkwxNS4zOCAxMiAxNyAxMC44MyAxNC45MiA4SDIwdjZ6Ii8+PC9zdmc+"
+  asset tag = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMjEuNDEgMTEuNThsLTktOUMxMi4wNSAyLjIyIDExLjU1IDIgMTEgMkg0Yy0xLjEgMC0yIC45LTIgMnY3YzAgLjU1LjIyIDEuMDUuNTkgMS40Mmw5IDljLjM2LjM2Ljg2LjU4IDEuNDEuNThzMS4wNS0uMjIgMS40MS0uNTlsNy03Yy4zNy0uMzYuNTktLjg2LjU5LTEuNDFzLS4yMy0xLjA2LS41OS0xLjQyek01LjUgN0M0LjY3IDcgNCA2LjMzIDQgNS41UzQuNjcgNCA1LjUgNCA3IDQuNjcgNyA1LjUgNi4zMyA3IDUuNSA3eiIvPjwvc3ZnPg=="
+  asset wallet = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMjEgN1Y2YzAtMS4xMS0uODktMi0yLTJINHYxNGMwIDEuMTEuODkgMiAyIDJoMTNjMS4xMSAwIDItLjg5IDItMnYtMWgtOGMtMS4xMSAwLTItLjg5LTItMnYtNGMwLTEuMTEuODktMiAyLTJoOHpNNCAzVjJjMC0xLjExLjg5LTIgMi0yaDExdjJINnYxSDR6bTE1IDEwaC03Yy0uNTUgMC0xLS40NS0xLTFWOWMwLS41NS40NS0xIDEtMWg3Yy41NSAwIDEgLjQ1IDEgMXYzYzAgLjU1LS40NSAxLTEgMXoiLz48L3N2Zz4="
+  asset phone = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTcgMS4wMUw3IDFjLTEuMSAwLTIgLjktMiAydjE4YzAgMS4xLjkgMiAyIDJoMTBjMS4xIDAgMi0uOSAyLTJWM2MwLTEuMS0uOS0xLjk5LTItMS45OXpNMTcgMTlIN1Y1aDEwdjE0eiIvPjwvc3ZnPg=="
+  asset icPlus = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTkgMTNoLTZ2NmgtMnYtNkg1di0yaDZWNWgydjZoNnYyeiIvPjwvc3ZnPg=="
+  asset icClose = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTkgNi40MUwxNy41OSA1IDEyIDEwLjU5IDYuNDEgNSA1IDYuNDEgMTAuNTkgMTIgNSAxNy41OSA2LjQxIDE5IDEyIDEzLjQxIDE3LjU5IDE5IDE5IDE3LjU5IDEzLjQxIDEyeiIvPjwvc3ZnPg=="
+  asset icEdit = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMyAxNy4yNVYyMWgzLjc1TDE3LjgxIDkuOTRsLTMuNzUtMy43NUwzIDE3LjI1ek0yMC43MSA3LjA0Yy4zOS0uMzkuMzktMS4wMiAwLTEuNDFsLTIuMzQtMi4zNGEuOTk2Ljk5NiAwIDAgMC0xLjQxIDBsLTEuODMgMS44MyAzLjc1IDMuNzUgMS44My0xLjgzeiIvPjwvc3ZnPg=="
+
+  source now = clock every 1m
+
+  // Each entry: {id, t, day, kind, amount, cat, note}, day as yyyyMMdd.
+  state entries = [] persist
+  state seq = 0 persist
+  state categories = [
+    {name: "Food", icon: "food"},
+    {name: "Groceries", icon: "cart"},
+    {name: "Transport", icon: "car"},
+    {name: "Home", icon: "home"},
+    {name: "Health", icon: "heart"},
+    {name: "Shopping", icon: "bag"},
+    {name: "Bills", icon: "receipt"},
+    {name: "Fun", icon: "game"},
+    {name: "Travel", icon: "plane"},
+    {name: "Coffee", icon: "coffee"},
+    {name: "Salary", icon: "briefcase"},
+    {name: "Freelance", icon: "laptop"},
+    {name: "Gift", icon: "gift"},
+    {name: "Other", icon: "tag"}
+  ] persist
+  state currency = "$" persist
+  state rangePreset = "month" persist
+  state customFrom = ""
+  state customTo = ""
+
+  state view = "main"
+  state catEditor = false
+  state catEditIndex = -1
+  state catEditName = ""
+  state catEditIcon = "tag"
+  state catError = ""
+
+  state kind = "out"
+  state amountText = ""
+  state noteText = ""
+  state entryDay = ""
+  state selectedCat = "Food"
+  state editId = null
+
+  // Triggers act as shared handlers for the form and category editor.
+  state saveTick = 0
+  state catSaveTick = 0
+
+  let icons = {
+    food: food, cart: cart, car: car, home: home, heart: heart, bag: bag,
+    receipt: receipt, game: game, plane: plane, coffee: coffee, book: book,
+    briefcase: briefcase, laptop: laptop, gift: gift, tag: tag, wallet: wallet,
+    phone: phone
+  }
+  let iconKeys = keys(icons)
+  let cur = currency == "" ? "$" : currency
+
+  let today = int(fmtTime(now, "yyyyMMdd"))
+  let monthStart = int(fmtTime(now, "yyyyMM01"))
+  let weekStart = int(fmtTime(now - 6 * 86400, "yyyyMMdd"))
+  let startDay = rangePreset == "today" ? today : (rangePreset == "week" ? weekStart : (rangePreset == "month" ? monthStart : 0))
+  let lo = rangePreset == "custom" ? (len(customFrom) >= 8 ? int(replace(customFrom, "-", "")) : 0) : startDay
+  let hi = rangePreset == "custom" ? (len(customTo) >= 8 ? int(replace(customTo, "-", "")) : 99999999) : 99999999
+
+  let inRange = entries.filter(e => e.day >= lo && e.day <= hi)
+  let income = sum(inRange, e => e.kind == "in" ? e.amount : 0)
+  let spent = sum(inRange, e => e.kind == "out" ? e.amount : 0)
+  let balance = income - spent
+  let sorted = inRange.sortBy(e => -(e.day * 100000 + e.id))
+  let activeCat = (categories.find(c => c.name == selectedCat) ?? categories[0]).name
+
+  let weekStartStr = fmtTime(now - 6 * 86400, "d MMM")
+  let todayStr = fmtTime(now, "d MMM")
+  let cf = customFrom == "" ? "..." : customFrom
+  let ct = customTo == "" ? "..." : customTo
+  let rangeLabel = rangePreset == "all" ? "all time" : (rangePreset == "today" ? fmtTime(now, "EEE d MMM") : (rangePreset == "week" ? "${weekStartStr} - ${todayStr}" : (rangePreset == "month" ? fmtTime(now, "MMMM yyyy") : "${cf} - ${ct}")))
+
+  on saveTick {
+    let amt = num(trim(amountText))
+    if amt > 0 {
+      let typed = int(replace(trim(entryDay), "-", ""))
+      let d = typed >= 20000101 && typed <= 21001231 ? typed : today
+      let ds = str(d)
+      let iso = "${sub(ds, 0, 4)}-${sub(ds, 4, 6)}-${sub(ds, 6, 8)}"
+      let newId = editId != null ? editId : (seq + 1)
+      let rec = {
+        id: newId,
+        t: parseTime(iso) ?? now,
+        day: d,
+        kind: kind,
+        amount: amt,
+        cat: activeCat,
+        note: trim(noteText)
+      }
+      if editId != null {
+        entries = [rec] + entries.filter(x => x.id != editId)
+      } else {
+        entries = [rec] + entries
+      }
+      seq = seq + 1
+      amountText = ""
+      noteText = ""
+      entryDay = ""
+      editId = null
+    }
+  }
+
+  on catSaveTick {
+    let nm = trim(catEditName)
+    if nm == "" {
+      catError = "Enter a category name"
+    } else {
+      let oldName = catEditIndex >= 0 ? categories[catEditIndex].name : ""
+      let taken = len(categories.filter(c => lower(c.name) == lower(nm) && c.name != oldName)) > 0
+      if taken {
+        catError = "A category with that name exists"
+      } else {
+        if catEditIndex >= 0 {
+          categories = set(categories, catEditIndex, {name: nm, icon: catEditIcon})
+          if selectedCat == oldName { selectedCat = nm }
+        } else {
+          categories = categories + [{name: nm, icon: catEditIcon}]
+          selectedCat = nm
+        }
+        catError = ""
+        catEditor = false
+      }
+    }
+  }
+
+  component CatIcon(glyph, col = accent, sz = 18) {
+    Box {
+      width: sz + 14
+      height: sz + 14
+      radius: (sz + 14) / 2
+      background: alpha(col, 0.14)
+      align: center
+      Image { src: get(icons, glyph, tag); size: sz; tint: col }
+    }
+  }
+
+  Column {
+    gap: 12
+    scroll: true
+    padding: [12, 0]
+
+    if view == "categories" {
+      // ---- Categories and settings ----
+      if !catEditor {
+        Row {
+          align: center
+          gap: 8
+          Text { text: "Categories"; style: title; weight: 1 }
+          Box {
+            padding: [10, 8]
+            radius: 8 * corners
+            background: accent
+            onTap: {
+              catEditor = true
+              catEditIndex = -1
+              catEditName = ""
+              catEditIcon = "tag"
+              catError = ""
+            }
+            Row { gap: 6; align: center
+              Image { src: icPlus; size: 16; tint: background }
+              Text { text: "New"; style: small; bold: true; color: background }
+            }
+          }
+        }
+
+        Column {
+          gap: 6
+          for c, i in categories key c.name {
+            Row {
+              gap: 8
+              align: center
+              padding: [10, 8]
+              radius: 10 * corners
+              background: alpha(surface, 0.8)
+              border: borderWidth
+              borderColor: border
+              CatIcon { glyph: c.icon; col: accent; sz: 18 }
+              Text { text: c.name; weight: 1; bold: true }
+              Box {
+                padding: 6
+                onTap: {
+                  catEditor = true
+                  catEditIndex = i
+                  catEditName = c.name
+                  catEditIcon = c.icon
+                  catError = ""
+                }
+                Image { src: icEdit; size: 18; tint: muted }
+              }
+              Box {
+                padding: 6
+                visible: len(categories) > 1
+                onTap: {
+                  if len(categories) > 1 {
+                    let nm = c.name
+                    categories = categories.filter(x => x.name != nm)
+                    if selectedCat == nm { selectedCat = categories[0].name }
+                  }
+                }
+                Image { src: icClose; size: 18; tint: muted }
+              }
+            }
+          }
+        }
+
+        Column {
+          gap: 6
+          padding: 12
+          radius: 10 * corners
+          background: alpha(surface, 0.8)
+          border: borderWidth
+          borderColor: border
+          Text { text: "Currency symbol"; style: label; color: muted }
+          Input { text: currency; placeholder: "$"; width: 72; onChange: currency = take(trim(value), 3) }
+          Text { text: "Used in all totals and entries."; style: muted }
+        }
+      } else {
+        // ---- Create / edit a category ----
+        Text { text: catEditIndex < 0 ? "New category" : "Edit category"; style: title }
+        Input { text: catEditName; placeholder: "category name"; focus: true; onChange: catEditName = value }
+        Text { text: "Choose an icon"; style: label; color: muted }
+        Grid {
+          columns: 4
+          gap: 8
+          for k in iconKeys {
+            Box {
+              padding: 10
+              radius: 8 * corners
+              align: center
+              background: catEditIcon == k ? alpha(accent, 0.22) : alpha(surface, 0.75)
+              border: catEditIcon == k ? 1 : 0
+              borderColor: accent
+              onTap: catEditIcon = k
+              Image { src: get(icons, k, tag); size: 22; tint: catEditIcon == k ? accent : foreground }
+            }
+          }
+        }
+        if catError != "" { Text { text: catError; color: red; style: small } }
+        Row {
+          gap: 8
+          Box {
+            weight: 1
+            padding: [10, 8]
+            radius: 8 * corners
+            background: accent
+            onTap: catSaveTick = catSaveTick + 1
+            Text { text: "Save category"; align: center; bold: true; color: background }
+          }
+          Box {
+            padding: [10, 12]
+            radius: 8 * corners
+            background: alpha(surface, 0.8)
+            onTap: { catEditor = false; catError = "" }
+            Text { text: "Cancel"; color: muted }
+          }
+        }
+      }
+    } else {
+      // ---- Summary ----
+      Column {
+        gap: 8
+        padding: 14
+        radius: 12 * corners
+        background: alpha(surface, 0.85)
+        border: borderWidth
+        borderColor: border
+        Row {
+          align: center
+          Text { text: "Balance"; style: label; color: muted; weight: 1 }
+          Text { text: "${rangeLabel}"; style: small; color: muted }
+          Box { padding: 6; onTap: view = "categories"
+            Image { src: icEdit; size: 18; tint: accent }
+          }
+        }
+        Text { text: "${cur}${fmtNum(balance, 2)}"; style: huge; bold: true; color: balance < 0 ? red : foreground }
+        Row {
+          gap: 10
+          Column { gap: 2; weight: 1
+            Text { text: "Income"; style: small; color: muted }
+            Text { text: "+${cur}${fmtNum(income, 2)}"; bold: true; color: green }
+          }
+          Column { gap: 2; weight: 1
+            Text { text: "Spent"; style: small; color: muted }
+            Text { text: "-${cur}${fmtNum(spent, 2)}"; bold: true; color: red }
+          }
+        }
+      }
+
+      // ---- Date range ----
+      Column {
+        gap: 8
+        Row {
+          gap: 4
+          for p in ["all", "month", "week", "today", "custom"] {
+            Box {
+              weight: 1
+              padding: [4, 8]
+              radius: 8 * corners
+              background: rangePreset == p ? accent : alpha(surface, 0.75)
+              onTap: rangePreset = p
+              Text {
+                text: p == "all" ? "All" : (p == "month" ? "Month" : (p == "week" ? "Week" : (p == "today" ? "Today" : "Custom")))
+                align: center
+                fontSize: 12
+                bold: rangePreset == p
+                color: rangePreset == p ? background : muted
+              }
+            }
+          }
+        }
+        if rangePreset == "custom" {
+          Row { gap: 8
+            Input { text: customFrom; placeholder: "from YYYY-MM-DD"; weight: 1; onChange: customFrom = value }
+            Input { text: customTo; placeholder: "to YYYY-MM-DD"; weight: 1; onChange: customTo = value }
+          }
+          if lo > hi { Text { text: "The from date must be before the to date."; style: small; color: red } }
+        } else {
+          Text { text: "${len(inRange)} ${len(inRange) == 1 ? "entry" : "entries"}"; style: small; color: muted }
+        }
+      }
+
+      // ---- Add or edit an entry ----
+      Column {
+        gap: 8
+        padding: 12
+        radius: 12 * corners
+        background: alpha(surface, 0.85)
+        border: borderWidth
+        borderColor: border
+
+        Row {
+          gap: 8
+          Box {
+            weight: 1
+            padding: [8, 8]
+            radius: 8 * corners
+            background: kind == "in" ? alpha(green, 0.22) : alpha(background, 0.35)
+            border: kind == "in" ? 1 : 0
+            borderColor: green
+            onTap: kind = "in"
+            Text { text: "+ Income"; align: center; bold: true; color: kind == "in" ? green : muted }
+          }
+          Box {
+            weight: 1
+            padding: [8, 8]
+            radius: 8 * corners
+            background: kind == "out" ? alpha(red, 0.22) : alpha(background, 0.35)
+            border: kind == "out" ? 1 : 0
+            borderColor: red
+            onTap: kind = "out"
+            Text { text: "- Spending"; align: center; bold: true; color: kind == "out" ? red : muted }
+          }
+        }
+
+        Row {
+          gap: 8
+          align: center
+          Text { text: cur; style: title; color: muted }
+          Input { text: amountText; placeholder: "0.00"; fontSize: 22; weight: 1; onChange: amountText = value; onSubmit: saveTick = saveTick + 1 }
+        }
+
+        Text { text: "Category"; style: label; color: muted }
+        Flow {
+          gap: 6
+          for c in categories {
+            Box {
+              padding: [5, 8]
+              radius: 8 * corners
+              background: activeCat == c.name ? alpha(accent, 0.22) : alpha(background, 0.35)
+              border: activeCat == c.name ? 1 : 0
+              borderColor: accent
+              onTap: selectedCat = c.name
+              Row { gap: 6; align: center
+                CatIcon { glyph: c.icon; col: kind == "in" ? green : accent; sz: 13 }
+                Text { text: c.name; style: small; color: activeCat == c.name ? accent : foreground }
+              }
+            }
+          }
+        }
+
+        Row {
+          gap: 8
+          Input { text: noteText; placeholder: "note (optional)"; weight: 1; onChange: noteText = value; onSubmit: saveTick = saveTick + 1 }
+          Input { text: entryDay; placeholder: "YYYY-MM-DD"; width: 112; onChange: entryDay = value }
+        }
+
+        Row {
+          gap: 8
+          Box {
+            weight: 1
+            padding: [10, 8]
+            radius: 8 * corners
+            background: accent
+            onTap: saveTick = saveTick + 1
+            Text { text: editId != null ? "Save changes" : "Add entry"; align: center; bold: true; color: background }
+          }
+          if editId != null {
+            Box {
+              padding: [10, 12]
+              radius: 8 * corners
+              background: alpha(surface, 0.9)
+              onTap: {
+                amountText = ""
+                noteText = ""
+                entryDay = ""
+                editId = null
+                kind = "out"
+              }
+              Text { text: "Cancel"; color: muted }
+            }
+          }
+        }
+      }
+
+      // ---- Entries ----
+      Text { text: "Transactions"; style: label; color: muted }
+      if len(sorted) == 0 {
+        Column {
+          padding: 16
+          radius: 10 * corners
+          background: alpha(surface, 0.5)
+          Text { text: "No entries in this range."; style: muted; align: center }
+        }
+      }
+      Column {
+        gap: 6
+        for e in sorted key e.id {
+          let sign = e.kind == "in" ? "+" : "-"
+          let amtCol = e.kind == "in" ? green : red
+          Row {
+            gap: 4
+            padding: [8, 6]
+            radius: 10 * corners
+            background: alpha(surface, 0.8)
+            border: borderWidth
+            borderColor: border
+            align: center
+            Row {
+              gap: 10
+              weight: 1
+              align: center
+              onTap: {
+                editId = e.id
+                amountText = str(e.amount)
+                noteText = e.note
+                entryDay = fmtTime(e.t, "yyyy-MM-dd")
+                kind = e.kind
+                selectedCat = e.cat
+              }
+              CatIcon { glyph: get(categories.find(c => c.name == e.cat), "icon", "tag"); col: e.kind == "in" ? green : accent; sz: 18 }
+              Column { gap: 2; weight: 1
+                Text { text: e.cat; bold: true; style: small }
+                if e.note != null && e.note != "" { Text { text: e.note; style: muted; maxLines: 1 } }
+              }
+              Column { gap: 2; align: end
+                Text { text: "${sign}${cur}${fmtNum(e.amount, 2)}"; bold: true; color: amtCol; align: end }
+                Text { text: fmtTime(e.t, "d MMM"); style: muted; align: end }
+              }
+            }
+            Box {
+              padding: 8
+              onTap: {
+                entries = entries.filter(x => x.id != e.id)
+                if editId == e.id { editId = null }
+              }
+              Image { src: icClose; size: 14; tint: muted }
+            }
+          }
+        }
+      }
+    }
+  }
+}
