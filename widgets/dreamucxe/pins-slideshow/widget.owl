@@ -1,0 +1,419 @@
+widget "pins" {
+  page: 4
+  order: 1
+  size: 6x6
+  minSize: 3x3
+  padding: 0
+
+  meta {
+    owl: 31
+    description: "A photo slideshow from a phone folder: random, in order or newest first, at the interval you choose. Tap for controls."
+    version: "1.0"
+    license: "MIT"
+    category: "media"
+  }
+
+  requires { pacman: ["jq"] }
+
+  // ── saved settings and slideshow position ───────────────────────────────────
+  state folder = "" persist            // empty picks Pictures or the first allowed folder
+  state interval = 60 persist          // seconds
+  state mode = "random" persist        // random | order | newest
+  state paused = false
+  state current = "" persist           // file name being shown
+  state prevName = "" persist          // last file, for prev
+  state nextAt = 0 persist             // Unix time of the next automatic change
+  state shownPath = ""                 // Linux cache copy ready to draw
+
+  // ── sources ─────────────────────────────────────────────────────────────────
+  source now = clock every 1s
+  source folders = cmd("omalauncher folders") every 10m json
+
+  let folderRoots = folders ?? []
+  let activeFolder = folder != "" ? folder : contains(folderRoots.map(r => r.name), "Pictures") ? "Pictures" : len(folderRoots) > 0 ? folderRoots[0].name : ""
+
+  // Phone-folder listing, filtered to pictures. Capped at 1000 because OWL lists
+  // hold at most 1000 items.
+  source listing = cmd("(omalauncher ls ${sh(activeFolder)} 2>/dev/null || echo '[]') | jq -c '[.[] | select((.dir|not) and (.name|ascii_downcase|test(\"[.](jpe?g|png|gif|webp|bmp|heic|heif)$\")))] | sort_by(.name|ascii_downcase) | .[0:1000] | map({name, modified})'") every 5m json
+
+  let imageFiles = listing ?? []
+  let ordered = mode == "newest" ? imageFiles.sortBy(e => -(e.modified ?? 0)) : imageFiles
+  let names = ordered.map(e => e.name)
+  let count = len(names)
+  let valid = current != "" && contains(names, current)
+  let displayName = valid ? current : ""
+  let srcPath = activeFolder + "/" + displayName
+  let cachePath = "/tmp/pins-slide/" + displayName
+
+  // Copy just the current picture out of the phone folder into a small Linux
+  // cache (keeping the 40 most recently used files), and print its path.
+  source fetched = cmd(
+    displayName == "" ? "true" :
+    "mkdir -p /tmp/pins-slide && omalauncher get ${sh(srcPath)} /tmp/pins-slide >/dev/null 2>&1 && touch ${sh(cachePath)} && printf '%s' ${sh(cachePath)}; ls -t /tmp/pins-slide 2>/dev/null | tail -n +41 | while IFS= read -r f; do rm -f \"/tmp/pins-slide/$f\"; done"
+  ) every 24h
+
+  on fetched first { if value != "" { shownPath = value } }
+
+  let position = valid ? indexOf(names, current) + 1 : 0
+  let left = now == null ? 0 : max(nextAt - now, 0)
+  let leftText = paused ? "paused" : now == null ? "…" : left >= 3600 ? fmtDuration(left) : left >= 60 ? fmtTime(left, "m:ss", "UTC") : "${left}s"
+  let intervalText = interval >= 3600 && interval % 3600 == 0 ? "${interval / 3600}h" : interval >= 60 && interval % 60 == 0 ? "${interval / 60}m" : "${interval}s"
+  let modeLabel = mode == "random" ? "random" : mode == "order" ? "in order" : "newest"
+  let folderLabel = activeFolder == "" ? "none" : activeFolder
+  let previewH = clamp((screenHeight ?? 760) * 0.38, 170, 360)
+
+  // ── automatic advance ───────────────────────────────────────────────────────
+  every 1s {
+    if now != null {
+      if count > 0 && (current == "" || !contains(names, current)) {
+        prevName = ""
+        current = mode == "random" ? names[random(count)] : names[0]
+        nextAt = now + interval
+      } else if count > 0 && !paused && now >= nextAt {
+        let pos = indexOf(names, current)
+        let old = current
+        if mode == "random" && count > 1 {
+          let r = random(count - 1)
+          let idx = r >= pos ? r + 1 : r
+          current = names[idx]
+        } else {
+          current = names[(pos + 1) % count]
+        }
+        prevName = old
+        nextAt = now + interval
+      }
+    }
+  }
+
+  // ── tile ────────────────────────────────────────────────────────────────────
+  onTap: screen()
+
+  Box {
+    fill: true
+    background: "#0b0b0d"
+    radius: 8 * corners
+    clip: true
+
+    if shownPath != "" && displayName != "" {
+      Image { src: shownPath; fit: cover; fill: true; label: displayName }
+    } else if listing == null {
+      Column {
+        fill: true
+        align: center
+        justify: center
+        gap: 4
+        padding: 12
+        Text { text: "loading…"; style: body; color: muted; align: center }
+      }
+    } else if count == 0 {
+      Column {
+        fill: true
+        align: center
+        justify: center
+        gap: 4
+        padding: 12
+        Text { text: activeFolder == "" ? "no phone folder selected" : "no photos in ${activeFolder}"; style: body; color: foreground; align: center; maxLines: 2 }
+        Text { text: "tap to choose a folder"; style: small; color: muted; align: center }
+      }
+    } else {
+      Column {
+        fill: true
+        align: center
+        justify: center
+        gap: 4
+        padding: 12
+        Text { text: "loading photos…"; style: small; color: muted; align: center }
+        if paused {
+          Text { text: "paused"; style: small; color: muted; align: center }
+        }
+      }
+    }
+
+    if shownPath != "" && displayName != "" && count > 0 {
+      Box {
+        fill: true
+        align: bottomStart
+        padding: 8
+        Row {
+          gap: 4
+          padding: [7, 3]
+          background: "#000000a8"
+          radius: 6 * corners
+          Text {
+            text: (tileWidth ?? 999) < 200
+              ? "${position}/${count} · ${leftText}"
+              : "${folderLabel} · ${position}/${count} · ${leftText}"
+            style: small
+            color: "#ffffff"
+            fontSize: 9
+            maxLines: 1
+          }
+        }
+      }
+    }
+  }
+
+  // ── controls and settings screen ────────────────────────────────────────────
+  screen {
+    title: "pins"
+    Column {
+      fill: true
+      gap: 10
+      padding: 12
+
+      // big preview; tap it for the next photo
+      Box {
+        height: previewH
+        fill: width
+        background: "#0b0b0d"
+        radius: 8 * corners
+        clip: true
+        align: center
+        if shownPath != "" && displayName != "" {
+          Image { src: shownPath; fit: contain; fill: true; label: displayName }
+        } else if count == 0 {
+          Column {
+            fill: true
+            align: center
+            justify: center
+            gap: 4
+            padding: 12
+            Text { text: listing == null ? "loading…" : activeFolder == "" ? "no phone folder selected" : "no photos in ${activeFolder}"; style: body; color: "#ffffff"; align: center; maxLines: 2 }
+            if listing != null {
+              Text { text: "pick a folder below"; style: small; color: "#b8b8b8"; align: center }
+            }
+          }
+        } else {
+          Text { text: "loading…"; style: body; color: "#b8b8b8"; align: center }
+        }
+        onTap: {
+          if count > 0 {
+            let pos = indexOf(names, current)
+            let old = current
+            if mode == "random" && count > 1 {
+              let r = random(count - 1)
+              let idx = r >= pos ? r + 1 : r
+              current = names[idx]
+            } else {
+              current = names[(pos + 1) % count]
+            }
+            prevName = old
+            nextAt = (now ?? 0) + interval
+          }
+        }
+      }
+
+      // transport row
+      Row {
+        gap: 8
+        align: center
+        Text {
+          text: "‹ prev"
+          style: small
+          color: foreground
+          background: surface
+          padding: [12, 7]
+          radius: 6 * corners
+          onTap: {
+            if contains(names, prevName) {
+              let old = current
+              current = prevName
+              prevName = old
+              nextAt = (now ?? 0) + interval
+            }
+          }
+        }
+        Text {
+          text: paused ? "resume" : "pause"
+          style: small
+          color: paused ? accent : foreground
+          background: surface
+          padding: [12, 7]
+          radius: 6 * corners
+          onTap: {
+            if paused {
+              paused = false
+              nextAt = (now ?? 0) + interval
+            } else {
+              paused = true
+            }
+          }
+        }
+        Text {
+          text: "next ›"
+          style: small
+          color: background
+          background: accent
+          padding: [12, 7]
+          radius: 6 * corners
+          onTap: {
+            if count > 0 {
+              let pos = indexOf(names, current)
+              let old = current
+              if mode == "random" && count > 1 {
+                let r = random(count - 1)
+                let idx = r >= pos ? r + 1 : r
+                current = names[idx]
+              } else {
+                current = names[(pos + 1) % count]
+              }
+              prevName = old
+              nextAt = (now ?? 0) + interval
+            }
+          }
+        }
+        Spacer { weight: 1 }
+        Text {
+          text: count > 0 ? "${position} / ${count}" : "0 / 0"
+          style: small
+          color: muted
+          align: end
+          maxLines: 1
+        }
+      }
+
+      Column {
+        weight: 1
+        scroll: true
+        gap: 10
+
+        // mode
+        Text { text: "MODE"; style: label; color: muted }
+        Flow {
+          gap: 6
+          for m in [["random", "random"], ["order", "in order"], ["newest", "newest"]] {
+            Text {
+              text: m[1]
+              style: small
+              color: mode == m[0] ? background : foreground
+              background: mode == m[0] ? accent : surface
+              padding: [12, 6]
+              radius: 6 * corners
+              onTap: { mode = m[0] }
+            }
+          }
+        }
+
+        // interval
+        Row {
+          gap: 6
+          align: bottom
+          Text { text: "INTERVAL"; style: label; color: muted; weight: 1 }
+          Text { text: "every ${intervalText}"; style: small; color: accent }
+        }
+        Flow {
+          gap: 6
+          for p in [[5, "5s"], [15, "15s"], [30, "30s"], [60, "1m"], [300, "5m"], [900, "15m"], [3600, "1h"]] {
+            Text {
+              text: p[1]
+              style: small
+              color: interval == p[0] ? background : foreground
+              background: interval == p[0] ? accent : surface
+              padding: [12, 6]
+              radius: 6 * corners
+              onTap: {
+                interval = p[0]
+                if !paused { nextAt = (now ?? 0) + p[0] }
+              }
+            }
+          }
+        }
+        Input {
+          placeholder: "custom interval in seconds (2–86400)"
+          clear: true
+          onSubmit: {
+            let v = int(value)
+            if v >= 2 && v <= 86400 {
+              interval = v
+              if !paused { nextAt = (now ?? 0) + v }
+            }
+          }
+        }
+
+        // folder
+        Row {
+          gap: 6
+          align: bottom
+          Text { text: "FOLDER"; style: label; color: muted; weight: 1 }
+          Text { text: "current: ${folderLabel}"; style: small; color: accent; maxLines: 1 }
+        }
+        if len(folderRoots) == 0 {
+          Column {
+            gap: 4
+            Text { text: "No phone folders are allowed yet. Add one in the launcher's settings under Permissions › Folders."; style: small; color: muted; fill: width }
+            Text { text: "open launcher settings"; style: small; color: accent; padding: [10, 5]; background: surface; radius: 6 * corners; onTap: launcher("settings") }
+          }
+        } else {
+          Flow {
+            gap: 6
+            for r in folderRoots {
+              Text {
+                text: r.name
+                style: small
+                color: activeFolder == r.name ? background : foreground
+                background: activeFolder == r.name ? accent : surface
+                padding: [12, 6]
+                radius: 6 * corners
+                onTap: {
+                  if folder != r.name {
+                    folder = r.name
+                    current = ""
+                    prevName = ""
+                    nextAt = 0
+                    shownPath = ""
+                  }
+                }
+              }
+            }
+          }
+        }
+        Row {
+          gap: 8
+          align: center
+          Input {
+            placeholder: "folder or subfolder, e.g. Pictures/Screenshots"
+            weight: 1
+            clear: true
+            onSubmit: {
+              let f = trim(value)
+              if f != "" {
+                folder = f
+                current = ""
+                prevName = ""
+                nextAt = 0
+                shownPath = ""
+              }
+            }
+          }
+          Text {
+            text: "refresh"
+            style: small
+            color: foreground
+            background: surface
+            padding: [12, 7]
+            radius: 6 * corners
+            onTap: refresh()
+          }
+        }
+        Text {
+          text: listing == null
+            ? "reading ${folderLabel}…"
+            : count == 0
+              ? "no photos found in ${folderLabel} (allowed roots: ${len(folderRoots) == 0 ? "none" : join(folderRoots.map(r => r.name), ", ")})"
+              : "${count} photos in ${folderLabel} · ${modeLabel} · ${intervalText}${count >= 1000 ? " · showing first 1000" : ""}"
+          style: small
+          color: muted
+          fill: width
+        }
+        Text {
+          text: "Copying pictures from a phone folder takes a moment; the tile keeps the previous photo until the next one is ready."
+          style: small
+          color: muted
+          opacity: 0.7
+          fill: width
+        }
+        Spacer { height: 8 }
+      }
+    }
+  }
+}
