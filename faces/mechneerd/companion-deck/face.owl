@@ -2,7 +2,7 @@ face "companion-deck" {
   // A compact home dashboard: overview clock, upcoming calendar events, phone vitals and network,
   // in the active theme's colours with all labels at least 10sp.
 
-  meta { owl: 33; description: "A compact home dashboard with an overview clock, monthly calendar, and cards for battery, charging, storage, weather, music, memory, alarm and network"; version: "3.0.1"; license: "MIT"; category: "productivity" }
+  meta { owl: 33; description: "A compact home dashboard with an overview clock, monthly calendar, and cards for battery, charging, storage, weather, music, memory, alarm and network"; version: "3.0.2"; license: "MIT"; category: "productivity" }
 
   statusBar: false
   padding: 10
@@ -27,6 +27,7 @@ face "companion-deck" {
   let display = "https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf"
   let mono = "https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf"
 
+  let short = (tileHeight ?? 900) < 820
   let primary = accent
   let violet = magenta
   let leaf = green
@@ -189,7 +190,7 @@ face "companion-deck" {
                 Column {
                   gap: 0
                   align: center
-                  Text { text: "${c.d}"; font: mono; fontSize: 10; color: fmtTime(c.ts, "yyyy-MM-dd") == todayStr ? bright_foreground : foreground; align: center; maxLines: 1 }
+                  Text { text: "${c.d}"; font: mono; fontSize: 10; color: fmtTime(c.ts, "yyyy-MM-dd") == todayStr ? background : foreground; align: center; maxLines: 1 }
                   if eventDays.contains(fmtTime(c.ts, "yyyy-MM-dd")) { Box { size: 3; radius: 2; background: violet } }
                 }
               }
@@ -300,8 +301,8 @@ face "companion-deck" {
                 Column {
                   weight: 1
                   gap: 1
-                  Small { label: upper(take(media.title, 12)); size: 10; tint: foreground }
-                  Small { label: upper(take(media.artist ?? media.app ?? "", 12)); size: 10; tint: muted }
+                  Small { label: upper(media.title); size: 10; tint: foreground }
+                  Small { label: upper(media.artist ?? media.app ?? ""); size: 10; tint: muted }
                 }
               }
               if media.duration > 0 { Meter { value: media.position / media.duration * 100; color: teal; h: 4 } }
@@ -367,31 +368,33 @@ face "companion-deck" {
       }
     }
 
-    // Network bar: signal bars, carrier and traffic.
-    Box {
-      padding: [10, 12]
-      background: cardBg
-      border: 2
-      borderColor: mix(teal, background, 0.58)
-      onTap: settings(sim.data ? "data" : "internet")
-      Row {
-        align: center
-        gap: 12
-        Canvas {
-          width: 44
-          height: 22
-          for i in range(5) {
-            rect(i * 9, (5 - (i + 1)) * 4, 6, (i + 1) * 4, fill: i <= (sim.signal ?? 0) ? teal : mix(muted, dark_background, 0.4))
+    // Network bar: signal bars, carrier and traffic. On a short screen the cards need its room; the menu's stats have it too.
+    if !short {
+      Box {
+        padding: [10, 12]
+        background: cardBg
+        border: 2
+        borderColor: mix(teal, background, 0.58)
+        onTap: settings(sim.data ? "data" : "internet")
+        Row {
+          align: center
+          gap: 12
+          Canvas {
+            width: 44
+            height: 22
+            for i in range(5) {
+              rect(i * 9, (5 - (i + 1)) * 4, 6, (i + 1) * 4, fill: i <= (sim.signal ?? 0) ? teal : mix(muted, dark_background, 0.4))
+            }
           }
-        }
-        Column {
-          weight: 1
-          gap: 2
-          Text { text: upper(sim.carrier ?? (sim.available ? "NETWORK" : "NO SIM")); font: display; fontWeight: 700; fontSize: 15; color: foreground; maxLines: 1 }
-          Small { label: "${sim.data ? "DATA ON" : "DATA OFF"} · ↓${fmtBytes(net.rx ?? 0)} ↑${fmtBytes(net.tx ?? 0)}"; size: 10; tint: muted }
-        }
-        if sim.roaming {
-          Small { label: "ROAM"; size: 10; tint: amber }
+          Column {
+            weight: 1
+            gap: 2
+            Text { text: upper(sim.carrier ?? (sim.available ? "NETWORK" : "NO SIM")); font: display; fontWeight: 700; fontSize: 15; color: foreground; maxLines: 1 }
+            Small { label: "${sim.data ? "DATA ON" : "DATA OFF"} · ↓${fmtBytes(net.rx ?? 0)} ↑${fmtBytes(net.tx ?? 0)}"; size: 10; tint: muted }
+          }
+          if sim.roaming {
+            Small { label: "ROAM"; size: 10; tint: amber }
+          }
         }
       }
     }
