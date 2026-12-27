@@ -1,0 +1,603 @@
+widget "processes" {
+  page: 1
+  order: 5
+  size: 6x3
+  minSize: 3x2
+
+  meta {
+    owl: 33
+    version: "1.3"
+    license: "MIT"
+    description: "A live Linux process manager: CPU, memory and swap, a sortable/searchable process list, tmux terminal attach (tmux must be running), and KILL with confirmation. Tap the tile to open full screen."
+    category: "system"
+  }
+
+  requires { pacman: ["procps-ng", "gawk", "coreutils", "tmux"] }
+
+  // One snapshot: a system line (cpu, memory, swap, load, uptime, cores) and one line per process.
+  // /proc/stat is sampled against the previous snapshot in /tmp for an instantaneous CPU percentage.
+  // tmux panes are matched through each process's parent chain.
+  source snap = cmd("""
+    f=/tmp/.owl-proc-cpu
+    cpu=$(awk -v f="$f" '/^cpu / { t=$2+$3+$4+$5+$6+$7+$8+$9; i=$5+$6; c=0; if ((getline line < f) > 0) { split(line,a," "); dt=t-a[1]; di=i-a[2]; if (dt>0) { c=100*(dt-di)/dt; if (c<0) c=0; if (c>100) c=100 } } close(f); printf("%s %s\n", t, i) > f; close(f); printf("%.1f", c) }' /proc/stat)
+    mem=$(awk '/^MemTotal:/{t=$2} /^MemAvailable:/{a=$2} /^SwapTotal:/{st=$2} /^SwapFree:/{sf=$2} END{printf "%d %d %d %d", t*1024, (t-a)*1024, st*1024, (st-sf)*1024}' /proc/meminfo)
+    load=$(awk '{print $1, $2, $3}' /proc/loadavg)
+    up=$(awk '{printf "%.0f", $1}' /proc/uptime)
+    cpus=$(nproc)
+    printf "S|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s\n" "$cpu" $mem $load $up "$cpus"
+    tmux list-panes -a -F '#{pane_pid} #{session_id} #{window_index} #{pane_id}' > /tmp/.owl-proc-tmux 2>/dev/null
+    LC_ALL=C ps -eo pid=,ppid=,pcpu=,pmem=,rss=,etimes=,stat=,tty=,comm=,args= --sort=-pcpu | awk -v tf=/tmp/.owl-proc-tmux '
+      BEGIN {
+        while ((getline l < tf) > 0) {
+          split(l, a, " ");
+          if (a[1] != "") tpid[a[1]] = a[2] "|" a[3] "|" a[4];
+        }
+        close(tf);
+      }
+      {
+        if (index($0, ".owl-proc") > 0) next;
+        pid=$1; ppid=$2; cpu=$3; mem=$4; rss=$5; et=$6; st=$7; tty=$8; comm=$9;
+        if (comm ~ /^libproot/ || comm == "ps") next;
+        if (comm == "tmux" && index($0, "list-panes") > 0) next;
+        line="";
+        for (i=10; i<=NF; i++) line = line (i>10 ? " " : "") $i;
+        if (line == "") line = comm;
+        n++; rec[n] = pid "|" ppid "|" cpu "|" mem "|" rss "|" et "|" st "|" tty "|" comm "|" line;
+        par[pid] = ppid;
+      }
+      END {
+        for (i=1; i<=n; i++) {
+          split(rec[i], r, "|");
+          pid=r[1]; ppid=r[2]; comm=r[9]; line=r[10];
+          ts=""; tw=""; tp=""; p=pid; d=0;
+          while (p != "" && p != "0" && p != "1" && d < 40) {
+            if (p in tpid) { split(tpid[p], t, "|"); ts=t[1]; tw=t[2]; tp=t[3]; break; }
+            p = par[p]; d++;
+          }
+          printf "P|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s\n", pid, ppid, r[3], r[4], r[5], r[6], r[7], r[8], ts, tw, tp, comm, line;
+        }
+      }
+    '
+  """) every 5s timeout 10s
+
+  state sortKey = "cpu"
+  state query = ""
+  state selectedPid = 0
+  state confirmAction = ""
+  state notice = ""
+
+  every 5s { if notice != "" { notice = "" } }
+
+  let dim = alpha(foreground, 0.62)
+  let allLines = lines(snap ?? "")
+  let head = split(first(allLines) ?? "", "|")
+  let hasData = snap != null && len(head) > 10
+  let cpu = clamp(num(head[1], 0), 0, 100)
+  let memTotal = num(head[2], 0)
+  let memUsed = num(head[3], 0)
+  let swapTotal = num(head[4], 0)
+  let swapUsed = num(head[5], 0)
+  let load1 = num(head[6], 0)
+  let uptime = num(head[9], 0)
+  let cpus = num(head[10], 0)
+  let memPct = memTotal > 0 ? memUsed / memTotal * 100 : 0
+  let swapPct = swapTotal > 0 ? swapUsed / swapTotal * 100 : 0
+  let cpuTint = cpu > 85 ? red : (cpu > 55 ? accent : green)
+  let memTint = memPct > 88 ? red : (memPct > 70 ? accent : green)
+  let swapTint = swapPct > 85 ? red : accent
+
+  let cpuHist = history(clamp(cpu, 0, 100), 60) persist
+
+  let procs = allLines
+    .filter(l => startsWith(l, "P|"))
+    .map(l => match(l, "^P\\|([^|]*)\\|([^|]*)\\|([^|]*)\\|([^|]*)\\|([^|]*)\\|([^|]*)\\|([^|]*)\\|([^|]*)\\|([^|]*)\\|([^|]*)\\|([^|]*)\\|([^|]*)\\|(.*)$"))
+    .filter(m => m != null)
+    .map(m => {
+      pid: num(m[0], 0),
+      ppid: num(m[1], 0),
+      cpu: num(m[2], 0),
+      mem: num(m[3], 0),
+      rss: num(m[4], 0) * 1024,
+      et: num(m[5], 0),
+      stat: m[6],
+      tty: m[7],
+      tmuxSess: m[8],
+      tmuxWin: m[9],
+      tmuxPane: m[10],
+      comm: m[11],
+      args: m[12]
+    })
+    .filter(p => p.pid > 1 && !startsWith(p.comm, "libproot") && p.comm != "ps" && !(p.comm == "sh" && contains(p.args, "owl-proc")) && !(p.comm == "awk" && contains(p.args, "owl-proc")) && !(p.comm == "tmux" && contains(p.args, "list-panes")))
+
+  let q = lower(trim(query))
+  let filtered = procs.filter(p => q == "" || contains(lower(p.comm), q) || contains(lower(p.args), q))
+  let sorted = sortBy(filtered, p => sortKey == "mem" ? -p.mem : (sortKey == "name" ? lower(p.comm) : -p.cpu))
+  let maxCpu = max(100, max([100] + filtered.map(p => p.cpu)))
+  let maxMem = max(1, max([1] + filtered.map(p => p.mem)))
+  let selected = procs.find(p => p.pid == selectedPid)
+
+  onTap: {
+    haptic("light")
+    screen()
+  }
+
+  // A compact metric for the home tile.
+  component TileMetric(titleText, valueText, pct, tint) {
+    Column {
+      gap: 4
+      Text { text: titleText; font: mono; fontSize: 10; fontWeight: 700; letterSpacing: 1; color: dim }
+      Text { text: valueText; font: mono; fontSize: 24; fontWeight: 700; color: tint; maxLines: 1 }
+      Progress { value: clamp(pct, 0, 100); max: 100; color: tint; track: alpha(foreground, 0.08); height: 3; fill: width }
+    }
+  }
+
+  component SortTab(titleText, mode) {
+    Text {
+      text: titleText
+      font: mono
+      fontSize: 11
+      fontWeight: 700
+      letterSpacing: 0.6
+      color: sortKey == mode ? background : dim
+      padding: [13, 6]
+      background: sortKey == mode ? accent : alpha(surface, 0.72)
+      border: 1
+      borderColor: sortKey == mode ? accent : alpha(foreground, 0.06)
+      radius: 8 * corners
+      onTap: {
+        haptic("light")
+        sortKey = mode
+        selectedPid = 0
+        confirmAction = ""
+      }
+    }
+  }
+
+  // Open the process in the tmux pane it runs in.
+  component ProcOpenButton(p, compact) {
+    Text {
+      text: compact ? "▶" : "▶ TMUX"
+      font: mono
+      fontSize: compact ? 14 : 11
+      fontWeight: 700
+      color: green
+      padding: compact ? [6, 4] : [10, 6]
+      background: compact ? alpha(surface, 0) : alpha(green, 0.12)
+      border: compact ? 0 : 1
+      borderColor: alpha(green, 0.35)
+      radius: 6 * corners
+      onTap: {
+        haptic("medium")
+        terminal("tmux select-window -t ${sh(p.tmuxSess + ":" + p.tmuxWin)} 2>/dev/null; tmux select-pane -t ${sh(p.tmuxPane)} 2>/dev/null; tmux attach -t ${sh(p.tmuxSess)}", "tmux · ${p.comm}")
+        notice = "tmux ${p.tmuxSess} · ${p.comm}"
+        selectedPid = 0
+        confirmAction = ""
+      }
+    }
+  }
+
+  component ProcRow(p, active, maxVal, byMem) {
+    let st = sub(p.stat, 0, 1)
+    let stTint = st == "R" ? green : (st == "Z" ? red : (st == "D" ? accent : (st == "T" ? yellow : dim)))
+    Column {
+      fill: width
+      gap: 5
+      padding: [10, 8]
+      background: active ? alpha(accent, 0.13) : alpha(surface, 0.56)
+      border: 1
+      borderColor: active ? alpha(accent, 0.55) : alpha(foreground, 0.05)
+      radius: 10 * corners
+      onTap: {
+        haptic("light")
+        if selectedPid == p.pid {
+          selectedPid = 0
+          confirmAction = ""
+        } else {
+          selectedPid = p.pid
+          confirmAction = ""
+        }
+      }
+      Row {
+        fill: width
+        gap: 8
+        align: center
+        Text { text: "●"; fontSize: 8; color: stTint }
+        Column {
+          gap: 2
+          weight: 1
+          Row {
+            gap: 6
+            align: center
+            Text { text: p.comm; font: mono; fontSize: 13; fontWeight: 700; color: active ? accent : foreground; maxLines: 1; weight: 1 }
+            Text { text: "#${p.pid}"; font: mono; fontSize: 10; color: dim; maxLines: 1 }
+            Text { text: fmtDuration(p.et); font: mono; fontSize: 10; color: dim; maxLines: 1 }
+          }
+          Text { text: p.args; font: mono; fontSize: 10; color: dim; maxLines: 1 }
+        }
+        Column {
+          gap: 1
+          align: end
+          Text { text: "${fixed(p.cpu, 1)}%"; font: mono; fontSize: 13; fontWeight: 700; color: p.cpu > 50 ? red : (p.cpu > 5 ? accent : dim) }
+          Text { text: fmtBytes(p.rss); font: mono; fontSize: 10; color: dim }
+        }
+        if p.tmuxSess != "" {
+          ProcOpenButton { p: p; compact: true }
+        }
+      }
+      Progress { value: byMem ? p.mem : p.cpu; max: maxVal; color: byMem ? memTint : cpuTint; track: alpha(foreground, 0.07); height: 2; fill: width; animate value: tween(450ms, "out") }
+    }
+  }
+
+  // Home tile.
+  Column {
+    fill: true
+    gap: 8
+    padding: 10
+    Row {
+      fill: width
+      align: center
+      gap: 6
+      Text { text: "●"; fontSize: 9; color: hasData ? green : red }
+      Text { text: "PROCESSES"; font: mono; fontSize: 11; fontWeight: 700; letterSpacing: 1.2; color: accent }
+      Spacer { weight: 1 }
+      Text { text: "${len(procs)} proc"; font: mono; fontSize: 10; color: dim }
+      Text { text: "↗"; fontSize: 14; color: accent }
+    }
+    Row {
+      fill: width
+      gap: 14
+      weight: 1
+      TileMetric { titleText: "CPU"; valueText: "${round(cpu)}%"; pct: cpu; tint: cpuTint; weight: 1 }
+      TileMetric { titleText: "MEM"; valueText: "${round(memPct)}%"; pct: memPct; tint: memTint; weight: 1 }
+      TileMetric { titleText: "SWAP"; valueText: "${round(swapPct)}%"; pct: swapPct; tint: swapTint; weight: 1 }
+    }
+    Column {
+      fill: width
+      gap: 4
+      for p in sorted.take(3) key p.pid {
+        Row {
+          fill: width
+          gap: 6
+          align: center
+          Text { text: p.comm; font: mono; fontSize: 11; color: foreground; maxLines: 1; weight: 1 }
+          Text { text: "${fixed(p.cpu, 1)}%"; font: mono; fontSize: 10; color: p.cpu > 5 ? accent : dim; width: 46; align: end }
+          Text { text: fmtBytes(p.rss); font: mono; fontSize: 10; color: dim; width: 52; align: end }
+        }
+      }
+    }
+  }
+
+  // Full-screen process manager.
+  screen {
+    title: "linux"
+    Box {
+      fill: true
+      background: background
+      Canvas {
+        fill: true
+        let w = width
+        let h = height
+        rect(0, 0, w, h, fill: radial(w * 0.82, 0, h * 0.62, [alpha(accent, 0.13), alpha(accent, 0)]))
+        for i in range(1, 15) {
+          line(0, i * h / 14, w, i * h / 14, stroke: alpha(foreground, 0.022), width: 1)
+        }
+        for i in range(1, 9) {
+          line(i * w / 8, 0, i * w / 8, h, stroke: alpha(foreground, 0.018), width: 1)
+        }
+      }
+      Column {
+        fill: true
+        gap: 10
+        padding: [14, 10, 14, 22]
+
+        Row {
+          fill: width
+          align: center
+          gap: 10
+          Column {
+            gap: 2
+            weight: 1
+            Text { text: "SYSTEM MONITOR"; font: mono; fontSize: 10; fontWeight: 700; letterSpacing: 1.6; color: accent }
+            Text { text: "processes"; fontSize: 28; fontWeight: 300; color: foreground; maxLines: 1 }
+            Text { text: "linux · ${cpus} cores · up ${fmtDuration(uptime)}"; font: mono; fontSize: 10; color: dim; maxLines: 1 }
+          }
+          Column {
+            gap: 5
+            align: end
+            Row {
+              gap: 6
+              align: center
+              Text { text: "●"; fontSize: 9; color: hasData ? green : red }
+              Text { text: hasData ? "LIVE · 5s" : "offline"; font: mono; fontSize: 10; color: hasData ? green : red }
+            }
+            Text {
+              text: "↻ refresh"
+              font: mono
+              fontSize: 11
+              color: accent
+              padding: [9, 5]
+              background: alpha(accent, 0.12)
+              border: 1
+              borderColor: alpha(accent, 0.3)
+              radius: 6 * corners
+              onTap: {
+                haptic("light")
+                refresh()
+              }
+            }
+          }
+        }
+
+        if notice != "" {
+          Row {
+            fill: width
+            align: center
+            gap: 6
+            padding: [8, 6]
+            background: alpha(accent, 0.12)
+            border: 1
+            borderColor: alpha(accent, 0.3)
+            radius: 8 * corners
+            Text { text: "●"; fontSize: 8; color: accent }
+            Text { text: notice; font: mono; fontSize: 11; color: foreground; weight: 1; maxLines: 1 }
+            Text { text: "×"; font: mono; fontSize: 12; color: dim; padding: [0, 0, 0, 4]; onTap: notice = "" }
+          }
+        }
+
+        Row {
+          fill: width
+          gap: 10
+          Column {
+            weight: 1
+            gap: 8
+            padding: [12, 10]
+            background: alpha(surface, 0.72)
+            border: 1
+            borderColor: alpha(foreground, 0.07)
+            radius: 14 * corners
+            Row {
+              align: center
+              gap: 12
+              Box {
+                size: 64
+                align: center
+                Ring {
+                  value: clamp(cpu, 0, 100)
+                  max: 100
+                  size: 64
+                  thickness: 6
+                  color: cpuTint
+                  track: alpha(foreground, 0.08)
+                  animate value: spring()
+                }
+                Text { text: "${round(cpu)}%"; font: mono; fontSize: 15; fontWeight: 700; align: center; fill: width; color: foreground }
+              }
+              Column {
+                gap: 2
+                weight: 1
+                Text { text: "CPU"; font: mono; fontSize: 10; fontWeight: 700; letterSpacing: 1.2; color: accent }
+                Text { text: "${cpus} cores"; font: mono; fontSize: 10; color: foreground; maxLines: 1 }
+                Text { text: "proot"; font: mono; fontSize: 10; color: dim; maxLines: 1 }
+              }
+            }
+            Sparkline { values: cpuHist; min: 0; max: 100; color: cpuTint; area: true; thickness: 2; fill: width; height: 24 }
+          }
+
+          Column {
+            weight: 1
+            gap: 8
+            padding: [12, 10]
+            background: alpha(surface, 0.72)
+            border: 1
+            borderColor: alpha(foreground, 0.07)
+            radius: 14 * corners
+            Row {
+              align: center
+              gap: 12
+              Box {
+                size: 64
+                align: center
+                Ring {
+                  value: clamp(memPct, 0, 100)
+                  max: 100
+                  size: 64
+                  thickness: 6
+                  color: memTint
+                  track: alpha(foreground, 0.08)
+                  animate value: spring()
+                }
+                Text { text: "${round(memPct)}%"; font: mono; fontSize: 15; fontWeight: 700; align: center; fill: width; color: foreground }
+              }
+              Column {
+                gap: 2
+                weight: 1
+                Text { text: "MEM"; font: mono; fontSize: 10; fontWeight: 700; letterSpacing: 1.2; color: accent }
+                Text { text: fmtBytes(memUsed); font: mono; fontSize: 12; color: foreground; maxLines: 1 }
+                Text { text: "of ${fmtBytes(memTotal)}"; font: mono; fontSize: 10; color: dim; maxLines: 1 }
+              }
+            }
+            Column {
+              gap: 3
+              Row {
+                fill: width
+                align: center
+                Text { text: "SWAP"; font: mono; fontSize: 9; fontWeight: 700; letterSpacing: 1; color: dim; weight: 1 }
+                Text { text: "${round(swapPct)}% · ${fmtBytes(swapUsed)}"; font: mono; fontSize: 9; color: dim }
+              }
+              Progress { value: clamp(swapPct, 0, 100); max: 100; color: swapTint; track: alpha(foreground, 0.07); height: 2; fill: width; animate value: spring() }
+            }
+          }
+        }
+
+        Row {
+          fill: width
+          gap: 8
+          align: center
+          Text { text: "UP ${fmtDuration(uptime)}"; font: mono; fontSize: 10; color: dim }
+          Text { text: "·"; color: alpha(foreground, 0.25) }
+          Text { text: "LOAD ${fixed(load1, 2)}"; font: mono; fontSize: 10; color: dim }
+          Text { text: "·"; color: alpha(foreground, 0.25) }
+          Text { text: "${len(procs)} processes"; font: mono; fontSize: 10; color: dim }
+          Spacer { weight: 1 }
+          Text { text: "↓"; font: mono; fontSize: 11; color: alpha(foreground, 0.35) }
+        }
+
+        Row {
+          fill: width
+          gap: 8
+          align: center
+          padding: [8, 0]
+          background: alpha(surface, 0.64)
+          border: 1
+          borderColor: alpha(foreground, 0.06)
+          radius: 10 * corners
+          Text { text: "⌕"; font: mono; fontSize: 14; color: dim; padding: [0, 0, 0, 10] }
+          Input { text: query; placeholder: "search process or command…"; underline: false; font: mono; fontSize: 13; onChange: query = value; weight: 1 }
+          if query != "" {
+            Text { text: "×"; font: mono; fontSize: 14; color: dim; padding: [4, 2]; onTap: query = "" }
+          }
+        }
+
+        Row {
+          fill: width
+          align: center
+          gap: 6
+          SortTab { titleText: "CPU"; mode: "cpu" }
+          SortTab { titleText: "RAM"; mode: "mem" }
+          SortTab { titleText: "A–Z"; mode: "name" }
+          Spacer { weight: 1 }
+          Text { text: "${len(filtered)} / ${len(procs)}"; font: mono; fontSize: 10; color: dim }
+        }
+
+        Column {
+          lazy: true
+          weight: 1
+          fill: width
+          gap: 6
+          onPull: refresh()
+          if len(filtered) == 0 {
+            Column {
+              fill: true
+              align: center
+              justify: center
+              gap: 4
+              Text { text: hasData ? "nothing found" : "linux unavailable"; font: mono; fontSize: 13; color: dim; align: center }
+              if query != "" {
+                Text { text: "try another query"; font: mono; fontSize: 10; color: alpha(foreground, 0.4); align: center }
+              }
+            }
+          } else {
+            for p in sorted key p.pid {
+              ProcRow { p: p; active: selectedPid == p.pid; maxVal: sortKey == "mem" ? maxMem : maxCpu; byMem: sortKey == "mem" }
+            }
+            Spacer { height: 6 }
+          }
+        }
+
+        if selected != null {
+          Column {
+            fill: width
+            gap: 8
+            padding: [12, 10]
+            background: alpha(surface, 0.94)
+            border: 1
+            borderColor: alpha(accent, 0.4)
+            radius: 14 * corners
+            if confirmAction == "" {
+              Column {
+                fill: width
+                gap: 8
+                Row {
+                  fill: width
+                  gap: 8
+                  align: center
+                  Column {
+                    gap: 2
+                    weight: 1
+                    Row {
+                      gap: 6
+                      align: center
+                      Text { text: "●"; fontSize: 8; color: accent }
+                      Text { text: selected.comm; font: mono; fontSize: 13; fontWeight: 700; color: accent; maxLines: 1 }
+                      Text { text: "#${selected.pid}"; font: mono; fontSize: 10; color: dim }
+                    }
+                    Text { text: "${fixed(selected.cpu, 1)}% CPU · ${fmtBytes(selected.rss)} · ${selected.stat}${selected.tmuxSess != "" ? " · tmux " + selected.tmuxSess : ""}"; font: mono; fontSize: 10; color: dim; maxLines: 1 }
+                  }
+                  Text { text: "✕"; font: mono; fontSize: 13; color: dim; padding: [8, 6]; onTap: { selectedPid = 0; confirmAction = "" } }
+                }
+                Row {
+                  fill: width
+                  gap: 8
+                  align: center
+                  if selected.tmuxSess != "" {
+                    ProcOpenButton { p: selected; compact: false }
+                  }
+                  Spacer { weight: 1 }
+                  Text {
+                    text: "KILL"
+                    font: mono
+                    fontSize: 11
+                    fontWeight: 700
+                    color: red
+                    padding: [10, 6]
+                    background: alpha(red, 0.12)
+                    border: 1
+                    borderColor: alpha(red, 0.4)
+                    radius: 6 * corners
+                    onTap: { haptic("light"); confirmAction = "KILL" }
+                  }
+                }
+              }
+            } else {
+              Column {
+                fill: width
+                gap: 8
+                Row {
+                  fill: width
+                  gap: 8
+                  align: center
+                  Text {
+                    text: "SIGKILL"
+                    font: mono
+                    fontSize: 11
+                    fontWeight: 700
+                    color: red
+                    padding: [6, 3]
+                    background: alpha(red, 0.14)
+                    radius: 4 * corners
+                  }
+                  Text { text: "${selected.comm} · #${selected.pid}"; font: mono; fontSize: 12; color: foreground; weight: 1; maxLines: 1 }
+                }
+                Row {
+                  fill: width
+                  gap: 8
+                  justify: end
+                  Text { text: "cancel"; font: mono; fontSize: 12; color: dim; padding: [10, 6]; background: alpha(foreground, 0.07); radius: 6 * corners; onTap: confirmAction = "" }
+                  Text {
+                    text: "kill process"
+                    font: mono
+                    fontSize: 12
+                    fontWeight: 700
+                    color: background
+                    padding: [10, 6]
+                    background: red
+                    radius: 6 * corners
+                    onTap: {
+                      haptic("medium")
+                      let targetPid = selected.pid
+                      let targetName = selected.comm
+                      selectedPid = 0
+                      confirmAction = ""
+                      notice = "KILL → ${targetName} #${targetPid}"
+                      run("kill -KILL ${sh(targetPid)} 2>/dev/null || true")
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
