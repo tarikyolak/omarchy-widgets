@@ -2,11 +2,22 @@
 
 Meimei is a pocket snow leopard who always has a paw up for high fives. [Try the interactive demo](https://bauliere.github.io/Meimei-widget/).
 
+## In the gallery
+
+1. A gold-crested samurai stands guard in a misty forest.
+2. A scientist watches bubbles drift up from a flask beside the reef.
+3. The agent wears shades in the rain above the city.
+4. A yellow “dumb” note curls at the corner under cherry blossoms.
+5. A lunar helmet frames a view of Earth.
+6. The detective follows a trail through the snowy peaks.
+
+The shell scales with your tile and uses your launcher colors. The small light turns coral when a gift is waiting.
+
 ## A daily surprise
 
-Open the little gift beside Meimei to discover a new look. The day starts at **5 a.m. local time**. Missed gifts are kept in the album. Once you collect all fourteen, the gifts stop and daily looks continue in shuffled rounds. Only an update with new looks can bring the gifts back.
+Open the little gift beside Meimei to discover a new look. The day starts at **5 a.m. local time**. Missed gifts are kept in the album. Once you collect all eighteen, the gifts stop and daily looks continue in shuffled rounds. Only an update with new looks can bring the gifts back.
 
-Tap the center of the bottom bar to open the album. Choose a portrait to wear that look for the rest of the day. Scenery rotates independently through the snowy mountains, a cherry blossom canal, a lighthouse, a lunar base and an underwater reef. Watch the ghost turn translucent at night, follow the detective’s magnifying glass or tuck Meimei in with a teddy bear. Every outfit works in every scene.
+Tap the center of the bottom bar to open the album. Choose a portrait to wear that look for the rest of the day. Scenery rotates independently through the snowy mountains, a cherry blossom canal, a lighthouse, a lunar base, an underwater reef, a cloud forest and a neon city. Watch the ghost turn translucent at night, follow the detective’s magnifying glass or tuck Meimei in with a teddy bear. Every outfit works in every scene.
 
 ## What Meimei remembers
 

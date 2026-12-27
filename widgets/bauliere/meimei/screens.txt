@@ -1,0 +1,7 @@
+# Snapshot time is UTC on day 20799. See src/gallery.cjs for the exact hours.
+seed = 37; known = 18; unlocked = 18; revealed = 18; lastGift = 20799; birth = 20780; picked = 1; pickedOn = 20799; chosenPlace = 5; placeDay = 20799; sky = 3; bond = 37; fed = 1797094620
+seed = 37; known = 18; unlocked = 18; revealed = 18; lastGift = 20799; birth = 20780; picked = 6; pickedOn = 20799; chosenPlace = 4; placeDay = 20799; sky = 2; bond = 37; fed = 1797073020
+seed = 37; known = 18; unlocked = 18; revealed = 18; lastGift = 20799; birth = 20780; picked = 17; pickedOn = 20799; chosenPlace = 6; placeDay = 20799; sky = 1; bond = 37; fed = 1797109020
+seed = 37; known = 18; unlocked = 18; revealed = 18; lastGift = 20799; birth = 20780; picked = 2; pickedOn = 20799; chosenPlace = 1; placeDay = 20799; sky = 3; bond = 37; fed = 1797062220
+seed = 37; known = 18; unlocked = 18; revealed = 18; lastGift = 20799; birth = 20780; picked = 4; pickedOn = 20799; chosenPlace = 3; placeDay = 20799; sky = 1; bond = 37; fed = 1797105420
+seed = 37; known = 18; unlocked = 18; revealed = 18; lastGift = 20799; birth = 20780; picked = 7; pickedOn = 20799; chosenPlace = 0; placeDay = 20799; sky = 2; bond = 37; fed = 1797055020
