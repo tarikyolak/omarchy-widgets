@@ -1,10 +1,10 @@
-widget "ai hub" {
+widget "terminal ai hub" {
   page: 1
   order: 3
   size: 5x5
   minSize: 4x3
-  meta { owl: 27; license: "MIT"; category: "dev"; version: "1.5.0"; description: "Recent local coding chats and token usage since midnight. Tap a chat to resume it in its working directory." }
-  // Compact replacement for pedroeliascs/ai-hub. Keep chat aliases and hidden IDs.
+  meta { owl: 27; license: "MIT"; category: "dev"; version: "1.5.1"; description: "Recent local coding chats and token usage since midnight. Tap a chat to resume it in its working directory." }
+  // Pins, chat names and hidden chats are kept in ~/.config/omalauncher/terminal-ai-hub.json.
   requires { pacman: ["python"] }
   strings {
     en {
@@ -26,7 +26,7 @@ widget "ai hub" {
       byDay: "по дням"; allMode: "всего"; cleanMode: "без кэша"; peakBar: "пик"; folder: "папка"; cacheNote: "  итог включает кэш"; shortcuts: "+ закрепить    удержать для имени"; lifetimeNote: "  токены за всё время · каталог · давность"; liveNote: "  ▶ активен    ~ скрыт    ! недоступен"; renameNote: " ↑↓ чаты  ←→ вкладки"
       fresh: "ввод"; cache: "кэш"; sent: "вывод"; days14: "14 дней"; save: "готово"; rename: "Название диалога"; hint: "☆ закрепить · удерживайте для имени · ● активен"; lifetime: "токены за всё время · обновление раз в минуту"; today: "токены сегодня"; recent: "последние диалоги"; missing: "пока нет диалогов"; failed: "ошибка чтения"; pending: "загрузка…"; again: "обновить"; stats: "статистика"; history: "диалоги"; hidden: "скрытые"; search: "Поиск по сообщениям · Enter"; monthTotal: "токены за месяц"; activity: "расход по дням"; week: "пн вт ср чт пт сб вс"; active: "активных дней"; average: "за активный день"; peak: "пик"; summary: "итоги месяца"; note: "По локальным журналам, ввод указан без кэша, итог включает кэш. Нажмите на день для деталей или на месяц, чтобы вернуться к сегодняшней дате." }
   }
-  source cfg = file("~/.config/omalauncher/ai-hub.json") json
+  source cfg = file("~/.config/omalauncher/terminal-ai-hub.json") json
   state backMonths = 0
   state pageIndex = 0
   state query = ""
@@ -44,7 +44,7 @@ widget "ai hub" {
   let writer = """
 import fcntl, json, os, sys, tempfile
 from pathlib import Path
-p=Path.home()/".config/omalauncher/ai-hub.json"
+p=Path.home()/".config/omalauncher/terminal-ai-hub.json"
 action,sid,value=sys.argv[1:4]
 with p.with_suffix(".lock").open("a") as lock:
     fcntl.flock(lock,fcntl.LOCK_EX)
@@ -207,7 +207,7 @@ def message_matches(line,agent):
 totals = {}
 uncached = {}
 try:
-    cfg = json.loads((home/".config/omalauncher/ai-hub.json").read_text())
+    cfg = json.loads((home/".config/omalauncher/terminal-ai-hub.json").read_text())
 except (ValueError,OSError):
     cfg = {}
 hidden = set(cfg.get("hidden",[]))
@@ -215,7 +215,7 @@ pins = set(cfg.get("favs",[]))
 names = cfg.get("names",{})
 chats = []
 warnings = []
-cache = home / ".cache" / "omalauncher" / "ai-hub-daily-v2.json"
+cache = home / ".cache" / "omalauncher" / "terminal-ai-hub-daily-v2.json"
 try:
     old = json.loads(cache.read_text())
 
@@ -494,7 +494,7 @@ print(json.dumps(dict(cached=daily[2],monthCache=cached,trend=trend,chats=visibl
     back=back,month=month,monthStamp=int(dt.datetime.combine(first,dt.time(12)).timestamp()),first=first.weekday(),days=days,cleanPeak=cleanPeak,peak=peak,active=active,cleanActive=sum(d["fresh"]>0 for d in days),agents=agents,
     monthIn=incoming,monthOut=outgoing,total=incoming+outgoing+cached),ensure_ascii=False))
 """
-  source data = cmd("python3 -c ${sh(reader)} ${int(backMonths)} ${int(pageIndex)} ${sh(query)} ${int(reveal ? 1 : 0)} ${int(filterMode)} ${sh(period)} ${int(netPeriod ? 1 : 0)}") every 60s timeout 30s json status
+  source data = cmd("python3 -c ${sh(reader)} ${int(backMonths)} ${int(pageIndex)} ${sh(query)} ${int(reveal ? 1 : 0)} ${int(filterMode)} ${sh(period)} ${int(netPeriod ? 1 : 0)}") every 2m timeout 30s json status
   let info = data.out
   let chats = (info.chats ?? []).filter(c => !contains(cfg.hidden ?? [], c.id))
   let focusDay = selected > 0 && selected <= len(info.days) ? selected : info.back == 0 ? num(fmtTime(info.now, "d")) : info.peak.day
