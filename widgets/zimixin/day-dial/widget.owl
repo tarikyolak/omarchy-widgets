@@ -3,7 +3,7 @@ widget "day-dial" {
   minSize: 4x2
   padding: 0
 
-  meta { owl: 18; description: "Circular day planner: calendar events as sectors on a 12/24-hour dial with a scrollable agenda list."; version: "1.0.1"; license: "MIT"; category: "time" }
+  meta { owl: 18; description: "Circular day planner: calendar events as sectors on a 12/24-hour dial with a scrollable agenda list."; version: "1.0.2"; license: "MIT"; category: "time" }
 
   strings {
     en {
@@ -71,17 +71,27 @@ widget "day-dial" {
   let head = cur != null ? "" : nxt == null ? str.free : nxt.start - now < 86400 ? str.inTime(fmtDuration(nxt.start - now)) : str.nextOn(fmtTime(nxt.start, "EEE d MMM"))
   let nowAngle = ((now - day0) % span) / span * 360
 
-  // геометрия секторов для тапа по циферблату
-  let dialTaps = dial.map(e => {
+  // геометрия секторов для циферблата и тапа по нему: в 12ч-режиме
+  // событие обрезается по скользящему окну [now, now+12ч], чтобы дуга
+  // не заворачивалась в полный круг из-за совпадения AM/PM
+  let dialArcs = dial.map(e => {
     ev: e,
-    s0: ((max(e.start, min(e.end, winEnd) - span) - day0) % span) / span * 360,
-    sw: min((min(e.end, winEnd) - max(e.start, min(e.end, winEnd) - span)) / span * 360, 360)
-  })
-  let pastTaps = past.map(e => {
+    a: max(e.start, h24 ? min(e.end, winEnd) - span : now),
+    b: min(e.end, winEnd)
+  }).map(g => {
+    ev: g.ev,
+    s0: ((g.a - day0) % span) / span * 360,
+    sw: min((g.b - g.a) / span * 360, 360)
+  }).filter(g => g.sw > 0)
+  let pastArcs = past.map(e => {
     ev: e,
-    s0: ((max(e.start, e.end - span) - day0) % span) / span * 360,
-    sw: min((e.end - max(e.start, e.end - span)) / span * 360, 360)
-  })
+    a: max(e.start, h24 ? e.end - span : now - span),
+    b: e.end
+  }).map(g => {
+    ev: g.ev,
+    s0: ((g.a - day0) % span) / span * 360,
+    sw: min((g.b - g.a) / span * 360, 360)
+  }).filter(g => g.sw > 0)
 
   let wide = (tileWidth ?? 465) >= 360
   let tall = (tileHeight ?? 240) >= 280
@@ -114,7 +124,7 @@ widget "day-dial" {
         let rrOut = (side / 2 - 4) * 0.78
         if rr >= rrIn && rr <= rrOut + 4 {
           let ang = (deg(atan2(dx, -dy)) + 360) % 360
-          let hit = (dialTaps + pastTaps).find(g => g.sw > 0 && ((ang - g.s0 + 360) % 360) <= g.sw)
+          let hit = (dialArcs + pastArcs).find(g => ((ang - g.s0 + 360) % 360) <= g.sw)
           if hit != null { calendar("open", hit.ev) } else { if c.granted { calendar("open") } else { calendar("request") } }
         } else {
           if c.granted { calendar("open") } else { calendar("request") }
@@ -122,38 +132,30 @@ widget "day-dial" {
       }
 
       // прошедшие события: узкое внутреннее кольцо, тает 12 часов после окончания
-      for e in past key e.id {
+      for g in pastArcs key g.ev.id {
+        let e = g.ev
         let fade = 0.9 * (1 - clamp((now - e.end) / 43200, 0, 1))
         if fade > 0.01 {
           let col = (e.color ?? "") == "" ? accent : e.color
-          let b = e.end
-          let a = max(e.start, b - span)
-          let sw = min((b - a) / span * 360, 360)
-          let s0 = ((a - day0) % span) / span * 360
-          if s0 + sw <= 360 {
-            arc(cx, cy, rPast, s0, sw, fill: alpha(col, fade))
+          if g.s0 + g.sw <= 360 {
+            arc(cx, cy, rPast, g.s0, g.sw, fill: alpha(col, fade))
           } else {
-            arc(cx, cy, rPast, s0, 360 - s0, fill: alpha(col, fade))
-            arc(cx, cy, rPast, 0, s0 + sw - 360, fill: alpha(col, fade))
+            arc(cx, cy, rPast, g.s0, 360 - g.s0, fill: alpha(col, fade))
+            arc(cx, cy, rPast, 0, g.s0 + g.sw - 360, fill: alpha(col, fade))
           }
         }
       }
 
       // события: сектор от начала до конца внутри окна [now, now + span),
       // с обрезкой по границе циферблата и разрезом на 0°
-      for e in dial key e.id {
+      for g in dialArcs key g.ev.id {
+        let e = g.ev
         let col = (e.color ?? "") == "" ? accent : e.color
-        let b = min(e.end, winEnd)
-        let a = max(e.start, b - span)
-        let sw = min((b - a) / span * 360, 360)
-        let s0 = ((a - day0) % span) / span * 360
-        if sw > 0 {
-          if s0 + sw <= 360 {
-            arc(cx, cy, rSect, s0, sw, fill: alpha(col, 0.88))
-          } else {
-            arc(cx, cy, rSect, s0, 360 - s0, fill: alpha(col, 0.88))
-            arc(cx, cy, rSect, 0, s0 + sw - 360, fill: alpha(col, 0.88))
-          }
+        if g.s0 + g.sw <= 360 {
+          arc(cx, cy, rSect, g.s0, g.sw, fill: alpha(col, 0.88))
+        } else {
+          arc(cx, cy, rSect, g.s0, 360 - g.s0, fill: alpha(col, 0.88))
+          arc(cx, cy, rSect, 0, g.s0 + g.sw - 360, fill: alpha(col, 0.88))
         }
       }
 
