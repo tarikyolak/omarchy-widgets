@@ -6,7 +6,7 @@ widget "processes" {
 
   meta {
     owl: 33
-    version: "1.3"
+    version: "1.3.1"
     license: "MIT"
     description: "A live Linux process manager: CPU, memory and swap, a sortable/searchable process list, tmux terminal attach (tmux must be running), and KILL with confirmation. Tap the tile to open full screen."
     category: "system"
@@ -58,7 +58,7 @@ widget "processes" {
         }
       }
     '
-  """) every 5s timeout 10s
+  """) every 15s timeout 10s
 
   state sortKey = "cpu"
   state query = ""
@@ -308,7 +308,7 @@ widget "processes" {
               gap: 6
               align: center
               Text { text: "●"; fontSize: 9; color: hasData ? green : red }
-              Text { text: hasData ? "LIVE · 5s" : "offline"; font: mono; fontSize: 10; color: hasData ? green : red }
+              Text { text: hasData ? "LIVE · 15s" : "offline"; font: mono; fontSize: 10; color: hasData ? green : red }
             }
             Text {
               text: "↻ refresh"
