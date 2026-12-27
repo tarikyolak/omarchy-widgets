@@ -8,7 +8,7 @@ widget "animated folder" {
   meta {
     owl: 21
     description: "Animated folders on home: a 1x1 tile of app icons; tap for a centered card with app picker, rename and new empty folder."
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "home"
   }
@@ -42,7 +42,7 @@ widget "animated folder" {
     selected: contains(names, a.key) || (startsWith(a.key, "l:") && contains(names, "linux:" + sub(a.key, 2))) || (startsWith(a.key, "a:") && names.any(n => startsWith(a.key, "a:" + n + "/")))
   })
 
-  source sys = android.system every 5s
+  source sys = android.system every 1m
   let sw = (sys.display.width ?? 1080) * 160 / (sys.display.dpi ?? 480)
   let sh = (sys.display.height ?? 2232) * 160 / (sys.display.dpi ?? 480)
 
