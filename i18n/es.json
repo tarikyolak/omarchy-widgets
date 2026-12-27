@@ -1712,6 +1712,14 @@
         "description": "A cava-style spectrum analyzer for whatever is playing on your phone: just the bars, no track info. It animates while music plays. Tap to open the player"
       }
     },
+    "ikorfale/region-air-alert": {
+      "name": "alerta aérea regional",
+      "description": "Alertas declaradas de drones y misiles para la región rusa que elijas, de las 85, con datos abiertos de errata.page; avisa si los datos son antiguos o faltan",
+      "source": {
+        "name": "region air alert",
+        "description": "Declared drone and missile alerts for the Russian region you pick, all 85 of them, from errata.page's open data; says so when the data is old or missing"
+      }
+    },
     "ilmir35/pixel-skyline": {
       "name": "ciudad de píxeles",
       "description": "El tiempo de tu ciudad en pixel art: sol, fase lunar, lluvia y nieve sobre las casas, los datos en una valla que cambias al tocar, y previsión por horas y de 7 días. En inglés y ruso.",
@@ -1806,6 +1814,14 @@
       "source": {
         "name": "water",
         "description": "Pixel-art water tracker: a glass that fills, a 7-day chart and +/- buttons"
+      }
+    },
+    "itskaitou/watchlist": {
+      "name": "lista de seguimiento",
+      "description": "Acciones y cripto sobre una ciudad de noche: las que más suben en el mosaico y, al tocar, un gráfico con velas, volumen, retícula, zoom, lista ordenable y búsqueda",
+      "source": {
+        "name": "watchlist",
+        "description": "A night city stock and crypto watchlist: top gainers on the tile, and a full chart on tap with candles, volume, crosshair, pinch to zoom, a list you can reorder and symbol search."
       }
     },
     "itutu-media/imasa": {
@@ -2232,6 +2248,14 @@
         "description": "TimeTree shared calendar with monthly view, agenda, quick app launch, and phone notification reminders"
       }
     },
+    "luciy90/terminal-ai-hub": {
+      "name": "centro de ia terminal",
+      "description": "Chats de programación locales recientes y tokens usados desde medianoche. Toca un chat para retomarlo en su carpeta de trabajo.",
+      "source": {
+        "name": "terminal ai hub",
+        "description": "Recent local coding chats and token usage since midnight. Tap a chat to resume it in its working directory."
+      }
+    },
     "lucypyrefeet/hololive-streams": {
       "name": "Hololive Streams",
       "description": "Directos de Hololive en vivo, recientes y próximos desde Holodex, con marcas oshi de los talentos.",
@@ -2598,6 +2622,14 @@
       "source": {
         "name": "script-launcher",
         "description": "A launcher widget for shell scripts"
+      }
+    },
+    "mr-zapi/animated-folder": {
+      "name": "carpeta animada",
+      "description": "Carpetas animadas en el inicio: un mosaico 1x1 de iconos; al tocar, una tarjeta centrada con selector de apps, cambio de nombre y carpeta vacía nueva",
+      "source": {
+        "name": "animated folder",
+        "description": "Animated folders on home: a 1x1 tile of app icons; tap for a centered card with app picker, rename and new empty folder."
       }
     },
     "mrx-arafat/feed-gate": {
@@ -3376,6 +3408,14 @@
         "description": "What's playing, on a pocket player: a click wheel for playback and volume, MENU for music apps, listening history, controls, speakers and settings, and a shell that takes the album art's color"
       }
     },
+    "rzgrozt/kin": {
+      "name": "kin",
+      "description": "Kin • Un bosque de bolsillo y una chinchilla dorada que crece contigo",
+      "source": {
+        "name": "Kin",
+        "description": "Kin • A pocket woodland and a golden chinchilla companion who grows with you"
+      }
+    },
     "sadrec/moscow-air-alert": {
       "name": "alerta aérea moscú",
       "description": "Alertas aéreas en la ciudad de Moscú: estado actual, tipo de amenaza, cuándo empezó y la última alerta, con los datos abiertos de errata.page",
@@ -3470,6 +3510,14 @@
       "source": {
         "name": "alice-sys",
         "description": "Memory and disk in the violet dream, with a soft mist bar"
+      }
+    },
+    "sidorovkos-art/traffic": {
+      "name": "tráfico de datos",
+      "description": "Tráfico móvil y wifi en pixel art, con totales diarios y mensuales y gráficas",
+      "source": {
+        "name": "traffic",
+        "description": "Pixel-art mobile and Wi-Fi traffic widget with daily/monthly totals and graphs."
       }
     },
     "simonschubert/air-and-pollen": {
@@ -4298,10 +4346,10 @@
     },
     "tuchnyak/currency-rate": {
       "name": "tipo de cambio",
-      "description": "Tipo de cambio de un par de divisas de Google Finance, con un gráfico de un día, una semana o un mes",
+      "description": "Tipo de cambio actual de un par de divisas, de ExchangeRate-API",
       "source": {
         "name": "currency rate",
-        "description": "Exchange rate of a currency pair from Google Finance, with a chart for a day, a week or a month"
+        "description": "Current exchange rate of a currency pair, from ExchangeRate-API"
       }
     },
     "tuchnyak/disk-bars": {
@@ -5812,6 +5860,14 @@
         "description": "Google News: your own feed from followed topics, sources and searches, plus top stories and sections"
       }
     },
+    "cyoren/puzzlestack": {
+      "name": "mazo puzzlestack",
+      "description": "Puzzlestack: el mazo completo de puzles de un minuto, jugable dentro del launcher",
+      "source": {
+        "name": "puzzlestack deck",
+        "description": "Puzzlestack: the full deck of one-minute puzzles, playable inside your launcher"
+      }
+    },
     "daniil43ru/digital-eye": {
       "name": "ojo digital",
       "description": "Un gran ojo hecho de dígitos en una lluvia digital: sigue tu dedo, parpadea y mira alrededor",
@@ -6186,6 +6242,14 @@
       "source": {
         "name": "currency",
         "description": "Full-page currency converter for BRL, RUB, USD, EUR, AED, GEL, TRY and ARS: type in any row and all the others update at once"
+      }
+    },
+    "mechneerd/companion-deck": {
+      "name": "panel compañero",
+      "description": "Un panel de inicio compacto con reloj, calendario mensual y tarjetas de batería, carga, almacenamiento, tiempo, música, memoria, alarma y red",
+      "source": {
+        "name": "companion-deck",
+        "description": "A compact home dashboard with an overview clock, monthly calendar, and cards for battery, charging, storage, weather, music, memory, alarm and network"
       }
     },
     "melzlord/network": {
@@ -6952,6 +7016,14 @@
     }
   },
   "wallpapers": {
+    "aikudev/hilltop-2001": {
+      "name": "colina 2001",
+      "description": "Un prado en pixel art VGA de los 90 inspirado en los escritorios de principios de los 2000, con nubes tramadas, pájaros, flores silvestres y cielo de día y noche",
+      "source": {
+        "name": "hilltop 2001",
+        "description": "A 90s VGA pixel-art meadow inspired by early-2000s desktops, with billowing ordered-dither clouds, flapping birds, wildflowers and a day/night sky"
+      }
+    },
     "aikudev/my-cat": {
       "name": "mi gato",
       "description": "Un gato de píxeles con gorro de Papá Noel pasea por un claro nevado bajo auroras boreales, con cabaña iluminada, árbol, muñeco de nieve y nieve suave",

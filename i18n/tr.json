@@ -1712,6 +1712,14 @@
         "description": "A cava-style spectrum analyzer for whatever is playing on your phone: just the bars, no track info. It animates while music plays. Tap to open the player"
       }
     },
+    "ikorfale/region-air-alert": {
+      "name": "bölgesel hava alarmı",
+      "description": "Seçtiğiniz Rusya bölgesi için ilan edilen drone ve füze alarmları, 85 bölgenin hepsi, errata.page açık verilerinden; veri eski veya eksikse belirtir",
+      "source": {
+        "name": "region air alert",
+        "description": "Declared drone and missile alerts for the Russian region you pick, all 85 of them, from errata.page's open data; says so when the data is old or missing"
+      }
+    },
     "ilmir35/pixel-skyline": {
       "name": "piksel şehir",
       "description": "Şehrinin havası piksel sanatı bir şehirde: güneş, ay evresi, evlerin üstünde yağmur ve kar, dokununca değişen reklam panosunda değerler, saatlik ve 7 günlük tahmin. İngilizce ve Rusça.",
@@ -1806,6 +1814,14 @@
       "source": {
         "name": "water",
         "description": "Pixel-art water tracker: a glass that fills, a 7-day chart and +/- buttons"
+      }
+    },
+    "itskaitou/watchlist": {
+      "name": "izleme listesi",
+      "description": "Gece şehri üzerinde hisse ve kripto: kutucukta en çok yükselenler, dokununca mumlar, hacim, artı imleç, yakınlaştırma, sıralanabilir liste ve sembol aramalı grafik",
+      "source": {
+        "name": "watchlist",
+        "description": "A night city stock and crypto watchlist: top gainers on the tile, and a full chart on tap with candles, volume, crosshair, pinch to zoom, a list you can reorder and symbol search."
       }
     },
     "itutu-media/imasa": {
@@ -2232,6 +2248,14 @@
         "description": "TimeTree shared calendar with monthly view, agenda, quick app launch, and phone notification reminders"
       }
     },
+    "luciy90/terminal-ai-hub": {
+      "name": "terminal yapay zekâ merkezi",
+      "description": "Son yerel kodlama sohbetleri ve gece yarısından beri token kullanımı. Bir sohbete dokunup çalışma klasöründe sürdürün.",
+      "source": {
+        "name": "terminal ai hub",
+        "description": "Recent local coding chats and token usage since midnight. Tap a chat to resume it in its working directory."
+      }
+    },
     "lucypyrefeet/hololive-streams": {
       "name": "Hololive Streams",
       "description": "Holodex'ten canlı, yakın tarihli ve yaklaşan Hololive yayınları; yeteneklerin oshi işaretleriyle.",
@@ -2598,6 +2622,14 @@
       "source": {
         "name": "script-launcher",
         "description": "A launcher widget for shell scripts"
+      }
+    },
+    "mr-zapi/animated-folder": {
+      "name": "animasyonlu klasör",
+      "description": "Ana ekranda animasyonlu klasörler: uygulama simgeli 1x1 kutucuk; dokununca uygulama seçici, yeniden adlandırma ve yeni boş klasör içeren kart açılır",
+      "source": {
+        "name": "animated folder",
+        "description": "Animated folders on home: a 1x1 tile of app icons; tap for a centered card with app picker, rename and new empty folder."
       }
     },
     "mrx-arafat/feed-gate": {
@@ -3376,6 +3408,14 @@
         "description": "What's playing, on a pocket player: a click wheel for playback and volume, MENU for music apps, listening history, controls, speakers and settings, and a shell that takes the album art's color"
       }
     },
+    "rzgrozt/kin": {
+      "name": "kin",
+      "description": "Kin • Cebinizde bir orman ve sizinle büyüyen altın renkli bir çinçilla",
+      "source": {
+        "name": "Kin",
+        "description": "Kin • A pocket woodland and a golden chinchilla companion who grows with you"
+      }
+    },
     "sadrec/moscow-air-alert": {
       "name": "moskova hava alarmı",
       "description": "Moskova şehri için hava saldırısı alarmları: şu anki durum, tehdit türü, ne zaman başladığı ve son alarm, errata.page'in açık verilerinden",
@@ -3470,6 +3510,14 @@
       "source": {
         "name": "alice-sys",
         "description": "Memory and disk in the violet dream, with a soft mist bar"
+      }
+    },
+    "sidorovkos-art/traffic": {
+      "name": "veri trafiği",
+      "description": "Piksel sanatı mobil ve Wi-Fi veri trafiği: günlük ve aylık toplamlar ve grafikler",
+      "source": {
+        "name": "traffic",
+        "description": "Pixel-art mobile and Wi-Fi traffic widget with daily/monthly totals and graphs."
       }
     },
     "simonschubert/air-and-pollen": {
@@ -4298,10 +4346,10 @@
     },
     "tuchnyak/currency-rate": {
       "name": "döviz kuru",
-      "description": "Google Finance'ten bir döviz çiftinin kuru; bir gün, bir hafta veya bir aylık grafikle",
+      "description": "Bir döviz çiftinin güncel kuru, ExchangeRate-API’den",
       "source": {
         "name": "currency rate",
-        "description": "Exchange rate of a currency pair from Google Finance, with a chart for a day, a week or a month"
+        "description": "Current exchange rate of a currency pair, from ExchangeRate-API"
       }
     },
     "tuchnyak/disk-bars": {
@@ -5812,6 +5860,14 @@
         "description": "Google News: your own feed from followed topics, sources and searches, plus top stories and sections"
       }
     },
+    "cyoren/puzzlestack": {
+      "name": "puzzlestack destesi",
+      "description": "Puzzlestack: bir dakikalık bulmacaların tüm destesi, launcher içinde oynanır",
+      "source": {
+        "name": "puzzlestack deck",
+        "description": "Puzzlestack: the full deck of one-minute puzzles, playable inside your launcher"
+      }
+    },
     "daniil43ru/digital-eye": {
       "name": "dijital göz",
       "description": "Dijital yağmurda rakamlardan oluşan büyük bir göz: parmağını takip eder, göz kırpar ve etrafına bakar",
@@ -6186,6 +6242,14 @@
       "source": {
         "name": "currency",
         "description": "Full-page currency converter for BRL, RUB, USD, EUR, AED, GEL, TRY and ARS: type in any row and all the others update at once"
+      }
+    },
+    "mechneerd/companion-deck": {
+      "name": "yardımcı panel",
+      "description": "Saat, aylık takvim ve pil, şarj, depolama, hava durumu, müzik, bellek, alarm ve ağ kartları olan derli toplu bir ana ekran paneli",
+      "source": {
+        "name": "companion-deck",
+        "description": "A compact home dashboard with an overview clock, monthly calendar, and cards for battery, charging, storage, weather, music, memory, alarm and network"
       }
     },
     "melzlord/network": {
@@ -6952,6 +7016,14 @@
     }
   },
   "wallpapers": {
+    "aikudev/hilltop-2001": {
+      "name": "tepe 2001",
+      "description": "2000’lerin başındaki masaüstlerinden esinlenen 90’lar VGA piksel sanatı bir çayır: noktalı bulutlar, uçan kuşlar, kır çiçekleri ve gece gündüz değişen gökyüzü",
+      "source": {
+        "name": "hilltop 2001",
+        "description": "A 90s VGA pixel-art meadow inspired by early-2000s desktops, with billowing ordered-dither clouds, flapping birds, wildflowers and a day/night sky"
+      }
+    },
     "aikudev/my-cat": {
       "name": "kedim",
       "description": "Noel şapkalı bir piksel kedi, kuzey ışıkları altında karlı bir açıklıkta dolaşır: ışıklı kulübe, ağaç, kardan adam ve hafif kar yağışı",

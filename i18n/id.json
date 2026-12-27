@@ -1712,6 +1712,14 @@
         "description": "A cava-style spectrum analyzer for whatever is playing on your phone: just the bars, no track info. It animates while music plays. Tap to open the player"
       }
     },
+    "ikorfale/region-air-alert": {
+      "name": "peringatan udara wilayah",
+      "description": "Peringatan drone dan rudal yang diumumkan untuk wilayah Rusia pilihanmu, dari 85 wilayah, dari data terbuka errata.page; memberi tahu bila data lama atau tidak ada",
+      "source": {
+        "name": "region air alert",
+        "description": "Declared drone and missile alerts for the Russian region you pick, all 85 of them, from errata.page's open data; says so when the data is old or missing"
+      }
+    },
     "ilmir35/pixel-skyline": {
       "name": "kota piksel",
       "description": "Cuaca kotamu sebagai kota pixel art: matahari, fase bulan, hujan dan salju di atas rumah, angka di papan reklame yang bisa diketuk, serta prakiraan per jam dan 7 hari. Bahasa Inggris dan Rusia.",
@@ -1806,6 +1814,14 @@
       "source": {
         "name": "water",
         "description": "Pixel-art water tracker: a glass that fills, a 7-day chart and +/- buttons"
+      }
+    },
+    "itskaitou/watchlist": {
+      "name": "daftar pantau",
+      "description": "Pantauan saham dan kripto di atas kota malam: kenaikan teratas di petak, dan saat diketuk grafik dengan candle, volume, crosshair, zoom, daftar yang bisa diurutkan, dan pencarian",
+      "source": {
+        "name": "watchlist",
+        "description": "A night city stock and crypto watchlist: top gainers on the tile, and a full chart on tap with candles, volume, crosshair, pinch to zoom, a list you can reorder and symbol search."
       }
     },
     "itutu-media/imasa": {
@@ -2232,6 +2248,14 @@
         "description": "TimeTree shared calendar with monthly view, agenda, quick app launch, and phone notification reminders"
       }
     },
+    "luciy90/terminal-ai-hub": {
+      "name": "hub ai terminal",
+      "description": "Obrolan coding lokal terbaru dan pemakaian token sejak tengah malam. Ketuk obrolan untuk melanjutkannya di folder kerjanya.",
+      "source": {
+        "name": "terminal ai hub",
+        "description": "Recent local coding chats and token usage since midnight. Tap a chat to resume it in its working directory."
+      }
+    },
     "lucypyrefeet/hololive-streams": {
       "name": "Hololive Streams",
       "description": "Siaran Hololive yang sedang live, terbaru, dan mendatang dari Holodex, dengan tanda oshi talent.",
@@ -2598,6 +2622,14 @@
       "source": {
         "name": "script-launcher",
         "description": "A launcher widget for shell scripts"
+      }
+    },
+    "mr-zapi/animated-folder": {
+      "name": "folder animasi",
+      "description": "Folder animasi di beranda: petak 1x1 berisi ikon aplikasi; ketuk untuk kartu di tengah dengan pemilih aplikasi, ganti nama, dan folder kosong baru",
+      "source": {
+        "name": "animated folder",
+        "description": "Animated folders on home: a 1x1 tile of app icons; tap for a centered card with app picker, rename and new empty folder."
       }
     },
     "mrx-arafat/feed-gate": {
@@ -3376,6 +3408,14 @@
         "description": "What's playing, on a pocket player: a click wheel for playback and volume, MENU for music apps, listening history, controls, speakers and settings, and a shell that takes the album art's color"
       }
     },
+    "rzgrozt/kin": {
+      "name": "kin",
+      "description": "Kin • Hutan saku dan chinchilla emas yang tumbuh bersamamu",
+      "source": {
+        "name": "Kin",
+        "description": "Kin • A pocket woodland and a golden chinchilla companion who grows with you"
+      }
+    },
     "sadrec/moscow-air-alert": {
       "name": "peringatan udara moskwa",
       "description": "Peringatan serangan udara untuk kota Moskwa: status saat ini, jenis ancaman, kapan dimulai, dan peringatan terakhir, dari data terbuka errata.page",
@@ -3470,6 +3510,14 @@
       "source": {
         "name": "alice-sys",
         "description": "Memory and disk in the violet dream, with a soft mist bar"
+      }
+    },
+    "sidorovkos-art/traffic": {
+      "name": "lalu lintas data",
+      "description": "Lalu lintas data seluler dan Wi-Fi bergaya pixel art dengan total harian/bulanan dan grafik",
+      "source": {
+        "name": "traffic",
+        "description": "Pixel-art mobile and Wi-Fi traffic widget with daily/monthly totals and graphs."
       }
     },
     "simonschubert/air-and-pollen": {
@@ -4298,10 +4346,10 @@
     },
     "tuchnyak/currency-rate": {
       "name": "kurs mata uang",
-      "description": "Kurs pasangan mata uang dari Google Finance, dengan grafik untuk sehari, seminggu, atau sebulan",
+      "description": "Kurs terkini sepasang mata uang, dari ExchangeRate-API",
       "source": {
         "name": "currency rate",
-        "description": "Exchange rate of a currency pair from Google Finance, with a chart for a day, a week or a month"
+        "description": "Current exchange rate of a currency pair, from ExchangeRate-API"
       }
     },
     "tuchnyak/disk-bars": {
@@ -5812,6 +5860,14 @@
         "description": "Google News: your own feed from followed topics, sources and searches, plus top stories and sections"
       }
     },
+    "cyoren/puzzlestack": {
+      "name": "dek puzzlestack",
+      "description": "Puzzlestack: satu dek penuh teka-teki satu menit, bisa dimainkan di dalam launcher",
+      "source": {
+        "name": "puzzlestack deck",
+        "description": "Puzzlestack: the full deck of one-minute puzzles, playable inside your launcher"
+      }
+    },
     "daniil43ru/digital-eye": {
       "name": "mata digital",
       "description": "Mata besar dari angka-angka di tengah hujan digital: mengikuti jarimu, berkedip, dan melihat sekeliling",
@@ -6186,6 +6242,14 @@
       "source": {
         "name": "currency",
         "description": "Full-page currency converter for BRL, RUB, USD, EUR, AED, GEL, TRY and ARS: type in any row and all the others update at once"
+      }
+    },
+    "mechneerd/companion-deck": {
+      "name": "dek pendamping",
+      "description": "Dasbor beranda ringkas dengan jam, kalender bulanan, dan kartu baterai, pengisian, penyimpanan, cuaca, musik, memori, alarm, dan jaringan",
+      "source": {
+        "name": "companion-deck",
+        "description": "A compact home dashboard with an overview clock, monthly calendar, and cards for battery, charging, storage, weather, music, memory, alarm and network"
       }
     },
     "melzlord/network": {
@@ -6952,6 +7016,14 @@
     }
   },
   "wallpapers": {
+    "aikudev/hilltop-2001": {
+      "name": "bukit 2001",
+      "description": "Padang rumput pixel art VGA 90-an terinspirasi desktop awal 2000-an, dengan awan dither, burung terbang, bunga liar, dan langit siang/malam",
+      "source": {
+        "name": "hilltop 2001",
+        "description": "A 90s VGA pixel-art meadow inspired by early-2000s desktops, with billowing ordered-dither clouds, flapping birds, wildflowers and a day/night sky"
+      }
+    },
     "aikudev/my-cat": {
       "name": "kucingku",
       "description": "Kucing piksel bertopi Santa berjalan di tanah bersalju di bawah aurora, dengan pondok bercahaya, pohon Natal, manusia salju, dan salju lembut",

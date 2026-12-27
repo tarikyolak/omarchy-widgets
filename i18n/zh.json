@@ -1712,6 +1712,14 @@
         "description": "A cava-style spectrum analyzer for whatever is playing on your phone: just the bars, no track info. It animates while music plays. Tap to open the player"
       }
     },
+    "ikorfale/region-air-alert": {
+      "name": "地区空袭警报",
+      "description": "所选俄罗斯地区(共 85 个)已宣布的无人机和导弹警报,来自 errata.page 开放数据;数据过旧或缺失时会提示",
+      "source": {
+        "name": "region air alert",
+        "description": "Declared drone and missile alerts for the Russian region you pick, all 85 of them, from errata.page's open data; says so when the data is old or missing"
+      }
+    },
     "ilmir35/pixel-skyline": {
       "name": "像素天际线",
       "description": "像素风城市里的本地天气：太阳、月相、屋顶上的雨雪，点按广告牌切换各项数据，另有逐小时和 7 天预报。支持英语和俄语。",
@@ -1806,6 +1814,14 @@
       "source": {
         "name": "water",
         "description": "Pixel-art water tracker: a glass that fills, a 7-day chart and +/- buttons"
+      }
+    },
+    "itskaitou/watchlist": {
+      "name": "自选行情",
+      "description": "夜色城市中的股票与加密货币行情:磁贴显示涨幅榜,点按打开完整图表,含 K 线、成交量、十字线、双指缩放、可排序列表和代码搜索",
+      "source": {
+        "name": "watchlist",
+        "description": "A night city stock and crypto watchlist: top gainers on the tile, and a full chart on tap with candles, volume, crosshair, pinch to zoom, a list you can reorder and symbol search."
       }
     },
     "itutu-media/imasa": {
@@ -2232,6 +2248,14 @@
         "description": "TimeTree shared calendar with monthly view, agenda, quick app launch, and phone notification reminders"
       }
     },
+    "luciy90/terminal-ai-hub": {
+      "name": "终端 ai 中心",
+      "description": "最近的本地编程对话和零点以来的 token 用量。点按对话即可在其工作目录中继续。",
+      "source": {
+        "name": "terminal ai hub",
+        "description": "Recent local coding chats and token usage since midnight. Tap a chat to resume it in its working directory."
+      }
+    },
     "lucypyrefeet/hololive-streams": {
       "name": "Hololive Streams",
       "description": "来自 Holodex 的 Hololive 直播、近期和即将开始的直播，并标出你推的成员。",
@@ -2598,6 +2622,14 @@
       "source": {
         "name": "script-launcher",
         "description": "A launcher widget for shell scripts"
+      }
+    },
+    "mr-zapi/animated-folder": {
+      "name": "动画文件夹",
+      "description": "主屏上的动画文件夹:1x1 应用图标磁贴,点按打开居中卡片,可选择应用、重命名和新建空文件夹",
+      "source": {
+        "name": "animated folder",
+        "description": "Animated folders on home: a 1x1 tile of app icons; tap for a centered card with app picker, rename and new empty folder."
       }
     },
     "mrx-arafat/feed-gate": {
@@ -3376,6 +3408,14 @@
         "description": "What's playing, on a pocket player: a click wheel for playback and volume, MENU for music apps, listening history, controls, speakers and settings, and a shell that takes the album art's color"
       }
     },
+    "rzgrozt/kin": {
+      "name": "kin",
+      "description": "Kin • 口袋里的小树林,和一只陪你一起长大的金色龙猫",
+      "source": {
+        "name": "Kin",
+        "description": "Kin • A pocket woodland and a golden chinchilla companion who grows with you"
+      }
+    },
     "sadrec/moscow-air-alert": {
       "name": "莫斯科防空警报",
       "description": "莫斯科市的防空警报：当前状态、威胁类型、开始时间和上一次警报，数据来自 errata.page 的开放数据",
@@ -3470,6 +3510,14 @@
       "source": {
         "name": "alice-sys",
         "description": "Memory and disk in the violet dream, with a soft mist bar"
+      }
+    },
+    "sidorovkos-art/traffic": {
+      "name": "流量统计",
+      "description": "像素风移动数据与 Wi-Fi 流量小部件,含每日、每月总量和曲线图",
+      "source": {
+        "name": "traffic",
+        "description": "Pixel-art mobile and Wi-Fi traffic widget with daily/monthly totals and graphs."
       }
     },
     "simonschubert/air-and-pollen": {
@@ -4298,10 +4346,10 @@
     },
     "tuchnyak/currency-rate": {
       "name": "汇率",
-      "description": "来自 Google Finance 的货币对汇率，附一天、一周或一个月的走势图",
+      "description": "一对货币的当前汇率,来自 ExchangeRate-API",
       "source": {
         "name": "currency rate",
-        "description": "Exchange rate of a currency pair from Google Finance, with a chart for a day, a week or a month"
+        "description": "Current exchange rate of a currency pair, from ExchangeRate-API"
       }
     },
     "tuchnyak/disk-bars": {
@@ -5812,6 +5860,14 @@
         "description": "Google News: your own feed from followed topics, sources and searches, plus top stories and sections"
       }
     },
+    "cyoren/puzzlestack": {
+      "name": "puzzlestack 谜题集",
+      "description": "Puzzlestack:整套一分钟谜题,直接在启动器里玩",
+      "source": {
+        "name": "puzzlestack deck",
+        "description": "Puzzlestack: the full deck of one-minute puzzles, playable inside your launcher"
+      }
+    },
     "daniil43ru/digital-eye": {
       "name": "数字之眼",
       "description": "数字雨中由数字组成的大眼睛：跟随你的手指、眨眼、四处张望",
@@ -6186,6 +6242,14 @@
       "source": {
         "name": "currency",
         "description": "Full-page currency converter for BRL, RUB, USD, EUR, AED, GEL, TRY and ARS: type in any row and all the others update at once"
+      }
+    },
+    "mechneerd/companion-deck": {
+      "name": "伴侣面板",
+      "description": "紧凑的主屏仪表盘:时钟、月历,以及电池、充电、存储、天气、音乐、内存、闹钟和网络卡片",
+      "source": {
+        "name": "companion-deck",
+        "description": "A compact home dashboard with an overview clock, monthly calendar, and cards for battery, charging, storage, weather, music, memory, alarm and network"
       }
     },
     "melzlord/network": {
@@ -6952,6 +7016,14 @@
     }
   },
   "wallpapers": {
+    "aikudev/hilltop-2001": {
+      "name": "山丘 2001",
+      "description": "90 年代 VGA 像素风草地,灵感来自 2000 年代初的桌面:抖动云朵、飞鸟、野花和昼夜变化的天空",
+      "source": {
+        "name": "hilltop 2001",
+        "description": "A 90s VGA pixel-art meadow inspired by early-2000s desktops, with billowing ordered-dither clouds, flapping birds, wildflowers and a day/night sky"
+      }
+    },
     "aikudev/my-cat": {
       "name": "我的猫",
       "description": "戴圣诞帽的像素猫在北极光下的雪地里漫步，伴着亮灯的小屋、圣诞树、雪人和轻柔的落雪",
