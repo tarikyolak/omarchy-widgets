@@ -4,7 +4,7 @@ widget "buds pixel" {
   size: 3x2
   minSize: 2x2
 
-  meta { owl: 25; description: "Pixel-style Bluetooth headphone battery widget: shows charge of the connected device only, and a pixel headphone icon when disconnected, with connect/disconnect animation."; version: "1.5"; license: "MIT"; category: "system" }
+  meta { owl: 25; description: "Pixel-style Bluetooth headphone battery widget: shows charge of the connected device only, and a pixel headphone icon when disconnected, with connect/disconnect animation."; version: "1.5.1"; license: "MIT"; category: "system" }
 
   let press = "https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf"
   let px = 4
@@ -172,7 +172,7 @@ widget "buds pixel" {
         fill: width
         align: center
         gap: 6
-        Text { text: "HEADPHONES"; font: press; fontSize: 10; color: accent; maxLines: 1; weight: 1 }
+        Text { text: upper(displayName); font: press; fontSize: 10; color: accent; maxLines: 1; weight: 1 }
         Text { text: "LINKED"; font: press; fontSize: 10; color: green; maxLines: 1 }
       }
 
