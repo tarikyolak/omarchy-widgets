@@ -2,7 +2,7 @@ widget "ai limits" {
   size: 6x4
   minSize: 4x3
 
-  meta { owl: 16; description: "Claude Code, Codex and Antigravity usage limits on one tile: 5-hour and weekly use with reset times, from each CLI's own login"; version: "1.0.1"; license: "MIT"; category: "dev" }
+  meta { owl: 16; description: "Claude Code, Codex and Antigravity usage limits on one tile: 5-hour and weekly use with reset times, from each CLI's own login"; version: "1.0.2"; license: "MIT"; category: "dev" }
   requires { pacman: ["jq", "curl", "coreutils", "grep", "sed"] }
 
   strings {
@@ -91,7 +91,7 @@ widget "ai limits" {
     (ag.groups ?? [{name: "", limits: []}]).map(g => {id: "ag-" + g.name, name: "Antigravity", sub: g.name, err: ag.error, at: ag.updated, h: g.limits.find(l => l.win == "5h"), w: g.limits.find(l => l.win == "wk")})])
 
   let big = (tileHeight ?? 200) >= 60 * len(pools)
-  let nameW = (tileWidth ?? 260) < 240 ? 70 : 84
+  let nameW = (tileWidth ?? 260) < 240 ? 70 : 96
 
   // One window: its bar, how much is used, and when it starts over. Past its reset time it's 0
   // until the next fetch says otherwise.
