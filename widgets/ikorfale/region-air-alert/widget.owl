@@ -1,0 +1,216 @@
+widget "region air alert" {
+  size: 4x3
+  minSize: 2x2
+
+  meta {
+    owl: 16
+    description: "Declared drone and missile alerts for the Russian region you pick, all 85 of them, from errata.page's open data; says so when the data is old or missing"
+    version: "1.0"
+    license: "MIT"
+    category: "news"
+  }
+
+  strings {
+    en {
+      pick: "Choose a region"
+      pickHint: "tap to open the list"
+      search: "region name"
+      nothing: "no region matches"
+      listFail: "the list did not load, check the connection"
+      loading: "loading…"
+      unknown: "UNKNOWN"
+      unknownNew: "no answer yet, check the connection"
+      unknownOld: t => "no fresh data since ${t}"
+      wasOn: "an alert was on then"
+      strange: "a state this widget does not know, open the map"
+      maybe: "MISSILES?"
+      clear: "NO ALERT"
+      uav: "DRONES"
+      missile: "MISSILES"
+      both: "MISSILES, DRONES"
+      // A narrow tile must never cut a word so that calm reads as an alert, or the other way round.
+      clearShort: "CALM"
+      bothShort: "MISSILES"
+      unknownShort: "UNKNOWN"
+      since: t => "since ${t}"
+      quietLong: "no news for hours, no all-clear either"
+      last: t => "last: ${t}"
+      none28: "none in 28 days"
+      week: (n, h) => n == 0 ? "7 days: no alerts" : "7 days: ${n}, ${h} h in all"
+      border: "near the border drones come without an alert too"
+      undeclared: "here alerts are rarely announced publicly"
+      relay: "news channels report missile danger, not official yet"
+      change: "another region"
+      close: "close"
+      asleep: "This tile looks for news only while you can see it. It cannot wake you. For messages use the Telegram bot; sirens and official texts come first. Emergency number: 112."
+      bot: "open the bot"
+      map: "open the map"
+      source: "errata.page, open data, CC BY 4.0"
+    }
+    ru {
+      pick: "Выберите регион"
+      pickHint: "нажмите, чтобы открыть список"
+      search: "название региона"
+      nothing: "такого региона нет"
+      listFail: "список не загрузился, проверьте связь"
+      loading: "загрузка…"
+      unknown: "НЕИЗВЕСТНО"
+      unknownNew: "ответа пока нет, проверьте связь"
+      unknownOld: t => "нет свежих данных с ${t}"
+      wasOn: "тогда шла тревога"
+      strange: "плитка не знает такого состояния, откройте карту"
+      maybe: "РАКЕТЫ?"
+      clear: "ТРЕВОГИ НЕТ"
+      uav: "БПЛА"
+      missile: "РАКЕТЫ"
+      both: "РАКЕТЫ, БПЛА"
+      clearShort: "ТИХО"
+      bothShort: "РАКЕТЫ"
+      unknownShort: "НЕЯСНО"
+      since: t => "с ${t}"
+      quietLong: "давно нет сообщений, отбоя тоже не было"
+      last: t => "последняя: ${t}"
+      none28: "за 28 дней не было"
+      week: (n, h) => n == 0 ? "7 дней: тревог не было" : "7 дней: ${n}, всего ${h} ч"
+      border: "у границы дроны бывают и без тревоги"
+      undeclared: "здесь тревогу редко объявляют публично"
+      relay: "каналы сообщают о ракетной опасности, официально пока нет"
+      change: "другой регион"
+      close: "закрыть"
+      asleep: "Плитка узнаёт новости, только пока вы на неё смотрите. Разбудить она не может. Для сообщений есть бот в Telegram, а сирены и СМС МЧС всегда важнее. Экстренные службы: 112."
+      bot: "открыть бота"
+      map: "открыть карту"
+      source: "errata.page, открытые данные, CC BY 4.0"
+    }
+  }
+
+  // The API's own region codes, as its list gives them: RU-MOS is the city of Moscow there, RU-MOW its oblast.
+  state code = null persist
+  state codeName = null persist
+  state regions = null persist
+  state good = null persist
+  state picking = false
+  state query = ""
+
+  let l = lang() == "ru" ? "ru" : "en"
+
+  source api = http(code == null ? null : "https://api.errata.page/v1/region/${enc(code)}?lang=${enc(l)}&fields=since,stale,data_warning,guidance,name_ru,name_en,last_alert,alerts_7d,hours_7d", {Accept: "application/json", "User-Agent": "omalauncher-region-air-alert/1.0"}) every 60s json timeout 15s status
+  source list = http(picking && regions == null ? "https://api.errata.page/v1/regions" : null, {Accept: "application/json", "User-Agent": "omalauncher-region-air-alert/1.0"}) every 60s json timeout 15s status
+  source now = clock every 30s
+
+  on api first {
+    if value != null && value.ok && value.out.region != null { good = value.out }
+  }
+  on list first {
+    if value != null && value.ok && count(value.out.regions ?? []) > 0 { regions = map(value.out.regions, r => {code: r.code, en: r.name_en, ru: r.name_ru}) }
+  }
+
+  // An answer counts only for the region now chosen, and calm counts only while the answer is under five minutes old.
+  let d = api != null && api.ok && api.out.region == code ? api.out : good != null && good.region == code ? good : null
+  let at = d == null ? null : parseTime(d.updated)
+  let fresh = d != null && at != null && now != null && now - at < 300 && d.data_warning == null
+  let known = d != null && (d.state == "clear" || d.state == "uav" || d.state == "missile" || d.state == "uav+missile")
+  let mode = code == null ? "pick" : d == null ? (api == null || api.ok ? "load" : "none") : !fresh || !known ? "old" : d.state == "clear" && contains(d.guidance.caveat_keys ?? [], "missile_relay") ? "maybe" : d.state
+  let on = mode == "uav" || mode == "missile" || mode == "uav+missile"
+  let rocket = mode == "maybe" || mode == "missile" || mode == "uav+missile"
+
+  let atText = at == null ? "?" : now != null && now - at < 72000 ? fmtTime(at, "HH:mm") : fmtTime(at, "d MMM HH:mm")
+  let begun = d == null || d.since == null ? null : parseTime(d.since)
+  let begunText = begun == null ? "?" : now != null && now - begun < 72000 ? fmtTime(begun, "HH:mm") : fmtTime(begun, "d MMM HH:mm")
+  let place = code == null ? null : d == null ? codeName : l == "ru" ? d.name_ru : d.name_en
+  let tint = mode == "clear" ? green : rocket ? red : on ? orange : mode == "old" || mode == "none" ? yellow : muted
+  let narrow = (tileWidth ?? 220) < 180
+  let status = mode == "pick" ? str.pick : mode == "load" ? "…" : mode == "none" || mode == "old" ? str.unknown : mode == "clear" ? str.clear : mode == "maybe" ? str.maybe : mode == "uav" ? str.uav : mode == "missile" ? str.missile : str.both
+
+  let short = mode == "clear" ? str.clearShort : mode == "uav+missile" ? str.bothShort : mode == "old" || mode == "none" ? str.unknownShort : status
+  let word = narrow ? short : status
+
+  let la = d == null ? null : d.last_alert
+  let lastText = d == null || d.alerts_7d == null ? null : la == null || la.start == null ? str.none28 : str.last("${fmtTime(parseTime(la.start), "d MMM HH:mm")}${la.end == null ? "" : " – " + fmtTime(parseTime(la.end), fmtTime(parseTime(la.start), "d MMM") == fmtTime(parseTime(la.end), "d MMM") ? "HH:mm" : "d MMM HH:mm")}")
+  let keys = d == null ? [] : d.guidance.caveat_keys ?? []
+  let caveat = on && contains(keys, "missile_relay") ? str.relay : mode != "clear" ? null : contains(keys, "undeclared") ? str.undeclared : contains(keys, "border") ? str.border : null
+  let detail = mode == "pick" ? str.pickHint : mode == "load" ? str.loading : mode == "none" ? str.unknownNew : mode == "old" && fresh ? str.strange : mode == "old" ? "${str.unknownOld(atText)}${d.state != "clear" ? " · " + str.wasOn : ""}" : on ? "${str.since(begunText)}${d.stale == true ? " · " + str.quietLong : ""}" : mode == "maybe" ? str.relay : lastText
+  let week = d == null || d.alerts_7d == null ? null : str.week(d.alerts_7d, fmtNum(d.hours_7d, 1))
+
+  let q = replace(lower(trim(query)), "ё", "е")
+  let hits = regions == null ? [] : sortBy(filter(regions, r => q == "" || contains(replace(lower(r.ru), "ё", "е"), q) || contains(lower(r.en), q)), r => l == "ru" ? r.ru : r.en)
+
+  onTap: { picking = code == null; query = ""; screen() }
+
+  Row {
+    gap: 10
+    fill: true
+    Box { width: 4; fill: height; radius: 2; background: tint }
+    Column {
+      gap: 3
+      weight: 1
+      fill: height
+      if place != null { Text { text: place; style: small; color: foreground; maxLines: narrow ? 1 : 2 } }
+      Text {
+        text: word
+        bold: true
+        fontSize: clamp(((tileWidth ?? 220) - 46) / (max(len(word), 6) * 0.64), 10, 34)
+        color: mode == "pick" ? accent : tint
+        maxLines: mode == "pick" ? 2 : 1
+      }
+      if detail != null && !(narrow && mode == "clear" && caveat != null) { Text { text: detail; style: small; color: mode == "old" || mode == "none" ? yellow : foreground; maxLines: 3 } }
+      if caveat != null && !(narrow && on) { Text { text: caveat; style: small; color: yellow; maxLines: 3 } }
+      Spacer { weight: 1 }
+      if fresh && (tileHeight ?? 200) > 150 { Text { text: "errata.page · ${fmtTime(at, "HH:mm")}"; style: small; color: muted; maxLines: 1 } }
+    }
+  }
+
+  screen {
+    title: place ?? str.pick
+    if picking || code == null {
+      Column {
+        gap: 10
+        fill: true
+        padding: 16
+        Input { text: query; placeholder: str.search; onChange: query = value }
+        if regions == null {
+          Text { text: list != null && !list.ok ? str.listFail : str.loading; color: muted }
+        } else if count(hits) == 0 {
+          Text { text: str.nothing; color: muted }
+        }
+        Column {
+          scroll: true
+          weight: 1
+          gap: 0
+          for r in hits key r.code {
+            Row {
+              fill: width
+              padding: [4, 12]
+              onTap: { code = r.code; codeName = l == "ru" ? r.ru : r.en; picking = false; query = "" }
+              Text { text: l == "ru" ? r.ru : r.en; weight: 1; color: r.code == code ? accent : foreground }
+              if r.code == code { Text { text: "✓"; color: accent } }
+            }
+          }
+        }
+      }
+    } else {
+      Column {
+        scroll: true
+        fill: true
+        gap: 12
+        padding: 16
+        Text { text: status; bold: true; fontSize: 32; color: tint; maxLines: 2 }
+        if detail != null { Text { text: detail; color: mode == "old" || mode == "none" ? yellow : foreground } }
+        if fresh {
+          if mode != "old" { for t in d.guidance.what_to_do ?? [] { Text { text: t } } }
+          for t in d.guidance.caveats ?? [] { Text { text: replace(replace(replace(replace(replace(t, " (source_url)", ""), " (missile_relay)", ""), " (missile_declared_at)", ""), " (cleared_at)", ""), " (mchs_note)", ""); color: yellow } }
+          if week != null { Text { text: week; color: muted } }
+        }
+        Text { text: str.asleep }
+        Flow {
+          gap: 10
+          Button { text: str.change; onTap: { picking = true; query = "" } }
+          Button { text: str.bot; onTap: url("https://t.me/errataAI_bot") }
+          Button { text: str.map; onTap: url("https://pulse.errata.page/ru/alerts/") }
+          Button { text: str.close; onTap: close() }
+        }
+        Text { text: "${str.source}${at == null ? "" : " · " + fmtTime(at, "HH:mm")}"; style: small; color: muted }
+      }
+    }
+  }
+}
