@@ -1,0 +1,941 @@
+widget "ai hub" {
+  page: 1
+  order: 3
+  size: 5x5
+  minSize: 4x3
+  meta { owl: 27; license: "MIT"; category: "dev"; version: "1.5.0"; description: "Recent local coding chats and token usage since midnight. Tap a chat to resume it in its working directory." }
+  // Compact replacement for pedroeliascs/ai-hub. Keep chat aliases and hidden IDs.
+  requires { pacman: ["python"] }
+  strings {
+    en {
+      filters: ["all","live","★","projects"]; yesterday: "yesterday"; mins: " min"; hours: " h"; nowLabel: "now"
+      hitRate: "cached input"; topLabel: "top chats"; dailyChats: "chats"; periodNote: "  period usage · highest first"
+      relative: (stamp,nowStamp,mins,hours,yesterday,nowLabel) => nowStamp-stamp < 60 ? nowLabel : nowStamp-stamp < 3600 ? floor((nowStamp-stamp)/60)+mins : fmtTime(stamp,"yyyyMMdd")==fmtTime(nowStamp,"yyyyMMdd") ? floor((nowStamp-stamp)/3600)+hours : fmtTime(stamp,"yyyyMMdd")==fmtTime(nowStamp-86400,"yyyyMMdd") ? yesterday : fmtTime(stamp,"dd.MM.yy")
+      centered: (v,n) => pad(pad(take(v,n),floor((n+min(n,len(v)))/2)," "),-n," ")
+      metric: (k,v) => "  "+pad(take(k,21),-21," ")+pad(fmtNum(v),24," ")
+      rule: k => "+"+pad("",floor((43-len(k))/2),"-")+"[ "+k+" ]"+pad("",ceil((43-len(k))/2),"-")+"+"
+      byDay: "daily"; allMode: "all"; cleanMode: "uncached"; peakBar: "peak"; folder: "folder"; cacheNote: "  total includes cache"; shortcuts: "+ pin     hold to rename"; lifetimeNote: "  lifetime tokens · folder · last update"; liveNote: "  ▶ active    ~ hidden    ! unavailable"; renameNote: " ↑↓ list  ←→ tabs"
+      fresh: "new"; cache: "cache"; sent: "out"; days14: "14 days"; save: "save"; rename: "Chat name"; hint: "★ pin · hold to rename · ● running"; lifetime: "tokens per chat, all time"; today: "tokens today"; recent: "recent chats"; missing: "no chats yet"; failed: "read error"; pending: "reading…"; again: "refresh"; stats: "stats"; history: "chats"; hidden: "hidden"; search: "Search messages and press Enter"; monthTotal: "monthly tokens"; activity: "daily usage"; week: "Mo Tu We Th Fr Sa Su"; active: "active days"; average: "per active day"; peak: "peak"; summary: "monthly summary"; note: "Local usage logs, new input excludes cache, totals include it. Tap a date for details or the month to return to today." }
+    ru {
+      filters: ["все","активные","★","проекты"]; yesterday: "вчера"; mins: " мин"; hours: " ч"; nowLabel: "сейчас"
+      hitRate: "ввод из кэша"; topLabel: "топ диалогов"; dailyChats: "диалоги"; periodNote: "  расход за период · по убыванию"
+      relative: (stamp,nowStamp,mins,hours,yesterday,nowLabel) => nowStamp-stamp < 60 ? nowLabel : nowStamp-stamp < 3600 ? floor((nowStamp-stamp)/60)+mins : fmtTime(stamp,"yyyyMMdd")==fmtTime(nowStamp,"yyyyMMdd") ? floor((nowStamp-stamp)/3600)+hours : fmtTime(stamp,"yyyyMMdd")==fmtTime(nowStamp-86400,"yyyyMMdd") ? yesterday : fmtTime(stamp,"dd.MM.yy")
+      centered: (v,n) => pad(pad(take(v,n),floor((n+min(n,len(v)))/2)," "),-n," ")
+      metric: (k,v) => "  "+pad(take(k,21),-21," ")+pad(fmtNum(v),24," ")
+      rule: k => "+"+pad("",floor((43-len(k))/2),"-")+"[ "+k+" ]"+pad("",ceil((43-len(k))/2),"-")+"+"
+      byDay: "по дням"; allMode: "всего"; cleanMode: "без кэша"; peakBar: "пик"; folder: "папка"; cacheNote: "  итог включает кэш"; shortcuts: "+ закрепить    удержать для имени"; lifetimeNote: "  токены за всё время · каталог · давность"; liveNote: "  ▶ активен    ~ скрыт    ! недоступен"; renameNote: " ↑↓ чаты  ←→ вкладки"
+      fresh: "ввод"; cache: "кэш"; sent: "вывод"; days14: "14 дней"; save: "готово"; rename: "Название диалога"; hint: "☆ закрепить · удерживайте для имени · ● активен"; lifetime: "токены за всё время · обновление раз в минуту"; today: "токены сегодня"; recent: "последние диалоги"; missing: "пока нет диалогов"; failed: "ошибка чтения"; pending: "загрузка…"; again: "обновить"; stats: "статистика"; history: "диалоги"; hidden: "скрытые"; search: "Поиск по сообщениям · Enter"; monthTotal: "токены за месяц"; activity: "расход по дням"; week: "пн вт ср чт пт сб вс"; active: "активных дней"; average: "за активный день"; peak: "пик"; summary: "итоги месяца"; note: "По локальным журналам, ввод указан без кэша, итог включает кэш. Нажмите на день для деталей или на месяц, чтобы вернуться к сегодняшней дате." }
+  }
+  source cfg = file("~/.config/omalauncher/ai-hub.json") json
+  state backMonths = 0
+  state pageIndex = 0
+  state query = ""
+  state filterMode = 0
+  state period = ""
+  state netPeriod = false
+  state selected = 0
+  state reveal = false
+  state historyTab = false
+  state swipeX = 0
+  source agents = android.agents
+  source modes = android.modes
+  state editing = ""
+  state draft = ""
+  let writer = """
+import fcntl, json, os, sys, tempfile
+from pathlib import Path
+p=Path.home()/".config/omalauncher/ai-hub.json"
+action,sid,value=sys.argv[1:4]
+with p.with_suffix(".lock").open("a") as lock:
+    fcntl.flock(lock,fcntl.LOCK_EX)
+    cfg=json.loads(p.read_text()) if p.exists() else {}
+    if action=="pin":
+        fav=cfg.setdefault("favs",[])
+        if sid in fav:
+            fav.remove(sid)
+        else:
+            fav.append(sid)
+    elif action=="rename":
+        names=cfg.setdefault("names",{})
+        if value.strip():
+            names[sid]=" ".join(value.split())[:120]
+        else:
+            names.pop(sid,None)
+    with tempfile.NamedTemporaryFile(mode="w",dir=p.parent,delete=False) as f:
+        json.dump(cfg,f,ensure_ascii=False)
+    os.replace(f.name,p)
+"""
+  component NewChat() {
+    Text {
+      text: "[ + ]"; fontSize: 13; font: mono; color: green; padding: [4,5]
+      onTap: { if agents.default.key != null { open(agents.default.key) } else { launcher("agents") } }
+    }
+  }
+
+  component Breakdown(fresh, cached, sent, point = 11) {
+    Column {
+      gap: 0
+      for v in [{k: str.fresh,n:fresh,t:cyan},{k:str.cache,n:cached,t:muted},{k:str.sent,n:sent,t:green}] {
+        Text { spans: [{text: pad(v.k,-6," "), color:v.t}, pad(fmtNum(v.n),10," ")]; font: mono; fontSize: point; maxLines: 1 }
+      }
+    }
+  }
+
+  let reader = """
+import calendar, sys, textwrap, hashlib
+import datetime as dt
+import json, os, re, shutil, sqlite3, tempfile, time
+from pathlib import Path
+from contextlib import closing
+
+home = Path.home()
+today = dt.date.today()
+back, page = map(int,sys.argv[1:3])
+query = sys.argv[3].strip().casefold()
+reveal = sys.argv[4] == "1"
+mode,period,net=(sys.argv[5:8] or ["0","","0"])
+period_usage={}
+logs={}
+part_sources={}
+def snippet(text):
+    text=" ".join(text.split())
+    if not text or text.startswith(("<","# AGENTS.md","Read README.md","I want to change the ")):
+        return ""
+    return text if len(text)<=41 else text[:40].rstrip()+"…"
+
+def message_text(raw,agent):
+    if b'"message"' not in raw[:512] or len(raw)>262144:
+        return ""
+    try:
+        line=json.loads(raw)
+        p=line.get("payload" if agent=="codex" else "message",{})
+        if agent=="codex" and (line.get("type")!="response_item" or p.get("type")!="message"):
+            return ""
+        if p.get("role") not in ("assistant","user"):
+            return ""
+        parts=p.get("content") or []
+        t=parts if isinstance(parts,str) else " ".join(x.get("text","") for x in parts if x.get("type") in ("text","input_text","output_text"))
+        return snippet(t)
+    except (ValueError,TypeError,AttributeError):
+        return ""
+
+# Older indexes have no message offset. Backfill once, only for visible previews.
+def preview(sid):
+    if sid not in logs:
+        if sid not in part_sources:
+            return ""
+        db,table=part_sources[sid]
+        try:
+            with connect(db) as con:
+                for raw, in con.execute("select data from "+table+" where session_id=? order by time_created desc limit 24",(sid,)):
+                    part=json.loads(raw)
+                    if part.get("type")=="text" and not part.get("synthetic"):
+                        return snippet(part.get("text",""))
+        except (sqlite3.Error,ValueError,OSError):
+            pass
+        return ""
+    path,agent,key=logs[sid]
+    rec=saved[key]
+    try:
+        with path.open("rb") as f:
+            if rec["message"] is None:
+                end=rec["pos"]
+                rec["message"]=-1
+                while end>0:
+                    start=max(0,end-131072)
+                    f.seek(start)
+                    chunk=f.read(end-start)
+                    stop=end
+                    for raw in reversed(chunk.splitlines(True)):
+                        stop-=len(raw)
+                        if stop==start and start:
+                            break
+                        text=message_text(raw,agent)
+                        if text:
+                            rec["message"]=stop
+                            return text
+                    if stop==start and start:
+                        boundary=chunk.find(bytes([10]))
+                        end=start+boundary+1 if 0<=boundary<len(chunk)-1 else start
+                    else:
+                        end=start
+            elif rec["message"]>=0:
+                f.seek(rec["message"])
+                return message_text(f.readline(262145),agent)
+    except OSError:
+        pass
+    return ""
+year,m = divmod(today.year*12+today.month-1-back,12)
+first = dt.date(year,m+1,1)
+length = calendar.monthrange(year,m+1)[1]
+days = [dict(day=i+1,incoming=0,cached=0,outgoing=0,total=0,active=i+1<=today.day or back>0) for i in range(length)]
+month = first.isoformat()[:7]
+daily = [0,0,0]
+trend = [0]*14
+per_chat = {}
+hits, live = set(),set()
+pins = set()
+# Only read agent process names and session file links.
+opened=set()
+for proc in Path("/proc").glob("[0-9]*"):
+    try:
+        if (proc/"comm").read_text().strip() not in ("codex","claude","opencode"):
+            continue
+        for fd in (proc/"fd").iterdir():
+            link=os.readlink(fd)
+            if link.endswith(".jsonl"):
+                opened.add(link)
+    except OSError:
+        continue
+search_key=hashlib.sha256(query.encode()).hexdigest() if query else ""
+def text_matches(content):
+    if isinstance(content,str):
+        return query in content.casefold()
+    return any(isinstance(v,dict) and v.get("type") in ("text","input_text","output_text")
+        and query in str(v.get("text","")).casefold() for v in (content or []))
+
+def message_matches(line,agent):
+    if agent=="codex":
+        p=line.get("payload",{})
+        if line.get("type")!="response_item" or p.get("type")!="message" or p.get("role") not in ("user","assistant"):
+            return False
+    else:
+        if line.get("type") not in ("assistant","user"):
+            return False
+        p=line.get("message",{})
+    return text_matches(p.get("content"))
+totals = {}
+uncached = {}
+try:
+    cfg = json.loads((home/".config/omalauncher/ai-hub.json").read_text())
+except (ValueError,OSError):
+    cfg = {}
+hidden = set(cfg.get("hidden",[]))
+pins = set(cfg.get("favs",[]))
+names = cfg.get("names",{})
+chats = []
+warnings = []
+cache = home / ".cache" / "omalauncher" / "ai-hub-daily-v2.json"
+try:
+    old = json.loads(cache.read_text())
+
+except (OSError,ValueError):
+    old = {}
+saved = {}
+
+titles = {}
+history_file = home/".codex/history.jsonl"
+if history_file.is_file():
+    with history_file.open("rb") as f:
+        f.seek(max(0, history_file.stat().st_size-524288))
+        for raw in f:
+            try:
+                entry = json.loads(raw)
+                prompt = " ".join(entry["text"].split())
+                if prompt and not prompt.startswith(("Read README.md","I want to change the ","/","<")):
+                    titles.setdefault(entry["session_id"],prompt[:110])
+            except (KeyError,ValueError,TypeError):
+                continue
+available = {a:bool(shutil.which(a)) for a in ("claude","codex","opencode")}
+
+def chat(agent, sid, cwd, stamp, title, archived=False):
+    if not sid or sid.startswith("-"):
+        return
+    title = " ".join((title or "").split())
+    match = re.match(r'I want to change the .*?"([^"]+)"',title)
+    if match:
+        title = match[1]
+    elif title.startswith("Read README.md"):
+        title = titles.get(sid) or "OWL / " + Path(cwd or "").name
+    chats.append(dict(hidden=sid in hidden or bool(archived),agent=agent,ready=available[agent],id=sid,dir=cwd or str(home),last=int(stamp),label=names.get(sid) or title[:180] or agent))
+
+def add(agent,sid,date,incoming,outgoing,cached):
+    if date>today.isoformat():
+        return
+    total=incoming+outgoing+cached
+    if period and date.startswith(period):
+        amount=incoming+outgoing if net=="1" else total
+        if amount:
+            period_usage[sid]=period_usage.get(sid,0)+amount
+    per_chat[sid]=per_chat.get(sid,0)+total
+    age=(today-dt.date.fromisoformat(date)).days
+    if age<14:
+        trend[13-age]+=total
+    if age==0:
+        daily[0]+=incoming
+        daily[1]+=outgoing
+        daily[2]+=cached
+    if date[:7]!=month:
+        return
+    d=days[int(date[-2:])-1]
+    d["incoming"]+=incoming
+    d["outgoing"]+=outgoing
+    d["cached"]+=cached
+    d["total"]+=total
+    totals[agent]=totals.get(agent,0)+total
+    uncached[agent]=uncached.get(agent,0)+incoming+outgoing
+
+# Keep byte offsets and aggregates only. A changed search scans the message text once.
+def usage(path,agent,sid):
+    stat=path.stat()
+    key=str(stat.st_dev)+"-"+str(stat.st_ino)
+    logs[sid]=(path,agent,key)
+    rec=old.get(key,{})
+    pos=rec.get("pos",0)
+    if stat.st_size<pos or (stat.st_size==pos and rec.get("modified")!=stat.st_mtime_ns):
+        rec={}
+        pos=0
+    message=rec.get("message")
+    previous=rec.get("previous",[0,0,0])
+    counts=rec.get("counts",{})
+    seen=rec.get("seen","")
+    busy=rec.get("busy",False)
+    scan=bool(query) and not (sid in hidden and not reveal)
+    same=rec.get("search")==search_key
+    matched=same and rec.get("hit",False)
+    begin=0 if scan and not same else pos
+    if begin<stat.st_size:
+        with path.open("rb") as f:
+            f.seek(begin)
+            offset=begin
+            for raw in f:
+                if not raw.endswith(b"\n"):
+                    break
+                offset+=len(raw)
+                fresh=offset>pos
+                if fresh:
+                    pos=offset
+                    if message_text(raw,agent):
+                        message=offset-len(raw)
+                try:
+                    if scan and not matched and b'"message"' in raw:
+                        matched=message_matches(json.loads(raw),agent)
+                    if not fresh:
+                        continue
+                    if agent=="codex":
+                        if b'"task_started"' in raw[:180]:
+                            busy=True
+                        elif b'"task_complete"' in raw[:180] or b'"turn_aborted"' in raw[:180]:
+                            busy=False
+                        if b'"token_count"' not in raw[:512]:
+                            continue
+                        line=json.loads(raw)
+                        p=line["payload"]
+                        if p.get("type")!="token_count" or not p.get("info"):
+                            continue
+                        u=p["info"]["total_token_usage"]
+                        pair=[u["input_tokens"],u["output_tokens"],u.get("cached_input_tokens",0)]
+                        delta=[max(0,n-b) for n,b in zip(pair,previous)]
+                        previous=pair
+                        delta[2]=min(delta[0],delta[2])
+                        delta[0]-=delta[2]
+                    else:
+                        if b'"usage"' not in raw:
+                            continue
+                        line=json.loads(raw)
+                        if line.get("type")!="assistant":
+                            continue
+                        m=line["message"]
+                        u=m["usage"]
+                        ident=(m.get("id") or "")+(line.get("requestId") or "")
+                        if ident and ident==seen:
+                            continue
+                        seen=ident
+                        delta=[u.get("input_tokens",0)+u.get("cache_creation_input_tokens",0),u.get("output_tokens",0),u.get("cache_read_input_tokens",0)]
+                    date=dt.datetime.fromisoformat(line["timestamp"]).astimezone().date().isoformat()
+                    values=counts.setdefault(date,[0,0,0])
+                    for j,n in enumerate(delta):
+                        values[j]+=n
+                except (KeyError,ValueError,TypeError):
+                    continue
+    saved[key]=dict(pos=pos,message=message,previous=previous,counts=counts,seen=seen,modified=stat.st_mtime_ns,
+        busy=busy,search=search_key if scan else "",hit=bool(matched and scan))
+    if scan and matched:
+        hits.add(sid)
+    if str(path) in opened and (busy if agent=="codex" else time.time()-stat.st_mtime<60):
+        live.add(sid)
+    for date,pair in counts.items():
+        add(agent,sid,date,*pair)
+
+def connect(path):
+    return closing(sqlite3.connect(path.as_uri()+"?mode=ro",uri=True,timeout=1))
+
+def codex():
+    db = max((home/".codex").glob("state_*.sqlite"),key=lambda p:p.stat().st_mtime,default=None)
+    if not db:
+        return
+    with connect(db) as con:
+        cols = {r[1] for r in con.execute("pragma table_info(threads)")}
+        last = "max(updated_at,coalesce(recency_at,0))" if "recency_at" in cols else "updated_at"
+        rows = con.execute("select id,cwd,"+last+",substr(coalesce(nullif(title,''),first_user_message),1,180),rollout_path,archived from threads order by 3 desc").fetchall()
+    for sid,cwd,stamp,title,log,archived in rows:
+        chat("codex",sid,cwd,stamp,title,archived)
+        if log and Path(log).is_file():
+            usage(Path(log),"codex",sid)
+
+def claude():
+    root = home/".claude"
+    history = root/"history.jsonl"
+    sessions = {}
+    if history.exists():
+        with history.open() as stream:
+            for raw in stream:
+                try:
+                    r = json.loads(raw)
+                    sid = r["sessionId"]
+                    if query and query in str(r.get("display","")).casefold(): hits.add(sid)
+                    row = sessions.setdefault(sid,[r.get("project"),0,r.get("display")])
+                    row[1] = max(row[1], r["timestamp"]/1000)
+                except (KeyError,ValueError,TypeError):
+                    continue
+    for p in (root/"projects").glob("*/*.jsonl"):
+        if p.stem in sessions:
+            sessions[p.stem][1] = max(sessions[p.stem][1], p.stat().st_mtime)
+        usage(p,"claude",p.stem)
+    for sid,row in sessions.items():
+        chat("claude",sid,*row)
+
+def opencode():
+    db = home/".local/share/opencode/opencode.db"
+    if not db.exists():
+        return
+    with connect(db) as con:
+        tables = {r[0] for r in con.execute("select name from sqlite_master where type='table'")}
+        tab = "session_v2" if "session_v2" in tables else "session"
+        for row in con.execute("select id,directory,time_updated/1000,title,time_archived from "+tab+" where parent_id is null"):
+            chat("opencode",*row)
+        msg = "message_v2" if "message_v2" in tables else "message"
+        for sid,stamp,raw in con.execute("select session_id,time_created,data from "+msg):
+            r=json.loads(raw)
+            if r.get("role")=="assistant":
+                if not r.get("time",{}).get("completed") and time.time()-stamp/1000<120:
+                    live.add(sid)
+                t=r.get("tokens") or {}
+                k=t.get("cache") or {}
+                add("opencode",sid,dt.date.fromtimestamp(stamp/1000).isoformat(),t.get("input",0)+k.get("write",0),t.get("output",0),k.get("read",0))
+        part="part_v2" if "part_v2" in tables else "part"
+        if part in tables:
+            for c in chats:
+                if c["agent"]=="opencode":
+                    part_sources[c["id"]]=(db,part)
+            if query:
+                for sid,raw in con.execute("select session_id,data from "+part):
+                    if text_matches([json.loads(raw)]):
+                        hits.add(sid)
+
+for reader in (codex,claude,opencode):
+    try:
+        reader()
+    except (OSError,sqlite3.Error,ValueError,TypeError):
+        warnings.append(reader.__name__)
+def small_number(v):
+    for scale,unit in [(1e9,"G"),(1e6,"M"),(1e3,"k")]:
+        if v>=scale:
+            n=v/scale
+            return (f"{n:.1f}".rstrip("0").rstrip(".") if n<99.95 else f"{n:.0f}")+unit
+    return str(v)
+for d in days:
+    d["fresh"]=d["incoming"]+d["outgoing"]
+    d["short"]=small_number(d["total"])
+    d["clean"]=small_number(d["fresh"])
+for c in chats:
+    sid=c["id"]
+    label=" ".join(c["label"].split())
+    wrapped=textwrap.wrap(label, width=43, max_lines=2, placeholder="…",break_on_hyphens=False)
+    c["top"]=wrapped[0] if wrapped else c["agent"]
+    c["bottom"]=wrapped[1] if len(wrapped)>1 else ""
+    c["short"]=small_number(per_chat[sid]) if sid in per_chat else "—"
+    c.update(tokens=per_chat.get(sid),live=sid in live,pinned=sid in pins)
+chats.sort(key=lambda c:(not c["pinned"],-c["last"]))
+visible=[c for c in chats if not c["hidden"]]
+results=[c for c in (chats if reveal else visible) if c["id"] in hits or query in (c["agent"]+" "+c["label"]+" "+c["dir"]).casefold()]
+if period:
+    results=[c for c in results if c["id"] in period_usage]
+    results.sort(key=lambda c:-period_usage[c["id"]])
+elif mode=="1":
+    results=[c for c in results if c["id"] in live]
+elif mode=="2":
+    results=[c for c in results if c["pinned"]]
+elif mode=="3":
+    results.sort(key=lambda c:c["dir"].casefold())
+size=24
+pages=max(1,(len(results)+size-1)//size)
+page=min(page,pages-1)
+for c in results[page*size:(page+1)*size]:
+    sid=c["id"]
+    if period:
+        c["periodShort"]=small_number(period_usage[sid])
+    if not c["bottom"] and mode!="3":
+        text=preview(sid)
+        if text and text!=c["top"]:
+            c["preview"]=text
+    path=Path(c["dir"])
+    c["project"]=("~" if path==home else path.name or "/")[:15]
+    if mode=="3":
+        label=c["dir"].replace(str(home),"~",1)
+        c["project"]=label if len(label)<=15 else "…/"+path.name[:13]
+if saved != old:
+    try:
+        cache.parent.mkdir(parents=True,exist_ok=True)
+        with tempfile.NamedTemporaryFile(mode="w",dir=cache.parent,delete=False) as out:
+            json.dump(saved,out)
+        os.replace(out.name,cache)
+    except OSError:
+        pass
+peak=max(days,key=lambda d:d["total"])
+cleanPeak=max(days,key=lambda d:d["fresh"])
+active=sum(d["total"]>0 for d in days)
+incoming=sum(d["incoming"] for d in days)
+outgoing=sum(d["outgoing"] for d in days)
+agents=[dict(name=k,amount=v,fresh=uncached.get(k,0)) for k,v in totals.items() if v]
+cached=sum(d["cached"] for d in days)
+print(json.dumps(dict(cached=daily[2],monthCache=cached,trend=trend,chats=visible[:5],incoming=daily[0],outgoing=daily[1],warnings=warnings,now=int(time.time()),
+    results=results[page*size:(page+1)*size],page=page,pages=pages,count=len(results),hidden=len(chats)-len(visible),
+    back=back,month=month,monthStamp=int(dt.datetime.combine(first,dt.time(12)).timestamp()),first=first.weekday(),days=days,cleanPeak=cleanPeak,peak=peak,active=active,cleanActive=sum(d["fresh"]>0 for d in days),agents=agents,
+    monthIn=incoming,monthOut=outgoing,total=incoming+outgoing+cached),ensure_ascii=False))
+"""
+  source data = cmd("python3 -c ${sh(reader)} ${int(backMonths)} ${int(pageIndex)} ${sh(query)} ${int(reveal ? 1 : 0)} ${int(filterMode)} ${sh(period)} ${int(netPeriod ? 1 : 0)}") every 60s timeout 30s json status
+  let info = data.out
+  let chats = (info.chats ?? []).filter(c => !contains(cfg.hidden ?? [], c.id))
+  let focusDay = selected > 0 && selected <= len(info.days) ? selected : info.back == 0 ? num(fmtTime(info.now, "d")) : info.peak.day
+  let focusStats = info.days[focusDay - 1]
+  onTap: { settling = false; progress = 0; searching = false; scrollRows = 0; editing = ""; historyTab = false; filterMode = 0; period = ""; reveal = false; query = ""; pageIndex = 0; backMonths = 0; selected = 0; screen() }
+  let small = tileHeight < 250
+  let rowsShown = clamp(floor((tileHeight - (small ? 96 : 139)) / (small ? 33 : 40)), 1, 5)
+  let total = info.incoming + info.cached + info.outgoing
+
+  component Chat(c) {
+    Row {
+      fill: true
+      background: alpha(c.live ? green : c.pinned ? yellow : accent,c.live || c.pinned ? 0.11 : 0.045)
+      radius: 4
+      padding: [5,0]
+      gap: 5
+      align: center
+      onTap: {
+        if !c.ready {
+          launcher("agents")
+        } else if c.agent == "codex" {
+          terminal("cd -- ${sh(c.dir)} && codex resume ${sh(c.id)}", "codex")
+        } else {
+          let tool = c.agent == "opencode" ? "opencode" : "claude"
+          let flag = c.agent == "opencode" ? "--session" : "--resume"
+          terminal("cd -- ${sh(c.dir)} && ${sh(tool)} ${sh(flag)} ${sh(c.id)}", tool)
+        }
+      }
+      Text { text: c.pinned ? "★" : c.live ? "▶" : ">"; color: c.pinned ? yellow : c.live ? green : accent; font: mono; fontSize: 13 }
+      Column {
+        gap: 0
+        weight: 1
+        Text { text: c.label; color: c.pinned ? yellow : foreground; fontSize: 12; font: mono; maxLines: small ? 1 : 2 }
+        Row {
+          gap: 4
+          Text {
+            spans: [{text: c.live ? "● " : "", color: green}, {text: (c.hidden ? "~" : "") + c.agent + (c.ready ? "" : " !"), color: c.agent == "codex" ? accent : c.agent == "claude" ? orange : magenta}, " " + (c.dir == "/root" ? "~" : last(split(c.dir,"/")))]
+            fontSize: 10; font: mono; color: muted; weight: 1; maxLines: 1
+          }
+          Text { text: c.tokens == null ? "—" : fmtNum(c.tokens,{compact:true}); font: mono; fontSize: 10; color: cyan; maxLines: 1 }
+          Text { text: str.relative(c.last,info.now,str.mins,str.hours,str.yesterday,str.nowLabel); font: mono; color: muted; fontSize: 10; maxLines: 1 }
+        }
+      }
+    }
+  }
+
+  component Rule(label) {
+    Canvas {
+      height: 16
+      fill: width
+      let edge = pad("", max(1, floor((width / 6.3 - len(label) - 6) / 2)), "-")
+      text([{text: "+", color: accent}, edge, "[ ", {text: label, color: accent}, " ]", edge, {text: "+", color: accent}], width / 2, height / 2, font: mono, size: 11, align: center, color: muted)
+    }
+  }
+
+  Column {
+    gap: 0
+    Row {
+      align: center
+      gap: 4
+      Text { spans: [{text: "ai@", color: green}, {text: "hub", color: accent}, ":~$ history"]; font: mono; fontSize: 13; weight: 1; maxLines: 1 }
+      NewChat { }
+      Text { text: "[ ${str.again} ]"; padding: [3,4]; font: mono; color: green; fontSize: 11; onTap: refresh() }
+    }
+    Rule { label: str.today + " >" }
+    if info == null {
+      Text { text: data == null ? str.pending : str.failed; color: muted; style: small }
+    } else {
+      Row {
+        gap: 6
+        align: center
+        padding: [0,small ? 0 : 6]
+        Column {
+          weight: 1
+          gap: 1
+          Text { text: countPhase>=1 ? compact : join(range(len(compact)).map(j => sub(hash(j,8)<countPhase ? compact : oldTotal,j,j+1)),""); font: mono; fontSize: small ? 18 : 23; color: cyan; maxLines: 1 }
+          if !small {
+            Canvas {
+              height: 14
+              fill: width
+              let peak = max(1,max(info.trend))
+              let step = (width - 51) / 14
+              for n,i in info.trend {
+                let h = 2 + sqrt(n / peak) * 11
+                rect(i * step, height - h, max(1,step-1), h, fill: n == 0 ? alpha(muted,0.35) : i == 13 ? green : mix(alpha(accent,0.42),cyan,sqrt(n/peak)))
+              }
+              text(str.days14,width,8,size:9,align:end,color:muted,font:mono)
+            }
+          }
+        }
+        Breakdown { fresh: info.incoming; cached: info.cached; sent: info.outgoing; point: small ? 10 : 11 }
+      }
+      if len(info.warnings) > 0 { Text { text: "! ${str.failed} · ${join(info.warnings, ", ")}"; fontSize: 10; color: orange; maxLines: 1 } }
+      Box {
+        onTap: { settling = false; progress = 1; searching = false; scrollRows = 0; editing = ""; historyTab = true; filterMode = 0; period = ""; reveal = false; query = ""; pageIndex = 0; screen() }
+        Rule { label: str.recent + " >" }
+      }
+      if len(chats) == 0 { Text { text: str.missing; color: muted; style: small } }
+      for c, i in chats.take(rowsShown) key c.id {
+        if i>0 { Spacer { height: 3 } }
+        Chat { c: c; weight: 1 }
+      }
+    }
+  }
+  // Both screens use the same fixed cells. Whitespace is a real destination.
+  state progress = 0
+  state settling = false
+  state sequence = 0
+  state scrollRows = 0
+  state swipeY = 0
+  state axis = ""
+  state dragStart = 0
+  state searching = false
+  state noCache = false persist
+  let visibleRows = 6
+  let firstChat = clamp(scrollRows,0,max(0,len(info.results)-visibleRows))
+  let windowChats = (info.results ?? []).drop(firstChat).take(visibleRows)
+  let dateCells = range(42).map(i => i < info.first ? null : info.days[i - info.first])
+  let peakDay = noCache ? info.cleanPeak : info.peak
+  let peakValue = noCache ? peakDay.fresh : peakDay.total
+  let dayRatio = dateCells.map(d => d == null ? 0 : (noCache ? d.fresh : d.total) / max(peakValue,1))
+  let dayNumbers = dateCells.map(d => d == null ? "       " : str.centered(pad(d.day,2,"0"),7))
+  let dayLevels = dateCells.map(d => !d.active ? "       " : str.centered((noCache ? d.fresh : d.total) == 0 ? "·" : noCache ? d.clean : d.short,7))
+  let calendarRows = flatten(range(6).map(i => [
+    {s:join(dayNumbers.drop(i*7).take(7),""),t:foreground},
+    {s:join(dayLevels.drop(i*7).take(7),""),t:green}
+  ]))
+  let selectedTotal = noCache ? focusStats.fresh : focusStats.total
+  let overall = info.total - (noCache ? info.monthCache : 0)
+  let shownActive = noCache ? info.cleanActive : info.active
+  let modeLabel = noCache ? str.cleanMode : str.allMode
+  let monthLabel = lower(fmtTime(info.monthStamp,"LLLL yyyy"))
+  let cacheShare = info.monthCache/max(1,info.monthIn+info.monthCache)
+  // Reserve one glyph for each nonzero component, then divide the rest proportionally.
+  let hasIn = info.monthIn>0 ? 1 : 0
+  let hasCache = !noCache && info.monthCache>0 ? 1 : 0
+  let hasOut = info.monthOut>0 ? 1 : 0
+  let freeBars = 26-hasIn-hasCache-hasOut
+  let splitIn = hasIn + round(freeBars*info.monthIn/max(1,overall))
+  let splitOut = overall==0 ? 0 : hasCache==0 ? 26-splitIn : hasOut + round(freeBars*info.monthOut/overall)
+  let splitCache = hasCache == 1 ? 26-splitIn-splitOut : 0
+  let statLines = flatten([[
+    {s:"[ < ]"+str.centered(monthLabel,39)+"[ > ]",t:green},
+    {s:str.rule(str.monthTotal+" / "+modeLabel),t:accent},
+    {s:str.centered(fmtNum(overall),49),t:cyan},
+    {s:overall==0 ? "" : "  "+pad("",splitIn,"+")+pad("",splitCache,"=")+pad("",splitOut,"#")+pad(str.hitRate+" "+round(cacheShare*100)+"%",19," "),t:muted},
+    {s:str.metric("↓ "+str.fresh,info.monthIn),t:cyan},
+    {s:str.metric("↺ "+(noCache ? "("+str.cache+")" : str.cache),info.monthCache),t:muted},
+    {s:str.metric("↑ "+str.sent,info.monthOut),t:green},
+    {s:str.centered(str.byDay+"    "+(noCache ? "  "+str.allMode+"     [ "+str.cleanMode+" ]" : "[ "+str.allMode+" ]   "+str.cleanMode+"  "),49),t:accent},
+    {s:join(split(str.week," ").map(label => str.centered(label,7)),""),t:muted}
+  ],calendarRows,[
+    {s:str.centered(str.active+" "+shownActive+"  ·  "+str.peakBar+" "+(noCache ? peakDay.clean : peakDay.short),49),t:muted},
+    {s:str.rule(pad(focusDay,2,"0")+"."+sub(info.month,5,7)+" · "+str.dailyChats+" >"),t:accent},
+    {s:str.centered(fmtNum(selectedTotal),49),t:green},
+    {s:str.metric("↓ "+str.fresh,focusStats.incoming),t:cyan},
+    {s:str.metric("↺ "+(noCache ? "("+str.cache+")" : str.cache),focusStats.cached),t:muted},
+    {s:str.metric("↑ "+str.sent,focusStats.outgoing),t:green},
+    {s:str.rule(str.summary+" · "+str.topLabel+" >"),t:accent},
+    {s:str.metric("~ "+str.average,round(overall/max(1,shownActive))),t:foreground},
+    {s:shownActive ? str.metric("▲ "+str.peak+" "+pad(peakDay.day,2,"0")+"."+sub(info.month,5,7),peakValue) : "",t:foreground}
+  ],range(3).map(i => {s:info.agents[i] == null ? "" : str.metric(info.agents[i].name,noCache ? info.agents[i].fresh : info.agents[i].amount),t:[accent,orange,magenta][i]}),[
+    {s:len(info.warnings) ? "! "+str.failed+" "+join(info.warnings,", ") : noCache ? "  "+str.fresh+" + "+str.sent : str.cacheNote,t:muted}
+  ]])
+  let chatTints = windowChats.map(c => c.live ? green : c.pinned ? yellow : c.agent == "claude" ? orange : c.agent == "opencode" ? magenta : accent)
+  let filterLine = join(range(4).map(i => str.centered((filterMode == i ? "[" : " ")+str.filters[i]+(filterMode == i ? "]" : " "),12)),"")
+  let chatLines = flatten([[
+    {s:query == "" ? "/ "+str.search : "/ "+pad(take(query,40),-41," ")+"[ x ]",t:green},
+    {s:str.rule(str.history+" · "+info.count),t:accent},
+    {s:period != "" ? str.centered(period+" · "+(netPeriod ? str.cleanMode : str.allMode)+"   [ x ]",49) : filterLine,t:cyan},
+    {s:pad(str.shortcuts,-34," ")+(info.hidden ? (reveal ? "[x] " : "[ ] ")+str.hidden+" "+info.hidden : ""),t:reveal ? yellow : muted}
+  ],flatten(range(visibleRows).map(i => [
+    {s:windowChats[i] == null ? (i == 0 ? str.missing : "") : (windowChats[i].pinned ? " ★  " : " +  ")+windowChats[i].top,t:windowChats[i].pinned ? yellow : foreground},
+    {s:windowChats[i] == null ? "" : windowChats[i].bottom != "" ? "    "+windowChats[i].bottom : filterMode==3 ? "    / "+take(replace(windowChats[i].dir,"/root","~"),41) : windowChats[i].preview != null ? "    › "+windowChats[i].preview : "    "+take(replace(windowChats[i].dir,"/root","~"),43),t:windowChats[i].bottom != "" ? foreground : muted},
+    {s:windowChats[i] == null ? "" : (windowChats[i].live ? " ▶  " : windowChats[i].hidden ? " ~  " : " `- ")+pad(windowChats[i].agent+(windowChats[i].ready ? "" : "!"),-10," ")+pad(windowChats[i].periodShort ?? windowChats[i].short,6," ")+" | "+pad(windowChats[i].project,-15," ")+" "+pad(str.relative(windowChats[i].last,info.now,str.mins,str.hours,str.yesterday,str.nowLabel),9," "),t:chatTints[i] ?? muted},
+    {s:"",t:muted}
+  ])),[
+    {s:str.rule(info.count ? "${info.page*24+firstChat+1}–${info.page*24+firstChat+len(windowChats)} / ${info.count}" : "0"),t:muted},
+    {s:"[ < ]"+str.centered(str.history,39)+"[ > ]",t:green},
+    {s:"",t:muted},
+    {s:period != "" ? str.periodNote : str.lifetimeNote,t:cyan},
+    {s:str.liveNote,t:muted},
+    {s:str.renameNote,t:muted}
+  ]])
+  let statText = statLines.map(r => pad(take(r.s,49),-49," "))
+  let chatText = chatLines.map(r => pad(take(r.s,49),-49," "))
+  // The same threshold is used when reversing an unfinished drag.
+  let ranks = range(34).map(i => range(49).map(j => hash(sequence,i,j)))
+  state previousStats = []
+  state redraw = 1
+  state oldTotal = ""
+  state countPhase = 1
+  let compact = fmtNum(total,{compact:true})
+  on compact {
+    if !modes.saver && old != null && len(old)==len(value) {
+      oldTotal = old
+      countPhase = 0
+    }
+  }
+  on statText {
+    if !modes.saver && progress==0 && !settling && len(old)==34 && info != null {
+      previousStats = old
+      redraw = 0
+    }
+  }
+  // Reuse the pre-split glyphs throughout a swipe.
+  let columns = range(49)
+  let statGlyphs = statText.map(line => columns.map(j => sub(line,j,j+1)))
+  let swipeCells = range(34).map(i => columns.map(j => [ranks[i][j],statGlyphs[i][j],sub(chatText[i],j,j+1)]))
+  let frameRows = progress>=1 ? chatText :
+    progress>0 ? swipeCells.map(row => join(row.map(cell => cell[0]<progress ? cell[2] : cell[1]),"")) :
+    redraw>=1 ? statText : range(34).map(i =>
+      previousStats[i]==statText[i] || previousStats[i]==null ? statText[i] :
+      join(columns.map(j => ranks[i][j]<redraw ? statGlyphs[i][j] : sub(previousStats[i],j,j+1)),""))
+  fps: redraw<1 || countPhase<1 || settling || (progress > 0 && progress < 1) ? 24 : 1
+  every frame {
+    if redraw<1 { redraw = modes.saver || progress>0 ? 1 : min(1,redraw+dt/0.32) }
+    if countPhase<1 { countPhase = modes.saver ? 1 : min(1,countPhase+dt/0.24) }
+    if settling {
+      let goal = historyTab ? 1 : 0
+      let step = max(0.025,dt) / 0.43
+      progress = historyTab ? min(1,progress+step) : max(0,progress-step)
+      if progress == goal { settling = false }
+    }
+  }
+
+  screen {
+    title: "ai@hub:~$"
+    Column {
+      fill: true
+      gap: 5
+      Row {
+        height: 32
+        align: center
+        gap: 4
+        Text { text: "[ ${str.stats} ]"; fontSize: 13; font: mono; color: mix(green,muted,progress); padding: [2,9]; onTap: { historyTab = false; editing = ""; searching = false; if modes.saver { progress = 0 } else { settling = progress > 0 } } }
+        Text { text: "[ ${str.history} ]"; fontSize: 13; font: mono; color: mix(muted,green,progress); padding: [2,9]; onTap: { historyTab = true; if modes.saver { progress = 1 } else { settling = progress < 1 } } }
+        Spacer { weight: 1 }
+        NewChat { }
+        Text { text: "↻"; fontSize: 19; color: accent; padding: [9,5]; onTap: refresh() }
+      }
+      if info == null {
+        Text { text: data == null ? str.pending : str.failed; color: muted }
+      } else {
+        Box {
+          fill: width
+          weight: 1
+          align: topStart
+          Canvas {
+            fill: true
+            ripple: false
+            onPress: {
+              swipeX = 0
+              swipeY = 0
+              axis = ""
+              dragStart = progress
+            }
+            onDrag: {
+              swipeX = swipeX + dx
+              swipeY = swipeY + dy
+              if axis == "" && max(abs(swipeX),abs(swipeY)) >= 5 {
+                axis = abs(swipeX) > abs(swipeY) ? "x" : "y"
+                if axis == "x" {
+                  dragStart = progress
+                  if !settling { sequence = (sequence+1)%1000 }
+                }
+              }
+              if axis == "x" && !modes.saver {
+                settling = false
+                progress = clamp(dragStart - swipeX / max(120,screenWidth*0.56),0,1)
+              } else if historyTab && axis == "y" && abs(swipeY) >= (screenHeight-37)*4/34 {
+                scrollRows = clamp(firstChat - round(swipeY/((screenHeight-37)*4/34)),0,max(0,len(info.results)-visibleRows))
+                swipeY = 0
+                swipeX = 0
+              }
+            }
+            onDragEnd: {
+              let threshold = abs(vx)>450 && swipeX*vx>0 ? 16 : 48
+              if axis == "x" {
+                if swipeX <= -threshold { historyTab = true }
+                if swipeX >= threshold { historyTab = false; editing = ""; searching = false }
+              } else if historyTab && abs(swipeY)>18 {
+                scrollRows = clamp(firstChat - (swipeY>0 ? 1 : -1),0,max(0,len(info.results)-visibleRows))
+              }
+              if modes.saver { progress = historyTab ? 1 : 0 }
+              settling = progress != (historyTab ? 1 : 0)
+              swipeX = 0
+              swipeY = 0
+            }
+            onLongPress: {
+              let lineNo = floor(y*34/(screenHeight-37))
+              let c = windowChats[floor((lineNo-4)/4)]
+              if historyTab && lineNo>=4 && lineNo<28 && (lineNo-4)%4<3 && c != null {
+                searching = false
+                draft = c.label
+                editing = c.id
+                haptic()
+              }
+            }
+            onTap: {
+              let lineNo = floor(y*34/(screenHeight-37))
+              let colNo = floor(x*49/screenWidth)
+              if !settling && lineNo==33 && colNo>=25 {
+                url("https://github.com/Luciy90")
+              } else if !settling && historyTab {
+                if lineNo<=1 {
+                  if query != "" && colNo>=41 { query = ""; pageIndex = 0; scrollRows = 0 }
+                  else { editing = ""; draft = query; searching = true }
+                } else if lineNo == 2 {
+                  filterMode = period != "" ? 0 : min(3,floor(colNo/12))
+                  period = ""
+                  pageIndex = 0
+                  scrollRows = 0
+                } else if lineNo == 3 && colNo>=32 && info.hidden {
+                  reveal = !reveal
+                  pageIndex = 0
+                  scrollRows = 0
+                } else if lineNo>=4 && lineNo<28 && (lineNo-4)%4<3 {
+                  let c = windowChats[floor((lineNo-4)/4)]
+                  if c != null {
+                    if colNo<4 {
+                      pageIndex = 0
+                      scrollRows = 0
+                      run("python3 -c ${sh(writer)} pin ${sh(c.id)} ''")
+                    } else if !c.ready {
+                      launcher("agents")
+                    } else if c.agent == "codex" {
+                      terminal("cd -- ${sh(c.dir)} && codex resume ${sh(c.id)}", "codex")
+                    } else {
+                      let tool = c.agent == "opencode" ? "opencode" : "claude"
+                      let flag = c.agent == "opencode" ? "--session" : "--resume"
+                      terminal("cd -- ${sh(c.dir)} && ${sh(tool)} ${sh(flag)} ${sh(c.id)}", tool)
+                    }
+                  }
+                } else if lineNo>=28 && lineNo<=30 {
+                  if colNo<16 {
+                    if firstChat>0 { scrollRows = max(0,firstChat-visibleRows) }
+                    else if info.page>0 { pageIndex = info.page-1; scrollRows = 18 }
+                  } else if colNo>=33 {
+                    if firstChat+visibleRows<len(info.results) { scrollRows = min(firstChat+visibleRows,len(info.results)-visibleRows) }
+                    else if info.page+1<info.pages { pageIndex = info.page+1; scrollRows = 0 }
+                  }
+                }
+              } else if !settling {
+                if lineNo<=1 {
+                  selected = 0
+                  backMonths = colNo<12 ? backMonths+1 : colNo>=37 ? max(0,backMonths-1) : 0
+                } else if lineNo == 7 || lineNo == 8 {
+                  noCache = colNo >= 29
+                } else if lineNo>=9 && lineNo<21 {
+                  let day = dateCells[floor((lineNo-9)/2)*7+floor(colNo/7)]
+                  if day.active { selected = day.day }
+                } else if lineNo == 22 || lineNo == 23 || lineNo == 27 {
+                  period = lineNo == 27 ? info.month : info.month+"-"+pad(focusDay,2,"0")
+                  netPeriod = noCache
+                  filterMode = 0
+                  query = ""
+                  pageIndex = 0
+                  scrollRows = 0
+                  historyTab = true
+                  if modes.saver { progress = 1 } else { settling = true }
+                }
+              }
+            }
+            let point = min(height/34*0.9,width/49/0.51)
+            let h = height/34
+            let cell = width/7
+            if progress < 1 {
+              for d,k in dateCells {
+                if d != null {
+                  let px = (k % 7)*cell
+                  let py = (9 + 2*floor(k/7))*h
+                  let ratio = dayRatio[k]
+                  let hue = ratio >= 0.75 ? green : ratio >= 0.3 ? cyan : accent
+                  let chosen = d.day == focusDay
+                  rect(px+2,py+1,cell-4,h*2-3,radius:3,fill:alpha(ratio>0 ? hue : muted,(1-progress)*(ratio>0 ? 0.09+0.18*ratio : d.active ? 0.055 : 0.018)))
+                  if ratio>0 {
+                    rect(px+4,py+2*h-6,(cell-8)*ratio,2,radius:1,fill:alpha(hue,1-progress))
+                  }
+                  if chosen { rect(px+2,py+1,cell-4,h*2-3,radius:3,stroke:alpha(accent,1-progress),width:1) }
+                }
+              }
+            }
+            if progress > 0 {
+              for c,k in windowChats {
+                let py = (4 + 4*k)*h
+                let shade = chatTints[k]
+                rect(0,py-2,width,h*3+6,radius:4,fill:alpha(shade,progress*(c.live ? 0.12 : 0.065)))
+                rect(0,py+1,2,h*3,radius:1,fill:alpha(shade,progress*0.8))
+              }
+            }
+            for i in range(34) {
+              let row = frameRows[i]
+              if i==33 {
+                text(take(row,24),0,(i+0.5)*h,size:point,font:mono,align:start,color:muted)
+                text(["[ github.com/",{text:"Luciy90 ↗",color:accent}," ]"],width,(i+0.5)*h,size:point,font:mono,align:end,color:muted)
+              } else if i == 3 && progress == 0 && redraw>=1 && overall>0 {
+                text(["  ",{text:pad("",splitIn,"+"),color:cyan},{text:pad("",splitCache,"="),color:muted},{text:pad("",splitOut,"#"),color:green},sub(row,28,49)],0,(i+0.5)*h,size:point,font:mono,align:start,color:muted)
+              } else if progress==0 && i>=9 && i<21 {
+                for j in range(7) {
+                  let k = floor((i-9)/2)*7+j
+                  let ratio = dayRatio[k]
+                  let d = dateCells[k]
+                  let ink = i%2 == 1 ? (d.day == focusDay ? accent : d.active ? foreground : muted) : ratio == 0 ? muted : ratio>=0.75 ? green : ratio>=0.3 ? cyan : accent
+                  text(sub(row,j*7,j*7+7),j*cell,(i+0.47)*h,size:point,font:mono,align:start,color:ink)
+                }
+              } else {
+                text(row,0,(i+0.5)*h,size:point,font:mono,align:start,color:mix(statLines[i].t,chatLines[i].t,progress))
+              }
+            }
+          }
+          if historyTab && (editing != "" || searching) {
+            Row {
+              background: background
+              padding: [4,8]
+              gap: 5
+              align: center
+              Input {
+                weight: 1; focus: true; text: draft; placeholder: searching ? str.search : str.rename; fontSize: 13
+                onChange: draft = value
+                onSubmit: {
+                  if searching { query = trim(value); pageIndex = 0; scrollRows = 0 }
+                  else { run("python3 -c ${sh(writer)} rename ${sh(editing)} ${sh(value)}") }
+                  searching = false
+                  editing = ""
+                }
+              }
+              Text {
+                text: "[ ${str.save} ]"; padding: [2,8]; fontSize: 12; color: green
+                onTap: {
+                  if searching { query = trim(draft); pageIndex = 0; scrollRows = 0 }
+                  else { run("python3 -c ${sh(writer)} rename ${sh(editing)} ${sh(draft)}") }
+                  searching = false
+                  editing = ""
+                }
+              }
+              Text { text: "×"; fontSize: 18; padding: [6,8]; onTap: { editing = ""; searching = false } }
+            }
+          }
+        }
+      }
+    }
+  }
+}
