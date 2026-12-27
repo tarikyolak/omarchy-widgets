@@ -426,18 +426,18 @@
     },
     "bauliere/meimei": {
       "name": "Meimei",
-      "description": "Ziyaretlerini ve sevdiğin yemekleri telefonda hatırlayan cep boyu bir kar leoparı. Sev, oyna ve beş manzarada 14 görünüm topla.",
+      "description": "Ziyaretlerini ve sevdiğin yemekleri telefonda hatırlayan cep boyu bir kar leoparı. Sev, oyna ve sisli çamlardan neon çatılara yedi sahnede 18 görünüm topla.",
       "source": {
         "name": "Meimei",
-        "description": "A pocket snow leopard who remembers your visits and favorite meals locally. Pet, play and collect 14 looks across five landscapes."
+        "description": "A pocket snow leopard who remembers your visits and favorite meals locally. Pet, play and collect 18 looks across seven scenes, from misty pines to neon rooftops."
       }
     },
     "bauliere/orbita": {
       "name": "orbita",
-      "description": "Satürn'ü döndür, Dünya'da auroraları izle ya da Yaratılış Sütunları'nı ziyaret et. Her gün yeni bir manzara: 25 durak, 12 gökyüzü, seyir defteri ve saat, hava, takvim kısayolları.",
+      "description": "Dünya'yı kaydırarak döndür ya da Kepler-16b üzerinde iki güneşin hizalanmasını izle. 29 gök cismini 13 gökyüzüyle eşleştir; saat, hava ve takvim elinin altında.",
       "source": {
         "name": "Orbita",
-        "description": "Spin Saturn, watch auroras on Earth or visit the Pillars of Creation. Discover a new view each day with 25 destinations, 12 skies, a logbook and shortcuts to your clock, weather and calendar."
+        "description": "Spin Earth with a swipe or watch two suns align over Kepler-16b. Pair 29 celestial objects with 13 skies and keep your clock, weather and calendar within reach."
       }
     },
     "bauliere/surco": {

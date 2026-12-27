@@ -426,18 +426,18 @@
     },
     "bauliere/meimei": {
       "name": "Meimei",
-      "description": "口袋里的小雪豹，会在手机本地记住你的来访和最爱的食物。抚摸它、陪它玩，在五处风景中收集 14 种造型。",
+      "description": "口袋里的小雪豹，会在手机本地记住你的来访和最爱的食物。抚摸它、陪它玩，在七处场景中收集 18 种造型，从雾中松林到霓虹屋顶。",
       "source": {
         "name": "Meimei",
-        "description": "A pocket snow leopard who remembers your visits and favorite meals locally. Pet, play and collect 14 looks across five landscapes."
+        "description": "A pocket snow leopard who remembers your visits and favorite meals locally. Pet, play and collect 18 looks across seven scenes, from misty pines to neon rooftops."
       }
     },
     "bauliere/orbita": {
       "name": "星轨",
-      "description": "转动土星，观赏地球极光，或造访创生之柱。每天一处新景观：25 个目的地、12 种星空、观测日志，以及时钟、天气和日历的快捷方式。",
+      "description": "轻扫转动地球，或观看 Kepler-16b 上空两颗太阳连成一线。29 个天体搭配 13 种星空，时钟、天气和日历触手可及。",
       "source": {
         "name": "Orbita",
-        "description": "Spin Saturn, watch auroras on Earth or visit the Pillars of Creation. Discover a new view each day with 25 destinations, 12 skies, a logbook and shortcuts to your clock, weather and calendar."
+        "description": "Spin Earth with a swipe or watch two suns align over Kepler-16b. Pair 29 celestial objects with 13 skies and keep your clock, weather and calendar within reach."
       }
     },
     "bauliere/surco": {

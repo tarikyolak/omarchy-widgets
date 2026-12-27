@@ -426,18 +426,18 @@
     },
     "bauliere/meimei": {
       "name": "Meimei",
-      "description": "Карманный снежный барс, который помнит ваши визиты и любимые блюда прямо на телефоне. Гладьте, играйте и собирайте 14 образов в пяти пейзажах.",
+      "description": "Карманный снежный барс, который помнит ваши визиты и любимые блюда прямо на телефоне. Гладьте, играйте и собирайте 18 образов в семи местах: от туманных сосен до неоновых крыш.",
       "source": {
         "name": "Meimei",
-        "description": "A pocket snow leopard who remembers your visits and favorite meals locally. Pet, play and collect 14 looks across five landscapes."
+        "description": "A pocket snow leopard who remembers your visits and favorite meals locally. Pet, play and collect 18 looks across seven scenes, from misty pines to neon rooftops."
       }
     },
     "bauliere/orbita": {
       "name": "орбита",
-      "description": "Вращайте Сатурн, смотрите полярные сияния на Земле или посетите Столпы Творения. Каждый день новый вид: 25 мест, 12 небес, журнал и ярлыки часов, погоды и календаря.",
+      "description": "Вращайте Землю движением пальца или смотрите, как над Kepler-16b сходятся два солнца. 29 небесных объектов, 13 небес, а часы, погода и календарь всегда под рукой.",
       "source": {
         "name": "Orbita",
-        "description": "Spin Saturn, watch auroras on Earth or visit the Pillars of Creation. Discover a new view each day with 25 destinations, 12 skies, a logbook and shortcuts to your clock, weather and calendar."
+        "description": "Spin Earth with a swipe or watch two suns align over Kepler-16b. Pair 29 celestial objects with 13 skies and keep your clock, weather and calendar within reach."
       }
     },
     "bauliere/surco": {

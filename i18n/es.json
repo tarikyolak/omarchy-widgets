@@ -426,18 +426,18 @@
     },
     "bauliere/meimei": {
       "name": "Meimei",
-      "description": "Un leopardo de las nieves de bolsillo que recuerda en tu teléfono tus visitas y comidas favoritas. Acarícialo, juega y colecciona 14 aspectos en cinco paisajes.",
+      "description": "Un leopardo de las nieves de bolsillo que recuerda en tu teléfono tus visitas y comidas favoritas. Acarícialo, juega y colecciona 18 aspectos en siete escenas, de pinos con niebla a azoteas de neón.",
       "source": {
         "name": "Meimei",
-        "description": "A pocket snow leopard who remembers your visits and favorite meals locally. Pet, play and collect 14 looks across five landscapes."
+        "description": "A pocket snow leopard who remembers your visits and favorite meals locally. Pet, play and collect 18 looks across seven scenes, from misty pines to neon rooftops."
       }
     },
     "bauliere/orbita": {
       "name": "órbita",
-      "description": "Haz girar Saturno, mira auroras en la Tierra o visita los Pilares de la Creación. Cada día una vista nueva: 25 destinos, 12 cielos, una bitácora y accesos a tu reloj, clima y calendario.",
+      "description": "Gira la Tierra con un gesto o mira cómo se alinean dos soles sobre Kepler-16b. Combina 29 astros con 13 cielos y ten a mano el reloj, el clima y el calendario.",
       "source": {
         "name": "Orbita",
-        "description": "Spin Saturn, watch auroras on Earth or visit the Pillars of Creation. Discover a new view each day with 25 destinations, 12 skies, a logbook and shortcuts to your clock, weather and calendar."
+        "description": "Spin Earth with a swipe or watch two suns align over Kepler-16b. Pair 29 celestial objects with 13 skies and keep your clock, weather and calendar within reach."
       }
     },
     "bauliere/surco": {
@@ -522,7 +522,7 @@
     },
     "br1bit/tarjeta": {
       "name": "tarjeta",
-      "description": "Tu tarjeta de presentacion en el mosaico, con un QR vCard que cualquiera escanea para guardarte en sus contactos.",
+      "description": "Tu tarjeta de presentación en el mosaico, con un QR vCard que cualquiera escanea para guardarte en sus contactos.",
       "source": {
         "name": "business card",
         "description": "Your business card on a tile, with a vCard QR code anyone can scan to save you to their contacts. In Spanish"
@@ -1546,7 +1546,7 @@
     },
     "hdelo0204-crypto/crocodile": {
       "name": "cocodrilo",
-      "description": "Un cocodrilito en píxeles flotando en un estanque. Acarícialo, hazle cosquillas, rascálo, dale peces y salpica agua; duerme de noche y se refugia de la lluvia (tiempo de wttr.in)",
+      "description": "Un cocodrilito en píxeles flotando en un estanque. Acarícialo, hazle cosquillas, ráscalo, dale peces y salpica agua; duerme de noche y se refugia de la lluvia (tiempo de wttr.in)",
       "source": {
         "name": "crocodile",
         "description": "A little pixel crocodile floating in a pond. Pet, tickle, scritch and feed it fish, splash the water; it naps at night and shelters from the rain (weather from wttr.in)"
@@ -2810,7 +2810,7 @@
     },
     "nickdc8/pocket-grandad": {
       "name": "abuelo de bolsillo",
-      "description": "Un abuelito que vive en tu pantalla de inicio. Mantenlo alimentado, feliz y entretenido, escucha sus historias y chistes, y cread recuerdos juntos. ¡Y no olvides su té!",
+      "description": "Un abuelito que vive en tu pantalla de inicio. Mantenlo alimentado, feliz y entretenido, escucha sus historias y chistes, y crea recuerdos con él. ¡Y no olvides su té!",
       "source": {
         "name": "Pocket Grandad",
         "description": "A little Grandad who lives on your home screen. Keep him fed, happy and entertained, listen to his stories and jokes, and make memories together. Don't forget his cuppa!"
@@ -4794,7 +4794,7 @@
     },
     "zeddex31/todo": {
       "name": "pendientes",
-      "description": "Ideas y tareas rápidas: toca el tile para escribir una con el teclado, márcala como hecha o bórrala con ✕",
+      "description": "Ideas y tareas rápidas: toca el mosaico para escribir una con el teclado, márcala como hecha o bórrala con ✕",
       "source": {
         "name": "todo",
         "description": "Quick ideas and tasks: tap the tile to write one with the keyboard, tick it off, or delete it with ✕"
@@ -6334,7 +6334,7 @@
     },
     "monomcz/shell-page": {
       "name": "página de shell",
-      "description": "Una página entera que es solo un terminal",
+      "description": "Una página entera que es solo una terminal",
       "source": {
         "name": "shell page",
         "description": "A whole page that is just a terminal"
@@ -6912,7 +6912,7 @@
     },
     "simonschubert/copperplate": {
       "name": "copperplate",
-      "description": "El cajón de apps como un antiguo mapa de ruta grabado: un camino de la A a la Z con tus apps como lugares a los lados y las más usadas en un plano arriba. Combina con la carátula copperplate",
+      "description": "El cajón de apps como un antiguo mapa de ruta grabado: un camino de la A a la Z con tus apps como lugares a los lados y las más usadas en un plano arriba. Combina con el widget copperplate",
       "source": {
         "name": "copperplate",
         "description": "The app drawer as an old engraved strip map: one road from A to Z with your apps as the places beside it, and the ones you open most on a plan at the top. Matches the copperplate face"
@@ -6920,7 +6920,7 @@
     },
     "simonschubert/corner-street": {
       "name": "corner street",
-      "description": "El cajón de apps como ciudad isométrica: cada app tiene su casita con el icono en el letrero, calle tras calle de la A a la Z, iluminada de noche. Combina con la carátula corner-street",
+      "description": "El cajón de apps como ciudad isométrica: cada app tiene su casita con el icono en el letrero, calle tras calle de la A a la Z, iluminada de noche. Combina con el widget corner-street",
       "source": {
         "name": "corner-street",
         "description": "The app drawer as an isometric town: every app has its own little house with its icon on the sign, street after street from A to Z, lit up at night. Matches the corner-street face"
@@ -6928,7 +6928,7 @@
     },
     "simonschubert/cutaway": {
       "name": "cutaway",
-      "description": "El cajón de apps como plano de cubierta de un submarino: un compartimento por letra, una litera por app y las más usadas en la proa. Combina con la carátula cutaway",
+      "description": "El cajón de apps como plano de cubierta de un submarino: un compartimento por letra, una litera por app y las más usadas en la proa. Combina con el widget cutaway",
       "source": {
         "name": "cutaway",
         "description": "The app drawer as a submarine's deck plan: a compartment for every letter, a berth for every app, and your most used ones in the bow. Matches the cutaway face"
@@ -6952,7 +6952,7 @@
     },
     "simonschubert/flower-cards": {
       "name": "flower cards",
-      "description": "El cajón de apps como una baraja japonesa de flores: un palo por letra, una carta por app y las que más usas en la mano. Combina con la carátula flower cards",
+      "description": "El cajón de apps como una baraja japonesa de flores: un palo por letra, una carta por app y las que más usas en la mano. Combina con el widget flower cards",
       "source": {
         "name": "flower cards",
         "description": "The app drawer as a deck of Japanese flower cards: a suit for every letter, a card for every app and the ones you use most in your hand. Matches the flower cards face"
@@ -6968,7 +6968,7 @@
     },
     "simonschubert/interchange": {
       "name": "interchange",
-      "description": "El cajón de apps como plano de metro: un ramal por letra, una estación por app y las más usadas en la línea circular. La búsqueda te dibuja una ruta. Combina con la carátula interchange",
+      "description": "El cajón de apps como plano de metro: un ramal por letra, una estación por app y las más usadas en la línea circular. La búsqueda te dibuja una ruta. Combina con el widget interchange",
       "source": {
         "name": "interchange",
         "description": "The app drawer as a transit map: a branch line for every letter, a station for every app, and your most used ones on the Circle. Search draws you a route. Matches the interchange face"
@@ -6984,7 +6984,7 @@
     },
     "simonschubert/manga": {
       "name": "manga",
-      "description": "Un cajón de apps como página de manga: tus apps más usadas son protagonistas, cada letra tiene su viñeta y el mejor resultado surge entre líneas de velocidad. A juego con la pantalla manga",
+      "description": "Un cajón de apps como página de manga: tus apps más usadas son protagonistas, cada letra tiene su viñeta y el mejor resultado surge entre líneas de velocidad. A juego con el widget manga",
       "source": {
         "name": "manga",
         "description": "An app drawer drawn as a manga page: your most used apps star in the splash panels, every letter gets its own panel, and a search's best match bursts out of speed lines. Matches the manga face"
@@ -6992,7 +6992,7 @@
     },
     "simonschubert/neon-coast": {
       "name": "costa de neón",
-      "description": "Un cajón de apps como la radio de un coche de los 80: teclas de neón, las más usadas en el carril rápido y un dial junto al pulgar que busca por letra. A juego con la página costa de neón",
+      "description": "Un cajón de apps como la radio de un coche de los 80: teclas de neón, las más usadas en el carril rápido y un dial junto al pulgar que busca por letra. A juego con el widget costa de neón",
       "source": {
         "name": "neon coast",
         "description": "An app drawer like an 80s car radio: your apps as neon keys, the most used in the fast lane, and a dial by your thumb that tunes the list to a letter. Matches the neon coast face"
@@ -7000,7 +7000,7 @@
     },
     "simonschubert/object-chamber": {
       "name": "object chamber",
-      "description": "El cajón de apps como bandeja de un fabricante de caleidoscopios: cada app bajo su vidrio, por letras. La búsqueda pone el resultado entre los espejos. Combina con la carátula object-chamber",
+      "description": "El cajón de apps como bandeja de un fabricante de caleidoscopios: cada app bajo su vidrio, por letras. La búsqueda pone el resultado entre los espejos. Combina con el widget object-chamber",
       "source": {
         "name": "object-chamber",
         "description": "The app drawer as a kaleidoscope maker's tray: every app in its own brass ring, sorted by letter. Search puts the best match between the mirrors. Matches the object-chamber face"
@@ -7008,7 +7008,7 @@
     },
     "simonschubert/paperback": {
       "name": "paperback",
-      "description": "El índice alfabético al final de un libro, hecho para tinta electrónica: todas las apps por letra en dos columnas, con páginas que se pasan en vez de desplazarse. Combina con la carátula paperback",
+      "description": "El índice alfabético al final de un libro, hecho para tinta electrónica: todas las apps por letra en dos columnas, con páginas que se pasan en vez de desplazarse. Combina con el widget paperback",
       "source": {
         "name": "paperback",
         "description": "The index at the back of a book, made for e-ink: every app by its letter in two columns, on pages you turn instead of scrolling. Black on white, and nothing moves. Matches the paperback face"
@@ -7016,7 +7016,7 @@
     },
     "simonschubert/pinstripe": {
       "name": "raya diplomática",
-      "description": "Un cajón de apps como una ventana de los primeros 2000: lista a rayas o iconos, las más usadas arriba y una barra de letras de gel azul junto al pulgar. A juego con la pantalla raya diplomática",
+      "description": "Un cajón de apps como una ventana de los primeros 2000: lista a rayas o iconos, las más usadas arriba y una barra de letras de gel azul junto al pulgar. A juego con el widget raya diplomática",
       "source": {
         "name": "pinstripe",
         "description": "An app drawer like an early 2000s desktop window: every app in a striped list or as icons, your most used in the toolbar, and a blue gel scrollbar of letters by your thumb. Matches the pinstripe face"
@@ -7032,7 +7032,7 @@
     },
     "simonschubert/scrollwheel": {
       "name": "scrollwheel",
-      "description": "Un cajón de apps como un reproductor de bolsillo: gira la rueda y tus apps pasan deslizándose, más rápido cuanto más giras, con su letra en grande. Pulsa para abrir. A juego con la face scrollwheel",
+      "description": "Un cajón de apps como un reproductor de bolsillo: gira la rueda y tus apps pasan deslizándose, más rápido cuanto más giras, con su letra en grande. Pulsa para abrir. A juego con el widget scrollwheel",
       "source": {
         "name": "scrollwheel",
         "description": "An app drawer like a pocket music player: spin the big wheel and your apps glide past, faster the faster you turn, with their letter shown large. Press to open. Matches the scrollwheel face"
@@ -7040,7 +7040,7 @@
     },
     "simonschubert/soft-plaza": {
       "name": "plaza suave",
-      "description": "Un cajón de apps como el gestor de archivos de un escritorio antiguo: una carpeta por letra, tus apps más usadas arriba y una barra de letras junto al pulgar. Combina con la face plaza suave",
+      "description": "Un cajón de apps como el gestor de archivos de un escritorio antiguo: una carpeta por letra, tus apps más usadas arriba y una barra de letras junto al pulgar. Combina con el widget plaza suave",
       "source": {
         "name": "soft plaza",
         "description": "An app drawer like an old desktop's file manager: apps in a folder per letter, your most used on top, and a chunky scrollbar of letters by your thumb. Matches the soft plaza face"

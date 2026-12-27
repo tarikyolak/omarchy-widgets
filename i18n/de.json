@@ -426,18 +426,18 @@
     },
     "bauliere/meimei": {
       "name": "Meimei",
-      "description": "Ein kleiner Schneeleopard, der sich lokal an deine Besuche und Lieblingsgerichte erinnert. Streicheln, spielen und 14 Looks in fünf Landschaften sammeln.",
+      "description": "Ein kleiner Schneeleopard, der sich lokal an deine Besuche und Lieblingsgerichte erinnert. Streicheln, spielen und 18 Looks in sieben Szenen sammeln, von Nebelkiefern bis zu Neondächern.",
       "source": {
         "name": "Meimei",
-        "description": "A pocket snow leopard who remembers your visits and favorite meals locally. Pet, play and collect 14 looks across five landscapes."
+        "description": "A pocket snow leopard who remembers your visits and favorite meals locally. Pet, play and collect 18 looks across seven scenes, from misty pines to neon rooftops."
       }
     },
     "bauliere/orbita": {
       "name": "orbita",
-      "description": "Drehe Saturn, sieh Polarlichter auf der Erde oder besuche die Säulen der Schöpfung. Jeden Tag eine neue Ansicht: 25 Ziele, 12 Himmel, ein Logbuch und Kürzel zu Uhr, Wetter und Kalender.",
+      "description": "Drehe die Erde mit einem Wisch oder sieh zu, wie sich über Kepler-16b zwei Sonnen ausrichten. 29 Himmelsobjekte, 13 Himmel, dazu Uhr, Wetter und Kalender in Reichweite.",
       "source": {
         "name": "Orbita",
-        "description": "Spin Saturn, watch auroras on Earth or visit the Pillars of Creation. Discover a new view each day with 25 destinations, 12 skies, a logbook and shortcuts to your clock, weather and calendar."
+        "description": "Spin Earth with a swipe or watch two suns align over Kepler-16b. Pair 29 celestial objects with 13 skies and keep your clock, weather and calendar within reach."
       }
     },
     "bauliere/surco": {
