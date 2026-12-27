@@ -2,7 +2,7 @@ widget "ai limits" {
   size: 6x4
   minSize: 4x3
 
-  meta { owl: 16; description: "Claude Code, Codex and Antigravity usage limits on one tile: 5-hour and weekly use with reset times, from each CLI's own login"; version: "1.0"; license: "MIT"; category: "dev" }
+  meta { owl: 16; description: "Claude Code, Codex and Antigravity usage limits on one tile: 5-hour and weekly use with reset times, from each CLI's own login"; version: "1.0.1"; license: "MIT"; category: "dev" }
   requires { pacman: ["jq", "curl", "coreutils", "grep", "sed"] }
 
   strings {
@@ -64,7 +64,7 @@ widget "ai limits" {
       .result.rateLimits | [.primary, .secondary | select(. != null)] | select(length > 0) |
       {updated: $d, limits: map({win: (if .windowDurationMins <= 1440 then "5h" else "wk" end), pct: .usedPercent, resets: .resetsAt})}') || fail failed
     printf '%s\n' "$o" | tee "$c"
-  """) every 5m json timeout 30s
+  """) every 10m json timeout 30s
 
   // Antigravity: `agy usage` says what remains; here it's turned into what's used, like the others.
   source ag = cmd("""
