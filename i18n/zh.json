@@ -5956,6 +5956,14 @@
         "description": "Niagara-inspired transparent home face with elastic alphabetical navigation, app and contact search, notifications, calendar, timers and world clocks"
       }
     },
+    "djoystick/launch-deck": {
+      "name": "启动面板",
+      "description": "项目启动面板：添加、编辑和删除启动命令，点按卡片即可在终端中打开。",
+      "source": {
+        "name": "Launch Deck",
+        "description": "A launch deck for your projects: add, edit and remove launch commands, then tap a card to open one in a terminal."
+      }
+    },
     "druspect/hex-command": {
       "name": "hex command",
       "description": "跟随主题的命令面板，下方是可移动的六边形网格，放着你最常用的应用。",

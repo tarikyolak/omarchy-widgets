@@ -5956,6 +5956,14 @@
         "description": "Niagara-inspired transparent home face with elastic alphabetical navigation, app and contact search, notifications, calendar, timers and world clocks"
       }
     },
+    "djoystick/launch-deck": {
+      "name": "Başlatma Paneli",
+      "description": "Projelerin için bir başlatma paneli: başlatma komutları ekle, düzenle ve kaldır, sonra bir karta dokunarak komutunu terminalde aç.",
+      "source": {
+        "name": "Launch Deck",
+        "description": "A launch deck for your projects: add, edit and remove launch commands, then tap a card to open one in a terminal."
+      }
+    },
     "druspect/hex-command": {
       "name": "hex command",
       "description": "En çok kullandığın uygulamaların taşınabilir altıgen ızgarası üzerinde temaya uyumlu bir komuta güvertesi.",

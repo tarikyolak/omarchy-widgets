@@ -5956,6 +5956,14 @@
         "description": "Niagara-inspired transparent home face with elastic alphabetical navigation, app and contact search, notifications, calendar, timers and world clocks"
       }
     },
+    "djoystick/launch-deck": {
+      "name": "Panel de lanzamiento",
+      "description": "Un panel de lanzamiento para tus proyectos: añade, edita y quita comandos, y toca una tarjeta para abrir el suyo en una terminal.",
+      "source": {
+        "name": "Launch Deck",
+        "description": "A launch deck for your projects: add, edit and remove launch commands, then tap a card to open one in a terminal."
+      }
+    },
     "druspect/hex-command": {
       "name": "hex command",
       "description": "Un panel de mando que sigue el tema, sobre una cuadrícula hexagonal móvil con tus apps más usadas.",

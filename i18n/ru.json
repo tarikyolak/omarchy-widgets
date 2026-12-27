@@ -5956,6 +5956,14 @@
         "description": "Niagara-inspired transparent home face with elastic alphabetical navigation, app and contact search, notifications, calendar, timers and world clocks"
       }
     },
+    "djoystick/launch-deck": {
+      "name": "Пульт запуска",
+      "description": "Пульт запуска для ваших проектов: добавляйте, изменяйте и удаляйте команды запуска, а затем нажмите на карточку, чтобы открыть команду в терминале.",
+      "source": {
+        "name": "Launch Deck",
+        "description": "A launch deck for your projects: add, edit and remove launch commands, then tap a card to open one in a terminal."
+      }
+    },
     "druspect/hex-command": {
       "name": "hex command",
       "description": "Командная панель в цветах темы над подвижной шестиугольной сеткой самых используемых приложений.",
