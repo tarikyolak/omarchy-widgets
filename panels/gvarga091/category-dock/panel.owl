@@ -1,0 +1,545 @@
+panel "category dock" {
+  meta { description: "An app drawer that sorts apps into categories, one page each, with a dock of them at the bottom to tap or swipe; make your own"; version: "1.0.0"; license: "MIT"; category: "drawer"; owl: 31 }
+  asset i_phone = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDNhOSA5IDAgMSAxLTQuNTAwIDE2LjgwMEwzIDIxbDEuMjAwLTQuNTAwQTkgOSAwIDAgMSAxMiAzek04IDEyaC4wMU0xMiAxMmguMDFNMTYgMTJoLjAxIi8+PC9zdmc+"
+  asset i_social = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGNpcmNsZSBjeD0iOSIgY3k9IjgiIHI9IjMuNSIvPjxwYXRoIGQ9Ik0zIDIwdi0xYTUgNSAwIDAgMSA1LTVoMmE1IDUgMCAwIDEgNSA1djFNMTUuNTAwIDQuNzAwYTMuNTAwIDMuNTAwIDAgMCAxIDAgNi42MDBNMTggMTQuNTAwYTUgNSAwIDAgMSAzIDQuNTAwdjEiLz48L3N2Zz4="
+  asset i_web = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGNpcmNsZSBjeD0iMTIiIGN5PSI1IiByPSIyLjUiLz48Y2lyY2xlIGN4PSI1IiBjeT0iMTgiIHI9IjIuNSIvPjxjaXJjbGUgY3g9IjE4IiBjeT0iMTgiIHI9IjMiLz48cGF0aCBkPSJNOSA1LjUwMGE4IDggMCAwIDAtNSA3TTE1IDUuNTAwYTggOCAwIDAgMSA1IDYuNTAwTTguNTAwIDIwYTggOCAwIDAgMCA1LjUwMCAwIi8+PC9zdmc+"
+  asset i_games = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3QgeD0iMiIgeT0iNiIgd2lkdGg9IjIwIiBoZWlnaHQ9IjEzIiByeD0iNSIvPjxwYXRoIGQ9Ik04IDEwdjRNNiAxMmg0TTE1LjUwMCAxMWguMDFNMTggMTRoLjAxIi8+PC9zdmc+"
+  asset i_media = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjE4IiBoZWlnaHQ9IjE4IiByeD0iNCIvPjxwYXRoIGQ9Ik0zIDE3bDUtNSA5IDlNMTUgOC41MDBoLjAxTTE0IDE2bDMtMyA0IDQiLz48L3N2Zz4="
+  asset i_shapes = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDNsNCA3SDh6Ii8+PHJlY3QgeD0iNCIgeT0iMTQiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxIi8+PGNpcmNsZSBjeD0iMTciIGN5PSIxNyIgcj0iMy4zIi8+PC9zdmc+"
+  asset i_system = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMyIvPjxwYXRoIGQ9Ik0xOC42OSA5Ljk1TDIxLjM2IDEwLjM1TDIxLjM2IDEzLjY1TDE4LjY5IDE0LjA1TDE4LjE4IDE1LjI5TDE5Ljc4IDE3LjQ1TDE3LjQ1IDE5Ljc4TDE1LjI5IDE4LjE4TDE0LjA1IDE4LjY5TDEzLjY1IDIxLjM2TDEwLjM1IDIxLjM2TDkuOTUgMTguNjlMOC43MSAxOC4xOEw2LjU1IDE5Ljc4TDQuMjIgMTcuNDVMNS44MiAxNS4yOUw1LjMxIDE0LjA1TDIuNjQgMTMuNjVMMi42NCAxMC4zNUw1LjMxIDkuOTVMNS44MiA4LjcxTDQuMjIgNi41NUw2LjU1IDQuMjJMOC43MSA1LjgyTDkuOTUgNS4zMUwxMC4zNSAyLjY0TDEzLjY1IDIuNjRMMTQuMDUgNS4zMUwxNS4yOSA1LjgyTDE3LjQ1IDQuMjJMMTkuNzggNi41NUwxOC4xOCA4LjcxeiIvPjwvc3ZnPg=="
+  asset i_money = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3QgeD0iMiIgeT0iNSIgd2lkdGg9IjIwIiBoZWlnaHQ9IjE0IiByeD0iMiIvPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjIuNSIvPjxwYXRoIGQ9Ik0yIDlhNCA0IDAgMCAwIDQtNE0yMiA5YTQgNCAwIDAgMS00LTRNMiAxNWE0IDQgMCAwIDEgNCA0TTIyIDE1YTQgNCAwIDAgMC00IDQiLz48L3N2Zz4="
+  asset i_shop = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTQgOGgxNnYxMGEzIDMgMCAwIDEtMyAzSDdhMyAzIDAgMCAxLTMtM3pNOCAxMVY3YTQgNCAwIDAgMSA4IDB2NCIvPjwvc3ZnPg=="
+  asset i_linux = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTQgNmw2IDYtNiA2TTEyIDE5aDgiLz48L3N2Zz4="
+  asset i_star = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDNsMi43MDAgNS44MDAgNi4zMDAuODAwLTQuNjAwIDQuMzAwIDEuMjAwIDYuMzAwTDEyIDE3bC01LjYwMCAzLjIwMCAxLjIwMC02LjMwMEwzIDkuNjAwbDYuMzAwLS44eiIvPjwvc3ZnPg=="
+  asset i_heart = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDIwQzUgMTUgMyAxMiAzIDlhNC41MDAgNC41MDAgMCAwIDEgOS0xLjUwMGE0LjUwMCA0LjUwMCAwIDAgMSA5IDEuNTAwYzAgMy0yIDYtOSAxMXoiLz48L3N2Zz4="
+  asset i_house = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTMgMTFsOS04IDkgOE01IDEwdjEwaDE0VjEwTTEwIDIwdi02aDR2NiIvPjwvc3ZnPg=="
+  asset i_case = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3QgeD0iMyIgeT0iNyIgd2lkdGg9IjE4IiBoZWlnaHQ9IjEzIiByeD0iMiIvPjxwYXRoIGQ9Ik04IDdWNGg4djNNMyAxM2gxOCIvPjwvc3ZnPg=="
+  asset i_camera = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTMgN2g0bDItM2g2bDIgM2g0djEzSDN6Ii8+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMyIgcj0iNCIvPjwvc3ZnPg=="
+  asset i_cube = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDNsOCA0LjUwMHY5TDEyIDIxbC04LTQuNTAwdi05ek00IDcuNTAwbDggNC41MDAgOC00LjUwME0xMiAxMnY5Ii8+PC9zdmc+"
+  asset i_spark = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTExIDRsMiA2IDYgMi02IDItMiA2LTItNi02LTIgNi0yek0xOSAzdjRNMTcgNWg0Ii8+PC9zdmc+"
+  asset i_pin = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDIxYy01LTYtNy04LTctMTFhNyA3IDAgMCAxIDE0IDBjMCAzLTIgNS03IDExeiIvPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTAiIHI9IjIuNSIvPjwvc3ZnPg=="
+  asset i_tool = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTE1IDZhNCA0IDAgMCAxIDUtMmwtMyAzIDEgMiAzLTFhNCA0IDAgMCAxLTYgNEw3IDIwYTIgMiAwIDAgMS0zLTNsOC04YTQgNCAwIDAgMSAzLTN6Ii8+PC9zdmc+"
+  asset i_music = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGNpcmNsZSBjeD0iNyIgY3k9IjE4IiByPSIzIi8+PGNpcmNsZSBjeD0iMTgiIGN5PSIxNiIgcj0iMyIvPjxwYXRoIGQ9Ik0xMCAxOFY2bDExLTJ2MTIiLz48L3N2Zz4="
+  asset i_book = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDZjLTItMi01LTItOS0ydjE0YzQgMCA3IDAgOSAyIDItMiA1LTIgOS0yVjRjLTQgMC03IDAtOSAyek0xMiA2djE0Ii8+PC9zdmc+"
+  asset i_net = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3QgeD0iMyIgeT0iNCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxwYXRoIGQ9Ik04IDIwaDhNMTIgMTZ2NCIvPjwvc3ZnPg=="
+  asset i_search = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGNpcmNsZSBjeD0iMTEiIGN5PSIxMSIgcj0iNyIvPjxwYXRoIGQ9Ik0xNiAxNmw1IDUiLz48L3N2Zz4="
+  asset i_dots = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGNpcmNsZSBjeD0iMTIiIGN5PSI1IiByPSIwLjkiLz48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIwLjkiLz48Y2lyY2xlIGN4PSIxMiIgY3k9IjE5IiByPSIwLjkiLz48L3N2Zz4="
+  asset i_ring = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggc3Ryb2tlLXdpZHRoPScwLjUnIGQ9J00yMS45NyA3LjM1QTExIDExIDAgMCAxIDE0LjI5IDIyLjc2Jy8+PHBhdGggc3Ryb2tlLXdpZHRoPScwLjUnIGQ9J00xMS4wNCAyMi45NkExMSAxMSAwIDAgMSAxLjU0IDguNjAnLz48cGF0aCBzdHJva2Utd2lkdGg9JzAuNScgZD0nTTIuOTkgNS42OUExMSAxMSAwIDAgMSAyMC4xNyA0LjY0Jy8+PHBhdGggc3Ryb2tlLXdpZHRoPScwLjM1JyBzdHJva2Utb3BhY2l0eT0nMC41NScgZD0nTTIxLjI3IDE0LjQ4QTkuNiA5LjYgMCAwIDEgMTIuMDAgMjEuNjAnLz48cGF0aCBzdHJva2Utd2lkdGg9JzAuMzUnIHN0cm9rZS1vcGFjaXR5PScwLjU1JyBkPSdNNS4yMSAxOC43OUE5LjYgOS42IDAgMCAxIDMuNjkgNy4yMCcvPjxwYXRoIHN0cm9rZS13aWR0aD0nMC4zNScgc3Ryb2tlLW9wYWNpdHk9JzAuNTUnIGQ9J005LjUyIDIuNzNBOS42IDkuNiAwIDAgMSAyMC4zMSA3LjIwJy8+PC9zdmc+"
+  strings {
+    en { store: "app store"; phone: "Phone"; social: "Social"; web: "Internet"; media: "Media"; photo: "Photos"; games: "Games"; work: "Work"; shop: "Shopping"; money: "Finance"; travel: "Travel"; health: "Health"; tools: "Tools"; system: "System"; linux: "Linux"
+      open: "open"; ask: "ask"; askAgent: (bin, text) => "ask ${bin}: ${text}"; noAgent: "ask an agent · install one"; move: "category…"; auto: "sort by itself"; newCat: "new category…"; pickApps: "choose its apps…"; fresh: "New category"; done: "done"; delete: "delete"; sureDelete: "really delete?"; tick: "Tap the apps that belong here. The bar below filters them."; naming: "Category name"; settings: "launcher settings"; search: "Search apps"
+      name: "by name"; used: "most used"; color: "by color"
+      pin: "add to home"; info: "app info"; uninstall: "uninstall"; remove: "remove"; edit: "edit"; voice: "edit by voice"; share: "share" }
+    hu { store: "alkalmazásbolt"; phone: "Telefon"; social: "Közösségi"; web: "Internet"; media: "Média"; photo: "Fotók"; games: "Játékok"; work: "Munka"; shop: "Vásárlás"; money: "Pénzügyek"; travel: "Utazás"; health: "Egészség"; tools: "Eszközök"; system: "Rendszer"; linux: "Linux"
+      open: "megnyitás"; ask: "kérdés"; askAgent: (bin, text) => "${bin} kérdezése: ${text}"; noAgent: "ügynök kérdezése · telepíts egyet"; move: "kategória…"; auto: "magától soroljon be"; newCat: "új kategória…"; pickApps: "appok kiválasztása…"; fresh: "Új kategória"; done: "kész"; delete: "törlés"; sureDelete: "biztosan törlöd?"; tick: "Koppints azokra az appokra, amik ide valók. Az alsó sávval szűrhetsz."; naming: "Kategória neve"; settings: "launcher beállításai"; search: "Appok keresése"
+      name: "név szerint"; used: "gyakoriság szerint"; color: "szín szerint"
+      pin: "kitűzés a kezdőlapra"; info: "alkalmazásinfó"; uninstall: "eltávolítás"; remove: "törlés"; edit: "szerkesztés"; voice: "szerkesztés hanggal"; share: "megosztás" }
+  }
+  source d = android.drawer
+  source ag = android.agents
+  state cat = "phone"
+  // The search opened with the magnifier; the prompt bar searches too.
+  state finding = false
+  state sought = ""
+  state more = false
+  // Categories of your own, {id, name, icon}, and how many were ever made, for their ids.
+  state custom = [] persist
+  state made = 0 persist
+  // The category whose apps are being ticked, and whether its delete was tapped once.
+  state edit = ""
+  state sure = false
+  // name, used or color
+  state order = "name" persist
+  // Categories picked by hand, by app key.
+  state own = {} persist
+  state menu = ""
+  state menuShortcuts = null
+  state editing = ""
+  // The result picked with the arrow or Tab keys, -1 for the ask row; null follows the ranking.
+  state pick = null
+  // Turning pages: how far the open category is from its place, whether a finger holds it, and the one it came from.
+  state dragX = 0
+  state held = false
+  state from = ""
+  state to = ""
+  state dir = 1
+
+  // The bar's categories, left to right; empty ones are left out.
+  let stock = [
+    {id: "phone", icon: i_phone},
+    {id: "social", icon: i_social},
+    {id: "web", icon: i_web},
+    {id: "media", icon: i_media},
+    {id: "photo", icon: i_camera},
+    {id: "games", icon: i_games},
+    {id: "work", icon: i_case},
+    {id: "shop", icon: i_shop},
+    {id: "money", icon: i_money},
+    {id: "travel", icon: i_pin},
+    {id: "health", icon: i_heart},
+    {id: "tools", icon: i_shapes},
+    {id: "system", icon: i_system},
+    {id: "linux", icon: i_linux}
+  ]
+  let icons = {star: i_star, heart: i_heart, house: i_house, case: i_case, camera: i_camera, cube: i_cube, spark: i_spark, pin: i_pin, tool: i_tool, music: i_music, book: i_book, net: i_net, games: i_games, money: i_money, shop: i_shop, linux: i_linux}
+  let cats = stock.map(c => {id: c.id, icon: c.icon, name: get(str, c.id), own: false})
+    + custom.map(c => {id: c.id, icon: get(icons, c.icon, i_star), name: trim(c.name) || str.fresh, own: true})
+  let ids = cats.map(c => c.id)
+  // Where an app goes: the first rule a word of its package or name matches, else tools. Long-press an app to move it.
+  let rules = [
+    {id: "system", re: "\\b(settings|launcher|vending|fdroid|droidify|obtainium|aurora|app store|galaxy store|keyboard|inputmethod|swiftkey|theme|icon pack|shizuku|tailscale|wireguard|vpn)\\b"},
+    {id: "games", re: "\\b(game|games|gaming|geforcenow|xbox|playstation|puzzle|chess|lichess|sudoku|solitaire|tetris|supercell|mojang|minecraft|roblox|rovio|nintendo|steam|rockstargames|unity3d|godot)\\b"},
+    {id: "phone", re: "\\b(dialer|phone|contacts|messaging|messages|mms|sms|gmail|gm|mail|k9|thunderbird|outlook|messenger|orca|whatsapp|signal|telegram|viber|threema|element|wechat|molly)\\b"},
+    {id: "social", re: "\\b(katana|facebook|instagram|threads|twitter|x\\.android|mastodon|tusky|bluesky|bsky|reddit|pinterest|linkedin|snapchat|tiktok|musically|discord|tumblr|lemmy|bereal|skype|zoom|meet|tachyon)\\b"},
+    {id: "photo", re: "\\b(camera|photo|photos|gallery|gallery3d|snapseed|lightroom|canva|figma|capcut|sketch|sketchbook|draw|paint|picsart)\\b"},
+    {id: "media", re: "\\b(youtube|netflix|spotify|music|music2|video|videos|vlc|podcast|antennapod|radio|twitch|plex|jellyfin|disney|primevideo|hbo|wbd|audible|newpipe|soundcloud|deezer|tidal|shazam|kodi|news|magazines|reader|kindle|book|books|musicplayer|videoplayer)\\b"},
+    {id: "money", re: "\\b(bank|banking|pay|spay|paypal|wallet|walletnfcrel|finance|revolut|n26|wise|transferwise|crypto|coinbase|binance|invest|investing|stocks|budget|klarna|venmo)\\b"},
+    {id: "shop", re: "\\b(shop|shopping|amazon|ebay|aliexpress|aliexpresshd|temu|etsy|ikea|zalando|vinted|lidl|aldi|tesco|allegro|wolt|deliveroo|doordash|ubereats|foodora|mcdonalds|kfc|pizza|food|grocery)\\b"},
+    {id: "travel", re: "\\b(maps|osmand|organicmaps|waze|navigation|navi|uber|ubercab|lyft|bolt|transit|transport|train|bahn|flight|airline|booking|airbnb|hotel|citymapper|trip|ryanair|wizzair|lufthansa|parking|weather)\\b"},
+    {id: "health", re: "\\b(health|shealth|fit|fitbitmobile|fitness|fitbit|sport|strava|workout|yoga|sleep|meditation|garmin|zepp|headspace|komoot|opentracks|myfitnesspal|medical)\\b"},
+    {id: "work", re: "\\b(docs|sheets|slides|office|excel|powerpoint|word|teams|slack|drive|skydrive|dropbox|nextcloud|notion|obsidian|notes|keep|todo|tasks|reminder|calendar|etar|pdf|jira|github|gitlab|trello|evernote|joplin)\\b"},
+    {id: "web", re: "\\b(webapk|browser|sbrowser|chrome|firefox|fennec|brave|opera|vivaldi|duckduckgo|emmx|cromite|ironfox|googlequicksearchbox|chatgpt|claude|gemini|bard|copilot|deepseek|perplexity|mistral|grok)\\b"}
+  ]
+
+  // By name without accents, so É sorts among the e's.
+  let byName = d.apps.sortBy(a => replace(replace(replace(replace(replace(replace(replace(replace(replace(lower(a.name), "á", "a"), "é", "e"), "í", "i"), "ó", "o"), "ö", "o"), "ő", "o"), "ú", "u"), "ü", "u"), "ű", "u"))
+  let sorted = order == "used" ? byName.sortBy(a => -(a.score ?? 0))
+    : order == "color" ? d.apps.sortBy(a => a.light ?? 0).sortBy(a => a.hue ?? 999)
+    : byName
+  let tagged = sorted.map(a => {a: a, c: contains(ids, get(own, a.key)) ? own[a.key] : (a.kind == "linux" ? "linux" : (find(rules, r => match(lower(split(drop(a.key, 2), "/")[0] + " " + a.name), r.re) != null) ?? {id: "tools"}).id)})
+  let groups = groupBy(tagged, x => x.c)
+  // The category of the app being moved.
+  let editCat = editing == "" ? "" : find(tagged, t => t.a.key == editing).c
+  let bar = cats.filter(c => c.own || contains(groups, c.id))
+  let at = max(0, indexOf(bar.map(c => c.id), cat))
+  let now = bar[at].id ?? "phone"
+
+  // The page beside the open one, coming in or going out.
+  let side = dragX > 0 ? -1 : 1
+  let fromAt = indexOf(bar.map(c => c.id), from)
+  let next = at + side
+  let other = dragX == 0 ? "" : from != "" && (fromAt - at) * side > 0 ? from : next >= 0 && next < len(bar) ? bar[next].id : ""
+  let typed = trim(query) || trim(sought)
+  let searching = typed != ""
+  let sw = screenWidth ?? 400
+  let wide = sw >= 600
+  let line = wide ? 48 : 26
+  let cols = max(1, floor((sw - 16) / 76))
+  let rings = [#1fa463, #4a86e8, #f2c037, #dd4b3e]
+  let hits = searching ? rank(d.apps, typed) : []
+  let opens = len(hits) > 0 && strongMatch(hits[0], typed)
+  let chosen = pick ?? (opens ? 0 : -1)
+  let agent = ag.default
+
+  on typed { pick = null }
+  onKey: {
+    if searching && edit == "" {
+      pick = clamp(chosen + (value == "up" || value == "tab" ? 1 : -1), -1, len(hits) - 1)
+    }
+  }
+  // Let go, the pages glide into place.
+  every frame {
+    if !held && dragX != 0 {
+      if abs(dragX) < 0.5 {
+        dragX = 0
+        from = ""
+      } else {
+        dragX = dragX * pow(2.718, -20 * min(dt, 0.034))
+      }
+    }
+  }
+  fps: dragX != 0 ? 60 : 5
+  opacity: 0.97
+  keyboard: false
+  enter: searching && edit == "" ? (chosen >= 0 ? "▸ " + str.open : "⏎ " + str.ask) : ""
+  onSubmit: {
+    if searching && edit == "" {
+      if chosen >= 0 {
+        open(hits[chosen].key)
+      } else if agent == null {
+        launcher("agents")
+      } else {
+        ask(value)
+      }
+    }
+  }
+
+  // The app's icon in a dark disc with a broken colored ring.
+  component AppIcon(a) {
+    Box {
+      size: 48
+      align: center
+      background: mix(background, black, 0.3)
+      radius: 24
+      Image { src: i_ring; size: 44; tint: d.monochrome ? accent : rings[floor(hash(a.key) * 4)] }
+      if a.hasIcon {
+        Image { src: a.icon; size: 24; tint: d.monochrome ? accent : null; label: a.label }
+      } else {
+        Text { text: a.initials; fontSize: 11; color: accent }
+      }
+      if a.dot {
+        Box { size: 48; align: topEnd; Box { size: 12; radius: 6; background: foreground } }
+      }
+    }
+  }
+
+  // An app's long-press menu, and the picker of its category.
+  component Menus(a) {
+    Box {
+      Popup {
+        visible: menu == a.key && menuShortcuts != null
+        position: above
+        onDismiss: menu = ""
+        width: 220
+        gap: 0
+        for s in menuShortcuts key s.key {
+          Row {
+            fill: width
+            align: center
+            gap: 10
+            padding: [12, 6]
+            onTap: { menu = ""; open(s.key) }
+            Image { src: s.icon; size: 24; tint: d.monochrome ? accent : null; label: s.name }
+            Text { text: s.name; weight: 1; maxLines: 1 }
+            Text { text: "[+]"; color: accent; onTap: { menu = ""; appAction("pin", s.key) } }
+          }
+        }
+        Spacer { visible: len(menuShortcuts) > 0; height: 1; fill: width; background: border }
+        for w in a.actions {
+          Text { text: get(str, w, w); fontSize: 15; fill: width; padding: [12, 11]; onTap: { menu = ""; appAction(w, a.key) } }
+        }
+        Text { text: str.move; fontSize: 15; color: accent; fill: width; padding: [12, 11]; onTap: { menu = ""; editing = a.key } }
+      }
+      Popup {
+        visible: editing == a.key
+        position: above
+        onDismiss: editing = ""
+        width: min(sw - 40, 340)
+        gap: 10
+        padding: 14
+        Text { text: a.name; style: label }
+        Flow {
+          gap: 6
+          for c in cats key c.id {
+            Text {
+              text: c.name
+              fontSize: 13
+              padding: [10, 8]
+              radius: 16 * corners
+              background: editCat == c.id ? accent : surface
+              color: editCat == c.id ? background : foreground
+              onTap: { haptic("light"); own = set(own, a.key, c.id); editing = "" }
+            }
+          }
+        }
+        Text { text: "+ " + str.newCat; color: accent; padding: [0, 6]; onTap: { editing = ""; made = made + 1; custom = custom + [{id: "c" + made, name: "", icon: "star"}]; own = set(own, a.key, "c" + made); edit = "c" + made } }
+        if contains(own, a.key) {
+          Text { text: "↺ " + str.auto; color: accent; padding: [0, 6]; onTap: { own = remove(own, a.key); editing = "" } }
+        }
+      }
+    }
+  }
+
+  component Cell(a, picked) {
+    Column {
+      weight: 1
+      align: center
+      gap: 6
+      padding: [3, 9]
+      radius: 16 * corners
+      border: picked ? 2 : 0
+      borderColor: accent
+      opacity: a.paused ? 0.4 : 1
+      onTap: { finding = false; sought = ""; open(a.key) }
+      onLongPress: {
+        haptic()
+        menuShortcuts = null
+        menu = a.key
+        menuShortcuts = shortcuts(a.key)
+      }
+      AppIcon { a: a }
+      Text { text: a.name; fontSize: clamp(108 / max(1, reduce(words(a.name), (m, w) => max(m, len(w)), 0)), 9, 12); align: center; maxLines: 2; minLines: 2; fill: width }
+      // Its menus are built only once asked for, so the drawer opens fast.
+      if menu == a.key || editing == a.key { Menus { a: a } }
+    }
+  }
+
+  component HeadButton(icon, name) {
+    Box { size: 48; align: center; Image { src: icon; size: 25; tint: foreground; label: name } }
+  }
+
+  // One category of the bottom bar.
+  component Tab(c) {
+    Box {
+      weight: 1
+      fill: height
+      align: center
+      ripple: false
+      onTap: {
+        if c.id != now {
+          haptic("light")
+          held = false
+          dir = indexOf(bar.map(b => b.id), c.id) > at ? 1 : -1
+          from = now
+          dragX = dir * sw
+          cat = c.id
+        }
+      }
+      Box {
+        size: 30
+        align: center
+        Image { src: c.icon; size: min(23, (sw - 40) / max(1, len(bar)) - 3); tint: foreground; opacity: c.id == now ? 1 : 0.8; label: c.name }
+        if any((groups[c.id] ?? []), x => x.a.dot) {
+          Box { size: 30; align: topEnd; Box { size: 12; radius: 6; background: foreground } }
+        }
+      }
+    }
+  }
+
+  // An app in the category editor: a tap puts it in or takes it out. Out of a built-in category it goes to "tools".
+  component PickCell(a, c) {
+    Column {
+      weight: 1
+      align: center
+      gap: 4
+      padding: [3, 7]
+      radius: 16 * corners
+      background: c == edit ? alpha(accent, 0.25) : transparent
+      onTap: {
+        haptic("light")
+        if c != edit {
+          own = set(own, a.key, edit)
+        } else if startsWith(edit, "c") {
+          own = remove(own, a.key)
+        } else {
+          own = set(own, a.key, "tools")
+        }
+      }
+      AppIcon { a: a }
+      Text { text: a.name; fontSize: 11; align: center; maxLines: 1; fill: width }
+      Text { text: c == edit ? "✓" : (find(cats, x => x.id == c) ?? {name: ""}).name; fontSize: 9; align: center; maxLines: 1; fill: width; color: c == edit ? accent : muted }
+    }
+  }
+
+  // Naming a category, its icon, and ticking its apps.
+  component Editor() {
+    Column {
+      weight: 1
+      fill: width
+      gap: 8
+      let mine = find(custom, c => c.id == edit)
+      Row {
+        fill: width
+        align: center
+        gap: 4
+        padding: [12, 6, 4, 0]
+        if mine != null {
+          Input { weight: 1; text: mine.name; placeholder: str.naming; fontSize: 22; onChange: custom = custom.map(c => c.id == edit ? merge(c, {name: value}) : c) }
+          Text {
+            text: sure ? str.sureDelete : str.delete
+            color: red
+            fontSize: 14
+            padding: [10, 12]
+            onTap: {
+              if sure {
+                own = reduce(keys(own).filter(k => own[k] != edit), (m, k) => set(m, k, own[k]), {})
+                custom = custom.filter(c => c.id != edit)
+                sure = false
+                edit = ""
+              } else {
+                sure = true
+              }
+            }
+          }
+        } else {
+          Text { text: get(str, edit); fontSize: 28; weight: 1; maxLines: 1 }
+        }
+        Text { text: str.done; color: background; background: accent; radius: 20 * corners; fontSize: 15; padding: [16, 9]; onTap: { if contains(bar.map(b => b.id), edit) { from = ""; dragX = 0; cat = edit }; sure = false; edit = "" } }
+      }
+      if mine != null {
+        Row {
+          scroll: true
+          gap: 4
+          for i in entries(icons) key i.key {
+            Box {
+              size: 40
+              align: center
+              radius: 20 * corners
+              background: mine.icon == i.key ? accent : transparent
+              onTap: custom = custom.map(c => c.id == edit ? merge(c, {icon: i.key}) : c)
+              Image { src: i.value; size: 22; tint: mine.icon == i.key ? background : foreground; label: i.key }
+            }
+          }
+        }
+      }
+      Text { text: str.tick; style: small; color: muted; padding: [12, 0] }
+      Column {
+        lazy: true
+        weight: 1
+        fill: width
+        gap: 0
+        for row in chunk(typed == "" ? byName : hits, cols) key row[0].key {
+          Row {
+            fill: width
+            gap: 0
+            align: top
+            for a in row key a.key { PickCell { a: a; c: (find(tagged, t => t.a.key == a.key) ?? {c: ""}).c } }
+            for s in range(0, cols - len(row)) { Spacer { weight: 1 } }
+          }
+        }
+      }
+    }
+  }
+
+  // One category's page: the title and the apps sit at the bottom, right above the bar; more than fit scroll.
+  component Page(id) {
+    Column {
+      fill: true
+      justify: end
+      gap: 0
+      Row {
+        fill: width
+        align: center
+        gap: 0
+        padding: [14, 0, 4, 10]
+        visible: !finding
+        Text { text: find(cats, c => c.id == id).name; fontSize: 28; weight: 1; maxLines: 1 }
+        Box { onTap: finding = true; radius: 24 * corners; HeadButton { icon: i_search; name: str.search } }
+        Box { onTap: launcher("store:apps"); radius: 24 * corners; HeadButton { icon: i_shop; name: str.store } }
+        Box {
+          radius: 24 * corners
+          onTap: more = true
+          HeadButton { icon: i_dots; name: str.settings }
+          Popup {
+            visible: more && id == now
+            onDismiss: more = false
+            width: 220
+            gap: 0
+            for o in ["name", "used", "color"] {
+              Text { text: (order == o ? "● " : "○ ") + get(str, o); fontSize: 15; color: order == o ? accent : foreground; fill: width; padding: [12, 11]; onTap: { order = o; more = false } }
+            }
+            Spacer { height: 1; fill: width; background: border }
+            Text { text: str.newCat; fontSize: 15; fill: width; padding: [12, 11]; onTap: { more = false; made = made + 1; custom = custom + [{id: "c" + made, name: "", icon: "star"}]; edit = "c" + made } }
+            Text { text: str.pickApps; fontSize: 15; fill: width; padding: [12, 11]; onTap: { more = false; edit = now } }
+            Spacer { height: 1; fill: width; background: border }
+            Text { text: str.settings; fontSize: 15; fill: width; padding: [12, 11]; onTap: { more = false; launcher("settings") } }
+          }
+        }
+      }
+      Column {
+        lazy: true
+        fill: width
+        gap: 0
+        for row in chunk((groups[id] ?? []).map(x => x.a), cols) key row[0].key {
+          Row {
+            fill: width
+            gap: 0
+            align: top
+            for a in row key a.key { Cell { a: a; picked: false } }
+            for s in range(0, cols - len(row)) { Spacer { weight: 1 } }
+          }
+        }
+      }
+    }
+  }
+
+  Column {
+    gap: 0
+    padding: [8, 8, 8, 4]
+    if edit != "" {
+      Editor { weight: 1 }
+    } else {
+    if finding {
+      Row {
+        fill: width
+        align: center
+        padding: [12, 8]
+        Image { src: i_search; size: 22; tint: muted }
+        Input { weight: 1; text: sought; placeholder: str.search; fontSize: 18; underline: false; focus: true; onChange: sought = value; onSubmit: { if len(hits) > 0 { finding = false; sought = ""; open(hits[0].key) } } }
+        Text { text: "✕"; fontSize: 18; padding: [14, 10]; onTap: { finding = false; sought = "" } }
+      }
+    }
+    if searching {
+      Column {
+        lazy: true
+        reverse: true
+        weight: 1
+        fill: width
+        gap: 0
+        for row, r in chunk(hits, cols) key row[0].key {
+          Row {
+            fill: width
+            gap: 0
+            for a, i in row key a.key { Cell { a: a; picked: r * cols + i == chosen } }
+            for s in range(0, cols - len(row)) { Spacer { weight: 1 } }
+          }
+        }
+      }
+      Row {
+        fill: width
+        gap: 6
+        padding: [12, 10]
+        border: chosen == -1 ? 2 : 0
+        borderColor: accent
+        radius: 14 * corners
+        onTap: { if agent == null { launcher("agents") } else { ask(typed) } }
+        Text { text: "⏎"; color: chosen == -1 ? accent : muted }
+        Text { text: agent == null ? str.noAgent : str.askAgent(agent.bin, typed); color: chosen == -1 ? foreground : muted; maxLines: 1; weight: 1 }
+      }
+    } else {
+      // Swiping sideways turns the page: the next one comes along with the finger.
+      Box {
+        weight: 1
+        fill: width
+        clip: true
+        drag: horizontal
+        onDrag: {
+          held = true
+          dragX = clamp(dragX + dx * (other == "" && dragX != 0 ? 0.3 : 1), -sw, sw)
+        }
+        onDragEnd: {
+          if other != "" && (abs(dragX) > sw * 0.25 || (abs(vx) > 500 && vx * dragX > 0)) && vx * dragX > -20000 {
+            haptic("light")
+            to = other
+            dir = side
+            from = now
+            dragX = dragX + dir * sw
+            cat = to
+          }
+          held = false
+        }
+        for p in other == "" ? [now] : [now, other] key p {
+          Box {
+            fill: true
+            offset: [p == now ? dragX : dragX + side * sw, 0]
+            Page { id: p }
+          }
+        }
+      }
+      Spacer { height: 8 }
+      Box {
+        fill: width
+        height: 68
+        radius: 26 * corners
+        background: alpha(foreground, 0.13)
+        align: bottomStart
+        Row {
+          fill: true
+          gap: 0
+          padding: [12, 0]
+          for c in bar key c.id { Tab { c: c } }
+        }
+        // The line under the open category slides along.
+        Box {
+          width: line
+          height: 3
+          radius: 2
+          background: foreground
+          offset: [12 + (sw - 40) / max(1, len(bar)) * (at + 0.5) - line / 2, 0]
+          animate offset: spring(0.9, 700)
+        }
+      }
+    }
+    }
+  }
+}
