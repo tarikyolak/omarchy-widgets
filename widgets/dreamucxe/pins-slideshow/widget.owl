@@ -1,4 +1,4 @@
-widget "pins" {
+widget "pins slideshow" {
   page: 4
   order: 1
   size: 6x6
@@ -8,7 +8,7 @@ widget "pins" {
   meta {
     owl: 31
     description: "A photo slideshow from a phone folder: random, in order or newest first, at the interval you choose. Tap for controls."
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "media"
   }
@@ -17,7 +17,7 @@ widget "pins" {
 
   // ── saved settings and slideshow position ───────────────────────────────────
   state folder = "" persist            // empty picks Pictures or the first allowed folder
-  state interval = 60 persist          // seconds
+  state interval = 300 persist         // seconds
   state mode = "random" persist        // random | order | newest
   state paused = false
   state current = "" persist           // file name being shown
@@ -145,7 +145,7 @@ widget "pins" {
               : "${folderLabel} · ${position}/${count} · ${leftText}"
             style: small
             color: "#ffffff"
-            fontSize: 9
+            fontSize: 10
             maxLines: 1
           }
         }
@@ -155,7 +155,7 @@ widget "pins" {
 
   // ── controls and settings screen ────────────────────────────────────────────
   screen {
-    title: "pins"
+    title: "pins slideshow"
     Column {
       fill: true
       gap: 10
