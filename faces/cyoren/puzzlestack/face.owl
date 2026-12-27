@@ -1,0 +1,19 @@
+face "puzzlestack deck" {
+  // The real Puzzlestack web build in a face left of home: every puzzle 1:1 with the app.
+  meta { owl: 32; description: "Puzzlestack: the full deck of one-minute puzzles, playable inside your launcher"; version: "1.1.0"; author: "cYoren"; license: "GPL-3.0"; category: "games" }
+  page: 0
+  edge: true
+  padding: 0
+  background: #08080A
+  state held = true
+  lock: held
+  Column {
+    padding: [0, screenTop + 46, 0, screenInset]
+    Browser {
+      url: "https://cyoren.github.io/Puzzlestack/app/index.html"
+      js: true
+      zoom: 1
+      weight: 1
+    }
+  }
+}
