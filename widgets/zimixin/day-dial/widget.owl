@@ -1,0 +1,339 @@
+widget "day-dial" {
+  size: 6x3
+  minSize: 4x2
+  padding: 0
+
+  meta { owl: 18; description: "Circular day planner: calendar events as sectors on a 12/24-hour dial with a scrollable agenda list."; version: "1.0"; license: "MIT"; category: "time" }
+
+  strings {
+    en {
+      allDay: "all day"
+      free: "free"
+      inTime: t => "in ${t}"
+      nextOn: d => "next ${d}"
+      noEvents: "no events"
+      scrollN: n => "↓ scroll · ${n}"
+      calendar: "calendar"
+      noAccess: "no calendar access"
+      allow: "allow"
+      tapAllow: "tap to allow calendar"
+      hours12: "12h"
+      hours24: "24h"
+    }
+    ru {
+      allDay: "весь день"
+      free: "свободно"
+      inTime: t => "через ${t}"
+      nextOn: d => "далее ${d}"
+      noEvents: "событий нет"
+      scrollN: n => "↓ листайте · ${n}"
+      calendar: "календарь"
+      noAccess: "нет доступа к событиям"
+      allow: "разрешить"
+      tapAllow: "нажмите — разрешить календарь"
+      hours12: "12ч"
+      hours24: "24ч"
+    }
+  }
+
+  source now = clock every 1s
+  source c = android.calendar
+  state h24 = false persist
+  state pct = false persist
+  // android.calendar drops an event as soon as it ends, so keep what it showed
+  // for 12h after the end (to fade it out) and for a week ahead.
+  state cache = [] persist
+  on c first {
+    if c.granted {
+      let inc = (value.events ?? []).filter(e => !e.allDay)
+      let merged = inc + cache.filter(k => !any(inc, e => e.id == k.id) && (now == null || k.end <= now))
+      cache = now == null ? merged : merged.filter(e => e.end > now - 43200 && e.start < now + 8 * 86400)
+    }
+  }
+
+  let day0 = parseTime(fmtTime(now, "yyyy-MM-dd"))
+  let span = h24 ? 86400 : 43200
+  let winEnd = now + span
+  let weekEnd = now + 7 * 86400
+  let evs = c.events ?? []
+  let timed = c.granted ? (evs.filter(e => !e.allDay) + cache.filter(k => !any(evs, e => e.id == k.id))) : []
+  let past = timed.filter(e => e.end > now - 43200 && e.end <= now).sortBy(e => e.start)
+  let live = timed.filter(e => e.end > now && e.start < weekEnd).sortBy(e => e.start)
+  let dial = live.filter(e => e.start < winEnd)
+  let alldayToday = evs.filter(e => e.allDay && e.end > now && e.start < day0 + 86400).sortBy(e => e.start)
+  let alldayNext = evs.filter(e => e.allDay && e.start >= day0 + 86400).sortBy(e => e.start)
+  let allList = alldayToday.take(2) + alldayNext.take(2)
+  let agenda = (past + live + allList).sortBy(e => e.start).take(60)
+  let cur = live.find(e => e.start <= now)
+  let nxt = live.find(e => e.start > now)
+  let head = cur != null ? "" : nxt == null ? str.free : nxt.start - now < 86400 ? str.inTime(fmtDuration(nxt.start - now)) : str.nextOn(fmtTime(nxt.start, "EEE d MMM"))
+  let nowAngle = ((now - day0) % span) / span * 360
+
+  // геометрия секторов для тапа по циферблату
+  let dialTaps = dial.map(e => {
+    ev: e,
+    s0: ((max(e.start, min(e.end, winEnd) - span) - day0) % span) / span * 360,
+    sw: min((min(e.end, winEnd) - max(e.start, min(e.end, winEnd) - span)) / span * 360, 360)
+  })
+  let pastTaps = past.map(e => {
+    ev: e,
+    s0: ((max(e.start, e.end - span) - day0) % span) / span * 360,
+    sw: min((e.end - max(e.start, e.end - span)) / span * 360, 360)
+  })
+
+  let wide = (tileWidth ?? 465) >= 360
+  let tall = (tileHeight ?? 240) >= 280
+  let availH = max((tileHeight ?? 240) - 16, 110)
+  let availW = max((tileWidth ?? 465) - 16, 110)
+  let side = wide ? min(availH, max(availW - 195, availW * 0.45)) : min(availH, availW)
+
+  onTap: if c.granted { calendar("open") } else { calendar("request") }
+
+  component Dial(side) {
+    Canvas {
+      width: side
+      height: side
+      let cx = side / 2
+      let cy = side / 2
+      let r = side / 2 - 4
+      let rIn = r * 0.44
+      let rSect = r * 0.78
+      let rHour = r * 0.88
+      let fsTime = max(side * 0.072, 10)
+      let fsDate = max(side * 0.036, 7)
+      let fsHour = max(side * 0.045, 7.5)
+      let rPast = rIn + (rSect - rIn) * 0.42
+
+      onTap: {
+        let dx = x - side / 2
+        let dy = y - side / 2
+        let rr = sqrt(dx * dx + dy * dy)
+        let rrIn = (side / 2 - 4) * 0.44
+        let rrOut = (side / 2 - 4) * 0.78
+        if rr >= rrIn && rr <= rrOut + 4 {
+          let ang = (deg(atan2(dx, -dy)) + 360) % 360
+          let hit = (dialTaps + pastTaps).find(g => g.sw > 0 && ((ang - g.s0 + 360) % 360) <= g.sw)
+          if hit != null { calendar("open", hit.ev) } else { if c.granted { calendar("open") } else { calendar("request") } }
+        } else {
+          if c.granted { calendar("open") } else { calendar("request") }
+        }
+      }
+
+      // прошедшие события: узкое внутреннее кольцо, тает 12 часов после окончания
+      for e in past key e.id {
+        let fade = 0.9 * (1 - clamp((now - e.end) / 43200, 0, 1))
+        if fade > 0.01 {
+          let col = (e.color ?? "") == "" ? accent : e.color
+          let b = e.end
+          let a = max(e.start, b - span)
+          let sw = min((b - a) / span * 360, 360)
+          let s0 = ((a - day0) % span) / span * 360
+          if s0 + sw <= 360 {
+            arc(cx, cy, rPast, s0, sw, fill: alpha(col, fade))
+          } else {
+            arc(cx, cy, rPast, s0, 360 - s0, fill: alpha(col, fade))
+            arc(cx, cy, rPast, 0, s0 + sw - 360, fill: alpha(col, fade))
+          }
+        }
+      }
+
+      // события: сектор от начала до конца внутри окна [now, now + span),
+      // с обрезкой по границе циферблата и разрезом на 0°
+      for e in dial key e.id {
+        let col = (e.color ?? "") == "" ? accent : e.color
+        let b = min(e.end, winEnd)
+        let a = max(e.start, b - span)
+        let sw = min((b - a) / span * 360, 360)
+        let s0 = ((a - day0) % span) / span * 360
+        if sw > 0 {
+          if s0 + sw <= 360 {
+            arc(cx, cy, rSect, s0, sw, fill: alpha(col, 0.88))
+          } else {
+            arc(cx, cy, rSect, s0, 360 - s0, fill: alpha(col, 0.88))
+            arc(cx, cy, rSect, 0, s0 + sw - 360, fill: alpha(col, 0.88))
+          }
+        }
+      }
+
+      // деления и часы
+      if h24 {
+        for i in range(24) {
+          rotate(i * 15, cx, cy) {
+            line(cx, cy - r + (i % 3 == 0 ? 0 : 3), cx, cy - r + 5, stroke: i % 3 == 0 ? foreground : muted, width: i % 3 == 0 ? 1.5 : 1)
+          }
+        }
+        for i in range(8) {
+          let a = i * 45
+          text("${i * 3}", cx + sin(rad(a)) * rHour, cy - cos(rad(a)) * rHour, size: fsHour, align: center, color: alpha(foreground, 0.85))
+        }
+      } else {
+        for i in range(60) {
+          rotate(i * 6, cx, cy) {
+            line(cx, cy - r + (i % 5 == 0 ? 0 : 3), cx, cy - r + 5, stroke: i % 5 == 0 ? foreground : muted, width: i % 5 == 0 ? 1.5 : 1)
+          }
+        }
+        for i in range(12) {
+          let a = i * 30
+          text(i == 0 ? "12" : "${i}", cx + sin(rad(a)) * rHour, cy - cos(rad(a)) * rHour, size: fsHour, align: center, color: alpha(foreground, 0.85))
+        }
+      }
+
+      // центральный диск с текущим временем и датой
+      circle(cx, cy, rIn, fill: surface, stroke: border, width: 1.5)
+      text(fmtTime(now, "HH:mm"), cx, cy - side * 0.028, size: fsTime, align: center, color: foreground, bold: true)
+      text(fmtTime(now, "EEE d MMM"), cx, cy + side * 0.06, size: fsDate, align: center, color: alpha(foreground, 0.75))
+
+      // стрелка «сейчас»
+      rotate(nowAngle, cx, cy) {
+        line(cx, cy - rIn - 1, cx, cy - r + 3, stroke: "#ff453a", width: max(side * 0.011, 1.8), cap: round)
+        circle(cx, cy - r + 3, max(side * 0.012, 2), fill: "#ff453a")
+      }
+    }
+  }
+
+  Row {
+    fill: true
+    padding: 8
+    gap: 10
+    align: center
+
+    if wide {
+      Dial { side: side }
+
+      Column {
+        gap: tall ? 6 : 5
+        weight: 1
+        fill: height
+        justify: c.granted ? "start" : "center"
+        align: c.granted ? "start" : "center"
+
+        if !c.granted {
+          Text { text: str.calendar; style: title }
+          Text { text: str.noAccess; style: small; color: muted; align: center }
+          Button { text: str.allow; onTap: calendar("request") }
+        } else {
+          Row {
+            gap: 6
+            align: center
+            if cur == null {
+              Text {
+                text: head
+                style: small
+                color: nxt != null ? accent : alpha(foreground, 0.75)
+              }
+            }
+            Spacer { weight: 1 }
+            Box {
+              width: 40
+              height: 20
+              align: center
+              radius: 4 * corners
+              background: alpha(surface, 0.8)
+              onTap: h24 = !h24
+              Text { text: h24 ? str.hours24 : str.hours12; style: small; color: accent; bold: true }
+            }
+            Box {
+              width: 32
+              height: 20
+              align: center
+              radius: 4 * corners
+              background: pct ? alpha(accent, 0.35) : alpha(surface, 0.8)
+              onTap: pct = !pct
+              Text { text: "%"; style: small; color: pct ? foreground : accent; bold: true }
+            }
+          }
+
+
+          Column {
+            gap: tall ? 8 : 6
+            weight: 1
+            scroll: true
+            if len(agenda) == 0 {
+              Text { text: str.noEvents; style: small; color: alpha(foreground, 0.7) }
+            }
+            for e in agenda key e.id {
+              let ecol = (e.color ?? "") == "" ? accent : e.color
+              let isPast = e.end <= now
+              let ran = !isPast && e.start <= now
+              let t0 = fmtTime(e.start, "HH:mm")
+              let t1 = fmtTime(e.end, "HH:mm")
+              let dayTag = e.start < day0 || e.start >= day0 + 86400 ? fmtTime(e.start, "EEE d MMM") + " · " : ""
+              let elSec = isPast || ran ? now - e.start : 0
+              let rmSec = isPast ? 0 : ran ? e.end - now : e.start - now
+              let elMin = pad(floor(elSec % 3600 / 60), 2, "0")
+              let rmMin = pad(floor(rmSec % 3600 / 60), 2, "0")
+              let el = pad(floor(elSec / 3600), 2, "0") + ":" + elMin + (elSec >= 86400 ? " (${floor(elSec / 86400)}д ${floor(elSec % 86400 / 3600)}:${elMin})" : "")
+              let rm = pad(floor(rmSec / 3600), 2, "0") + ":" + rmMin + (rmSec >= 86400 ? " (${floor(rmSec / 86400)}д ${floor(rmSec % 86400 / 3600)}:${rmMin})" : "")
+              let durSec = max(e.end - e.start, 0)
+              let durMin = pad(floor(durSec % 3600 / 60), 2, "0")
+              let dur = pad(floor(durSec / 3600), 2, "0") + ":" + durMin + (durSec >= 86400 ? " (${floor(durSec / 86400)}д ${floor(durSec % 86400 / 3600)}:${durMin})" : "")
+              let elPct = durSec > 0 ? round(clamp((isPast ? durSec : ran ? now - e.start : 0) / durSec, 0, 1) * 100, 0) : 0
+              let rmPct = durSec > 0 ? 100 - elPct : 0
+              let stat = pct ? "<" + el + "(" + elPct + "%)|(" + rmPct + "%)" + rm + ">" : "<" + el + "|" + rm + ">"
+              let fade = isPast ? max(0.3, 1 - 0.7 * clamp((now - e.end) / 43200, 0, 1)) : 1
+              Row {
+                gap: 6
+                align: center
+                opacity: fade
+                onTap: calendar("open", e)
+                Box { width: ran ? 5 : 3; height: tall ? 44 : 38; background: ecol; radius: 1.5 }
+                Column {
+                  gap: 0
+                  weight: 1
+                  Text { text: dayTag + (e.title == "" ? "…" : e.title); bold: true; fontSize: tall ? 13 : 12; maxLines: 1 }
+                  Text { text: e.allDay ? str.allDay : t0 + "-[" + dur + "]-" + t1; fontSize: tall ? 10.5 : 9.5; color: alpha(foreground, 0.8); maxLines: 1 }
+                  Text { text: stat; fontSize: pct ? (tall ? 9 : 8.5) : (tall ? 10.5 : 9.5); color: isPast || ran ? ecol : alpha(foreground, 0.8); maxLines: 1 }
+                }
+              }
+            }
+          }
+          if len(agenda) > 4 {
+            Text { text: str.scrollN(len(agenda)); fontSize: 9; color: alpha(foreground, 0.65); align: end }
+          }
+        }
+      }
+    } else {
+      Box {
+        fill: true
+        align: center
+        Dial { side: side }
+        if c.granted {
+          Column {
+            fill: true
+            align: end
+            padding: [3, 3]
+            Column {
+              gap: 4
+              Box {
+                width: 40
+                height: 20
+                align: center
+                radius: 4 * corners
+                background: alpha(surface, 0.8)
+                onTap: h24 = !h24
+                Text { text: h24 ? str.hours24 : str.hours12; style: small; color: accent; bold: true }
+              }
+              Box {
+                width: 40
+                height: 20
+                align: center
+                radius: 4 * corners
+                background: pct ? alpha(accent, 0.35) : alpha(surface, 0.8)
+                onTap: pct = !pct
+                Text { text: "%"; style: small; color: pct ? foreground : accent; bold: true }
+              }
+            }
+          }
+        } else {
+          Column {
+            fill: true
+            justify: end
+            align: center
+            padding: [4, 2]
+            Text { text: str.tapAllow; style: small; color: accent }
+          }
+        }
+      }
+    }
+  }
+}
