@@ -2,12 +2,12 @@ face "companion-deck" {
   // A compact home dashboard: overview clock, upcoming calendar events, phone vitals and network,
   // in the active theme's colours with all labels at least 10sp.
 
-  meta { owl: 33; description: "A compact home dashboard with an overview clock, monthly calendar, and cards for battery, charging, storage, weather, music, memory, alarm and network"; version: "3.0"; license: "MIT"; category: "productivity" }
+  meta { owl: 33; description: "A compact home dashboard with an overview clock, monthly calendar, and cards for battery, charging, storage, weather, music, memory, alarm and network"; version: "3.0.1"; license: "MIT"; category: "productivity" }
 
   statusBar: false
   padding: 10
 
-  source now = clock every 1s
+  source now = clock every 10s
   source bat = android.battery
   source sys = android.system every 30s
   source env = android.environment
@@ -19,7 +19,7 @@ face "companion-deck" {
   source cal = android.calendar
   source media = android.media
   source sim = android.sim
-  source net = android.network every 2s
+  source net = android.network every 10s
   source wx = http("https://wttr.in/?format=j1") every 30m timeout 10s json status
 
   state tab = "apps"
