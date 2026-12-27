@@ -3,7 +3,7 @@ widget "day-dial" {
   minSize: 4x2
   padding: 0
 
-  meta { owl: 18; description: "Circular day planner: calendar events as sectors on a 12/24-hour dial with a scrollable agenda list."; version: "1.0"; license: "MIT"; category: "time" }
+  meta { owl: 18; description: "Circular day planner: calendar events as sectors on a 12/24-hour dial with a scrollable agenda list."; version: "1.0.1"; license: "MIT"; category: "time" }
 
   strings {
     en {
@@ -19,6 +19,7 @@ widget "day-dial" {
       tapAllow: "tap to allow calendar"
       hours12: "12h"
       hours24: "24h"
+      day: "d"
     }
     ru {
       allDay: "весь день"
@@ -33,10 +34,11 @@ widget "day-dial" {
       tapAllow: "нажмите — разрешить календарь"
       hours12: "12ч"
       hours24: "24ч"
+      day: "д"
     }
   }
 
-  source now = clock every 1s
+  source now = clock every 30s
   source c = android.calendar
   state h24 = false persist
   state pct = false persist
@@ -100,8 +102,8 @@ widget "day-dial" {
       let rSect = r * 0.78
       let rHour = r * 0.88
       let fsTime = max(side * 0.072, 10)
-      let fsDate = max(side * 0.036, 7)
-      let fsHour = max(side * 0.045, 7.5)
+      let fsDate = max(side * 0.045, 7)
+      let fsHour = max(side * 0.045, 9)
       let rPast = rIn + (rSect - rIn) * 0.42
 
       onTap: {
@@ -262,11 +264,11 @@ widget "day-dial" {
               let rmSec = isPast ? 0 : ran ? e.end - now : e.start - now
               let elMin = pad(floor(elSec % 3600 / 60), 2, "0")
               let rmMin = pad(floor(rmSec % 3600 / 60), 2, "0")
-              let el = pad(floor(elSec / 3600), 2, "0") + ":" + elMin + (elSec >= 86400 ? " (${floor(elSec / 86400)}д ${floor(elSec % 86400 / 3600)}:${elMin})" : "")
-              let rm = pad(floor(rmSec / 3600), 2, "0") + ":" + rmMin + (rmSec >= 86400 ? " (${floor(rmSec / 86400)}д ${floor(rmSec % 86400 / 3600)}:${rmMin})" : "")
+              let el = pad(floor(elSec / 3600), 2, "0") + ":" + elMin + (elSec >= 86400 ? " (${floor(elSec / 86400)}${str.day} ${floor(elSec % 86400 / 3600)}:${elMin})" : "")
+              let rm = pad(floor(rmSec / 3600), 2, "0") + ":" + rmMin + (rmSec >= 86400 ? " (${floor(rmSec / 86400)}${str.day} ${floor(rmSec % 86400 / 3600)}:${rmMin})" : "")
               let durSec = max(e.end - e.start, 0)
               let durMin = pad(floor(durSec % 3600 / 60), 2, "0")
-              let dur = pad(floor(durSec / 3600), 2, "0") + ":" + durMin + (durSec >= 86400 ? " (${floor(durSec / 86400)}д ${floor(durSec % 86400 / 3600)}:${durMin})" : "")
+              let dur = pad(floor(durSec / 3600), 2, "0") + ":" + durMin + (durSec >= 86400 ? " (${floor(durSec / 86400)}${str.day} ${floor(durSec % 86400 / 3600)}:${durMin})" : "")
               let elPct = durSec > 0 ? round(clamp((isPast ? durSec : ran ? now - e.start : 0) / durSec, 0, 1) * 100, 0) : 0
               let rmPct = durSec > 0 ? 100 - elPct : 0
               let stat = pct ? "<" + el + "(" + elPct + "%)|(" + rmPct + "%)" + rm + ">" : "<" + el + "|" + rm + ">"
@@ -281,14 +283,14 @@ widget "day-dial" {
                   gap: 0
                   weight: 1
                   Text { text: dayTag + (e.title == "" ? "…" : e.title); bold: true; fontSize: tall ? 13 : 12; maxLines: 1 }
-                  Text { text: e.allDay ? str.allDay : t0 + "-[" + dur + "]-" + t1; fontSize: tall ? 10.5 : 9.5; color: alpha(foreground, 0.8); maxLines: 1 }
-                  Text { text: stat; fontSize: pct ? (tall ? 9 : 8.5) : (tall ? 10.5 : 9.5); color: isPast || ran ? ecol : alpha(foreground, 0.8); maxLines: 1 }
+                  Text { text: e.allDay ? str.allDay : t0 + "-[" + dur + "]-" + t1; fontSize: tall ? 11 : 10; color: alpha(foreground, 0.8); maxLines: 1 }
+                  Text { text: stat; fontSize: pct ? 10 : (tall ? 11 : 10); color: isPast || ran ? ecol : alpha(foreground, 0.8); maxLines: 1 }
                 }
               }
             }
           }
           if len(agenda) > 4 {
-            Text { text: str.scrollN(len(agenda)); fontSize: 9; color: alpha(foreground, 0.65); align: end }
+            Text { text: str.scrollN(len(agenda)); fontSize: 10; color: alpha(foreground, 0.65); align: end }
           }
         }
       }
