@@ -1,0 +1,757 @@
+face "Launch Deck" {
+  // Universal project launch page: add, edit and remove commands in Settings.
+  // No personal paths, sessions or services are built in.
+
+  meta {
+    owl: 18
+    description: "A launch deck for your projects: add, edit and remove launch commands, then tap a card to open one in a terminal."
+    version: "1.0"
+    license: "MIT"
+    category: "productivity"
+  }
+
+  page: 0
+  edge: true
+  statusBar: false
+  background: "#060405"
+  padding: 0
+
+  source now = clock every 1s
+  source bat = android.battery
+
+  strings {
+    en {
+      brand: "DECK"
+      title: "PROJECTS"
+      subtitle: "LAUNCH DECK // 00"
+      workspace: "LAUNCH PANEL"
+      console: "CONTROL CONSOLE"
+      nominal: "SYSTEM NOMINAL"
+      launchList: "LAUNCH PROJECTS"
+      plates: n => "${n} PLATES // TAP TO LAUNCH"
+      endOfList: n => "END OF LIST // ${n} PROJECTS"
+      projectTag: "PROJECT"
+      ready: "READY"
+      launch: "LAUNCH"
+      tapLaunch: "TAP PLATE TO LAUNCH"
+      settings: "SETTINGS"
+      projectsCell: "PROJECTS"
+      batteryCell: "BATTERY"
+      statusCell: "STATUS"
+      emptyTitle: "NO PROJECTS YET"
+      emptyBody: "Open settings and add your first launch command."
+      emptyAction: "OPEN SETTINGS"
+      settingsTitle: "PROJECT SETTINGS"
+      settingsHint: "Add, edit or remove launch commands. Each card opens its command in a terminal."
+      newProject: "NEW PROJECT"
+      editProject: "EDIT PROJECT"
+      nameLabel: "PROJECT NAME"
+      namePlaceholder: "Project name"
+      cmdLabel: "LAUNCH COMMAND"
+      cmdPlaceholder: "cd ~/project && command"
+      noteLabel: "NOTE (OPTIONAL)"
+      notePlaceholder: "Shown under the name; the command when empty"
+      save: "SAVE"
+      cancel: "CANCEL"
+      clear: "CLEAR"
+      delete: "DELETE"
+      deleteConfirm: "DELETE?"
+      savedProjects: "SAVED PROJECTS"
+      noSavedProjects: "No projects saved yet."
+      edit: "EDIT"
+      errorName: "Enter a project name."
+      errorCmd: "Enter a launch command."
+      commandsHint: "Commands run in a terminal on this phone."
+    }
+    ru {
+      brand: "DECK"
+      title: "ПРОЕКТЫ"
+      subtitle: "ЗАПУСК ПРОЕКТОВ // 00"
+      workspace: "ПАНЕЛЬ ЗАПУСКА"
+      console: "ПУЛЬТ"
+      nominal: "СИСТЕМА В НОРМЕ"
+      launchList: "ЗАПУСК ПРОЕКТОВ"
+      plates: n => "${n} ПЛАШЕК // НАЖМИТЕ ДЛЯ ЗАПУСКА"
+      endOfList: n => "КОНЕЦ СПИСКА // ${n} ПРОЕКТОВ"
+      projectTag: "ПРОЕКТ"
+      ready: "ГОТОВ"
+      launch: "ЗАПУСК"
+      tapLaunch: "НАЖМИТЕ НА ПЛАШКУ"
+      settings: "НАСТРОЙКИ"
+      projectsCell: "ПРОЕКТЫ"
+      batteryCell: "БАТАРЕЯ"
+      statusCell: "СТАТУС"
+      emptyTitle: "ПРОЕКТОВ ПОКА НЕТ"
+      emptyBody: "Откройте настройки и добавьте первую команду запуска."
+      emptyAction: "ОТКРЫТЬ НАСТРОЙКИ"
+      settingsTitle: "НАСТРОЙКИ ПРОЕКТОВ"
+      settingsHint: "Добавляйте, изменяйте и удаляйте команды запуска. Каждая карточка открывает свою команду в терминале."
+      newProject: "НОВЫЙ ПРОЕКТ"
+      editProject: "ИЗМЕНИТЬ ПРОЕКТ"
+      nameLabel: "НАЗВАНИЕ ПРОЕКТА"
+      namePlaceholder: "Название проекта"
+      cmdLabel: "КОМАНДА ЗАПУСКА"
+      cmdPlaceholder: "cd ~/проект && команда"
+      noteLabel: "ПОДПИСЬ (НЕОБЯЗАТЕЛЬНО)"
+      notePlaceholder: "Показывается под названием; если пусто — команда"
+      save: "СОХРАНИТЬ"
+      cancel: "ОТМЕНА"
+      clear: "ОЧИСТИТЬ"
+      delete: "УДАЛИТЬ"
+      deleteConfirm: "УДАЛИТЬ?"
+      savedProjects: "СОХРАНЁННЫЕ ПРОЕКТЫ"
+      noSavedProjects: "Сохранённых проектов пока нет."
+      edit: "ИЗМЕНИТЬ"
+      errorName: "Введите название проекта."
+      errorCmd: "Введите команду запуска."
+      commandsHint: "Команды выполняются в терминале на этом телефоне."
+    }
+  }
+
+  state projects = [] persist
+  state editIndex = -1
+  state fName = ""
+  state fCmd = ""
+  state fHint = ""
+  state formError = ""
+  state deleteArmed = false
+
+  let kBg = "#060405"
+  let kSurf = "#0b0607"
+  let kSurf2 = "#12090a"
+  let kInk = "#f4e8dc"
+  let kAmber = "#f08724"
+  let kMint = "#5ee39b"
+  let kAlert = "#e31c18"
+  let kMuted = alpha(kInk, 0.62)
+  let kAmber50 = alpha(kAmber, 0.5)
+  let kAmber24 = alpha(kAmber, 0.24)
+
+  // Both fonts include Cyrillic and are licensed under the SIL Open Font License.
+  let cond = "https://raw.githubusercontent.com/google/fonts/main/ofl/robotocondensed/RobotoCondensed%5Bwght%5D.ttf"
+  let mono = "https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf"
+
+  let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
+  let wideCols = (tileWidth ?? 0) >= 900 ? 2 : 1
+  let TOP = max(screenTop ?? 0, 8)
+  let LEFT = screenLeft ?? 0
+  let RIGHT = screenRight ?? 0
+  let INSET = screenInset ?? 0
+  let sec = num(fmtTime(now, "s"))
+
+  let batLabel = bat == null ? "…" : bat.charging ? "${bat.level}% CHG" : "${bat.level}%"
+  let batTone = bat == null ? kMuted : bat.charging ? kMint : bat.level < 20 ? kAlert : kMint
+
+  component Hazard() {
+    Canvas {
+      height: 5
+      fill: width
+      let step = 12
+      let n = ceil(width / step) + 1
+      for i in range(n) {
+        path([[i * step - 3, height], [i * step + 1, height], [i * step + height + 1, 0], [i * step + height - 3, 0]], closed: true, fill: alpha(kAmber, 0.62))
+      }
+    }
+  }
+
+  component Cell(label, value, tone) {
+    Row {
+      fill: width
+      gap: 7
+      align: center
+      padding: [10, 7]
+      Box { width: 6; height: 6; background: tone }
+      Column {
+        gap: 0
+        weight: 1
+        Text { text: label; font: mono; fontSize: 8; color: kMuted; letterSpacing: 0.6; maxLines: 1 }
+        Text { text: value; font: mono; fontSize: 13; color: tone; letterSpacing: 0.3; maxLines: 1 }
+      }
+    }
+  }
+
+  component Telemetry() {
+    Row {
+      fill: width
+      align: center
+      background: alpha(kSurf, 0.92)
+      border: 1
+      borderColor: kAmber24
+      Cell { label: str.projectsCell; value: pad(len(projects), 2, "0"); tone: kAmber; weight: 1 }
+      Box { width: 1; height: 26; background: kAmber24 }
+      Cell { label: str.batteryCell; value: batLabel; tone: batTone; weight: 1 }
+      Box { width: 1; height: 26; background: kAmber24 }
+      Cell { label: str.statusCell; value: str.ready; tone: kMint; weight: 1 }
+    }
+  }
+
+  component TelemetryStack() {
+    Column {
+      fill: width
+      gap: 0
+      background: alpha(kSurf, 0.92)
+      border: 1
+      borderColor: kAmber24
+      Cell { label: str.projectsCell; value: pad(len(projects), 2, "0"); tone: kAmber }
+      Box { height: 1; fill: width; background: kAmber24 }
+      Cell { label: str.batteryCell; value: batLabel; tone: batTone }
+      Box { height: 1; fill: width; background: kAmber24 }
+      Cell { label: str.statusCell; value: str.ready; tone: kMint }
+    }
+  }
+
+  component SettingsChip() {
+    Row {
+      gap: 0
+      background: alpha(kAmber, 0.12)
+      border: 1
+      borderColor: kAmber50
+      padding: [9, 5]
+      onTap: {
+        editIndex = -1
+        fName = ""
+        fCmd = ""
+        fHint = ""
+        formError = ""
+        deleteArmed = false
+        haptic()
+        screen()
+      }
+      Text { text: str.settings; font: mono; fontSize: 8.5; color: kAmber; letterSpacing: 0.7; maxLines: 1 }
+    }
+  }
+
+  component Footer() {
+    Row {
+      fill: width
+      align: center
+      gap: 6
+      Text { text: ">"; font: mono; fontSize: 10; color: kAmber; maxLines: 1 }
+      Box { width: 5; height: 10; background: sec % 2 == 0 ? kAmber : alpha(kAmber, 0.18) }
+      if !wide {
+        Text { text: str.tapLaunch; font: mono; fontSize: 8; color: kMuted; letterSpacing: 0.4; maxLines: 1 }
+      }
+      Spacer { weight: 1 }
+      SettingsChip { }
+    }
+  }
+
+  component Brand() {
+    Row {
+      fill: width
+      align: center
+      gap: 9
+      Row {
+        background: kAmber
+        padding: [7, 2]
+        Text { text: str.brand; font: cond; fontWeight: 800; fontSize: 18; color: kBg; letterSpacing: 1.4; maxLines: 1 }
+      }
+      Column {
+        gap: 0
+        weight: 1
+        Text { text: str.title; font: cond; fontWeight: 700; fontSize: 25; color: kInk; letterSpacing: 1.5; maxLines: 1 }
+        Text { text: str.subtitle; font: mono; fontSize: 8.5; color: kAmber; letterSpacing: 0.8; maxLines: 1 }
+      }
+    }
+  }
+
+  component Clock() {
+    Column {
+      gap: 0
+      align: end
+      Text { text: fmtTime(now, "HH:mm:ss"); font: mono; fontSize: 23; color: kAmber; letterSpacing: 0.5; align: end; maxLines: 1 }
+      Text { text: fmtTime(now, "dd.MM.yy"); font: mono; fontSize: 8.5; color: kMuted; letterSpacing: 0.8; align: end; maxLines: 1 }
+    }
+  }
+
+  component ProjectCard(p, i) {
+    Column {
+      fill: width
+      gap: 0
+      background: linear(0, 0, 0, 1, [kSurf2, kSurf])
+      border: 1
+      borderColor: kAmber50
+      radius: 0
+      onTap: {
+        let command = trim(p.cmd ?? "")
+        if command != "" {
+          haptic()
+          terminal("bash -lc ${sh(command)}", p.name)
+        }
+      }
+
+      Row {
+        align: center
+        gap: 7
+        padding: [12, 7, 10, 0]
+        Row {
+          background: kAmber
+          padding: [5, 1]
+          Text { text: pad(i + 1, 2, "0"); font: mono; fontSize: 9.5; color: kBg; letterSpacing: 0.5; maxLines: 1 }
+        }
+        Text { text: "// ${str.projectTag}"; font: mono; fontSize: 8.5; color: kMuted; letterSpacing: 0.6; weight: 1; maxLines: 1 }
+        Text {
+          text: str.ready
+          font: mono
+          fontSize: 7.5
+          color: kMint
+          letterSpacing: 0.8
+          padding: [6, 2]
+          border: 1
+          borderColor: alpha(kMint, 0.55)
+          background: alpha(kMint, 0.08)
+          maxLines: 1
+        }
+      }
+
+      Row {
+        align: center
+        gap: 8
+        padding: [12, 1, 10, 8]
+        Column {
+          weight: 1
+          gap: 0
+          Text { text: p.name; font: cond; fontWeight: 700; fontSize: wide ? 16 : 21; color: kInk; letterSpacing: 0.7; maxLines: 1 }
+          if !wide {
+            Text { text: trim(p.hint ?? "") == "" ? p.cmd : p.hint; font: mono; fontSize: 9; color: kMuted; letterSpacing: 0.2; maxLines: 1 }
+          }
+        }
+        Row {
+          background: kAmber
+          padding: wide ? [10, 5] : [12, 6]
+          onTap: {
+            let command = trim(p.cmd ?? "")
+            if command != "" {
+              haptic()
+              terminal("bash -lc ${sh(command)}", p.name)
+            }
+          }
+          Text { text: str.launch; font: cond; fontWeight: 800; fontSize: 11.5; color: kBg; letterSpacing: 1.1; maxLines: 1 }
+        }
+      }
+    }
+  }
+
+  component EmptyState() {
+    Column {
+      fill: width
+      weight: 1
+      align: center
+      justify: center
+      gap: 10
+      padding: [20, 24]
+      background: alpha(kSurf, 0.72)
+      border: 1
+      borderColor: kAmber24
+      Text { text: str.emptyTitle; font: cond; fontWeight: 700; fontSize: 20; color: kInk; letterSpacing: 1; align: center; maxLines: 2 }
+      Text { text: str.emptyBody; font: mono; fontSize: 9.5; color: kMuted; align: center; maxLines: 3 }
+      Row {
+        gap: 0
+        background: kAmber
+        padding: [14, 7]
+        onTap: {
+          editIndex = -1
+          fName = ""
+          fCmd = ""
+          fHint = ""
+          formError = ""
+          deleteArmed = false
+          haptic()
+          screen()
+        }
+        Text { text: str.emptyAction; font: cond; fontWeight: 800; fontSize: 12; color: kBg; letterSpacing: 1; maxLines: 1 }
+      }
+    }
+  }
+
+  screen {
+    title: str.settingsTitle
+    Column {
+      fill: true
+      scroll: true
+      padding: [14, 10, 14, 28]
+      gap: 10
+      background: kBg
+
+      Text { text: str.settingsHint; font: mono; fontSize: 9; color: kMuted; maxLines: 3 }
+
+      Column {
+        fill: width
+        gap: 6
+        padding: [12, 10]
+        background: alpha(kSurf, 0.92)
+        border: 1
+        borderColor: kAmber24
+
+        Row {
+          align: center
+          gap: 7
+          Text { text: editIndex >= 0 ? str.editProject : str.newProject; font: cond; fontWeight: 700; fontSize: 15; color: kAmber; letterSpacing: 0.8; weight: 1; maxLines: 1 }
+          if editIndex >= 0 {
+            Text { text: pad(editIndex + 1, 2, "0"); font: mono; fontSize: 9; color: kMuted; maxLines: 1 }
+          }
+        }
+
+        Text { text: str.nameLabel; font: mono; fontSize: 8; color: kMuted; letterSpacing: 0.5; maxLines: 1 }
+        Input {
+          text: fName
+          placeholder: str.namePlaceholder
+          color: kInk
+          underline: false
+          background: kSurf2
+          padding: [10, 8]
+          onChange: { fName = value; formError = ""; deleteArmed = false }
+        }
+
+        Text { text: str.cmdLabel; font: mono; fontSize: 8; color: kMuted; letterSpacing: 0.5; maxLines: 1 }
+        Input {
+          text: fCmd
+          placeholder: str.cmdPlaceholder
+          color: kInk
+          underline: false
+          background: kSurf2
+          padding: [10, 8]
+          lines: 2
+          onChange: { fCmd = value; formError = ""; deleteArmed = false }
+        }
+
+        Text { text: str.noteLabel; font: mono; fontSize: 8; color: kMuted; letterSpacing: 0.5; maxLines: 1 }
+        Input {
+          text: fHint
+          placeholder: str.notePlaceholder
+          color: kInk
+          underline: false
+          background: kSurf2
+          padding: [10, 8]
+          onChange: { fHint = value; deleteArmed = false }
+        }
+
+        if formError != "" {
+          Text { text: formError == "name" ? str.errorName : str.errorCmd; font: mono; fontSize: 9; color: kAlert; maxLines: 2 }
+        }
+
+        Flow {
+          gap: 6
+          fill: width
+          Row {
+            gap: 0
+            background: kAmber
+            padding: [14, 7]
+            onTap: {
+              let nm = trim(fName)
+              let cm = trim(fCmd)
+              let ht = trim(fHint)
+              if nm == "" {
+                formError = "name"
+              } else if cm == "" {
+                formError = "cmd"
+              } else {
+                let item = {name: nm, cmd: cm, hint: ht}
+                if editIndex >= 0 {
+                  projects = set(projects, editIndex, item)
+                } else {
+                  projects = projects + [item]
+                }
+                editIndex = -1
+                fName = ""
+                fCmd = ""
+                fHint = ""
+                formError = ""
+                deleteArmed = false
+                haptic()
+              }
+            }
+            Text { text: str.save; font: cond; fontWeight: 800; fontSize: 12; color: kBg; letterSpacing: 1; maxLines: 1 }
+          }
+          if editIndex >= 0 {
+            Row {
+              gap: 0
+              background: alpha(kAlert, 0.14)
+              border: 1
+              borderColor: alpha(kAlert, 0.6)
+              padding: [14, 7]
+              onTap: {
+                if deleteArmed {
+                  projects = remove(projects, editIndex)
+                  editIndex = -1
+                  fName = ""
+                  fCmd = ""
+                  fHint = ""
+                  formError = ""
+                  deleteArmed = false
+                  haptic()
+                } else {
+                  deleteArmed = true
+                }
+              }
+              Text { text: deleteArmed ? str.deleteConfirm : str.delete; font: cond; fontWeight: 800; fontSize: 12; color: kAlert; letterSpacing: 1; maxLines: 1 }
+            }
+          }
+          if editIndex >= 0 || fName != "" || fCmd != "" || fHint != "" {
+            Row {
+              gap: 0
+              background: alpha(kInk, 0.06)
+              border: 1
+              borderColor: kAmber24
+              padding: [14, 7]
+              onTap: {
+                editIndex = -1
+                fName = ""
+                fCmd = ""
+                fHint = ""
+                formError = ""
+                deleteArmed = false
+                haptic()
+              }
+              Text { text: editIndex >= 0 ? str.cancel : str.clear; font: cond; fontWeight: 800; fontSize: 12; color: kMuted; letterSpacing: 1; maxLines: 1 }
+            }
+          }
+        }
+      }
+
+      Column {
+        fill: width
+        gap: 6
+        Row {
+          align: center
+          gap: 7
+          Box { width: 3; height: 12; background: kAmber }
+          Text { text: str.savedProjects; font: mono; fontSize: 9; color: kAmber; letterSpacing: 0.8; weight: 1; maxLines: 1 }
+          Text { text: pad(len(projects), 2, "0"); font: mono; fontSize: 9; color: kMuted; maxLines: 1 }
+        }
+        if len(projects) == 0 {
+          Text { text: str.noSavedProjects; font: mono; fontSize: 9.5; color: kMuted; padding: [8, 4]; maxLines: 2 }
+        } else {
+          Column {
+            fill: width
+            gap: 5
+            for p, i in projects key i {
+              Row {
+                fill: width
+                align: center
+                gap: 8
+                padding: [9, 7]
+                background: i == editIndex ? alpha(kAmber, 0.12) : alpha(kSurf, 0.92)
+                border: 1
+                borderColor: i == editIndex ? kAmber : kAmber24
+                onTap: {
+                  editIndex = i
+                  fName = p.name
+                  fCmd = p.cmd
+                  fHint = p.hint ?? ""
+                  formError = ""
+                  deleteArmed = false
+                  haptic()
+                }
+                Row { gap: 0; background: kAmber; padding: [5, 1]; Text { text: pad(i + 1, 2, "0"); font: mono; fontSize: 8.5; color: kBg; maxLines: 1 } }
+                Column {
+                  weight: 1
+                  gap: 0
+                  Text { text: p.name; font: cond; fontWeight: 600; fontSize: 15; color: kInk; maxLines: 1 }
+                  Text { text: p.cmd; font: mono; fontSize: 8.5; color: kMuted; maxLines: 1 }
+                }
+                Text { text: str.edit; font: mono; fontSize: 8; color: kAmber; letterSpacing: 0.5; maxLines: 1 }
+              }
+            }
+          }
+        }
+        Text { text: str.commandsHint; font: mono; fontSize: 8.5; color: kMuted; maxLines: 2 }
+      }
+    }
+  }
+
+  Box {
+    fill: true
+    background: kBg
+
+    // Backdrop: warm halation, scanlines, hex field, rings, ruler and corner brackets.
+    Canvas {
+      fill: true
+      rect(0, 0, width, height, fill: linear(0, 0, 0, height, [kSurf2, kBg]))
+      rect(0, 0, width, height, fill: radial(width * 0.86, 14, width * 0.75, [alpha(kAmber, 0.10), alpha(kAlert, 0.035), alpha(kBg, 0)]))
+      for i in range(ceil(height / 6)) {
+        rect(0, i * 6, width, 1, fill: alpha("#f4e8dc", 0.02))
+      }
+      let hr = 18
+      for c in [[width - 28, 8], [width - 28, 39], [width - 28, 70], [width - 55, 23.5], [width - 55, 54.5], [width - 55, 85.5], [width - 82, 8], [width - 82, 39], [width - 82, 70]] {
+        path(range(6).map(k => [c[0] + hr * cos(k * 1.0472), c[1] + hr * sin(k * 1.0472)]), closed: true, stroke: alpha(kAmber, 0.09), width: 1)
+      }
+      circle(width - 24, 24, 56, stroke: alpha(kAmber, 0.07), width: 1)
+      circle(width - 24, 24, 92, stroke: alpha(kAmber, 0.07), width: 1)
+      circle(width - 24, 24, 128, stroke: alpha(kAmber, 0.07), width: 1)
+      for c in [[width - 30, height - 96], [width - 30, height - 127], [width - 57, height - 80.5], [width - 57, height - 111.5], [width - 84, height - 96], [width - 84, height - 127], [width - 111, height - 80.5], [width - 111, height - 111.5]] {
+        path(range(6).map(k => [c[0] + hr * cos(k * 1.0472), c[1] + hr * sin(k * 1.0472)]), closed: true, stroke: alpha(kAmber, 0.075), width: 1)
+      }
+      circle(28, height - 118, 52, stroke: alpha(kAmber, 0.06), width: 1)
+      circle(28, height - 118, 84, stroke: alpha(kAmber, 0.06), width: 1)
+      circle(28, height - 118, 116, stroke: alpha(kAmber, 0.06), width: 1)
+      for i in range(floor(height / 22)) {
+        line(0, i * 22, 5, i * 22, stroke: alpha(kAmber, 0.28), width: 1)
+      }
+      let m = 7
+      let l = 14
+      path([[m, m + l], [m, m], [m + l, m]], stroke: alpha(kAmber, 0.5), width: 1)
+      path([[width - m - l, m], [width - m, m], [width - m, m + l]], stroke: alpha(kAmber, 0.5), width: 1)
+      path([[m, height - m - l], [m, height - m], [m + l, height - m]], stroke: alpha(kAmber, 0.5), width: 1)
+      path([[width - m - l, height - m], [width - m, height - m], [width - m, height - m - l]], stroke: alpha(kAmber, 0.5), width: 1)
+    }
+
+    if wide {
+      Row {
+        fill: true
+        gap: 16
+        padding: [LEFT + 18, TOP + 10, RIGHT + 18, 0]
+
+        Column {
+          width: clamp((tileWidth ?? 800) * 0.34, 220, 320)
+          fill: height
+          gap: 0
+          Hazard { }
+          Spacer { height: 12 }
+          Brand { }
+          Spacer { height: 4 }
+          Row {
+            align: center
+            gap: 8
+            Text { text: str.workspace; font: cond; fontWeight: 600; fontSize: 12; color: kAmber; letterSpacing: 1.6; maxLines: 1 }
+            Text { text: str.console; font: mono; fontSize: 8; color: kMuted; letterSpacing: 0.8; maxLines: 1 }
+          }
+          Spacer { height: 10 }
+          Text { text: fmtTime(now, "HH:mm:ss"); font: mono; fontSize: 44; color: kAmber; letterSpacing: 1; maxLines: 1 }
+          Spacer { height: 2 }
+          Row {
+            align: center
+            gap: 7
+            Text { text: fmtTime(now, "dd.MM.yy"); font: mono; fontSize: 9.5; color: kMuted; letterSpacing: 1; maxLines: 1 }
+            Box { width: 5; height: 5; background: kMint }
+            Text { text: str.nominal; font: mono; fontSize: 8; color: kMint; letterSpacing: 0.5; maxLines: 1 }
+          }
+          Spacer { height: 10 }
+          TelemetryStack { }
+          Spacer { weight: 1 }
+          Box { height: 1; fill: width; background: kAmber24 }
+          Spacer { height: 6 }
+          Footer { }
+          Spacer { height: INSET + 8 }
+        }
+
+        Column {
+          weight: 1
+          fill: height
+          gap: 0
+          Row {
+            align: center
+            gap: 7
+            Box { width: 3; height: 12; background: kAmber }
+            Text { text: str.launchList; font: cond; fontWeight: 600; fontSize: 12.5; color: kInk; letterSpacing: 1.4; maxLines: 1 }
+            Spacer { weight: 1 }
+            Text { text: str.plates(pad(len(projects), 2, "0")); font: mono; fontSize: 8; color: kMuted; letterSpacing: 0.5; maxLines: 1 }
+          }
+          Spacer { height: 7 }
+          if len(projects) == 0 {
+            EmptyState { }
+          } else {
+            Column {
+              weight: 1
+              scroll: true
+              gap: 7
+              Grid {
+                columns: wideCols
+                gap: 7
+                fill: width
+                for p, i in projects key i {
+                  ProjectCard { p: p; i: i }
+                }
+              }
+              Row {
+                fill: width
+                align: center
+                gap: 8
+                padding: [2, 3]
+                Box { weight: 1; height: 1; background: kAmber24 }
+                Text { text: str.endOfList(pad(len(projects), 2, "0")); font: mono; fontSize: 8; color: alpha(kInk, 0.38); letterSpacing: 0.8; maxLines: 1 }
+                Box { weight: 1; height: 1; background: kAmber24 }
+              }
+            }
+          }
+          Spacer { height: INSET + 6 }
+        }
+      }
+    } else {
+      Column {
+        fill: true
+        gap: 0
+        padding: [LEFT + 14, TOP, RIGHT + 14, 0]
+
+        Hazard { }
+        Spacer { height: 9 }
+
+        Row {
+          align: center
+          gap: 10
+          Brand { weight: 1 }
+          Clock { }
+        }
+
+        Spacer { height: 8 }
+
+        Row {
+          align: center
+          gap: 8
+          Text { text: str.workspace; font: cond; fontWeight: 600; fontSize: 10.5; color: kAmber; letterSpacing: 1.4; maxLines: 1 }
+          Text { text: str.console; font: mono; fontSize: 8; color: kMuted; letterSpacing: 0.8; maxLines: 1 }
+          Spacer { weight: 1 }
+          Row {
+            align: center
+            gap: 5
+            Box { width: 5; height: 5; background: kMint }
+            Text { text: str.nominal; font: mono; fontSize: 8; color: kMint; letterSpacing: 0.5; maxLines: 1 }
+          }
+        }
+
+        Spacer { height: 9 }
+        Telemetry { }
+        Spacer { height: 11 }
+
+        Row {
+          align: center
+          gap: 7
+          Box { width: 3; height: 12; background: kAmber }
+          Text { text: str.launchList; font: cond; fontWeight: 600; fontSize: 12.5; color: kInk; letterSpacing: 1.4; maxLines: 1 }
+          Spacer { weight: 1 }
+          Text { text: str.plates(pad(len(projects), 2, "0")); font: mono; fontSize: 8; color: kMuted; letterSpacing: 0.5; maxLines: 1 }
+        }
+
+        Spacer { height: 6 }
+
+        if len(projects) == 0 {
+          EmptyState { }
+        } else {
+          Column {
+            weight: 1
+            scroll: true
+            gap: 7
+            for p, i in projects key i {
+              ProjectCard { p: p; i: i }
+            }
+            Row {
+              fill: width
+              align: center
+              gap: 8
+              padding: [2, 3]
+              Box { weight: 1; height: 1; background: kAmber24 }
+              Text { text: str.endOfList(pad(len(projects), 2, "0")); font: mono; fontSize: 8; color: alpha(kInk, 0.38); letterSpacing: 0.8; maxLines: 1 }
+              Box { weight: 1; height: 1; background: kAmber24 }
+            }
+          }
+        }
+
+        Spacer { height: 6 }
+        Box { height: 1; fill: width; background: kAmber24 }
+        Spacer { height: 6 }
+        Footer { }
+        Spacer { height: INSET + 6 }
+      }
+    }
+  }
+}
