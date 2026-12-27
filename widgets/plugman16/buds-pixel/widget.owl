@@ -1,0 +1,200 @@
+widget "buds pixel" {
+  page: 1
+  order: 30
+  size: 3x2
+  minSize: 2x2
+
+  meta { owl: 25; description: "Pixel-style Bluetooth headphone battery widget: shows charge of the connected device only, and a pixel headphone icon when disconnected, with connect/disconnect animation."; version: "1.5"; license: "MIT"; category: "system" }
+
+  let press = "https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf"
+  let px = 4
+
+  source v = android.volume
+  source a = android.airpods
+
+  // Last connected device (remembered), shown dimmed next to the main battery.
+  state lastName = null persist
+  state lastLevel = null persist
+
+  let out = v.output
+  let bt = out.type == "bluetooth"
+  let level = bt ? out.battery : null
+  let granted = out.granted
+
+  // If supported AirPods/Beats are connected, use their overall device battery.
+  let ap = a.connected ? a : null
+  let apLevel = ap == null ? null : (ap.headset != null ? ap.headset.level : (min([ap.left, ap.right, ap.case].filter(x => x != null).map(x => x.level)) ?? null))
+  let apName = ap == null ? null : (ap.model ?? ap.name)
+
+  let connected = bt || ap != null
+  let displayName = apName ?? (bt ? (out.name ?? "Headphones") : "Headphones")
+  let displayLevel = ap != null ? apLevel : (bt ? level : null)
+  let hasLevel = displayLevel != null
+  let showLast = lastLevel != null && !connected
+
+  on a {
+    if value.connected {
+      let lv = value.headset != null ? value.headset.level : (min([value.left, value.right, value.case].filter(x => x != null).map(x => x.level)) ?? null)
+      if lv != null {
+        lastLevel = lv
+        lastName = value.model ?? value.name ?? "Headphones"
+      }
+    }
+  }
+  on v {
+    let o = value.output
+    if o.type == "bluetooth" && o.battery != null {
+      lastLevel = o.battery
+      lastName = o.name ?? "Headphones"
+    }
+  }
+
+  let dim = alpha(foreground, 0.55)
+  let panel = mix(surface, color0, 0.25)
+  let frame = alpha(foreground, 0.18)
+
+  onTap: {
+    if bt && !granted {
+      volume("request")
+    } else {
+      settings("bluetooth")
+    }
+  }
+
+  component PxLabel(t, size = 10, tint = foreground) {
+    Text { text: t; font: press; fontSize: size; color: tint; maxLines: 1 }
+  }
+
+  component PixelBattery(level, big = false) {
+    let lv = level ?? 0
+    let bars = lv <= 0 ? 0 : (lv <= 20 ? 1 : (lv <= 40 ? 2 : (lv <= 60 ? 3 : (lv <= 80 ? 4 : 5))))
+    let col = level == null ? dim : (lv <= 20 ? red : green)
+    let empty = alpha(foreground, 0.12)
+    let frameCol = mix(foreground, color0, level == null ? 0.7 : 0.35)
+    let w = big ? 18 : 12
+    let h = big ? 9 : 7
+    let shellW = big ? 16 : 10
+    let shellH = big ? 7 : 5
+    let shellY = big ? 1 : 1
+    Canvas {
+      width: w * px
+      height: h * px
+      rect(0, shellY * px, shellW * px, shellH * px, fill: frameCol)
+      rect(0.5 * px, (shellY + 0.5) * px, (shellW - 1) * px, (shellH - 1) * px, fill: alpha(color0, 0.6))
+      rect(shellW * px, (shellY + 1) * px, px, (shellH - 2) * px, fill: frameCol)
+      for i in range(5) {
+        rect((1 + i * (big ? 2.8 : 1.6)) * px, (shellY + 1) * px, (big ? 2 : 1) * px, (shellH - 2) * px, fill: i < bars ? col : empty)
+      }
+    }
+  }
+
+  component PixelHeadphones() {
+    let c = alpha(foreground, 0.85)
+    let d = accent
+    let k = alpha(color0, 0.45)
+    Canvas {
+      width: 16 * px
+      height: 12 * px
+      sprite([
+        "....cccccc....",
+        "...c......c...",
+        "..c........c..",
+        "..c........c..",
+        ".cc........cc.",
+        ".dc........cd.",
+        "dddc......cddd",
+        "dddc......cddd",
+        "dkdc......cdkd",
+        "dkdc......cdkd",
+        "dddc......cddd",
+        ".dd........dd."
+      ], 0, 0, px, palette: {c: c, d: d, k: k})
+    }
+  }
+
+  Box {
+    fill: true
+    padding: [8, 10]
+    background: panel
+    border: 2
+    borderColor: frame
+    radius: 0
+
+    // Disconnected state
+    Column {
+      fill: true
+      gap: 4
+      justify: center
+      align: center
+      opacity: connected ? 0 : 1
+      offset: [0, connected ? 10 : 0]
+      animate opacity: spring()
+      animate offset: spring()
+
+      Row {
+        fill: width
+        align: center
+        gap: 6
+        Text { text: "HEADPHONES"; font: press; fontSize: 10; color: accent; maxLines: 1; weight: 1 }
+        Text { text: "NO BT"; font: press; fontSize: 10; color: dim; maxLines: 1 }
+      }
+      Spacer { weight: 1 }
+      Row {
+        align: end
+        gap: 10
+        PixelHeadphones { }
+        if showLast {
+          Column {
+            gap: 2
+            align: center
+            opacity: 0.45
+            PixelBattery { level: lastLevel }
+            PxLabel { t: "${lastLevel}%"; size: 10; tint: dim }
+          }
+        }
+      }
+      Spacer { weight: 1 }
+      Text { text: lastName != null ? upper(lastName) : "NOT CONNECTED"; font: press; fontSize: 10; color: dim; maxLines: 1; fill: width; align: center }
+    }
+
+    // Connected state
+    Column {
+      fill: true
+      gap: 2
+      justify: center
+      align: center
+      opacity: connected ? 1 : 0
+      offset: [0, connected ? 0 : -10]
+      animate opacity: spring()
+      animate offset: spring()
+
+      Row {
+        fill: width
+        align: center
+        gap: 6
+        Text { text: "HEADPHONES"; font: press; fontSize: 10; color: accent; maxLines: 1; weight: 1 }
+        Text { text: "LINKED"; font: press; fontSize: 10; color: green; maxLines: 1 }
+      }
+
+      Spacer { weight: 1 }
+
+      Column {
+        gap: 4
+        align: center
+        PixelBattery { level: displayLevel; big: true }
+        PxLabel {
+          t: hasLevel ? "${displayLevel}%" : "--%"
+          size: 16
+          tint: hasLevel ? (displayLevel <= 20 ? red : foreground) : dim
+        }
+        if bt && !granted && !hasLevel {
+          Text { text: "TAP: ALLOW BT"; font: press; fontSize: 10; color: accent; maxLines: 1; align: center }
+        } else if bt && !hasLevel {
+          Text { text: "NO BATTERY DATA"; font: press; fontSize: 10; color: dim; maxLines: 1; align: center }
+        }
+      }
+
+      Spacer { weight: 1 }
+    }
+  }
+}
