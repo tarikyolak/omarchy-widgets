@@ -2,11 +2,11 @@ wallpaper "hilltop 2001" {
   // Fine PC-98 / 90s VGA pixel-art rolling meadow landscape:
   // rich 10-tone sky & 9-tone grass ramps with delicate seam-only ordered dithering,
   // organic cloud shadows, grounded wooden fence, billowing clouds, flapping birds,
-  // zero shaders & zero every-frame loops running smoothly at 60 fps.
+  // zero shaders & zero every-frame loops, at 20 fps.
   meta {
     owl: 32
-    description: "A lag-free 90s VGA pixel-art meadow inspired by early-2000s desktops, with billowing ordered-dither clouds, flapping birds, wildflowers and a day/night sky"
-    version: "1.0.0"
+    description: "A 90s VGA pixel-art meadow inspired by early-2000s desktops, with billowing ordered-dither clouds, flapping birds, wildflowers and a day/night sky"
+    version: "1.0.1"
     author: "aikudev"
     license: "MIT"
     category: "world"
@@ -16,7 +16,7 @@ wallpaper "hilltop 2001" {
   source now = clock every 1m
 
   background: #1a541a
-  fps: modes.saver ? 0 : 60
+  fps: modes.saver ? 0 : 20
 
   // Time of day (put a fixed hour here to preview dusk/night, e.g. 18.5 or 23)
   let hour = num(fmtTime(now, "H"), 13) + num(fmtTime(now, "m"), 0) / 60
