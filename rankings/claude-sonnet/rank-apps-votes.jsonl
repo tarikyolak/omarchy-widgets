@@ -1338,3 +1338,13 @@
 {"a": "kotyarastih-droid/wifi-scan", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 60, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
 {"a": "kotyarastih-droid/wifi-scan", "b": "simonschubert/sandfall", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 60, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
 {"a": "kotyarastih-droid/wifi-scan", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 60, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "gustig/money-manager", "b": "simonschubert/crypto-market", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 61, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "gustig/money-manager", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 61, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "gustig/money-manager", "b": "xonars/owl-guide", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 61, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "gustig/money-manager", "b": "dgtwt/sudoku-for-kids", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 61, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "gustig/money-manager", "b": "simonschubert/linux-commands", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 61, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "gustig/money-manager", "b": "shafiqimtiaz/omagit", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 61, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "gustig/money-manager", "b": "simonschubert/delve", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 61, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "gustig/money-manager", "b": "simonschubert/snow-peak", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 61, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "gustig/money-manager", "b": "simonschubert/gemblade", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "A"}, "round": 61, "model": "claude-sonnet", "looks": 0.0, "useful": 0.5}
+{"a": "gustig/money-manager", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 61, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}

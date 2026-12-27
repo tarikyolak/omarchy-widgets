@@ -34,3 +34,12 @@
 {"a": "shrekisss/alice-violet", "b": "simonschubert/paper-dunes", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 4, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
 {"a": "shrekisss/alice-violet", "b": "simonschubert/rainy-window", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 4, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
 {"a": "shrekisss/alice-violet", "b": "simonschubert/event-horizon", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 4, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "aikudev/hilltop-2001", "b": "simonschubert/fireflies", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 5, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "aikudev/hilltop-2001", "b": "simonschubert/paper-dunes", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 5, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "aikudev/hilltop-2001", "b": "simonschubert/rainy-window", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 5, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "aikudev/hilltop-2001", "b": "simonschubert/event-horizon", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 5, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "aikudev/hilltop-2001", "b": "shrekisss/alice-violet", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 5, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "aikudev/hilltop-2001", "b": "simonschubert/ink-drop", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 5, "model": "claude-sonnet", "looks": 1.0, "useful": 0.5}
+{"a": "aikudev/hilltop-2001", "b": "simonschubert/one-line", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "A"}, "round": 5, "model": "claude-sonnet", "looks": 1.0, "useful": 0.5}
+{"a": "aikudev/hilltop-2001", "b": "simonschubert/silk", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 5, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "aikudev/hilltop-2001", "b": "aikudev/my-cat", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 5, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
