@@ -1,0 +1,617 @@
+face "companion-deck" {
+  // A compact home dashboard: overview clock, upcoming calendar events, phone vitals and network,
+  // in the active theme's colours with all labels at least 10sp.
+
+  meta { owl: 33; description: "A compact home dashboard with an overview clock, monthly calendar, and cards for battery, charging, storage, weather, music, memory, alarm and network"; version: "3.0"; license: "MIT"; category: "productivity" }
+
+  statusBar: false
+  padding: 10
+
+  source now = clock every 1s
+  source bat = android.battery
+  source sys = android.system every 30s
+  source env = android.environment
+  source modes = android.modes
+  source vol = android.volume
+  source notif = android.notifications
+  source alarm = android.alarm
+  source apps = android.apps
+  source cal = android.calendar
+  source media = android.media
+  source sim = android.sim
+  source net = android.network every 2s
+  source wx = http("https://wttr.in/?format=j1") every 30m timeout 10s json status
+
+  state tab = "apps"
+
+  let display = "https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf"
+  let mono = "https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf"
+
+  let primary = accent
+  let violet = magenta
+  let leaf = green
+  let amber = yellow
+  let teal = cyan
+  let cardBg = mix(background, selection, 0.35)
+  let cardLine = mix(foreground, background, 0.62)
+  let low = bat != null && bat.level < 20 && !bat.charging
+  let hpColor = low ? red : leaf
+  let cur = wx.ok ? wx.out.current_condition[0] : null
+  let tempNow = cur ? cur.temp_C : null
+  let humNow = cur ? cur.humidity : null
+  let wxLabel = cur ? upper(trim(cur.weatherDesc[0].value)) : "NO SIGNAL"
+  let events = (cal.events ?? []).filter(e => e.start >= now - 600).take(3)
+  let todayStr = fmtTime(now, "yyyy-MM-dd")
+  let firstDay = parseTime("${fmtTime(now, "yyyy-MM")}-01")
+  let year = num(fmtTime(now, "yyyy"))
+  let month = num(fmtTime(now, "M"))
+  let monthLen = [31, year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1]
+  let startOffset = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"].indexOf(upper(fmtTime(firstDay, "EEEE")))
+  let eventDays = (cal.events ?? []).map(e => fmtTime(e.start, "yyyy-MM-dd"))
+  let cells = range(42).map(i => {
+    d: i - startOffset + 1,
+    ts: i >= startOffset && i < startOffset + monthLen ? parseTime("${fmtTime(now, "yyyy-MM")}-${pad(i - startOffset + 1, 2, "0")}") : null,
+    inMonth: i >= startOffset && i < startOffset + monthLen
+  })
+  let topApps = (apps ?? []).filter(a => !a.system || a.score > 0).sortBy(a => -a.score).take(9)
+  let storagePct = sys.storage != null && sys.storage.total ? sys.storage.used / sys.storage.total * 100 : null
+  let memoryPct = sys.memory != null && sys.memory.total ? sys.memory.used / sys.memory.total * 100 : null
+  let dayPct = (num(fmtTime(now, "H")) * 60 + num(fmtTime(now, "m"))) / 14.4
+
+  let icoBattery = ["kkkkkkkkk..", "kffffffffkk", "kfwwffffkk.", "kffffffffkk.", "kffffffffkk.", "kffffffffkk.", "kffffffffkk.", "kkkkkkkkk.."]
+  let icoStorage = [".kkkkkkkk.", "kbbbbbbbbk", "kbkkkkbbbk", "kbkwwkbbbk", "kbkkkkbbbk", "kbbbbbbbbk", "kbffffffffk", "kbbbbbbbbk", "kkkkkkkkkk"]
+  let icoWeather = ["...ee...", "..eeee..", ".e....e.", "e..mm..e", "..mffm..", ".mffffm.", "mffffffm", ".mmmmmm."]
+  let icoMemory = [".k.k.k.", "kbbbbbk", "kbwfbwk", "kbfwfbk", "kbwfbwk", "kbbbbbk", ".k.k.k."]
+  let icoAlarm = ["..kkkk..", ".kffffk.", "kfkwwkfk", "kfkwkffk", "kfkfffk.", ".kffffk.", "..kkkk.."]
+  let icoCalendar = ["kkkkkkkk", "kffffffk", "kfkkkkfk", "kffffffk", "kfkkfkff", "kffkkffk", "kkkkkkkk"]
+  let icoMusic = ["..kkkkkk..", ".kffffffk.", "kfkffffkfk", "kfkfwwfkfk", "kffkwwkffk", "kfkkkkkkfk", ".kkkkkkkk."]
+  let iconPal = {k: dark_background, s: dark_foreground, m: muted, f: foreground, w: bright_foreground, b: primary, e: amber}
+
+  background: linear(0, 0, 0, 1, [dark_background, background, mix(background, selection, 0.3)])
+
+  component Small(label, size = 10, tint = foreground, align = "start") {
+    Text { text: label; font: mono; fontSize: size; color: tint; align: align; maxLines: 1 }
+  }
+
+  component Meter(value, max = 100, color = primary, segments = 12, h = 6) {
+    Canvas {
+      fill: width
+      height: h
+      let w = (width - (segments - 1) * 2) / segments
+      for i in range(segments) {
+        let v = clamp(value / max * segments - i, 0, 1)
+        rect(i * (w + 2), 0, w, height, fill: v >= 0.75 ? color : v >= 0.25 ? alpha(color, 0.45) : mix(dark_background, muted, 0.45))
+      }
+    }
+  }
+
+  component StatCard(title, icon, value, detail, tint = primary, pct = null) {
+    Column {
+      fill: true
+      justify: start
+      gap: 4
+      Row {
+        align: center
+        gap: 6
+        Canvas { width: 20; height: 16; sprite(icon, 0, 0, 2, palette: iconPal) }
+        Small { label: title; size: 10; tint: tint }
+      }
+      Text { text: value; font: display; fontWeight: 700; fontSize: 24; height: 28; color: bright_foreground; maxLines: 1 }
+      Small { label: detail; size: 10; tint: mix(muted, foreground, 0.4) }
+      if pct != null { Spacer { height: 2 }; Meter { value: pct; color: tint; h: 6 } }
+    }
+  }
+
+  Column {
+    fill: true
+    gap: 8
+
+    // Full-width overview clock with weekday, date and day progress.
+    Row {
+      height: 128
+      Box {
+        fill: width
+        padding: [10, 12]
+        background: mix(selection, background, 0.45)
+        border: 2
+        borderColor: mix(primary, background, 0.55)
+        Column {
+          gap: 0
+          Row {
+            align: center
+            Small { label: "OVERVIEW"; size: 10; tint: primary }
+            Spacer { weight: 1 }
+            Small { label: "DAY ${fmtTime(now, "D")}"; size: 10; tint: violet }
+            Box { size: 6; radius: 3; background: leaf }
+          }
+          Spacer { weight: 1 }
+          Text { text: fmtTime(now, "HH:mm"); font: display; fontWeight: 700; fontSize: 48; height: 54; color: bright_foreground; maxLines: 1 }
+          Spacer { height: 6 }
+          Row {
+            align: center
+            Small { label: upper(fmtTime(now, "EEEE d MMM yyyy")); size: 10; tint: foreground }
+            Spacer { weight: 1 }
+            Small { label: cal != null && !cal.granted ? "CALENDAR OFF" : len(events) > 0 ? "${len(events)} UPCOMING" : "CLEAR DAY"; size: 10; tint: muted }
+          }
+          Spacer { height: 6 }
+          Meter { value: dayPct; color: violet; h: 3 }
+        }
+      }
+    }
+
+    // Monthly calendar card: current month grid, today highlighted, event days marked.
+    Box {
+      padding: [10, 12]
+      background: cardBg
+      border: 2
+      borderColor: mix(violet, background, 0.58)
+      Column {
+        gap: 6
+        Row {
+          align: center
+          gap: 8
+          Canvas { width: 20; height: 17; sprite(icoCalendar, 0, 0, 2, palette: iconPal) }
+          Small { label: "CALENDAR"; size: 10; tint: violet }
+          Spacer { weight: 1 }
+          Small { label: "${upper(fmtTime(firstDay, "MMMM yyyy"))}"; size: 10; tint: foreground }
+        }
+        if cal != null && !cal.granted {
+          Box {
+            padding: [8, 8]
+            background: alpha(selection, 0.35)
+            border: 2
+            borderColor: violet
+            onTap: calendar("request")
+            Small { label: "ALLOW CALENDAR ACCESS"; size: 10; tint: violet; align: "center" }
+          }
+        }
+        Grid {
+          columns: 7
+          gap: 2
+          for w, i in ["M", "T", "W", "T", "F", "S", "S"] key i {
+            Small { label: w; size: 10; tint: muted; align: "center" }
+          }
+        }
+        Grid {
+          columns: 7
+          gap: 2
+          for c, i in cells key i {
+            if c.inMonth {
+              Box {
+                align: center
+                padding: [4, 2]
+                background: fmtTime(c.ts, "yyyy-MM-dd") == todayStr ? primary : eventDays.contains(fmtTime(c.ts, "yyyy-MM-dd")) ? alpha(violet, 0.22) : alpha(selection, 0.25)
+                radius: 3
+                onTap: {
+                  let ev = (cal.events ?? []).find(e => fmtTime(e.start, "yyyy-MM-dd") == fmtTime(c.ts, "yyyy-MM-dd"))
+                  if ev { calendar("open", ev) } else { calendar("open") }
+                }
+                Column {
+                  gap: 0
+                  align: center
+                  Text { text: "${c.d}"; font: mono; fontSize: 10; color: fmtTime(c.ts, "yyyy-MM-dd") == todayStr ? bright_foreground : foreground; align: center; maxLines: 1 }
+                  if eventDays.contains(fmtTime(c.ts, "yyyy-MM-dd")) { Box { size: 3; radius: 2; background: violet } }
+                }
+              }
+            } else {
+              Box { align: center; padding: [4, 2] }
+            }
+          }
+        }
+        if cal == null {
+          Small { label: "LOADING EVENTS"; size: 10; tint: muted }
+        } else if cal.granted && len(events) > 0 {
+          Small { label: "NEXT  ${fmtTime(events[0].start, "HH:mm")}  ${take(upper(events[0].title), 18)}"; size: 10; tint: primary }
+        }
+      }
+    }
+
+    // Stat cards: live phone data, each with its own theme accent.
+    Column {
+      weight: 1
+      gap: 8
+      Row {
+        weight: 1
+        gap: 8
+        Box {
+          weight: 1
+          fill: height
+          padding: [10, 9]
+          background: cardBg
+          border: 2
+          borderColor: mix(hpColor, background, 0.58)
+          onTap: settings("battery")
+          StatCard { title: "BATTERY"; icon: icoBattery; value: "${bat.level ?? "…"}%"; detail: "${bat.charging ? "CHARGING" : upper(bat.status ?? "BATTERY")} · ${bat.temp ?? "…"}°C"; tint: hpColor; pct: bat.level ?? 0 }
+        }
+        Box {
+          weight: 1
+          fill: height
+          padding: [10, 9]
+          background: cardBg
+          border: 2
+          borderColor: mix(primary, background, 0.58)
+          onTap: terminal("df -h")
+          StatCard { title: "STORAGE"; icon: icoStorage; value: fmtBytes(sys.storage.used ?? 0); detail: "OF ${fmtBytes(sys.storage.total ?? 0)} · ${fmtBytes(sys.storage.free ?? 0)} FREE"; tint: primary; pct: storagePct }
+        }
+      }
+      Row {
+        weight: 1
+        gap: 8
+        Box {
+          weight: 1
+          fill: height
+          padding: [10, 9]
+          background: cardBg
+          border: 2
+          borderColor: mix(amber, background, 0.58)
+          onTap: refresh()
+          StatCard { title: "WEATHER"; icon: icoWeather; value: tempNow != null ? "${tempNow}°" : "--"; detail: tempNow != null ? "${wxLabel} · H${humNow ?? "--"}%" : wxLabel; tint: amber }
+        }
+        Box {
+          weight: 1
+          fill: height
+          padding: [8, 9]
+          background: cardBg
+          border: 2
+          borderColor: mix(teal, background, 0.58)
+          Column {
+            fill: width
+            gap: 4
+            Row {
+              align: center
+              gap: 6
+              Canvas { width: 20; height: 16; sprite(icoMusic, 0, 0, 2, palette: iconPal) }
+              Small { label: "MUSIC"; size: 10; tint: teal }
+              Spacer { weight: 1 }
+              Small { label: media != null && media.available != false && media.playing ? "PLAYING" : "PAUSED"; size: 10; tint: muted }
+            }
+            if media == null || media.available == false {
+              Box {
+                padding: [10, 6]
+                border: 2
+                borderColor: teal
+                onTap: media("toggle")
+                Small { label: "TAP TO ALLOW"; size: 10; tint: teal; align: "center" }
+              }
+            } else if media.title == null {
+              Small { label: "NOTHING PLAYING"; size: 10; tint: muted }
+              Box {
+                padding: [6, 6]
+                border: 1
+                borderColor: mix(teal, background, 0.6)
+                onTap: media("open")
+                Small { label: "OPEN PLAYER"; size: 10; tint: teal; align: "center" }
+              }
+            } else {
+              Row {
+                align: center
+                gap: 8
+                if media.art {
+                  Image { src: media.art; size: 28; fit: cover; radius: 3 }
+                } else {
+                  Box {
+                    size: 28
+                    align: center
+                    background: alpha(selection, 0.45)
+                    radius: 3
+                    Canvas { width: 16; height: 16; rect(11, 2, 2, 10, fill: teal); rect(3, 10, 10, 2, fill: teal); circle(4, 12, 2.5, fill: teal); circle(12, 10, 2.5, fill: teal) }
+                  }
+                }
+                Column {
+                  weight: 1
+                  gap: 1
+                  Small { label: upper(take(media.title, 12)); size: 10; tint: foreground }
+                  Small { label: upper(take(media.artist ?? media.app ?? "", 12)); size: 10; tint: muted }
+                }
+              }
+              if media.duration > 0 { Meter { value: media.position / media.duration * 100; color: teal; h: 4 } }
+              Row {
+                gap: 6
+                align: center
+                Box {
+                  weight: 1
+                  align: center
+                  padding: [5, 2]
+                  border: 1
+                  borderColor: mix(teal, background, 0.6)
+                  onTap: media("previous")
+                  Small { label: "PREV"; size: 10; tint: teal; align: "center" }
+                }
+                Box {
+                  weight: 1
+                  align: center
+                  padding: [5, 2]
+                  background: mix(teal, dark_background, 0.45)
+                  border: 1
+                  borderColor: teal
+                  onTap: media("toggle")
+                  Small { label: media.playing ? "PAUSE" : "PLAY"; size: 10; tint: bright_foreground; align: "center" }
+                }
+                Box {
+                  weight: 1
+                  align: center
+                  padding: [5, 2]
+                  border: 1
+                  borderColor: mix(teal, background, 0.6)
+                  onTap: media("next")
+                  Small { label: "NEXT"; size: 10; tint: teal; align: "center" }
+                }
+              }
+            }
+          }
+        }
+      }
+      Row {
+        weight: 1
+        gap: 8
+        Box {
+          weight: 1
+          fill: height
+          padding: [10, 9]
+          background: cardBg
+          border: 2
+          borderColor: mix(violet, background, 0.58)
+          onTap: terminal("free -h")
+          StatCard { title: "MEMORY"; icon: icoMemory; value: fmtBytes(sys.memory.used ?? 0); detail: "OF ${fmtBytes(sys.memory.total ?? 0)}"; tint: violet; pct: memoryPct }
+        }
+        Box {
+          weight: 1
+          fill: height
+          padding: [10, 9]
+          background: cardBg
+          border: 2
+          borderColor: mix(primary, background, 0.58)
+          onTap: { if alarm.app { androidApp(alarm.app) } }
+          StatCard { title: "ALARM"; icon: icoAlarm; value: alarm.set ? fmtTime(alarm.time, "HH:mm") : "OFF"; detail: alarm.set ? fmtTime(alarm.time, "EEE") : "NONE SET"; tint: primary }
+        }
+      }
+    }
+
+    // Network bar: signal bars, carrier and traffic.
+    Box {
+      padding: [10, 12]
+      background: cardBg
+      border: 2
+      borderColor: mix(teal, background, 0.58)
+      onTap: settings(sim.data ? "data" : "internet")
+      Row {
+        align: center
+        gap: 12
+        Canvas {
+          width: 44
+          height: 22
+          for i in range(5) {
+            rect(i * 9, (5 - (i + 1)) * 4, 6, (i + 1) * 4, fill: i <= (sim.signal ?? 0) ? teal : mix(muted, dark_background, 0.4))
+          }
+        }
+        Column {
+          weight: 1
+          gap: 2
+          Text { text: upper(sim.carrier ?? (sim.available ? "NETWORK" : "NO SIM")); font: display; fontWeight: 700; fontSize: 15; color: foreground; maxLines: 1 }
+          Small { label: "${sim.data ? "DATA ON" : "DATA OFF"} · ↓${fmtBytes(net.rx ?? 0)} ↑${fmtBytes(net.tx ?? 0)}"; size: 10; tint: muted }
+        }
+        if sim.roaming {
+          Small { label: "ROAM"; size: 10; tint: amber }
+        }
+      }
+    }
+
+    Row {
+      gap: 8
+      Box {
+        weight: 1
+        align: center
+        padding: [10, 6]
+        background: mix(selection, background, 0.5)
+        border: 2
+        borderColor: mix(primary, background, 0.55)
+        onTap: launcher("drawer")
+        Small { label: "B  APPS"; size: 10; tint: foreground; align: "center" }
+      }
+      Box {
+        weight: 1
+        align: center
+        padding: [10, 6]
+        background: mix(primary, dark_background, 0.45)
+        border: 2
+        borderColor: primary
+        onTap: screen()
+        Small { label: "START  MENU"; size: 10; tint: bright_foreground; align: "center" }
+      }
+    }
+    Spacer { height: screenInset }
+  }
+
+  // Full-screen menu: frequent apps, quick switches and extended stats.
+  screen {
+    title: "home menu"
+    Column {
+      fill: true
+      gap: 12
+      padding: 14
+      background: dark_background
+      Row {
+        align: center
+        Text { text: "HOME MENU"; font: display; fontWeight: 700; fontSize: 20; color: violet; maxLines: 1 }
+        Spacer { weight: 1 }
+        Box {
+          width: 44
+          align: center
+          padding: [10, 8]
+          border: 2
+          borderColor: cardLine
+          onTap: close()
+          Small { label: "X"; size: 10; tint: foreground; align: "center" }
+        }
+      }
+      Row {
+        gap: 8
+        for t in ["apps", "switches", "stats"] key t {
+          Box {
+            weight: 1
+            align: center
+            padding: [10, 8]
+            background: tab == t ? mix(primary, dark_background, 0.5) : mix(selection, dark_background, 0.4)
+            border: 2
+            borderColor: tab == t ? primary : cardLine
+            onTap: { tab = t; haptic("light") }
+            Small { label: upper(t); size: 10; tint: tab == t ? bright_foreground : foreground; align: "center" }
+          }
+        }
+      }
+      if tab == "apps" {
+        Column {
+          weight: 1
+          scroll: true
+          padding: [4, 4]
+          Small { label: "MOST USED"; size: 10; tint: primary }
+          Grid {
+            columns: 3
+            gap: 10
+            for a in topApps key a.key {
+              Column {
+                gap: 6
+                align: center
+                padding: [8, 10]
+                background: alpha(dark_background, 0.9)
+                border: 2
+                borderColor: cardLine
+                onTap: androidApp(a.key)
+                Box {
+                  size: 48
+                  align: center
+                  Image { src: a.icon; size: 36 }
+                }
+                Text { text: upper(take(a.name, 9)); font: mono; fontSize: 10; color: foreground; maxLines: 1; align: center }
+              }
+            }
+          }
+        }
+      } else if tab == "switches" {
+        Column {
+          weight: 1
+          scroll: true
+          gap: 10
+          Row {
+            gap: 8
+            Box {
+              weight: 1
+              padding: [14, 10]
+              background: modes.torch ? mix(amber, dark_background, 0.65) : alpha(dark_background, 0.9)
+              border: 2
+              borderColor: modes.torch ? amber : cardLine
+              onTap: torch("toggle")
+              Small { label: modes.torch ? "TORCH  ON" : "TORCH  OFF"; size: 10; tint: foreground }
+            }
+            Box {
+              weight: 1
+              padding: [14, 10]
+              background: modes.dnd ? mix(violet, dark_background, 0.65) : alpha(dark_background, 0.9)
+              border: 2
+              borderColor: modes.dnd ? violet : cardLine
+              onTap: dnd("toggle")
+              Small { label: modes.dnd ? "DND  ON" : "DND  OFF"; size: 10; tint: foreground }
+            }
+          }
+          Box {
+            padding: 12
+            background: alpha(dark_background, 0.94)
+            border: 2
+            borderColor: cardLine
+            Column {
+              gap: 8
+              Small { label: "VOLUME"; size: 10; tint: primary }
+              Slider { value: vol.level ?? 50; onChange: volume(value) }
+            }
+          }
+          Column {
+            gap: 8
+            for item in [
+              {label: "APP DRAWER", run: "drawer"},
+              {label: "STYLE & THEME", run: "style"},
+              {label: "BATTERY", run: "battery"},
+              {label: "WI-FI", run: "wifi"}
+            ] key item.run {
+              Box {
+                padding: [14, 10]
+                background: alpha(dark_background, 0.9)
+                border: 2
+                borderColor: cardLine
+                onTap: {
+                  if item.run == "drawer" { launcher("drawer") }
+                  else if item.run == "style" { launcher("style") }
+                  else { settings(item.run) }
+                }
+                Small { label: item.label; size: 10; tint: foreground }
+              }
+            }
+          }
+        }
+      } else {
+        Column {
+          weight: 1
+          scroll: true
+          gap: 10
+          Box {
+            padding: 12
+            background: alpha(dark_background, 0.94)
+            border: 2
+            borderColor: cardLine
+            Column {
+              gap: 8
+              Small { label: "VITALS"; size: 10; tint: leaf }
+              Small { label: "HP  ${bat.level ?? "…"}%  ${upper(bat.status ?? "")}"; size: 10; tint: foreground }
+              Meter { value: bat.level ?? 0; color: hpColor }
+              Small { label: "${fmtBytes(sys.storage.used ?? 0)} / ${fmtBytes(sys.storage.total ?? 0)} STORAGE"; size: 10; tint: muted }
+              Small { label: "${fmtBytes(sys.memory.used ?? 0)} / ${fmtBytes(sys.memory.total ?? 0)} MEMORY"; size: 10; tint: muted }
+            }
+          }
+          Box {
+            padding: 12
+            background: alpha(dark_background, 0.94)
+            border: 2
+            borderColor: cardLine
+            Column {
+              gap: 8
+              Small { label: "SURROUNDINGS"; size: 10; tint: amber }
+              Small { label: tempNow != null ? "${tempNow}° ${lower(wxLabel)}" : "NO SIGNAL"; size: 10; tint: foreground }
+              Small { label: env != null ? "LIGHT ${round(env.light ?? 0)} lux · HUM ${round(env.humidity ?? humNow ?? 0)}%" : "NO SENSOR"; size: 10; tint: muted }
+            }
+          }
+          Box {
+            padding: 12
+            background: alpha(dark_background, 0.94)
+            border: 2
+            borderColor: cardLine
+            Column {
+              gap: 8
+              Small { label: "NETWORK"; size: 10; tint: teal }
+              Small { label: upper(sim.carrier ?? "NO SIM"); size: 10; tint: foreground }
+              Small { label: "${sim.data ? "MOBILE DATA ON" : "DATA OFF"} · SIGNAL ${sim.signal ?? 0}/4"; size: 10; tint: muted }
+              Small { label: "↓${fmtBytes(net.rx ?? 0)}  ↑${fmtBytes(net.tx ?? 0)}"; size: 10; tint: muted }
+            }
+          }
+          Box {
+            padding: 12
+            background: alpha(dark_background, 0.94)
+            border: 2
+            borderColor: cardLine
+            Column {
+              gap: 8
+              Small { label: "CALENDAR"; size: 10; tint: violet }
+              if events.length > 0 {
+                for e in events key e.id {
+                  Small { label: "${e.allDay ? "ALL DAY" : fmtTime(e.start, "HH:mm")}  ${take(e.title, 18)}"; size: 10; tint: foreground }
+                }
+              } else {
+                Small { label: cal != null && !cal.granted ? "TAP CALENDAR CARD TO ALLOW" : "NO UPCOMING EVENTS"; size: 10; tint: muted }
+              }
+              Small { label: alarm.set ? "ALARM ${fmtTime(alarm.time, "EEE HH:mm")}" : "NO ALARM"; size: 10; tint: muted }
+              Small { label: "${notif.count ?? 0} NOTIFICATIONS"; size: 10; tint: muted }
+            }
+          }
+        }
+      }
+    }
+  }
+}
