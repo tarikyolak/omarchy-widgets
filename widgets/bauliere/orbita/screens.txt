@@ -1,7 +1,7 @@
-# Pixel skies in the daily tour. Each preview stays on the tile.
-pinned = 3; arrival = 2.2; elapsed = 1.9; kind = -1
-pinned = 8; arrival = 2.2; elapsed = 1.9; kind = -1
-pinned = 5; arrival = 2.2; elapsed = 1.9; kind = -1
-pinned = 6; arrival = 2.2; elapsed = 1.9; kind = -1
-pinned = 20; arrival = 2.2; elapsed = 1.9; kind = -1
-pinned = 23; arrival = 2.2; elapsed = 1.9; kind = -1
+# Rotating skies. Each preview stays on the tile.
+picked = 3; arrival = 2.2; elapsed = 1.9; kind = -1
+picked = 8; arrival = 2.2; elapsed = 1.9; kind = -1
+picked = 26; arrival = 2.2; elapsed = 1.9; kind = -1
+picked = 21; arrival = 2.2; elapsed = 1.9; kind = 17; phase = 0.45
+picked = 28; arrival = 2.2; elapsed = 1.9; kind = -1
+picked = 23; arrival = 2.2; elapsed = 1.9; kind = -1
