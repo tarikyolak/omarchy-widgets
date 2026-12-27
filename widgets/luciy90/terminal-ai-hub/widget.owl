@@ -3,7 +3,7 @@ widget "terminal ai hub" {
   order: 3
   size: 5x5
   minSize: 4x3
-  meta { owl: 27; license: "MIT"; category: "dev"; version: "1.5.1"; description: "Recent local coding chats and token usage since midnight. Tap a chat to resume it in its working directory." }
+  meta { owl: 27; license: "MIT"; category: "dev"; version: "1.5.2"; description: "Recent local coding chats and token usage since midnight. Tap a chat to resume it in its working directory." }
   // Pins, chat names and hidden chats are kept in ~/.config/omalauncher/terminal-ai-hub.json.
   requires { pacman: ["python"] }
   strings {
@@ -859,7 +859,7 @@ print(json.dumps(dict(cached=daily[2],monthCache=cached,trend=trend,chats=visibl
                 }
               }
             }
-            let point = min(height/34*0.9,width/49/0.51)
+            let point = min(height/34*0.9,width/49/0.61)
             let h = height/34
             let cell = width/7
             if progress < 1 {
