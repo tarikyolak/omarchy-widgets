@@ -4,7 +4,7 @@ widget "watchlist" {
   padding: 0
   fps: 30
 
-  meta { owl: 22; description: "A night city stock and crypto watchlist: top gainers on the tile, and a full chart on tap with candles, volume, crosshair, pinch to zoom, a list you can reorder and symbol search."; version: "1.0.1"; license: "MIT"; category: "finance" }
+  meta { owl: 22; description: "A night city stock and crypto watchlist: top gainers on the tile, and a full chart on tap with candles, volume, crosshair, pinch to zoom, a list you can reorder and symbol search."; version: "1.0.2"; license: "MIT"; category: "finance" }
   requires { pacman: ["curl"] }
 
   // ==================== MAKE IT YOURS: SWAP THE PICTURE OR THE FONT ====================
@@ -688,7 +688,7 @@ widget "watchlist" {
           weight: 1
           fill: width
           justify: spaceBetween
-          for t, i in drop(top, 1) key t.sym {
+          for t, i in take(drop(top, 1), clamp(floor(((tileHeight ?? 220) - 60) / 27), 1, 6)) key t.sym {
             Box {
               fill: width
               onTap: { staged = t.sym; coverTab = "list"; tabFrom = 0; tabAt = -100; sheetPull = 0; sheetPullAt = -100; railOpen = true; railFrom = 1; railAt = -100; searchOpen = false; openAt = 0; sweepAt = 0.12; moveUntil = now + 2; screen() }
