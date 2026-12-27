@@ -1,8 +1,8 @@
 app "rail rush" {
   meta {
     owl: 28
-    description: "Rail Rush: Jungle Temple — 3D endless runner with a custom CC0 Hiker (Grab3D), carved wood hoverboard, lush 3D jungle ruins, waterfalls, fireflies, and synth music"
-    version: "7.4"
+    description: "A 3D endless runner through jungle ruins: swipe to dodge trains, collect coins and upgrade your boosts"
+    version: "7.4.1"
     license: "MIT"
     category: "games"
   }
