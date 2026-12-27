@@ -1,0 +1,1259 @@
+widget "Kin" {
+  meta { owl: 33; description: "Kin • A pocket woodland and a golden chinchilla companion who grows with you"; version: "1.3"; license: "MIT"; category: "fun" }
+  requires { pacman: [] }
+  strings {
+    en {
+      uiHatchling: "Hatchling"
+      uiJuvenile: "Juvenile"
+      uiAdult: "Adult"
+      uiGuardian: "Guardian"
+      uiAncient: "Ancient"
+      uiTempest: "Tempest"
+      uiSolari: "Solari"
+      uiVerdant: "Verdant"
+      uiLunari: "Lunari"
+      uiWhisperingMeadow: "Whispering Meadow"
+      uiMosswoodForest: "Mosswood Forest"
+      uiCrystalCoast: "Crystal Coast"
+      uiMushroomHollow: "Mushroom Hollow"
+      uiFrostpeakMountains: "Frostpeak Mountains"
+      uiMoonlitShrine: "Moonlit Shrine"
+      uiSkyIslands: "Sky Islands"
+      uiAmberAcorn: "Amber acorn"
+      uiFernFossil: "Fern fossil"
+      uiSeaGlass: "Sea glass"
+      uiSporeLantern: "Spore lantern"
+      uiIceFlower: "Ice flower"
+      uiMoonstone: "Moonstone"
+      uiCloudFeather: "Cloud feather"
+      uiNoAccessory: "No accessory"
+      uiBerryScarf: "Berry scarf"
+      uiDaisyCrown: "Daisy crown"
+      uiTrailPack: "Trail pack"
+      uiStarRibbon: "Star ribbon"
+      uiLoving: "Loving"
+      uiCurious: "Curious"
+      uiBrave: "Brave"
+      uiPlayful: "Playful"
+      uiGentle: "Gentle"
+      uiSpirited: "Spirited"
+      uiBerryCatch: "Berry Catch"
+      uiTreasureHunt: "Treasure Hunt"
+      uiFireflyChase: "Firefly Chase"
+      uiStormTraining: "Storm Training"
+      uiBreatheTogether: "Breathe Together"
+      uiTiltOrTapToMove: "Tilt or tap to move under berries."
+      uiTapTheLittleMushroomIn: "Tap the little mushroom in the grass."
+      uiTapEachGlowingStarBefore: "Tap each glowing star before it moves."
+      uiTapWhenTheMovingSeed: "Tap when the moving seed crosses the gold zone."
+      uiFollowTheLightForThree: "Follow the light for three slow breaths."
+      uiWeather: "Weather"
+      uiThunder: "Thunder"
+      uiSnow: "Snow"
+      uiRain: "Rain"
+      uiMist: "Mist"
+      uiCloudy: "Cloudy"
+      uiClear: "Clear"
+      uiNapping: "Napping"
+      uiDancing: "Dancing"
+      uiCharged: "Charged"
+      uiRecharging: "Recharging"
+      uiRainDancing: "Rain dancing"
+      uiSnowbound: "Snowbound"
+      uiContent: "Content"
+      uiSunberry: "Sunberry"
+      uiMintLeaf: "Mint leaf"
+      uiMoonPlum: "Moon plum"
+      uiOurDayEndedAtSteps: (firstValue) => "Our day ended at ${firstValue} steps together."
+      uiWelcomeBackISavedTwo: "Welcome back! I saved two berries."
+      uiAWoodlandVisitorBroughtUs: (firstValue) => "A woodland visitor brought us ${firstValue}."
+      uiWeReachedOurStepGoal: (firstValue) => "We reached our ${firstValue} step goal!"
+      uiTrailFindsGemsXpBerries: (firstValue, secondValue) => "Trail finds! +${firstValue} gems · +${secondValue} XP · berries"
+      uiAYearUnderTheSame: "A year under the same sky"
+      ui100DaysTogether: "100 days together"
+      uiOurFirstMonth: "Our first month"
+      uiOneWeekTogether: "One week together"
+      uiOurFirstSnowfall: "Our first snowfall"
+      uiOurFirstRain: "Our first rain"
+      uiAFluffyLittleJuvenile: "A fluffy little juvenile"
+      uiAGuardianAwakened: "A guardian awakened"
+      uiAncientMarkingsAppeared: "Ancient markings appeared"
+      uiABerryFellOutOf: "A berry fell out of the branches!"
+      uiLookAtThoseLeaves: "Look at those leaves!"
+      uiGameRecord: (title, index, points) => "${title} · ${index == 4 ? 'Our first quiet moment' : 'New best! ' + str(points)}"
+      uiTogetherXpAndABerry: (firstValue) => "Together! +${firstValue} XP and a berry"
+      uiLetSTryAgainSometime: "Let's try again sometime!"
+      uiPlay: "Play"
+      uiAPerfectPicnicCarePlay: "A perfect picnic • care, play and a cuddle. +20 XP"
+      uiALittleGuestTapTo: "A little guest! Tap to say hello."
+      uiChooseMyPathInThe: "Choose my path in the journal!"
+      uiZZZSweetDreams: "Z z z  ·  Sweet dreams"
+      uiOneMoreSong: "One more song!"
+      uiTheThunderIsCalling: "The thunder is calling!"
+      uiRememberOurFirstRain: "Remember our first rain?"
+      uiTheRainTicklesMyEars: "The rain tickles my ears!"
+      uiLetSLeavePawPrints: "Let's leave paw prints!"
+      uiALittleSparkForBoth: "A little spark for both of us."
+      uiAHundredDaysTogether: "A hundred days together!"
+      uiGoodMorningSleepyhead: "Good morning, sleepyhead!"
+      uiMakeAWishOnA: "Make a wish on a star."
+      uiISavedYouASunny: "I saved you a sunny spot."
+      uiWhatSBehindThatLeaf: "What's behind that leaf?"
+      uiLetSClimbTheHighest: "Let's climb the highest hill!"
+      uiRaceYouToThePond: "Race you to the pond!"
+      uiLetSSitHereA: "Let's sit here a little longer."
+      uiAdventureTime: "Adventure time?"
+      uiHatch: "Hatch"
+      uiAGiftAGemAnd: "A gift! A gem and a berry."
+      uiOurFriendCameBack: "Our friend came back!"
+      uiRightBehindTheEars: "Right behind the ears!"
+      uiThatTickles: "That tickles!"
+      uiAgainPlease: "Again, please?"
+      uiMyFavouriteHuman: "My favourite human."
+      uiMyWhiskersAreTingling: "My whiskers are tingling!"
+      uiAShootingStar: "A shooting star!"
+      uiThatCloudLooksLikeA: "That cloud looks like a bun."
+      uiHereICome: "Here I come!"
+      uiAHiddenGem5Xp: "A hidden gem! +5 XP"
+      uiZZ: "z Z"
+      uiJournal: "Journal"
+      uiKin: "kin"
+      uiLv: (firstValue) => "lv ${firstValue}"
+      uiEgg: "egg"
+      uiBag: "Bag"
+      uiXp: (firstValue) => "${firstValue} xp"
+      uiTapToHatch: "tap to hatch"
+      uiSettings: "Settings"
+      uiWeatherAlt: "[ weather ]"
+      uiTemperature: (firstValue, secondValue) => "${firstValue}°  ${secondValue}"
+      uiTrail: "Trail"
+      uiStepsDay: (firstValue) => "steps · day ${firstValue}"
+      uiSteps: "steps"
+      uiProgress: (firstValue) => "${firstValue}%"
+      uiSetup: "[ setup ]"
+      uiDayGems: (firstValue, secondValue) => "day ${firstValue} · ${secondValue} gems"
+      uiGoal: (firstValue) => "goal ${firstValue}"
+      uiView: "[ view ]"
+      uiFeed: "Feed"
+      uiFeedAlt: (firstValue) => "feed ${firstValue}"
+      ui5XpBerriesLeft: (firstValue, secondValue) => "${firstValue}! +5 XP · ${secondValue} berries left"
+      uiKinAlt: "Kin"
+      uiICouldStayHereForever: "I could stay here forever."
+      uiHome: "[ home ]"
+      uiS: (firstValue) => "${firstValue}s"
+      uiIn: "In"
+      uiOut: "Out"
+      uiScore: (firstValue) => "★ ${firstValue}"
+      uiLeaveGame: "Leave game"
+      uiANewFriend: "A new friend"
+      uiClose: "[ close ]"
+      uiATinyChinchillaWithA: "A tiny chinchilla with a spark in its tail. What should we call your little friend?"
+      uiChinchillaNickname: "Chinchilla · nickname"
+      uiWeMetInWhisperingMeadow: (firstValue) => "We met in Whispering Meadow. You named me ${firstValue}."
+      uiHiTapMeOrHold: "Hi! Tap me or hold me close."
+      uiSaveName: "Save name"
+      uiHatchAlt: (firstValue) => "Hatch ${firstValue}"
+      uiYourFirstAdventure: "Your first adventure"
+      uiTapToPetHoldYour: "Tap to pet. Hold your companion inside [ view ] to cuddle. Tap [ view ] to visit the habitat."
+      uiWalkingAndLocalWeatherAre: "Walking and local weather are optional. Set them up here or later from the weather button."
+      uiStepCounter: "Step counter"
+      uiStepsTodayOpenKinBefore: (firstValue) => "${firstValue} steps today. Open Kin before midnight to collect today’s rewards."
+      uiAllowPhysicalActivity: "Allow physical activity"
+      uiStepCountingIsUnavailablePlay: "Step counting is unavailable. Play and care still grow your companion."
+      uiTrailGoalNextDay: "Trail goal · next day"
+      uiLiveWeather: "Live weather"
+      uiOpenMeteoReceivesACity: "Open-Meteo receives a city search or approximate coordinates. Without weather, the sky follows local time."
+      uiUsingApproximateLocation: "Using approximate location"
+      uiWaitingForLocation: "Waiting for location"
+      uiCity: (firstValue) => "City · ${firstValue}"
+      uiLocalClockOnly: "Local clock only"
+      uiEnterACity: "Enter a city"
+      uiUseCity: "Use city"
+      uiUseApproximateLocation: "Use approximate location"
+      uiTurnWeatherOff: "Turn weather off"
+      uiFieldNotes: "Field notes"
+      uiTapViewToExploreTap: "Tap [ view ] to explore. Tap the habitat name to hide controls, then tap to return. Tap the sky for a wish, tap the ground to explore, or shake gently to rustle the leaves. Hold inside the habitat to cuddle. Tap the hearts for your bag. Tap the step count to open the trail."
+      uiMusicReactionsUseExistingMedia: "Music reactions use existing media access. Battery saver slows the scene. Your friend is always happy to see you, even after a long break."
+      uiYourEarnsXpPerWin: (firstValue, secondValue) => "Your ${firstValue} earns +${secondValue} XP per win."
+      uiPlayForBerriesGemsAnd: "Play for berries, gems and experience. Take a break whenever you like."
+      ui24S: "24s"
+      ui20S: "20s"
+      uiSessions: (firstValue) => "${firstValue} sessions"
+      uiBest: (firstValue) => "Best · ${firstValue}"
+      uiBerriesGems: (firstValue, secondValue) => "${firstValue} berries   ·   ${secondValue} gems"
+      uiFeedABerryFor5: "Feed a berry for 5 XP. Games earn berries and gems. A new day brings two more berries."
+      uiChooseASnack: "Choose a snack"
+      uiWardrobe: "Wardrobe"
+      uiOutfit: (label, active, ownedItem, price) => "${label}   ·   ${active ? 'Wearing' : ownedItem ? 'Wear' : str(price) + ' gems'}"
+      uiGrowTheClearing: "Grow the clearing"
+      uiPlantThreeFlowersToBuild: "Plant three flowers to build a cottage early. It also arrives on day 30."
+      uiGardenComplete: "Garden complete"
+      uiPlantFlower2Gems: "Plant flower  ·  2 gems"
+      uiSouvenirs7: (firstValue) => "Souvenirs  ${firstValue} / 7"
+      uiWinTreasureHuntInEach: "Win Treasure Hunt in each habitat to collect a keepsake."
+      uiKeepsake: (firstValue, secondValue) => "✦  ${firstValue}  ·  ${secondValue}"
+      uiTravelToAnotherHabitat: "Travel to another habitat"
+      uiToday: (firstValue, secondValue) => "Today · ${firstValue} / ${secondValue}"
+      uiEnableStepsInSettingsIf: "Enable steps in settings if available. All habitats can also be reached through play."
+      uiEvery100StepsEarns1: "Every 100 steps earns 1 XP. Each checkpoint adds a berry plus the reward shown."
+      uiWildBerry: "Wild berry"
+      ui10Xp: "10 XP"
+      ui1Gem: "1 gem"
+      uiTreasure2Gems: "Treasure · 2 gems"
+      uiVisitorRelic: "Visitor & relic"
+      uiScarf3Gems: "Scarf · 3 gems"
+      ui5Gems35Xp: "5 gems · 35 XP"
+      uiHabitatsLevel: (firstValue) => "Habitats · level ${firstValue}"
+      uiWeTravelledTo: (firstValue) => "We travelled to ${firstValue}."
+      uiLvAlt: (firstValue, secondValue) => "${firstValue}  ·  Lv ${secondValue}"
+      uiChinchilla: (firstValue) => "Chinchilla  /  ${firstValue}"
+      uiCompanion: (firstValue, secondValue) => "${firstValue}  ·  ${secondValue}"
+      uiDayStepsTogetherNbestDay: (firstValue, secondValue, thirdValue, fourthValue, fifthValue) => "Day ${firstValue}  ·  ${secondValue} steps together\nBest day ${thirdValue}  ·  ${fourthValue} games  ·  ${fifthValue} pets"
+      uiPicnicDaily20Xp2: "Picnic · daily +20 XP & 2 gems"
+      uiCuddle: "Cuddle"
+      uiTask: (firstValue, secondValue) => "${firstValue} ${secondValue}"
+      uiYourSharedHabitsSuggestChoose: (firstValue) => "Your shared habits suggest ${firstValue}. Choose your permanent path."
+      uiSolariSun: "Solari · Sun"
+      uiVerdantForest: "Verdant · Forest"
+      uiLunariMoon: "Lunari · Moon"
+      uiEvolve: "Evolve"
+      uiJuvenileAtLv10Choose: "Juvenile at Lv 10 · Choose a path at Lv 25 · Guardian at Lv 50 · Ancient after a year as a companion at Lv 50+"
+      uiPersonality: "Personality"
+      uiMilestones: "Milestones"
+      uiHatched: (firstValue) => "Hatched · ${firstValue}"
+      uiLongestWalkSteps: (firstValue, secondValue) => "Longest walk · ${firstValue} steps · ${secondValue}"
+      uiFavouriteSnack: (firstValue) => "Favourite snack · ${firstValue}"
+      uiFavouritePastime: (firstValue) => "Favourite pastime · ${firstValue}"
+      uiMemory: (firstValue, secondValue) => "${firstValue}  ·  ${secondValue}"
+      uiRecentMemories: "Recent memories"
+      uiBecomeThisPathIsPermanent: (firstValue) => "Become ${firstValue}? This path is permanent. All our memories come with us."
+      uiOurPath: (firstValue) => "Our path · ${firstValue}"
+      uiLookHowFarWeVe: "Look how far we've come!"
+      uiWeChoseThePathOf: (firstValue) => "We chose the path of ${firstValue}."
+      uiEvolveInto: (firstValue) => "Evolve into ${firstValue}"
+      uiDecideLater: "Decide later"
+    }
+  }
+  size: 6x5
+  minSize: 4x4
+  padding: 5
+  fps: playing ? 30 : modes.saver ? 5 : time - touched < 2 && time >= touched ? 20 : resting ? 5 : 12
+  source now = clock every 1s
+  source walk = android.steps
+  source here = android.location
+  source motion = android.motion
+  source shake = android.acceleration
+  source room = android.environment
+  source music = android.media
+  source bat = android.battery
+  source modes = android.modes
+  state born = 0 persist
+  state nick = "Pika" persist
+  state xp = 0 persist
+  state form = 0 persist
+  state land = 0 persist
+  state journal = [] persist
+  state milestones = [] persist
+  state traits = [0,0,0,0,0,0] persist
+  state berries = 5 persist
+  state gems = 0 persist
+  state gear = 0 persist
+  state owned = [0] persist
+  state garden = 0 persist
+  state relics = [] persist
+  state fed = 0 persist
+  state pets = 0 persist
+  state games = 0 persist
+  state dayKey = "" persist
+  state lastCount = 0 persist
+  state miles = 0 persist
+  state record = 0 persist
+  state tier = 0 persist
+  state goal = 10000 persist
+  state todayGoal = 10000 persist
+  state daily = [0,0,0] persist
+  state city = "" persist
+  state gps = false persist
+  state draft = ""
+  state cityDraft = ""
+  state panel = ""
+  state quiet = false
+  state touched = -99
+  state stamp = 0
+  state say = ""
+  state act = ""
+  state aim = 0.5
+  state pos = 0.5
+  state game = ""
+  state score = 0
+  state elapsed = 0
+  state targetX = 0.5
+  state targetY = 0.4
+  state wave = 0
+  state prize = 0
+  state plays = [0,0,0,0,0] persist
+  state highs = [0,0,0,0,0] persist
+  state lastPet = 0 persist
+  state lastShake = 0 persist
+  state lastFind = 0 persist
+  state dayVisits = [0,0] persist
+  state lastVisit = 0 persist
+  let ink = background
+  let cream = foreground
+  let honey = yellow
+  let mint = accent
+  let pale = muted
+  let coral = #ff8981
+  let slate = mix(background,foreground,0.10)
+  let deep = background
+  let awake = born > 0
+  let today = fmtTime(now,"yyyy-MM-dd")
+  let hour = num(fmtTime(now,"H"))
+  let month = num(fmtTime(now,"M"))
+  let night = hour >= 20 || hour < 6
+  let dusk = hour == 6 || hour == 18 || hour == 19
+  let age = awake ? max(1,1 + round((parseTime(today,"yyyy-MM-dd") - parseTime(fmtTime(born,"yyyy-MM-dd"),"yyyy-MM-dd"))/86400)) : 0
+  let level = 1 + floor(xp / 100)
+  let stages = [str.uiHatchling,str.uiJuvenile,str.uiAdult,str.uiGuardian,str.uiAncient]
+  let rank = level < 10 ? 0 : form == 0 ? 1 : level < 50 ? 2 : age < 365 ? 3 : 4
+  let branches = [str.uiTempest,str.uiSolari,str.uiVerdant,str.uiLunari]
+  let suggestion = dayVisits[1] > dayVisits[0] ? 3 : traits[5] + traits[3] > traits[0] + traits[4] ? 1 : 2
+  let lands = [str.uiWhisperingMeadow,str.uiMosswoodForest,str.uiCrystalCoast,str.uiMushroomHollow,str.uiFrostpeakMountains,str.uiMoonlitShrine,str.uiSkyIslands]
+  let gates = [1,3,7,12,18,25,40]
+  let treasures = [str.uiAmberAcorn,str.uiFernFossil,str.uiSeaGlass,str.uiSporeLantern,str.uiIceFlower,str.uiMoonstone,str.uiCloudFeather]
+  let outfits = [str.uiNoAccessory,str.uiBerryScarf,str.uiDaisyCrown,str.uiTrailPack,str.uiStarRibbon]
+  let costs = [0,2,4,6,8]
+  let temper = [str.uiLoving,str.uiCurious,str.uiBrave,str.uiPlayful,str.uiGentle,str.uiSpirited]
+  let nature = sum(traits)==0 ? str.uiCurious : temper[indexOf(traits,max(max(traits[0],traits[1]),max(max(traits[2],traits[3]),max(traits[4],traits[5]))))]
+  let stepsNow = walk.today ?? 0
+  let goals = [0.025,0.05,0.1,0.25,0.5,0.75,1].map(f => round(f * todayGoal))
+  let earned = count(goals,g => stepsNow >= g)
+  let titles = [str.uiBerryCatch,str.uiTreasureHunt,str.uiFireflyChase,str.uiStormTraining,str.uiBreatheTogether]
+  let rules = [str.uiTiltOrTapToMove,str.uiTapTheLittleMushroomIn,str.uiTapEachGlowingStarBefore,str.uiTapWhenTheMovingSeed,str.uiFollowTheLightForThree]
+  let gid = indexOf(titles,game)
+  let playing = awake && gid >= 0 && game != "" && screenWidth != null
+  let clusterH = tileHeight - (awake ? 98 : 12)
+  let tight = clusterH < 213 || tileWidth < 340
+  let viewH = screenHeight ?? tileHeight
+  let duration = gid == 4 ? 24 : 20
+  let hasData = walk.available && walk.granted
+  source place = http(city != "" && !gps ? "https://geocoding-api.open-meteo.com/v1/search?name=${enc(city)}&count=1" : null) every 24h timeout 10s json
+  let lat = gps ? (here.available ? here.lat : null) : city != "" ? place.results[0].latitude : null
+  let lon = gps ? here.lon : place.results[0].longitude
+  source forecast = http(lat != null && lon != null ? "https://api.open-meteo.com/v1/forecast?latitude=${fixed(lat,2)}&longitude=${fixed(lon,2)}&current=weather_code,temperature_2m" : null) every 30m timeout 10s json
+  let weather = lat != null ? forecast.current : null
+  let code = weather.weather_code ?? 0
+  let storm = code >= 95
+  let snowing = (code >= 71 && code <= 77) || code == 85 || code == 86
+  let raining = code >= 51 && !snowing
+  let skyName = weather == null ? str.uiWeather : storm ? str.uiThunder : snowing ? str.uiSnow : raining ? str.uiRain : code >= 45 ? str.uiMist : code >= 2 ? str.uiCloudy : str.uiClear
+  let rain = raining && land != 4
+  let snow = snowing || land == 4
+  let dark = night || land == 5
+  let sleepy = hour < 7 || hour >= 23 || (bat.level != null && bat.level < 16 && !bat.charging)
+  let dancing = music.playing && !modes.dnd
+  let recent = now - stamp < 5
+  let resting = !recent && !playing && (sleepy || modes.dnd) && !dancing
+  let mood = resting ? str.uiNapping : dancing ? str.uiDancing : storm ? str.uiCharged : bat.charging ? str.uiRecharging : rain ? str.uiRainDancing : snow ? str.uiSnowbound : now - fed < 3600 ? str.uiContent : nature
+  let fur = [#ec9955,#ffb344,#73c893,#a999ed][form]
+  let shade = [#af5540,#cf5d37,#31877b,#7854b8][form]
+  let pal = {k:#39263c,c:fur,d:shade,w:#fff6d8,s:#efc893,p:#ff9290,r:#df5864,g:#67c773,h:#27775a,a:#ffe988,y:#f9ae44}
+  let wide = (screenWidth ?? tileWidth) > viewH
+  let nav = 5
+  let progress = min(5,1 + floor((pets+games+traits[0])/16))
+  state bestDate = 0 persist
+  state keepsakes = [] persist
+  state visitorAt = 0 persist
+  state greeted = "" persist
+  state recipes = [0,0,0] persist
+  state snack = 0 persist
+  let foods = [str.uiSunberry,str.uiMintLeaf,str.uiMoonPlum]
+  let fav = indexOf(recipes,max(recipes[0],max(recipes[1],recipes[2])))
+  let visitor = awake && !playing && (now-visitorAt < 120 || (age >= 7 && greeted != today && now%300 < 50))
+  let visitorX = pos > 0.5 ? 0.16 : 0.84
+  let visitorY = wide ? 0.76 : 0.59
+  let extra = rank >= 3 ? 3 : rank >= 2 ? 2 : 0
+  // Art pixels. Each moving layer uses the same local origin at the paws.
+  let shellArt = [
+    ".......kkkkkk.......",
+    ".....kkwwwwwwkk.....",
+    "....kwwwwwwwppwk....",
+    "...kwwwwwwppgggwk...",
+    "...kwwwwwwwpgagwk...",
+    "..kwppwwwwwwpgwwwk..",
+    ".kwppgppwwwwwwwwwsk.",
+    ".kwpagggpwwwwwwwssk.",
+    ".kwwpggpwwwwwwwsssk.",
+    "kwwwwwpwwwwwwwwwsssk",
+    "kwwwwwwwwwwwwpgpsssk",
+    "kwwwwwwwwwwwpgggsssk",
+    "kwwwwppwwwwwpaggsssk",
+    "ksswpgapwwwwwppsssdk",
+    ".ksspgppwwwssssssdk.",
+    ".kdssssssssssssdddk.",
+    "..kkddddddddddddkk..",
+    "....kkkkkkkkkkkk...."]
+  let leafArt = [".........kkkkkk","..kkkk..kaaaagk","kkaaagkkaggghk.","kggggghkghhhk..",".khhhhgkhkkk...","..kkkkkhk......","......khk......"]
+  // Golden chinchilla. One cell is one fur pixel, with a separate palette for the neckerchief.
+  let coat = {k:#392437,y:[#ffcb55,#ff9842,#75d3a5,#c5acff][form],a:[#ffec92,#ffcd68,#afecc1,#ecdaff][form],d:[#de8535,#cd582f,#369c83,#9374c8][form],b:#9c5037,w:#fff7dd,s:#f7cea1,p:#ffac9e,r:#da706e,e:#241a2e,l:#ffffff}
+  let roundEar = [
+    "...kkkkk...",
+    ".kkaaaaakk.",
+    ".kayyyyyyk.",
+    "kaykrrrkyyk",
+    "kykrppprkyk",
+    "kykpppppkyk",
+    "kykppwppkyk",
+    "kydpppppdyk",
+    ".kydrrrdyk.",
+    ".kkdywydkk.",
+    "...kkkkk..."]
+  let cheeks = [
+    ".......kkkkkkkk.......",
+    ".....kkaaaaaaaakk.....",
+    "....kaayyyyyyyyaak....",
+    "...kayyyaayyyyayyyk...",
+    "..kayyyyayayyaayyyyk..",
+    "..kyyyyyyywwyyyyyyyk..",
+    ".kyyyyyyyywwyyyyyyyyk.",
+    ".kyyyyyyywwwwyyyyyyyk.",
+    "kyyyyyyywwwwwwyyyyyyyk",
+    "kyyyyyywwwwwwwwyyyyyyk",
+    "kwppppwwwwwwwwwwppppwk",
+    "kwwppwwwwwwwwwwwwppwwk",
+    ".kwwwwwwwwwwwwwwwwwwk.",
+    "..ksswwwwwwwwwwwwssk..",
+    "...kksssssssssssskk...",
+    ".....kkkkkkkkkkkk....."]
+  let belly = [
+    "....kkkkkkkkkk....",
+    "...kdyyyyyyyyydk...",
+    "..kyyyyyyyyyyyyk..",
+    ".kyyyywwwwwwyyyyk.",
+    ".kyyywwwwwwwwyyyk.",
+    "kyyyywwwwwwwwyyyyk",
+    "kyyyywwwwwwwwyyyyk",
+    "kdyyywwwwwwwwyyydk",
+    "kddyywwwwwwwwyyddk",
+    ".kddyyssssssyyddk.",
+    "..kbddyyyyyyddbk..",
+    "...kkbbbbbbbbkk...",
+    ".....kkkkkkkk....."]
+  let plume = [
+    ".....kkkkkkk.....",
+    "...kkwwwwwwwkk...",
+    "..kwwwwwwwwwwwk..",
+    ".kwwwwsssswwwwwk.",
+    ".kwwwsyyyyswwwwk.",
+    "kwwwsyyaayyswwwwk",
+    "kwwsyyakkayyswwwk",
+    "kwwsyykkkkyyswwwk",
+    "kwwsyydkkkyyswwwk",
+    ".kwsyyddddyyyswk.",
+    "..kssyyyyyyyyswk.",
+    "...kkddddyyyydk..",
+    "....kkkkdyyydk...",
+    "..kkkyyyyydkk....",
+    ".kyyyyyddkk......",
+    "kdydddbkk........",
+    ".kkkkkk.........."]
+  let paw = [".kkk.","kayyk","kyyyk",".kdk.","..k.."]
+  let foot = [".kkk.","kwwwk","ksssk",".kkk."]
+  let neckerchief = ["kkkkkkkkkkkkkk","kttttttttttttk",".kmmmmwwmmmmk.","..kkmmwwmmkk..","....kmmmmk....",".....kmmk.....","......kk......"]
+  let tinySpark = ["..w..","..a..","waoaw","..a..","..w.."]
+  let berryArt = ["....kk.kk.","...kgkkgk.","....khhk..",".kkk.k.kk.","kpppkkpppk","kpwwpppprk","kpwpppprrk","kppppprrrk",".krrrrrdk.","..kkkkkk.."]
+  let starArt = ["....a....","....w....","...awa...","..awwwa..","awwwwwwwa","..awwwa..","...awa...","....w....","....a...."]
+  let heartArt = [".pp..pp.","pwpppppp","pppppppp",".pppppp.","..pppp..","...pp..."]
+  let plantArt = ["..aa...","..aa...","...h..g","g..h.gg","gg.hgh.",".hghh..","..hhh.."]
+  let mushroomArt = ["...kkkk...",".kkppppkk.",".kpwwpppk.","kppwwppwwk","kppppwpppk","kkkkkkkkkk","...kssk...","...kwwk...","...kkkk..."]
+  let houseArt = ["..........kk..........",".........kppk....kkk..","........kprrpk...kwk..",".......kprrrrpk.kkdk..","......kprrppprpkkddk..",".....kprrpppprrpkkdk..","....kprrrrrrrrrrppdk..","...kprrppprrppprrrpk..","..kprpppprrpppprrrrpk.",".kprrrrrrrrrrrrrrrrrpk","kkkkkkkkkkkkkkkkkkkkkk","..kddddddddddddddddk..","..kcccccckkkkcccccck..","..kcaaackddddkcaaack..","..kcyyyckdccdkcyyyck..","..kccccckdccakccccck..","..kdddddkdccdkdddddk..",".kkkkkkkkkkkkkkkkkkkk."]
+  let pineArt = [".......l.......",".......l.......","......llm......","......lmm......",".....llmmm.....","....llmmmmh....","......mmh......",".....lmmmh.....","....llmmmmh....","...llmmmmhhh...","..llmmhmhhhhh..","....lmmmmm.....","...llmmhmmh....","..llmmmmhhhh...",".llmmhmmhhhhh..","lmmhhmhhhhhhhh.","...lmmmhmmhh...","..llmmhmmhhhh..",".llmmmmhhhhhhh.","lmmmmhhhhhhhhhh","...hhhhtthhh...",".......tt......",".......tt......"]
+  let cloudArt = [".............wwwwww..............","...........wwwwwwwwww............","..........wwwwwwwwwwww...........",".......wwwwwwwwwwwwwwwss.........",".....wwwwwwwwwwwwwwwwssss........","...wwwwwwwwwwwwwwwwwwssssswww....","..wwwwwwwwwwwwwwwwssssssssswww...","wwwwwwwwwwwwssssssssssssssssssww.","..sssssssssssssssssssssssssssssss"]
+  let orbArt = [".....ooooo.....","...ooooooooo...","..ooooooooooo..",".ooooooooooooo.",".ooooooooooooo.","ooooooooooooooo","ooooooooooooooo","ooooooooooooooo","ooooooooooooooo","ooooooooooooooo",".ooooooooooooo.",".ooooooooooooo.","..ooooooooooo..","...ooooooooo...",".....ooooo....."]
+  let ridgeArt = ["............................................................................................................................", "............................................................................................................................", ".....................................................................................s......................................", "............ss.......................................................................ss.....................................", "............sss....................................................................ssssss...................................", ".........ssssss..................................................................sssssssss..................................", "......sssssssss.s...............................................................ssssssssss..................................", "......ssssssssssss.............................................................ssssssssssss.................................", "....sssssssssssssss..............................ss........................s..sssssssssssssss.............................s.", "..ssssssssssssssssss.............................ssss......................sssssssssssssssssss...........................ss.", "ssmssssssmsmssdssdss...........................ssssdss....................sssssssmsssmssdssdsss..........................sms", "mmmsmmssmsssmdddddddd..........................mssdddddd.................msmmmmssmssmmdssdsssssd.......................m.mmd", "mmmmmmmmmmmmmddddddddd........................mmmmddddddddd.dd.........mmmmmmmmmmmmmmmdddddddddd......................mmmmmd", "mmmmmmmmmmmmmdddddddddd.....................mmmmmmddddddddddddd........mmmmmmmmmmmmmmmddddddddddd.....................mmmmmd", "mmmmmmmmmmmmmdddddddddddd.................mmmmmmmmddddddddddddd.d.....mmmmmmmmmmmmmmmmdddddddddddd..................mmmmmmmd", "mmmmmmmmmmmmmdddddddddddd...............m.mmmmmmmmdddddddddddddddd.dmmmmmmmmmmmmmmmmmmddddddddddddd................mmmmmmmmd", "mmmmmmmmmmmmmddddddddddddd..............mmmmmmmmmmddddddddddddddddddmmmmmmmmmmmmmmmmmmddddddddddddddd...........mmmmmmmmmmmd", "mnmmnmmnmmmmmdddddddddddddd..........mmmmmmmmmnmmmdndddnddddddddddddmmmmmmmmmmmmmmmmmmddddddddddddddd....n..nn.mmmmmmmmmmmmd", "nnnnnnnnmmnmmdddddddddddddddd.......mmmmmnmmmmnnnndnnnnndnndddddndddmmmmmmmmmmmmmmmmmmdddddddddddnnnnnnnnnnnnnmnmmnmmmmmmmmd", "nnnnnnnnnnnnmdndddddddddddddd.......mnmnmnnnnnnnnnnnnnnnnnnnnnndnnndmmmmmmmmmmmmmmmmmmdddndddnnnnnnnnnnnnnnnnnnnnnnnmmnmmmmd", "nnnnnnnnnnnnnnnndnnddnddddddd....mmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnmmmnmnmmmmmmmmmmmmndnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnmmn", "nnnnnnnnnnnnnnnnnnnddnddnnnndndnmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnmmmnnmmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"]
+  let lawnArt = ["..........................................................................................................................", "..........................................................................................................................", "..................................................................hhf....g.g...............f.....................hh.......", "..........................................................................g..f............................................", ".........ff.g.g................................fh.....g.g..........................................g.g....................", ".............g.........................................g............................................g.....................", "...................................................hf.....................................................................", ".........hhh.........................fhff.................................................................................", ".......hff....................................................................................................hf..........", "..........................................................................................................................", "...g.g.............................fff...............................g.g......................................h...........", "....g.................................................................g...................................................", ".............ffhf...................................f..........fhfh............hhh.....................fff................", ".............................g.g.................................................fhhh.....................................", "..............................g.f.........................................................................................", ".....................fh...g.ghhhh.......................................hf...g.g..........................................", "...........................g.....................................h............g.......................hf..................", "........hfhh.............g.g.......ffhf.....ff............................................................................", "..........................g......................................f...........hf...........................................", ".............g.g.....................g.g..........................................g.g.....................................", "..............g.......................g................................ff...hff....g......................................", ".....................g.g......................g.g.........................................................................", "......................g........................g.....f....................................................................", "..g.g..............hhfh................................................g.g......................................ffh.......", "g.gg....................................................................g.................................................", ".gf..............................f.fh.....................................................................................", "..........................................g.g.............................................................fff.............", "........................................fffg..............................................................................", "..............hhf.............................................g.g...................................................fhf...", "......g.g......................................................g..................................g.g.....................", ".......g........................hf...........................g.g..........g.g......................g......................", "......................fhhf....................................g............g....................................hfhh......", "................................................................................hfhf......................................", "....................................fh............ffff.......................g.g..........................................", "..............................................................................g...........................................", "...............................................................................................f.........................."]
+  let visitorArt = ["...kk..kk...","..kaakkaak..",".kaaaaaaaak.","kawwawwaaaak","kwkwawkwaaak","kwwppwwaaaak",".kaaassaaak.","..ksssssck..","...kkkkkk...","...r....r..."]
+  let palmArt = [".....ggg....hhh.....","....gghgg..hgggh....","...ghhgggggggghhh...","..ghh..gggggh...hh..",".gh..ggghhggggg..hh.","....gghhtthhgggg....","...ghh..tt...hggg...","..gh...tct.....hg...",".gh....tct......hh..",".......ttt..........","......tct...........","......tct...........","......ttt...........",".....tcct...........",".....tcct...........","....tttttt.........."]
+  let isleArt = ["......ggggg.......","...ggggggggggg....",".ggggghhhggggggg..","hhhhhhdddhhhhhhhhh","..ddddccdddddddk..","...kkdddcdddddkk..",".....kkdddddkk....",".......kdddk......","........kkk......."]
+  let gateArt = ["kk..............kk","kkkkkkkkkkkkkkkkkk",".rrrrrrrrrrrrrrrr.","...kk........kk...","...rr........rr...","..rrrrrrrrrrrrrr..","...rr...aa...rr...","...rr...aa...rr...","...rr........rr...","...rr........rr...","...rr........rr...","..kkkk......kkkk.."]
+  // Only credit increases in the daily counter. Keep the day's thresholds fixed.
+  every 2s {
+    if awake {
+      if today != dayKey {
+        if dayKey != "" {
+          berries = berries + 2
+          xp = xp + 15
+          if lastCount > 0 { journal = take(flatten([[{t:parseTime(dayKey,"yyyy-MM-dd"),msg:str.uiOurDayEndedAtSteps(fmtNum(lastCount))}],journal]),120) }
+          say = str.uiWelcomeBackISavedTwo
+          stamp = now
+        }
+        dayKey = today
+        daily = [0,0,0]
+        tier = 0
+        lastCount = 0
+        todayGoal = goal
+      }
+      if now - lastVisit > 1800 || lastVisit == 0 {
+        let slot = night ? 1 : 0
+        dayVisits = set(dayVisits,slot,dayVisits[slot]+1)
+        lastVisit = now
+      }
+      if hasData && stepsNow > lastCount {
+        let delta = stepsNow - lastCount
+        miles = miles + delta
+        xp = xp + floor(stepsNow/100) - floor(lastCount/100)
+        lastCount = stepsNow
+        if stepsNow > record { record = stepsNow; bestDate = now }
+        if earned > tier {
+          let bonus = [0,0,10,15,25,40,55,90][earned] - [0,0,10,15,25,40,55,90][tier]
+          let stones = [0,0,0,1,3,4,7,12][earned] - [0,0,0,1,3,4,7,12][tier]
+          berries = berries + earned - tier
+          gems = gems + stones
+          xp = xp + bonus
+          traits = set(traits,5,traits[5]+earned-tier)
+          if earned >= 5 && tier < 5 {
+            visitorAt = now
+            relics = unique(flatten([relics,[land]]))
+            journal = take(flatten([[{t:now,msg:str.uiAWoodlandVisitorBroughtUs(treasures[land])}],journal]),120)
+          }
+          if earned >= 6 && tier < 6 { owned = unique(flatten([owned,[1]])) }
+          if earned == 7 { journal = take(flatten([[{t:now,msg:str.uiWeReachedOurStepGoal(fmtNum(todayGoal))}],journal]),120) }
+          tier = earned
+          say = str.uiTrailFindsGemsXpBerries(stones, bonus)
+          stamp = now
+        }
+      }
+      let memory = age >= 365 ? str.uiAYearUnderTheSame : age >= 100 ? str.ui100DaysTogether : age >= 30 ? str.uiOurFirstMonth : age >= 7 ? str.uiOneWeekTogether : ""
+      let event = [memory, snowing ? str.uiOurFirstSnowfall : "", raining ? str.uiOurFirstRain : "", level >= 10 ? str.uiAFluffyLittleJuvenile : "",rank >= 3 ? str.uiAGuardianAwakened : "",age >= 365 && rank == 4 ? str.uiAncientMarkingsAppeared : ""].find(e => e != "" && !contains(milestones,e))
+      if event != null {
+        milestones = flatten([milestones,[event]])
+        keepsakes = flatten([[{t:now,msg:event}],keepsakes])
+        journal = take(flatten([[{t:now,msg:event}],journal]),120)
+      }
+    }
+  }
+  on shake.shakes {
+    if awake && !playing && value > old && now - lastShake > 15 {
+      stamp = now
+      touched = time
+      act = "leaves"
+      if now - lastShake > 300 { berries = berries + 1; say = str.uiABerryFellOutOf }
+      else { say = str.uiLookAtThoseLeaves }
+      lastShake = now
+    }
+  }
+  let scurry = abs(aim-pos)>0.015 && !resting
+  every frame {
+    if awake {
+      if playing {
+        elapsed = elapsed + dt
+        if gid == 0 {
+          if motion.available && now - stamp > 1 { aim = clamp(aim + motion.x * dt * 1.5,0.1,0.9) }
+          if floor(elapsed/1.5) > wave {
+            if abs(pos-targetX) < 0.15 { score = score + 1 }
+            wave = wave + 1
+            targetX = 0.15 + random()*0.7
+          }
+        }
+        if gid == 2 && floor(elapsed/2) > wave {
+          wave = wave + 1
+          targetX = 0.14 + random()*0.72
+          targetY = 0.23 + random()*0.43
+        }
+        if elapsed >= duration {
+          let ix = gid
+          let win = ix == 4 || score > 0
+          prize = ix == 4 ? 14 : min(32,score*3)
+          if win {
+            prize = prize + extra
+            xp = xp + prize
+            games = games + 1
+            plays = set(plays,ix,plays[ix]+1)
+            let skill = [3,1,3,2,4][ix]
+            traits = set(traits,skill,traits[skill]+2)
+            daily = set(daily,2,max(1,daily[2]))
+            berries = berries + 1
+            if score >= 4 || ix == 4 { gems = gems + 1 }
+            if ix == 1 { visitorAt = now; relics = unique(flatten([relics,[land]])) }
+            if score > highs[ix] || plays[ix] == 1 {
+              journal = take(flatten([[{t:now,msg:str.uiGameRecord(game, ix, score)}],journal]),120)
+              highs = set(highs,ix,score)
+            }
+          }
+          say = win ? str.uiTogetherXpAndABerry(prize) : str.uiLetSTryAgainSometime
+          game = ""
+          panel = str.uiPlay
+          stamp = now
+          touched = time
+          act = "jump"
+          aim = 0.5
+        }
+      } else if !recent && !resting && abs(aim-pos) < 0.01 && random() < dt*0.09 {
+        aim = 0.24 + random()*0.46
+      }
+      if pos != aim {
+        let speed = dt * (playing ? 1.3 : 0.36)
+        pos = clamp(aim,pos-speed,pos+speed)
+      }
+    }
+  }
+  when awake && sum(daily) == 3 {
+    gems = gems + 2
+    xp = xp + 20
+    daily = [2,2,2]
+    journal = take(flatten([[{t:now,msg:str.uiAPerfectPicnicCarePlay}],journal]),120)
+  }
+  let upperSky = dark ? (land==5 ? #211434 : #101831) : storm ? #303b58 : rain ? #445b79 : dusk ? #5e497f : #256da4
+  component Label(caption,tint = pale) {
+    Text { text: caption; color: tint; fontSize: 14 }
+  }
+  component Tag(caption) {
+    Text { text: upper(caption); color: mint; fontSize: 11; letterSpacing: 1.8; bold: true; padding: [0,5] }
+  }
+  component Choice(caption,chosen = false) {
+    Text { text: caption; color: chosen ? deep : cream; bold: true; fontSize: 15; padding: [12,13]; background: chosen ? honey : slate; radius: 8*corners; align: center }
+  }
+  component Meter(fraction,tint = honey) {
+    Canvas {
+      fill: width; height: 7
+      rect(0,0,width,7,radius:3,fill:slate)
+      rect(0,0,width*clamp(fraction,0,1),7,radius:3,fill:tint)
+    }
+  }
+  let horizon = dark ? #816b99 : rain ? #b2c7d6 : dusk ? #ffaf79 : #ffebba
+  let grass = snow ? #c3e3ef : land == 2 ? #ffd391 : land == 3 ? #b97fbb : land == 6 ? #c0d6ef : month >= 9 && month <= 11 ? #d79c51 : #8cc963
+  let field = mix(land==1 && !snow ? #469f72 : grass,#284462,dark ? 0.76 : rain ? 0.38 : 0)
+  let woods = mix(field,#0c3545,0.63)
+  let trunk = dark ? #28213d : #533244
+  let trees = {l:mix(field,cream,0.21),m:mix(field,woods,0.62),h:woods,t:trunk}
+  // Coordinates can be reused between frames and across orientation changes.
+  let specks = range(16).map(i => [hash(i,1),0.35+0.65*hash(i,3),0.48+0.47*hash(i,7)])
+  let glints = range(6).map(i => [hash(i,8),hash(i,9),2+i%6])
+  let drift = range(16).map(i => [hash(i,77),hash(i,22)])
+  let flies = range(4).map(i => [hash(i,12),0.38+0.37*hash(i,5)])
+  let active = panel == ""
+  let line1 = recent ? say : visitor ? str.uiALittleGuestTapTo : level >= 25 && form == 0 ? str.uiChooseMyPathInThe : resting ? str.uiZZZSweetDreams : dancing ? str.uiOneMoreSong : storm ? str.uiTheThunderIsCalling : rain ? (contains(milestones,str.uiOurFirstRain) ? str.uiRememberOurFirstRain : str.uiTheRainTicklesMyEars) : snow ? str.uiLetSLeavePawPrints : bat.charging ? str.uiALittleSparkForBoth : age == 100 ? str.uiAHundredDaysTogether : hour < 12 ? str.uiGoodMorningSleepyhead : dark ? str.uiMakeAWishOnA : [str.uiISavedYouASunny,str.uiWhatSBehindThatLeaf,str.uiLetSClimbTheHighest,str.uiRaceYouToThePond,str.uiLetSSitHereA,str.uiAdventureTime][indexOf(temper,nature)]
+  let usable = screenWidth ?? tileWidth
+  let ground = wide ? 0.81 : 0.635
+  let beat = (1 - cos(elapsed*pi/4))/2
+  let seedX = 0.5+0.39*sin(elapsed*3)
+  component Buddy(compact) {
+    Canvas {
+      fill: true
+      ripple: false
+      onTap: {
+        let u = x / usable
+        let v = y / viewH
+        if compact || active {
+          if compact { game = ""; quiet = false; panel = "" }
+          if !compact && playing {
+            if gid == 0 { aim = clamp(u,0.1,0.9); stamp = now }
+            else if gid == 1 || gid == 2 {
+              if abs(targetX-u)*usable < 30 && abs(targetY-v)*viewH < 30 {
+                score = score+1
+                targetX = 0.12+random()*0.76
+                targetY = gid == 1 ? 0.56+random()*0.26 : 0.26+random()*0.36
+              }
+            } else if gid == 3 && floor(elapsed*3/pi) != wave {
+              wave = floor(elapsed*3/pi)
+              if abs(seedX-0.5)<0.105 { score = score+1 }
+            }
+          } else if quiet { quiet = false }
+          else if !awake { draft = nick; panel = str.uiHatch; screen() }
+          else {
+            touched = time; stamp = now
+            if visitor && (compact || abs(u-visitorX)<0.09 && abs(v-visitorY)<0.06) {
+              if greeted != today {
+                greeted = today; gems = gems+1; berries = berries+1
+                say = str.uiAGiftAGemAnd
+                traits = set(traits,1,traits[1]+1)
+              } else { say = str.uiOurFriendCameBack }
+              act = "pet"; visitorAt = 0
+            } else if compact || abs(u-pos)<0.19 && v > ground-0.22 && v < ground+0.04 {
+              act = "pet"
+              say = [str.uiRightBehindTheEars,str.uiThatTickles,str.uiAgainPlease,str.uiMyFavouriteHuman,str.uiMyWhiskersAreTingling][random(5)]
+              if now - lastPet > 12 {
+                lastPet = now; pets = pets+1; xp = xp+3
+                traits = set(traits,0,traits[0]+1)
+                daily = set(daily,0,max(1,daily[0]))
+              }
+            } else if v < 0.39 {
+              act = "wish"; say = dark ? str.uiAShootingStar : str.uiThatCloudLooksLikeA
+            } else {
+              aim = clamp(u,0.21,0.71); act = "jump"; say = str.uiHereICome
+              if now-lastFind > 600 {
+                lastFind = now; gems = gems+1; xp = xp+5
+                traits = set(traits,1,traits[1]+1)
+                say = str.uiAHiddenGem5Xp
+              }
+            }
+          }
+        }
+      }
+      if compact || active {
+        let p = compact ? min(width/48,height/48) : min(usable/122,height/176)
+        let t = time
+        let baseY = compact ? height*(awake ? 0.91 : 0.845) : height*ground
+        let sea = height*(wide ? 0.59 : 0.45)
+        let landY = height*(wide ? 0.69 : 0.529)
+        let elapsedTap = recent && t >= touched ? t-touched : 100
+        if !compact {
+          let shift = round((motion.x ?? 0)*4)*p
+          let sunX = usable*0.72
+          for i in range(4) {
+            let q = p*(0.65+0.3*(i%3))
+            let cx = (i*width*0.39+t*(1+i%3)+shift+40*p)%(width+44*p)-40*p
+            sprite(cloudArt,cx,sea*(0.34+i*0.125),q,palette:{w:alpha(mix(horizon,cream,0.4),dark ? 0.22 : 0.64),s:alpha(horizon,0.35)})
+          }
+          if (act == "wish" && elapsedTap < 2) || (dark && t%47<1.3) {
+            let f = elapsedTap < 2 ? elapsedTap/2 : t%47/1.3
+            for i in range(9) { rect(usable*f-i*3*p,height*0.18+f*height*0.2-i*p,p*2,p,fill:alpha(cream,1-i/10)) }
+          }
+          for pt,i in glints {
+            rect(pt[0]*width+sin(t+i)*p,sea+pt[1]*(landY-sea),p*pt[2],p*0.55,fill:alpha(cream,0.34))
+          }
+          for i in range(6) {
+            rect(sunX+sin(t+i)*p*4-4*p,sea+i*(landY-sea)*0.16,p*(3+i%6),p*0.65,fill:alpha(cream,0.55))
+          }
+          if rain {
+            for j in range(3) {
+              let puddleX = (0.18+0.32*j)*usable
+              sprite(["..wwwwwwwwww..","wwwwsswwwwwwww","..wwwwwwwwww.."],puddleX-7*p,baseY+6*p+sin(j*3)*p,p,palette:{w:#729cb5,s:#b2daeb})
+              if (t+j*0.4)%1.6<0.7 { rect(puddleX,baseY+6*p,p*4,p,fill:cream) }
+            }
+          }
+          if rain || snow {
+            for dropPt,i in drift {
+              let f = (dropPt[1]+t*(snow ? 0.08 : 0.54))%1
+              rect(dropPt[0]*width+sin(i+f*5)*p*3,f*height,p*0.7,snow ? p : 4*p,fill:alpha(cream,0.62))
+            }
+          }
+          if dark || (room.light != null && room.light < 10) || land == 3 {
+            for fly,i in flies {
+              let fx = fly[0]*width+sin(t+i)*p*3
+              let fy = height*fly[1]+cos(t*0.7+i)*p*3
+              circle(fx,fy,p*2,fill:alpha(honey,0.13))
+              rect(fx,fy,p,p,fill:alpha(#fff9ab,0.6+sin(t*2+i)*0.4))
+            }
+          }
+        } else if rain || snow {
+          for pt,i in drift {
+            rect(pt[0]*width,((pt[1]+t*(rain ? 0.6 : 0.19))%1)*height,2,rain ? 7 : 2,fill:alpha(cyan,0.65))
+          }
+        }
+        let margin = playing ? 0.14 : 0.22
+        let cx = compact ? width*(awake ? 0.41+(pos-0.5)*0.11 : 0.5) : usable*(awake ? clamp(pos,margin,1-margin-0.025) : 0.5)
+        let s = awake ? (compact ? min(width/44,height/39) : p*(playing ? 0.92 : 1.2+rank*0.025)) : p*(compact ? 1.12 : 1.46)
+        let hop = elapsedTap < 0.6 ? sin(elapsedTap*pi/0.6)*3 : dancing ? abs(sin(t*6))*3 : scurry ? abs(sin(t*11))*1.5 : 0
+        let cy = baseY-hop*s
+        let blink = resting || t%4.8<0.17 || (act=="hug" && recent)
+        let sparked = elapsedTap<1.9 || storm || bat.charging || (t%11>10 && !resting)
+        sprite(["....aaaaaaaaaaaa....","..aaaaaaaaaaaaaaaa..","aaaaaaaaaaaaaaaaaaaa","..aaaaaaaaaaaaaaaa..","....aaaaaaaaaaaa...."],cx-13*s,baseY-3*s,1.3*s,fill:alpha(deep,0.32))
+        if !awake {
+          for j in range(3) { circle(cx,cy-10*s,(13+j*2+sin(t*2))*s,fill:alpha(honey,0.08)) }
+          rotate(t%4<0.8 ? 6*sin(t*16) : 0,cx,cy) {
+            sprite(shellArt,cx-10*s,cy-18*s,s,palette:pal)
+            sprite(leafArt,cx-7*s,cy-24*s,s,palette:pal)
+          }
+          for i in range(6) {
+            sprite(starArt,cx+cos(i*1.05+t*0.23)*16*s-2*s,cy-(12+sin(i*1.05+t*0.23)*14)*s,s*(0.35+sin(t*3+i)*0.12),palette:pal)
+          }
+        } else {
+          let chew = act=="eat" && elapsedTap<1.9
+          let joyful = elapsedTap<1.6 && (act=="pet" || act=="jump" || act=="hug")
+          let breath = round(0.65*sin(t*(resting ? 1.8 : 3)))
+          let tailLift = round(sin(t*(joyful ? 8 : 2.6))*1.4)
+          let crownY = cy-(resting ? 18 : 25+breath)*s
+          let tailX = cx+6*s
+          let tailY = cy-(resting ? 17 : 21+tailLift)*s
+          let scarf = {k:#392437,t:gear==1 ? #ff8d81 : gear==4 ? #d6aaff : #86f2d2,m:gear==1 ? #dd4264 : gear==4 ? #9e6de6 : #269c99,w:#fff6be}
+          if sparked || dark {
+            circle(tailX+9*s,tailY+6*s,(8+sin(t*3))*s,fill:alpha(#ffda76,sparked ? 0.2 : 0.08))
+          }
+          sprite(plume,tailX,tailY,s,palette:coat)
+          sprite(belly,cx-9*s,cy-14*s,s,palette:coat)
+          if gear==3 { sprite([".kkkkkk.","kcccccck","kddddddk","kccwwcck","kddddddk",".kkkkkk."],cx+6*s,cy-12*s,s,palette:pal) }
+          for side in [-1,1] {
+            let lift = scurry && sin(t*14)*side>0 ? 2 : 0
+            sprite(foot,cx+(side*5-2.5)*s,cy-(4+lift)*s,s,palette:coat)
+          }
+          if !resting {
+            sprite(neckerchief,cx-7*s,cy-12*s,s,palette:scarf)
+            for side in [-1,1] {
+              let reach = chew ? 2.5 : 5.5
+              let wave = joyful && side==1 ? 2+round(sin(t*15)*2) : 0
+              sprite(paw,cx+(side*reach-2.5)*s,cy-(8+wave+(chew ? 3 : 0))*s,s,palette:coat)
+            }
+          }
+          let lean = joyful ? sin(elapsedTap*5)*5 : dancing ? sin(t*5)*6 : 0
+          rotate(lean,cx,crownY+12*s) {
+            for side in [-1,1] {
+              let flick = (t+side*0.31)%5.4
+              let twitch = flick<0.42 ? sin(flick*15)*10 : 0
+              let earX = cx+side*8*s
+              rotate(side*(resting ? 29 : twitch),earX,crownY+3*s) {
+                sprite(roundEar,earX-5.5*s,crownY-(resting ? 3 : 6)*s,s,palette:coat)
+              }
+            }
+            sprite(cheeks,cx-11*s,crownY,s,palette:coat)
+            let smile = joyful || chew
+            let eyes = blink ? ["....","....","e..e",".ee.","...."] : smile ? ["....",".ee.","e..e","....","...."] : [".ee.","elee","eeee","eeee",".ee."]
+            for side in [-1,1] {
+              sprite(eyes,cx+(side*5-2)*s,crownY+5*s,s,palette:coat)
+              sprite(["bbb"],cx+(side*11-1.5)*s,crownY+10*s,s*0.8,palette:coat)
+              sprite(["bb"],cx+(side*11-1)*s,crownY+12*s,s*0.8,palette:coat)
+            }
+            sprite(chew && sin(t*18)>0 ? [".eee.","..e..",".eke.",".ere.","..e.."] : [".eee.","..e..","e.e.e",".e.e."],cx-2.5*s,crownY+8*s,s,palette:coat)
+            if gear==2 {
+              for j in range(5) { sprite([".w.","waw",".w."],cx+(j*3-7.5)*s,crownY+(abs(j-2)-1)*s,s,palette:pal) }
+            } else if rank>=2 { sprite(starArt,cx-2.5*s,crownY-s,0.56*s,palette:pal) }
+          }
+          if chew {
+            let snackTint = snack==2 ? {k:#392437,p:#b789ea,r:#7e56b5,w:#fff4ff,g:#87d975,h:#407d55,d:#68418a} : pal
+            sprite(snack==1 ? leafArt : berryArt,cx-(snack==1 ? 6 : 4)*s,cy-(14+round(sin(t*18)))*s,s*0.8,palette:snackTint)
+          }
+          if joyful { sprite(heartArt,cx-3*s,crownY-(5+elapsedTap*3)*s,s*0.8,palette:pal) }
+          if resting || dancing { text(resting ? str.uiZZ : "♫",cx+13*s,crownY-3*s,size:14,bold:true,color:cream) }
+          if sparked || rank>=3 {
+            for i in range(3) {
+              let angle = t*2+i*2.094
+              sprite(tinySpark,tailX+(7+cos(angle)*8)*s,tailY+(4+sin(angle)*8)*s,0.72*s,palette:{w:#fff5a8,a:#fffbe6,o:#ffb432})
+            }
+          }
+        }
+        if visitor {
+          sprite(visitorArt,(compact ? width*0.84 : visitorX*usable)-6*p,(compact ? height*0.23 : visitorY*height)-(6+abs(sin(t*4))*2)*p,p,palette:pal)
+        }
+        if !playing && !compact {
+          let bx = usable*(0.5+0.33*sin(t*0.53))
+          let by = height*0.4+sin(t*1.6)*p*4
+          sprite(dark ? starArt : t%0.6<0.3 ? ["pp...pp","pppkppp",".aakaa.",".p.k.p."] : [".p...p.","..pkp..","..aka.."],bx,by,p*0.8,palette:pal)
+          if recent && act=="leaves" { for i in range(12) { sprite(leafArt,hash(i,4)*width,(hash(i,2)+t*0.38)%1*height,p*0.43,palette:pal) } }
+        } else if playing && !compact {
+          if gid==0 { sprite(berryArt,targetX*usable-5*p,baseY*(0.23+0.67*((elapsed%1.5)/1.5))-5*p,p,palette:pal) }
+          if gid==1 || gid==2 {
+            circle(targetX*usable,targetY*height,20,fill:alpha(honey,0.36))
+            sprite(gid==1 ? mushroomArt : starArt,targetX*usable-15,targetY*height-15,3,palette:pal)
+          }
+          if gid==3 {
+            rect(usable*0.1,height*0.38,usable*0.8,12,fill:ink)
+            rect(usable*0.395,height*0.38,usable*0.21,12,fill:honey)
+            circle(seedX*usable,height*0.38+6,10,fill:cream)
+          }
+          if gid==4 {
+            circle(usable*0.5,height*0.365,26+beat*40,fill:alpha(cream,0.55))
+            circle(usable*0.5,height*0.365,18+beat*40,fill:alpha(mint,0.6))
+          }
+        }
+      }
+    }
+  }
+  Column {
+    fill: true; gap: gapsIn
+    Row { fill: width; weight: 1; gap: gapsIn
+      Column {
+        weight: 1; fill: height; gap: 4; padding: tight ? 7 : 12
+        background: alpha(background,0.18); border: min(1.5,borderWidth); borderColor: border; radius: 13*corners
+        Row { fill: width; align: center; onTap: { game = ""; if awake { panel = str.uiJournal } else { draft = nick; panel = str.uiHatch }; screen() }
+          Text { text: awake ? nick : str.uiKin; weight: 1; style: title; color: accent; maxLines: 1 }
+          if awake && clusterH < 225 && tileWidth>=335 && len(nick)<9 {
+            Canvas { width: 55; height: 12
+              for i in range(5) { sprite(heartArt,i*11,2,1.2,fill:i<progress ? red : alpha(muted,0.5)) }
+            }
+          }
+          Text { text: awake ? str.uiLv(level) : str.uiEgg; style: small; color: mix(muted,foreground,0.6) }
+        }
+        if awake && clusterH >= 225 && tileWidth>=335 {
+          Row { fill: width; align: center; gap: 4; onTap: { game = ""; panel = str.uiBag; screen() }
+            Canvas { width: 70; height: 14
+              for i in range(5) { sprite(heartArt,i*14,2,1.45,fill:i<progress ? red : alpha(muted,0.5)) }
+            }
+            Spacer { weight: 1 }
+            Canvas { width: 14; height: 14; sprite(berryArt,0,0,1.35,palette:pal) }
+            Text { text: str(berries); style: small; color: foreground }
+          }
+        }
+        Buddy { compact: true; weight: 1; fill: width }
+        if awake {
+          Row { fill: width; align: center; onTap: { game = ""; panel = str.uiJournal; screen() }
+            Text { text: lower(mood); style: small; weight: 1; maxLines: 1 }
+            Text { text: str.uiXp(xp%100); style: small; color: accent }
+          }
+          Meter { fraction: (xp%100)/100; tint: accent }
+        } else {
+          Text { text: str.uiTapToHatch; fontSize: 12; color: accent; align: center; onTap: { draft = nick; panel = str.uiHatch; screen() } }
+        }
+      }
+      Column { weight: 1; fill: height; gap: gapsIn
+        Column { fill: width; weight: 1; padding: tight ? 7 : 12; justify: center; gap: 4
+          background: alpha(background,0.18); border: min(1.5,borderWidth); borderColor: border; radius: 13*corners
+          onTap: { game = ""; cityDraft = city; draft = nick; panel = str.uiSettings; screen() }
+          Text { text: lower(fmtTime(now,"EEE, d MMM")); style: small; color: mix(muted,foreground,0.6); maxLines: 1 }
+          Text { text: fmtTime(now,"HH:mm"); fontSize: clusterH<245 ? 23 : 30; bold: true; color: foreground; maxLines: 1 }
+          Text { text: weather == null ? str.uiWeatherAlt : str.uiTemperature(round(weather.temperature_2m), lower(skyName)); color: cyan; style: small; maxLines: 1 }
+        }
+        Column { fill: width; weight: 1; padding: tight ? 7 : 12; justify: center; gap: 5
+          background: alpha(background,0.18); border: min(1.5,borderWidth); borderColor: border; radius: 13*corners
+          onTap: { game = ""; if awake && hasData { panel = str.uiTrail } else { cityDraft = city; draft = nick; panel = str.uiSettings }; screen() }
+          Row { fill: width; align: center
+            Text { text: awake && clusterH < 245 && tileWidth>=335 ? str.uiStepsDay(age) : str.uiSteps; maxLines: 1; style: small; color: mix(muted,foreground,0.6); weight: 1 }
+            Text { text: hasData ? str.uiProgress(round(100*stepsNow/todayGoal)) : ""; color: green; style: small }
+          }
+          Text { text: hasData ? fmtNum(stepsNow) : str.uiSetup; color: foreground; fontSize: clusterH<245 ? 19 : 23; bold: true }
+          Meter { fraction: stepsNow/todayGoal; tint: green }
+          if clusterH>=245 {
+            Text { text: awake ? str.uiDayGems(age, gems) : str.uiGoal(fmtNum(todayGoal)); style: small; color: muted; maxLines: 1 }
+          }
+        }
+      }
+    }
+    if awake {
+      Column { fill: width; gap: 0; padding: [10,6]
+        background: alpha(background,0.18); border: min(1.5,borderWidth); borderColor: border; radius: 13*corners
+        Row { fill: width; align: center; gap: 6; padding: [3,5]; onTap: { game = ""; panel = ""; quiet = false; screen() }
+          Text { text: ">"; color: green; bold: true }
+          Text { text: recent || visitor || (level>=25 && form==0) || now%45<8 ? line1 : lower(lands[land]); weight: 1; maxLines: 1; style: small }
+          Text { text: str.uiView; color: accent; style: small }
+        }
+        Row { fill: width; gap: 0
+          for item,i in [str.uiFeed,str.uiPlay,str.uiBag,str.uiJournal] {
+            Text { weight: 1; align: center; padding: [0,10]; fontSize: tileWidth<340 ? 11 : 14; text: i==0 && tileWidth>=365 ? str.uiFeedAlt(berries) : lower(item); color: [yellow,green,cyan,magenta][i]; bold: true
+              onTap: {
+                if i==0 && berries>0 {
+                  berries = berries-1
+                  xp = xp+5
+                  recipes = set(recipes,snack,recipes[snack]+1)
+                  daily = set(daily,1,max(1,daily[1]))
+                  traits = set(traits,0,traits[0]+1)
+                  fed = now; stamp = now; touched = time; act = "eat"
+                  say = str.ui5XpBerriesLeft(foods[snack], berries)
+                } else { game = ""; panel = i==0 ? str.uiBag : item; screen() }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  screen {
+    title: awake ? nick : str.uiKinAlt
+    Box {
+      fill: true
+      if active {
+        Canvas {
+          fill: true
+          let p = min(usable/122,height/176)
+          let shift = 0
+          let baseY = height*ground
+          let sea = height*(wide ? 0.59 : 0.45)
+          let landY = height*(wide ? 0.69 : 0.529)
+          rect(0,0,width,height,fill:linear(0,0,0,sea,[upperSky,mix(upperSky,horizon,0.44),horizon]))
+          if dark {
+            for point,i in specks {
+              let sx = point[0]*width
+              let sy = sea*point[1]
+              rect(sx,sy,p,p,fill:alpha(cream,point[2]))
+              if i%9==0 { sprite(starArt,sx-2*p,sy-2*p,p*0.5,palette:pal) }
+            }
+          }
+          let sunX = usable*0.72+shift
+          let sunY = sea*0.52
+          for i in range(3) {
+            let q = p*(2.4-i*0.45)
+            sprite(orbArt,sunX-7.5*q,sunY-7.5*q,q,fill:alpha(cream,0.08))
+          }
+          sprite(orbArt,sunX-7.5*p,sunY-7.5*p,p,fill:dark ? #fff0c4 : #fff4aa)
+          if rain || snowing { sprite(cloudArt,sunX-22*p,sunY-4*p,1.45*p,palette:{w:#9caec4,s:#8293ad}) }
+          if dark {
+            sprite(["..oo.",".oooo","..oo."],sunX-5*p,sunY,p,fill:#e6c9ae)
+            rect(sunX+p,sunY-4*p,2*p,2*p,fill:#e6c9ae)
+          }
+          // Sawtooth ridges, with snow caps and a second band of foothills.
+          let ridgePal = {n:mix(woods,horizon,0.33),s:mix(horizon,cream,0.65),m:mix(upperSky,horizon,0.55),d:mix(upperSky,horizon,0.43)}
+          for j in range(ceil(width/(124*p))) {
+            sprite(ridgeArt,j*124*p,sea-24*p,p,palette:ridgePal)
+          }
+          rect(0,sea,width,height-sea,fill:linear(0,sea,0,landY,[mix(horizon,#50babe,0.4),mix(woods,#4bb8c3,0.5)]))
+          rect(0,landY,width,height-landY,fill:linear(0,landY,0,height,[field,mix(field,woods,0.45),woods,deep]))
+          for i in range(12) {
+            let xx = i/11
+            let q = p*(land==1 ? 1.55 : 1)*(0.38+abs(xx-0.5)*1.8+hash(i,45)*0.5)
+            if abs(xx-0.5)>(land==1 ? 0.12 : 0.22) && land != 2 && land != 6 {
+              sprite(pineArt,xx*width-7*q+shift,landY-22*q,q,palette:trees)
+            }
+          }
+          for j in range(ceil(width/(122*p))) {
+            sprite(lawnArt,j*122*p,landY,p,palette:{g:woods,h:alpha(cream,0.25),f:alpha(woods,0.45)})
+            sprite(lawnArt,j*122*p,landY+36*p,p,palette:{g:woods,h:alpha(cream,0.18),f:alpha(woods,0.32)})
+          }
+          for i in range(9) {
+            let xx = (i%2==0 ? 0 : 0.78)*usable + hash(i,12)*usable*0.22
+            let yy = landY+hash(i,23)*(height-landY)*0.48
+            sprite(land==3 || i%5==0 ? mushroomArt : plantArt,xx,yy,p*(0.55+hash(i,4)*0.7),palette:{k:trunk,p:coral,w:cream,s:honey,h:woods,g:field,a:i%3==0 ? coral : honey})
+          }
+          if land==2 {
+            for side in [-1,1] {
+              scale(side,1,usable*0.5,landY) { sprite(palmArt,usable*0.75,landY-29*p,2*p,palette:pal) }
+            }
+          }
+          if land==5 { sprite(gateArt,usable*0.63,landY-19*p,1.7*p,palette:pal) }
+          if land==6 {
+            for n in range(3) {
+              let islandX = (0.09+n*0.34)*usable
+              let islandY = sea-(n==1 ? 37 : 20)*p
+              sprite(isleArt,islandX,islandY,p,palette:pal)
+              sprite(pineArt,islandX+4*p,islandY-13*p,0.65*p,palette:trees)
+            }
+          }
+          if age >= 7 {
+            sprite(["..ssssssssss..",".sswwwwwwwwss.","sswwwwwwwwwwss",".ssssssssssss."],usable*0.72,landY+7*p,p*1.5,palette:{s:woods,w:#69bac5})
+          }
+          if age >= 30 || garden >= 3 || land == 5 { sprite(houseArt,usable*0.05,landY-14*p,p,palette:pal) }
+          for i in range(max(garden,age >= 7 ? 2 : 0)) { sprite(plantArt,usable*0.63+i*4*p,landY+2*p,p,palette:pal) }
+        }
+        Box { fill: true
+          onLongPress: {
+            if active && awake && !playing {
+              stamp = now; touched = time; act = "hug"; say = str.uiICouldStayHereForever
+              if now - lastPet > 12 {
+                lastPet = now; xp = xp+3; pets = pets+1
+                traits = set(traits,4,traits[4]+1)
+                daily = set(daily,0,max(1,daily[0]))
+              }
+            }
+          }
+          Buddy { compact: false; fill: true }
+        }
+      }
+      if active && !quiet {
+        Column { fill: true; gap: 0; padding: [12,10,12,nav+10]
+          if !playing {
+            Row { fill: width; align: center; padding: 12; background: alpha(background,0.9); radius: 12*corners
+              Text { text: lower(lands[land]); weight: 1; color: accent; onTap: quiet = true }
+              Text { text: str.uiHome; color: foreground; padding: 6; onTap: close() }
+            }
+            Spacer { weight: 1 }
+            Text { text: line1; padding: 12; background: alpha(background,0.9); color: foreground; align: center; radius: 12*corners }
+          } else {
+            Column { fill: width; gap: 5; background: alpha(deep,0.93); radius: 9*corners; padding: 12
+              Row { fill: width; align: center
+                Text { text: game; color: cream; bold: true; weight: 1; fontSize: 15 }
+                Text { text: str.uiS(ceil(duration-elapsed)); color: mint }
+                Text { text: gid==4 ? (elapsed%8<4 ? str.uiIn : str.uiOut) : str.uiScore(score); color: honey }
+              }
+              Meter { fraction: 1-elapsed/duration; tint: mint }
+              Label { caption: rules[gid] }
+            }
+            Spacer { weight: 1 }
+            Box { onTap: { game = ""; aim = 0.5; panel = str.uiPlay }; Choice { caption: str.uiLeaveGame } }
+          }
+        }
+      }
+      if !active {
+        Column { fill: true; gap: 0; background: alpha(deep,0.55); padding: [14,12,14,nav+8]
+          Spacer { height: wide ? 0 : panel==str.uiHatch ? viewH*0.25 : viewH*0.10; onTap: close() }
+          Column { fill: width; weight: 1; background: alpha(background,max(0.86,tileOpacity)); frost: tileFrost; radius: 18*corners; border: borderWidth; borderColor: border; padding: 14; gap: 12
+            Row { fill: width; align: center
+              Text { text: panel==str.uiHatch ? str.uiANewFriend : panel; fontSize: 20; color: cream; bold: true; weight: 1 }
+              Text { text: str.uiClose; color: mint; padding: [10,9]; fontSize: 14; background: slate; radius: 9*corners; onTap: close() }
+            }
+            Column { fill: width; weight: 1; scroll: true; gap: 10
+              if panel==str.uiHatch || panel==str.uiSettings {
+                if panel==str.uiHatch {
+                  Label { caption: str.uiATinyChinchillaWithA }
+                }
+                if awake || panel==str.uiHatch {
+                  Tag { caption: str.uiChinchillaNickname }
+                  Input { text: draft; onChange: draft = value; placeholder: "Pika"; color: cream; fontSize: 18; fill: width }
+                  Box { fill: width; onTap: {
+                    nick = take(trim(draft),14) || "Pika"
+                    if !awake {
+                      game = ""; aim = 0.5; pos = 0.5
+                      born = now; dayKey = today; todayGoal = goal
+                      lastCount = stepsNow
+                      tier = count(goals,g => stepsNow >= g)
+                      lastVisit = now
+                      journal = [{t:now,msg:str.uiWeMetInWhisperingMeadow(nick)}]
+                      say = str.uiHiTapMeOrHold
+                      act = "jump"; stamp = now; touched = time
+                    }
+                    panel = ""; close()
+                  }
+                    Choice { caption: awake ? str.uiSaveName : str.uiHatchAlt(take(trim(draft),14) || 'Pika'); chosen: true; fill: width }
+                  }
+                }
+                if panel==str.uiHatch {
+                  Tag { caption: str.uiYourFirstAdventure }
+                  Label { caption: str.uiTapToPetHoldYour }
+                  Label { caption: str.uiWalkingAndLocalWeatherAre }
+                }
+                Tag { caption: str.uiStepCounter }
+                if hasData {
+                  Label { caption: str.uiStepsTodayOpenKinBefore(fmtNum(stepsNow)) }
+                } else if walk.available {
+                  Box { fill: width; onTap: steps("request"); Choice { caption: str.uiAllowPhysicalActivity; fill: width } }
+                } else {
+                  Label { caption: str.uiStepCountingIsUnavailablePlay }
+                }
+                if panel==str.uiSettings {
+                  Tag { caption: str.uiTrailGoalNextDay }
+                  Row { fill: width; gap: 5
+                    for n in [2000,5000,10000] {
+                      Box { weight: 1; onTap: goal = n
+                        Choice { caption: fmtNum(n); chosen: n==goal; fill: width }
+                      }
+                    }
+                  }
+                  Tag { caption: str.uiLiveWeather }
+                  Label { caption: str.uiOpenMeteoReceivesACity }
+                  Label { caption: gps ? (here.available ? str.uiUsingApproximateLocation : str.uiWaitingForLocation) : city != "" ? str.uiCity(place.results[0].name ?? city) : str.uiLocalClockOnly; tint: mint }
+                  Input { text: cityDraft; onChange: cityDraft = value; placeholder: str.uiEnterACity; color: cream; fill: width; fontSize: 17 }
+                  Box { fill: width; onTap: { city = trim(cityDraft); gps = false }
+                    Choice { caption: str.uiUseCity; chosen: city != "" && !gps; fill: width }
+                  }
+                  Box { fill: width; onTap: { gps = true; if !here.granted { location("request") } }
+                    Choice { caption: str.uiUseApproximateLocation; chosen: gps; fill: width }
+                  }
+                  Box { fill: width; onTap: { gps = false; city = ""; cityDraft = "" }
+                    Choice { caption: str.uiTurnWeatherOff; fill: width }
+                  }
+                  Tag { caption: str.uiFieldNotes }
+                  Label { caption: str.uiTapViewToExploreTap }
+                  Label { caption: str.uiMusicReactionsUseExistingMedia }
+                }
+              } else if panel==str.uiPlay {
+                if recent { Label { caption: say; tint: green } }
+                Label { caption: extra>0 ? str.uiYourEarnsXpPerWin(branches[form], extra) : str.uiPlayForBerriesGemsAnd }
+                for name,i in titles {
+                  Column { fill: width; padding: 13; background: slate; radius: 9*corners; gap: 5
+                    onTap: {
+                      score = 0; wave = i==3 ? -1 : 0; elapsed = 0
+                      targetX = 0.2+random()*0.6; targetY = i==1 ? 0.71 : 0.42
+                      aim = 0.5; game = name; quiet = false; panel = ""
+                    }
+                    Row { fill: width; align: center
+                      Text { text: name; color: honey; bold: true; fontSize: 17; weight: 1 }
+                      Text { text: i==4 ? str.ui24S : str.ui20S; color: mint; fontSize: 12 }
+                    }
+                    Label { caption: rules[i]; tint: cream }
+                    if plays[i]>0 { Label { caption: i==4 ? str.uiSessions(plays[i]) : str.uiBest(highs[i]) } }
+                  }
+                }
+              } else if panel==str.uiBag {
+                Label { caption: str.uiBerriesGems(berries, gems); tint: honey }
+                Label { caption: str.uiFeedABerryFor5 }
+                Tag { caption: str.uiChooseASnack }
+                Row { fill: width; gap: 4
+                  for food,i in foods {
+                    Box { weight: 1; onTap: snack = i
+                      Text { text: food; fontSize: 13; bold: true; padding: [2,14]; background: snack==i ? mint : slate; color: snack==i ? deep : cream; align: center; radius: 10 }
+                    }
+                  }
+                }
+                Tag { caption: str.uiWardrobe }
+                for outfit,i in outfits {
+                  let have = contains(owned,i)
+                  Box { fill: width; onTap: {
+                    if contains(owned,i) { gear = i; panel = ""; close() }
+                    else if gems >= costs[i] {
+                      gems = gems-costs[i]; owned = flatten([owned,[i]]); gear = i; panel = ""; close()
+                    }
+                  }
+                    Choice { caption: str.uiOutfit(outfit, gear==i, have, costs[i]); chosen: gear==i; fill: width }
+                  }
+                }
+                Tag { caption: str.uiGrowTheClearing }
+                Label { caption: str.uiPlantThreeFlowersToBuild }
+                Box { fill: width; onTap: { if garden<7 && gems>=2 { gems = gems-2; garden = garden+1; panel = ""; close() } }
+                  Choice { caption: garden==7 ? str.uiGardenComplete : str.uiPlantFlower2Gems; fill: width }
+                }
+                Tag { caption: str.uiSouvenirs7(len(relics)) }
+                Label { caption: str.uiWinTreasureHuntInEach }
+                for item in relics { Label { caption: str.uiKeepsake(treasures[item], lands[item]); tint: cream } }
+                Box { onTap: panel = str.uiTrail; fill: width; Choice { caption: str.uiTravelToAnotherHabitat; fill: width } }
+              } else if panel==str.uiTrail {
+                Tag { caption: str.uiToday(fmtNum(stepsNow), fmtNum(todayGoal)) }
+                Meter { fraction: stepsNow/todayGoal; tint: mint }
+                if !hasData { Label { caption: str.uiEnableStepsInSettingsIf } }
+                Label { caption: str.uiEvery100StepsEarns1 }
+                for n,i in goals {
+                  Row { fill: width; align: center
+                    Text { text: fmtNum(n); color: tier>i ? mint : pale; width: 64 }
+                    Text { text: [str.uiWildBerry,str.ui10Xp,str.ui1Gem,str.uiTreasure2Gems,str.uiVisitorRelic,str.uiScarf3Gems,str.ui5Gems35Xp][i]; color: cream; weight: 1 }
+                    Text { text: tier>i ? "✓" : "·"; color: mint }
+                  }
+                }
+                Tag { caption: str.uiHabitatsLevel(level) }
+                for loc,i in lands {
+                  Box { fill: width; onTap: {
+                    if level>=gates[i] {
+                      if land != i {
+                        land = i; traits = set(traits,1,traits[1]+1)
+                        journal = take(flatten([[{t:now,msg:str.uiWeTravelledTo(loc)}],journal]),120)
+                      }
+                      panel = ""; close()
+                    }
+                  }
+                    Choice { caption: level<gates[i] ? str.uiLvAlt(loc, gates[i]) : loc; chosen: land==i; fill: width }
+                  }
+                }
+                Box { fill: width; onTap: { draft = nick; cityDraft = city; panel = str.uiSettings }; Choice { caption: str.uiSettings; fill: width } }
+              } else if panel==str.uiJournal {
+                Tag { caption: str.uiChinchilla(stages[rank]) }
+                Text { text: str.uiCompanion(nick, nature); color: cream; fontSize: 22; bold: true }
+                Label { caption: str.uiDayStepsTogetherNbestDay(age, fmtNum(miles), fmtNum(record), games, pets) }
+                Row { fill: width
+                  Box { weight: 1; onTap: panel = str.uiTrail; Choice { caption: str.uiTrail; fill: width } }
+                  Box { weight: 1; onTap: { cityDraft = city; draft = nick; panel = str.uiSettings }; Choice { caption: str.uiSettings; fill: width } }
+                }
+                Tag { caption: str.uiPicnicDaily20Xp2 }
+                Row { fill: width
+                  for task,i in [str.uiCuddle,str.uiFeed,str.uiPlay] {
+                    Text { text: str.uiTask(daily[i]>0 ? '✓' : '○', task); color: daily[i]>0 ? mint : pale; weight: 1 }
+                  }
+                }
+                if form==0 && level>=25 {
+                  Label { caption: str.uiYourSharedHabitsSuggestChoose(branches[suggestion]); tint: honey }
+                  for route,i in [str.uiSolariSun,str.uiVerdantForest,str.uiLunariMoon] {
+                    Box { fill: width; onTap: { prize = i+1; panel = str.uiEvolve }
+                      Choice { caption: route; chosen: suggestion==i+1; fill: width }
+                    }
+                  }
+                } else { Label { caption: str.uiJuvenileAtLv10Choose } }
+                Tag { caption: str.uiPersonality }
+                for trait,i in temper {
+                  Row { fill: width; align: center
+                    Text { text: trait; color: pale; width: 80; fontSize: 14 }
+                    Meter { fraction: traits[i]/(10+traits[i]); tint: i%2==0 ? mint : honey; weight: 1 }
+                  }
+                }
+                Tag { caption: str.uiMilestones }
+                Label { caption: str.uiHatched(fmtTime(born,'d MMM yyyy')); tint: honey }
+                if bestDate > 0 { Label { caption: str.uiLongestWalkSteps(fmtNum(record), fmtTime(bestDate,'d MMM yyyy')) } }
+                if sum(recipes)>0 { Label { caption: str.uiFavouriteSnack(foods[fav]) } }
+                if games>0 { Label { caption: str.uiFavouritePastime(titles[indexOf(plays,max(max(plays[0],plays[1]),max(plays[2],max(plays[3],plays[4]))))]) } }
+                for e in keepsakes { Label { caption: str.uiMemory(fmtTime(e.t,'d MMM yy'), e.msg); tint: cream } }
+                Tag { caption: str.uiRecentMemories }
+                for entry in journal {
+                  Column { fill: width; background: slate; radius: 9*corners; padding: 12
+                    Text { text: fmtTime(entry.t,"d MMM yyyy"); fontSize: 11; color: mint }
+                    Label { caption: entry.msg; tint: cream }
+                  }
+                }
+              } else if panel==str.uiEvolve {
+                Label { caption: str.uiBecomeThisPathIsPermanent(branches[prize]) }
+                Box { fill: width; onTap: {
+                  form = prize; keepsakes = flatten([[{t:now,msg:str.uiOurPath(branches[form])}],keepsakes]); panel = ""; touched = time; stamp = now; act = "jump"; say = str.uiLookHowFarWeVe; close()
+                  journal = take(flatten([[{t:now,msg:str.uiWeChoseThePathOf(branches[form])}],journal]),120)
+                }
+                  Choice { caption: str.uiEvolveInto(branches[prize]); chosen: true; fill: width }
+                }
+                Box { fill: width; onTap: panel = str.uiJournal; Choice { caption: str.uiDecideLater; fill: width } }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
