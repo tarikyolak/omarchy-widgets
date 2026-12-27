@@ -1,7 +1,7 @@
 widget "currency rate" {
   size: 3x3
   minSize: 2x2
-  meta { owl: 12; description: "Current exchange rate of a currency pair, from ExchangeRate-API"; version: "2.0.0"; license: "MIT"; category: "finance" }
+  meta { owl: 12; description: "Current exchange rate of a currency pair, from ExchangeRate-API"; version: "2.0.1"; license: "MIT"; category: "finance" }
 
   // Settings (changed on the widget's screen: tap the tile)
   state pairText = "EUR USD" persist
@@ -58,9 +58,9 @@ widget "currency rate" {
 
   onTap: screen()
 
-  // The tile: the pair and the rate, big and centered. By cells, or by dp where the cells aren't known
+  // The tile: the pair and the rate, big and centered. By dp, as cells differ by phone
   // (a 2x2 tile is about 127x133 dp, 3x2 about 194x133)
-  let compact = ((cols ?? 6) <= 2 && (rows ?? 6) <= 2) || ((tileWidth ?? 999) < 160 && (tileHeight ?? 999) < 165)
+  let compact = (tileWidth ?? 999) < 160 && (tileHeight ?? 999) < 165
   let rl = len(tileRateText ?? "")
   let bigSize = compact ? (rl <= 4 ? 40 : rl <= 5 ? 34 : rl <= 7 ? 26 : 20) : (rl <= 4 ? 56 : rl <= 5 ? 48 : rl <= 7 ? 38 : 28)
 
