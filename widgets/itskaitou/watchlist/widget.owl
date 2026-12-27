@@ -2,9 +2,9 @@ widget "watchlist" {
   size: 6x3
   minSize: 4x3
   padding: 0
-  fps: 60
+  fps: 30
 
-  meta { owl: 22; description: "A night city stock and crypto watchlist: top gainers on the tile, and a full chart on tap with candles, volume, crosshair, pinch to zoom, a list you can reorder and symbol search."; version: "1.0"; license: "MIT"; category: "finance" }
+  meta { owl: 22; description: "A night city stock and crypto watchlist: top gainers on the tile, and a full chart on tap with candles, volume, crosshair, pinch to zoom, a list you can reorder and symbol search."; version: "1.0.1"; license: "MIT"; category: "finance" }
   requires { pacman: ["curl"] }
 
   // ==================== MAKE IT YOURS: SWAP THE PICTURE OR THE FONT ====================
@@ -156,7 +156,7 @@ widget "watchlist" {
   let safe = syms.filter(s => match(s, "^[A-Za-z0-9.^=&_-]+$") != null)
   let groups = range(ceil(len(safe) / 20)).map(g => join(take(drop(safe, g * 20), 20).map(s => enc(s)), "%2C"))
   let quoteUrl = "https://query1.finance.yahoo.com/v7/finance/spark?symbols={" + join(groups, ",") + "}&range=1d&interval=1d"
-  source q = cmd("printf '['; curl -sf -m 8 --fail-early -A watchlist/1.0 -w ',' ${sh(quoteUrl)} && printf 'null]'") every 15s json status timeout 12s
+  source q = cmd("printf '['; curl -sf -m 8 --fail-early -A watchlist/1.0 -w ',' ${sh(quoteUrl)} && printf 'null]'") every 1m json status timeout 12s
   on safe { refresh() }
 
   // One row a symbol: price, change in %, change, name, session, minutes behind, price outside hours, exchange, crypto or not, open all day or not
@@ -667,7 +667,7 @@ widget "watchlist" {
       }
       Column {
         gap: 0
-        width: (cols ?? 6) >= 6 ? 206 : 184
+        width: (tileWidth ?? 360) >= 340 ? 206 : 184
         fill: height
         padding: [14, 11, 14, 14]
         border: 0.75
