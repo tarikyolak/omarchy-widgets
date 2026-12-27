@@ -1,0 +1,155 @@
+widget "ai limits" {
+  size: 6x4
+  minSize: 4x3
+
+  meta { owl: 16; description: "Claude Code, Codex and Antigravity usage limits on one tile: 5-hour and weekly use with reset times, from each CLI's own login"; version: "1.0"; license: "MIT"; category: "dev" }
+  requires { pacman: ["jq", "curl", "coreutils", "grep", "sed"] }
+
+  strings {
+    en { title: "limits"; five: "5 hours"; week: "week"; missing: "not installed"; failed: "unavailable"; old: t => "${t} old"
+      days: (d, h) => "${d}d ${h}h"; hours: (h, m) => "${h}h ${m}m"; mins: m => "${m}m" }
+    hu { title: "limitek"; five: "5 óra"; week: "hét"; missing: "nincs telepítve"; failed: "nem elérhető"; old: t => "${t} régi"
+      days: (d, h) => "${d}n ${h}ó"; hours: (h, m) => "${h}ó ${m}p"; mins: m => "${m}p" }
+  }
+
+  source now = clock every 30s
+
+  // Claude: this command is from ssalentin/claude-limits (MIT), word for word, so with both widgets on
+  // home the launcher runs it once and the usage endpoint isn't asked twice.
+  source u = cmd("""
+    d=$(date +%s)
+    mkdir -p ~/.cache
+    c=~/.cache/claude-limits.json
+    fail() { [ -s "$c" ] && jq -c --arg e "$1" '. + {error: $e}' "$c" || echo "{\"error\":\"$1\",\"updated\":$d}"; }
+    b=$(cat ~/.cache/claude-limits.backoff 2>/dev/null || echo 0)
+    [ "$d" -lt "$b" ] && { fail "rate limited, retry in $(( (b - d + 59) / 60 ))m"; exit 0; }
+    t=$(jq -r '.claudeAiOauth.accessToken // empty' ~/.claude/.credentials.json 2>/dev/null)
+    [ -n "$t" ] || { fail "not logged in"; exit 0; }
+    r=$(printf 'Authorization: Bearer %s\n' "$t" |
+      curl -s -m 15 -D ~/.cache/claude-limits.hdr -w '\n%{http_code}' -H @- -H 'anthropic-beta: oauth-2025-04-20' https://api.anthropic.com/api/oauth/usage)
+    ra=$(grep -i '^retry-after:' ~/.cache/claude-limits.hdr 2>/dev/null | tr -dc 0-9)
+    # one line per fetch (time, HTTP status, retry-after), last 200 kept, for diagnosing stalls
+    l=~/.cache/claude-limits.log
+    echo "$d $(printf %s "$r" | tail -n 1) $ra" >> "$l"
+    [ "$(wc -l < "$l")" -gt 200 ] && sed -i 1,100d "$l"
+    case $(printf %s "$r" | tail -n 1) in
+      200) o=$(printf %s "$r" | sed '$d' |
+        jq -c --argjson d "$d" '
+          def ts: if . then sub("\\.[0-9]+"; "") | sub("\\+00:00$"; "Z") | fromdateiso8601 else null end;
+          {updated: $d, limits: ([.limits[] | {
+            label: (if .kind == "session" then "5h session" elif .kind == "weekly_all" then "week" else "week \(.scope.model.display_name // "")" end),
+            short: (if .kind == "session" then "5h" elif .kind == "weekly_all" then "wk" else (.scope.model.display_name // "wk") end),
+            pct: .percent,
+            resets: (.resets_at | ts)}])}') &&
+        { printf '%s\n' "$o" > "$c"; printf '%s\n' "$o"; } || fail "usage unavailable" ;;
+      401) fail "login expired: open Claude Code" ;;
+      429) echo $(( d + ${ra:-300} )) > ~/.cache/claude-limits.backoff
+        fail "rate limited, retry in $(( (${ra:-300} + 59) / 60 ))m" ;;
+      *) fail "usage unavailable" ;;
+    esac
+  """) every 5m json timeout 30s
+
+  // Codex: its own app-server answers account/rateLimits/read, and looks after the login itself.
+  // The last good answer is kept in ~/.cache and shown with the error when a fetch fails.
+  source cx = cmd("""
+    PATH="$PATH:$HOME/.local/share/mise/shims"
+    d=$(date +%s); c=~/.cache/codex-limits.json; mkdir -p ~/.cache
+    fail() { [ -s "$c" ] && jq -c --arg e "$1" '. + {error: $e}' "$c" || echo "{\"error\":\"$1\",\"updated\":$d}"; exit 0; }
+    command -v codex >/dev/null || fail missing
+    coproc S { timeout 25 codex app-server 2>/dev/null; }
+    printf '%s\n' '{"id":0,"method":"initialize","params":{"clientInfo":{"name":"limits-widget","version":"1.0"}}}' '{"method":"initialized"}' '{"id":1,"method":"account/rateLimits/read"}' >&"${S[1]}"
+    r=$(grep -m1 '"id":1[,}]' <&"${S[0]}")
+    kill "$S_PID" 2>/dev/null
+    o=$(printf '%s' "$r" | jq -ce --argjson d "$d" '
+      .result.rateLimits | [.primary, .secondary | select(. != null)] | select(length > 0) |
+      {updated: $d, limits: map({win: (if .windowDurationMins <= 1440 then "5h" else "wk" end), pct: .usedPercent, resets: .resetsAt})}') || fail failed
+    printf '%s\n' "$o" | tee "$c"
+  """) every 5m json timeout 30s
+
+  // Antigravity: `agy usage` says what remains; here it's turned into what's used, like the others.
+  source ag = cmd("""
+    PATH="$PATH:$HOME/.local/share/mise/shims"
+    d=$(date +%s); c=~/.cache/antigravity-limits.json; mkdir -p ~/.cache
+    fail() { [ -s "$c" ] && jq -c --arg e "$1" '. + {error: $e}' "$c" || echo "{\"error\":\"$1\",\"updated\":$d}"; exit 0; }
+    command -v agy >/dev/null || fail missing
+    o=$(timeout 40 agy --log-file /dev/null usage --json </dev/null 2>/dev/null | jq -ce --argjson d "$d" '
+      .command.data.groups | select(length > 0) |
+      {updated: $d, groups: map({name: (if (.name | test("gemini"; "i")) then "Gemini" else "Claude/GPT" end),
+        limits: (.buckets | map({win: (if .window == "5h" then "5h" else "wk" end),
+          pct: ((1 - .remaining_fraction) * 100 | round),
+          resets: ((.reset_time // "") | if . == "" then null else fromdateiso8601 end)}))})}') || fail failed
+    printf '%s\n' "$o" | tee "$c"
+  """) every 10m json timeout 45s
+
+  let cl = u.limits ?? []
+  let cxl = cx.limits ?? []
+  // One line per pool of quota. Claude's weekly limits for single models get a line of their own.
+  let pools = flatten([
+    [{id: "claude", name: "Claude", sub: "Code", err: u.error, at: u.updated, h: cl.find(l => l.short == "5h"), w: cl.find(l => l.short == "wk")}],
+    cl.filter(l => l.short != "5h" && l.short != "wk").map(l => {id: "claude-" + l.short, name: "Claude", sub: l.short, err: u.error, at: u.updated, h: null, w: l}),
+    [{id: "codex", name: "Codex", sub: "OpenAI", err: cx.error, at: cx.updated, h: cxl.find(l => l.win == "5h"), w: cxl.find(l => l.win == "wk")}],
+    (ag.groups ?? [{name: "", limits: []}]).map(g => {id: "ag-" + g.name, name: "Antigravity", sub: g.name, err: ag.error, at: ag.updated, h: g.limits.find(l => l.win == "5h"), w: g.limits.find(l => l.win == "wk")})])
+
+  let big = (tileHeight ?? 200) >= 60 * len(pools)
+  let nameW = (tileWidth ?? 260) < 240 ? 70 : 84
+
+  // One window: its bar, how much is used, and when it starts over. Past its reset time it's 0
+  // until the next fetch says otherwise.
+  component Limit(l) {
+    let left = l.resets != null ? l.resets - now : null
+    let pct = left != null && left <= 0 ? 0 : l.pct
+    let tint = pct >= 90 ? red : pct >= 70 ? yellow : accent
+    Column {
+      gap: big ? 4 : 2
+      Row {
+        gap: 4
+        align: bottom
+        Text { text: l == null ? "–" : "${round(pct)}%"; fontSize: big ? 16 : 13; color: l == null ? muted : pct >= 90 ? red : pct >= 70 ? yellow : foreground; maxLines: 1 }
+        Text {
+          text: left == null || left <= 0 ? "" : left >= 86400 ? str.days(floor(left / 86400), floor(left % 86400 / 3600)) : left >= 3600 ? str.hours(floor(left / 3600), floor(left % 3600 / 60)) : str.mins(ceil(left / 60))
+          fontSize: big ? 11 : 10; color: muted; weight: 1; align: end; maxLines: 1
+        }
+      }
+      Canvas {
+        height: big ? 6 : 4
+        fill: width
+        rect(0, 0, width, height, fill: surface, radius: 2 * corners)
+        rect(0, 0, width * clamp(pct ?? 0, 0, 100) / 100, height, fill: tint, radius: 2 * corners)
+      }
+    }
+  }
+
+  onTap: refresh()
+
+  Column {
+    fill: true
+    gap: 4
+    Row {
+      gap: 10
+      Text { text: str.title; style: muted; fontSize: 11; width: nameW; maxLines: 1 }
+      Text { text: str.five; fontSize: 11; color: muted; weight: 1; maxLines: 1 }
+      Text { text: str.week; fontSize: 11; color: muted; weight: 1; maxLines: 1 }
+    }
+    Column {
+      weight: 1
+      justify: spaceEvenly
+      gap: 0
+      for l in pools key l.id {
+        // Yellow or red under the name: the last fetch failed, and the numbers are from before
+        let old = l.at != null && now - l.at > 1200
+        Row {
+          gap: 10
+          align: center
+          Column {
+            width: nameW
+            gap: 0
+            Text { text: l.name; fontSize: big ? 14 : 12; maxLines: 1 }
+            Text { text: l.err == "missing" ? str.missing : l.err == "failed" ? str.failed : l.err ?? (old ? str.old(fmtAgo(l.at, now)) : l.sub); fontSize: 10; color: l.err != null ? red : old ? yellow : muted; maxLines: big ? 2 : 1 }
+          }
+          Limit { l: l.h; weight: 1 }
+          Limit { l: l.w; weight: 1 }
+        }
+      }
+    }
+  }
+}
