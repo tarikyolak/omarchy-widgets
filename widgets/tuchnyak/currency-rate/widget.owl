@@ -1,13 +1,10 @@
 widget "currency rate" {
   size: 3x3
   minSize: 2x2
-  meta { owl: 12; description: "Exchange rate of a currency pair from Google Finance, with a chart for a day, a week or a month"; version: "1.0.1"; license: "MIT"; category: "finance" }
-
-  requires { pacman: ["python"] }
+  meta { owl: 12; description: "Current exchange rate of a currency pair, from ExchangeRate-API"; version: "2.0.0"; license: "MIT"; category: "finance" }
 
   // Settings (changed on the widget's screen: tap the tile)
   state pairText = "EUR USD" persist
-  state period = "1W" persist
   state picking = null      // "from" or "to" while the currency list is open
   state search = ""
 
@@ -15,38 +12,23 @@ widget "currency rate" {
   let codes = words(upper(replace(replace(replace(pairText ?? "", "/", " "), "-", " "), ",", " ")))
   let from = codes[0]
   let to = codes[1]
+  let valid = len(from ?? "") == 3 && len(to ?? "") == 3 && from != to
 
-  // Rate and chart. Google has no API for rates, so this Python reads the Google Finance page;
-  // the pair and period reach it through the environment, as sh() words, never as code.
-  source fx = cmd("FX_FROM=${sh(from ?? '')} FX_TO=${sh(to ?? '')} FX_PERIOD=${sh(period)} python3 -c '# The rate and chart points of a pair from Google Finance, as JSON.\n# FX_FROM, FX_TO and FX_PERIOD (1D, 1W or 1M) come in through the environment.\nimport sys, re, json, time, os, calendar, urllib.request\n\nUA = \"Mozilla/5.0 (Linux; Android) omalauncher\"\nCACHE = os.path.expanduser(\"~/.cache/currency-widget\")\n\nID = {}\n\ndef out(d):\n    if not d.get(\"ok\"):\n        d.update(ID)\n    print(json.dumps(d, separators=(\",\", \":\")))\n    sys.exit(0)\n\ndef fetch(pair, window):\n    req = urllib.request.Request(\n        f\"https://www.google.com/finance/quote/{pair}?window={window}&hl=en\",\n        headers={\"User-Agent\": UA, \"Accept-Language\": \"en-US,en;q=0.9\"})\n    html = urllib.request.urlopen(req, timeout=20).read().decode(\"utf-8\", \"replace\")\n    chunks = {m.group(1): m.group(2) for m in re.finditer(\n        r\"AF_initDataCallback\\(\\{key: \\x27(ds:\\d+)\\x27.*?data:(.*?), sideChannel\", html, re.S)}\n    quote = chart = None\n    for d in chunks.values():\n        if len(d) < 20:\n            continue\n        try:\n            j = json.loads(d)\n        except ValueError:\n            continue\n        # chart: [[[null, id, \"RUB\", [[header, points]] ...]]]\n        try:\n            c = j[0][0][3][0]\n            if isinstance(c, list) and len(c) >= 2 and isinstance(c[1], list) and c[1] and isinstance(c[1][0][1][0], (int, float)):\n                chart = c[1]\n        except (IndexError, KeyError, TypeError):\n            pass\n        # quote: [[[id, null, \"AMD / RUB\", 3, null, [rate, chg, pct], null, prevClose, ..., [ts], ...]]]\n        try:\n            q = j[0][0][0]\n            if q[2].replace(\" \", \"\").replace(\"/\", \"-\") == pair and isinstance(q[5][0], (int, float)):\n                quote = q\n        except (IndexError, KeyError, TypeError, AttributeError):\n            pass\n    return quote, chart\n\ndef main():\n    a, b, period = (os.environ.get(k, \"\").upper() for k in (\"FX_FROM\", \"FX_TO\", \"FX_PERIOD\"))\n    ID.update({\"from\": a, \"to\": b, \"period\": period})\n    if not (re.fullmatch(r\"[A-Z0-9]{2,6}\", a) and re.fullmatch(r\"[A-Z0-9]{2,6}\", b)):\n        out({\"ok\": False, \"err\": \"bad code\"})\n    if a == b:\n        out({\"ok\": False, \"err\": \"same code\"})\n    if period not in (\"1D\", \"1W\", \"1M\"):\n        period = \"1D\"\n    pair = f\"{a}-{b}\"\n    cache = os.path.join(CACHE, f\"{pair}-{period}.json\")\n    try:\n        quote, chart = fetch(pair, \"1D\" if period == \"1D\" else \"1M\")\n        if not quote:\n            out({\"ok\": False, \"err\": \"unknown pair\"})\n        rate = quote[5][0]\n        prev = quote[7]\n        updated = (quote[11] or [None])[0]\n        def ts(d):  # [y, m, d, h, min, ...] in UTC, missing fields are 0\n            v = [x or 0 for x in d[:5]] + [0] * 5\n            return calendar.timegm((v[0], v[1], v[2], v[3], v[4], 0))\n        rows = [(ts(p[0]), p[1][0]) for p in (chart or [])]\n        if period == \"1W\":\n            rows = rows[-8:]\n        if not rows:\n            rows = [(updated or int(time.time()), rate)]\n        if len(rows) > 120:  # a day has a point a minute: thin it out, keep the last\n            step = len(rows) / 120\n            rows = [rows[int(i * step)] for i in range(120)] + [rows[-1]]\n        pts = [r[1] for r in rows]\n        base = prev if period == \"1D\" and isinstance(prev, (int, float)) else pts[0]\n        chg = rate - base\n        res = {\"ok\": True, \"stale\": False, \"from\": a, \"to\": b, \"period\": period,\n               \"rate\": rate, \"base\": base, \"change\": chg,\n               \"pct\": chg / base * 100 if base else 0,\n               \"updated\": updated, \"points\": pts, \"t0\": rows[0][0], \"t1\": rows[-1][0],\n               \"lo\": min(pts + [rate]), \"hi\": max(pts + [rate])}\n        os.makedirs(CACHE, exist_ok=True)\n        with open(cache, \"w\") as f:\n            json.dump(res, f)\n        out(res)\n    except SystemExit:\n        raise\n    except Exception:\n        try:\n            res = json.load(open(cache))\n            res[\"stale\"] = True\n            out(res)\n        except Exception:\n            out({\"ok\": False, \"err\": \"offline\"})\n\nmain()'") every 20m json timeout 40s
+  // The rates of one currency against all others, from ExchangeRate-API (free, no key, updated once a day).
+  // A `null` URL pauses the source while the pair isn't two different 3-letter codes.
+  source fx = http(valid ? "https://open.er-api.com/v6/latest/${enc(from)}" : null) every 1h json
 
-  // An answer counts only for the current pair and period (while a new one loads, show "…")
-  let fresh = fx != null && (fx.from ?? "") == (from ?? "") && (fx.to ?? "") == (to ?? "") && fx.period == period
-  let cur = fresh && fx.ok ? fx : null
-  let bad = fresh && fx.ok == false
-  let up = (cur.change ?? 0) >= 0
-  let tint = accent   // one theme color, whether the rate rose or fell
-  let digits = (cur.rate ?? 1) >= 100 ? 2 : (cur.rate ?? 1) >= 10 ? 3 : (cur.rate ?? 1) >= 0.1 ? 4 : 6
-  let rateText = cur == null ? null : fixed(cur.rate, digits)
+  // An answer counts only for the current "from" currency (while a new one loads, show "…")
+  let fresh = fx != null && (fx.base_code ?? "") == (from ?? "")
+  let rate = fresh && fx.result == "success" ? fx.rates[to] : null
+  let bad = !valid || (fresh && (fx.result != "success" || rate == null))
+  let digits = (rate ?? 1) >= 100 ? 2 : (rate ?? 1) >= 10 ? 3 : (rate ?? 1) >= 0.1 ? 4 : 6
+  let rateText = rate == null ? null : fixed(rate, digits)
   // On the tile the rate has 2 decimals (more only for tiny rates, where "0.01" would say nothing)
-  let tileRateText = cur == null ? null : fixed(cur.rate, (cur.rate ?? 1) >= 0.1 ? 2 : digits)
-  // Axis marks: values from the chart's min..max, times from its first..last point
-  let axDigits = (cur.rate ?? 1) < 0.1 ? digits : (cur.hi ?? 0) - (cur.lo ?? 0) < 0.05 ? 4 : 2   // 2 decimals, more when the range is small so the marks differ
-  let yHi = cur == null ? null : fixed(cur.hi, axDigits)
-  let yMid = cur == null ? null : fixed((cur.hi + cur.lo) / 2, axDigits)
-  let yLo = cur == null ? null : fixed(cur.lo, axDigits)
-  let xFmt = period == "1D" ? "HH:mm" : "d MMM"
-  let xZone = period == "1D" ? null : "UTC"     // a day's points are shown in the phone's time, daily ones by their date
-  let xA = cur == null ? null : fmtTime(cur.t0, xFmt, xZone)
-  let xB = cur == null ? null : fmtTime((cur.t0 + cur.t1) / 2, xFmt, xZone)
-  let xC = cur == null ? null : fmtTime(cur.t1, xFmt, xZone)
-  let pctText = cur == null ? null : "${up ? '+' : ''}${fixed(cur.pct, 2)}%"
-  let chgText = cur == null ? null : "${up ? '+' : ''}${fixed(cur.change, digits)}"
-  let periods = [{k: "1D", t: "Day"}, {k: "1W", t: "Week"}, {k: "1M", t: "Month"}]
-  let periodShort = period == "1D" ? "day" : period == "1W" ? "week" : "month"
-  let errText = !bad ? null : fx.err == "unknown pair" ? "no such pair" : fx.err == "bad code" || fx.err == "same code" ? "enter two different codes" : "no connection"
+  let tileRateText = rate == null ? null : fixed(rate, rate >= 0.1 ? 2 : digits)
+  let errText = !valid ? "enter two different codes" : "no such pair"
 
-  // The list to pick from; `name` and `alias` are what the search matches
+  // The list to pick from; `name` is what the search matches, besides the code
   let currencies = [
     {c: "AMD", name: "Armenian Dram", alias: "AMD"}, {c: "RUB", name: "Russian Ruble", alias: "RUB"},
     {c: "USD", name: "US Dollar", alias: "USD"}, {c: "EUR", name: "Euro", alias: "EUR"},
@@ -74,79 +56,24 @@ widget "currency rate" {
   let shown = (search ?? "") == "" ? currencies : rank(currencies, search)
   let chosen = picking == "from" ? from : to
 
-  // The chart with marks on both axes: values on the left, time underneath
-  component Chart() {
-    Column { gap: 2
-      Row { gap: 6; weight: 1
-        Column { width: 44; fill: height; justify: spaceBetween
-          Text { text: yHi; style: small; color: muted; align: end }
-          Text { text: yMid; style: small; color: muted; align: end }
-          Text { text: yLo; style: small; color: muted; align: end }
-        }
-        Sparkline {
-          values: cur.points
-          min: cur.lo
-          max: cur.hi
-          color: tint
-          area: true
-          weight: 1
-          fill: height
-        }
-      }
-      Row { gap: 6
-        Spacer { width: 44 }
-        Text { text: xA; style: small; color: muted; weight: 1 }
-        Text { text: xB; style: small; color: muted; weight: 1; align: center }
-        Text { text: xC; style: small; color: muted; weight: 1; align: end }
-      }
-    }
-  }
-
   onTap: screen()
 
-  // A 2x2 tile shows only the pair and the rate, big and centered: no period, no chart
-  // By dp (a 2x2 tile is about 127x133 dp, 3x2 about 194x133)
-  let compact = (tileWidth ?? 999) < 160 && (tileHeight ?? 999) < 165
-  let bigSize = len(tileRateText ?? "") <= 4 ? 40 : len(tileRateText ?? "") <= 5 ? 34 : len(tileRateText ?? "") <= 7 ? 26 : 20   // fits the 2x2 tile
+  // The tile: the pair and the rate, big and centered. By cells, or by dp where the cells aren't known
+  // (a 2x2 tile is about 127x133 dp, 3x2 about 194x133)
+  let compact = ((cols ?? 6) <= 2 && (rows ?? 6) <= 2) || ((tileWidth ?? 999) < 160 && (tileHeight ?? 999) < 165)
+  let rl = len(tileRateText ?? "")
+  let bigSize = compact ? (rl <= 4 ? 40 : rl <= 5 ? 34 : rl <= 7 ? 26 : 20) : (rl <= 4 ? 56 : rl <= 5 ? 48 : rl <= 7 ? 38 : 28)
 
-  if compact {
-    Column {
-      fill: true
-      justify: center
-      align: center
-      gap: 4
-      Text { text: "${from ?? '?'} → ${to ?? '?'}"; style: muted; align: center }
-      if bad {
-        Text { text: errText; color: foreground; style: body; align: center; maxLines: 2 }
-      } else {
-        Text { text: tileRateText; fontSize: bigSize; color: foreground; align: center }
-      }
-    }
-  } else {
-    Column {
-      gap: 2
-      Row {
-        Text { text: "${from ?? '?'} → ${to ?? '?'}"; style: muted; weight: 1 }
-        Text { text: periodShort; style: small; color: muted }
-      }
-      if bad {
-        Text { text: errText; color: foreground; style: body; maxLines: 2 }
-      } else {
-        Text { text: tileRateText; style: title; color: foreground }
-        if (tileHeight ?? 999) >= 170 {
-          Chart { weight: 1 }
-        } else {
-          Sparkline {
-            values: cur.points
-            min: cur.lo
-            max: cur.hi
-            color: tint
-            area: true
-            fill: width
-            weight: 1
-          }
-        }
-      }
+  Column {
+    fill: true
+    justify: center
+    align: center
+    gap: 4
+    Text { text: "${from ?? '?'} → ${to ?? '?'}"; style: muted; align: center }
+    if bad {
+      Text { text: errText; color: foreground; style: body; align: center; maxLines: 2 }
+    } else {
+      Text { text: tileRateText; fontSize: bigSize; color: foreground; align: center }
     }
   }
 
@@ -197,24 +124,6 @@ widget "currency rate" {
         }
       }
 
-      Column { gap: 4
-        Text { text: "Chart period"; style: small; color: muted }
-        Row { gap: 8
-          for p in periods key p.k {
-            Box {
-              weight: 1
-              padding: [8, 10]
-              align: center
-              background: period == p.k ? accent : surface
-              border: 1
-              borderColor: period == p.k ? accent : border
-              onTap: period = p.k
-              Text { text: p.t; align: center; bold: period == p.k; color: period == p.k ? background : foreground }
-            }
-          }
-        }
-      }
-
       if picking != null {
         // The currency list
         Column { gap: 6
@@ -248,13 +157,11 @@ widget "currency rate" {
         Column { gap: 2
           Text { text: "${from ?? '?'} → ${to ?? '?'}"; style: muted }
           Text { text: rateText; style: huge; color: foreground }
-          Text { text: "${pctText}  ${chgText}  over the ${periodShort}"; color: tint }
-        }
-        Chart { height: 220 }
-        Text {
-          text: cur == null ? "…" : "updated ${fmtTime(cur.updated, 'd MMM HH:mm')}${cur.stale ? ' (stale, no connection)' : ''}"
-          style: small
-          color: muted
+          Text {
+            text: fresh ? "updated ${fmtTime(fx.time_last_update_unix, 'd MMM HH:mm')}" : "…"
+            style: small
+            color: muted
+          }
         }
       }
       Row { gap: 8
@@ -265,7 +172,7 @@ widget "currency rate" {
           background: surface
           border: 1
           borderColor: border
-          onTap: url("https://www.google.com/finance/quote/${enc(from ?? '')}-${enc(to ?? '')}?window=${period == '1W' ? '5D' : period}")
+          onTap: url("https://www.google.com/finance/quote/${enc(from ?? '')}-${enc(to ?? '')}")
           Text { text: "Open in Google"; align: center }
         }
         Box {
@@ -279,7 +186,7 @@ widget "currency rate" {
           Text { text: "Refresh"; align: center }
         }
       }
-      Text { text: "Data: Google Finance"; style: small; color: muted }
+      Text { text: "Rates: ExchangeRate-API, updated once a day"; style: small; color: muted }
     }
   }
 }
