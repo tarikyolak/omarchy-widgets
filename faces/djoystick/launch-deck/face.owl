@@ -5,7 +5,7 @@ face "Launch Deck" {
   meta {
     owl: 18
     description: "A launch deck for your projects: add, edit and remove launch commands, then tap a card to open one in a terminal."
-    version: "1.0"
+    version: "1.1"
     license: "MIT"
     category: "productivity"
   }
@@ -50,7 +50,7 @@ face "Launch Deck" {
       cmdLabel: "LAUNCH COMMAND"
       cmdPlaceholder: "cd ~/project && command"
       noteLabel: "NOTE (OPTIONAL)"
-      notePlaceholder: "Shown under the name; the command when empty"
+      notePlaceholder: "Optional; command if empty"
       save: "SAVE"
       cancel: "CANCEL"
       clear: "CLEAR"
@@ -93,7 +93,7 @@ face "Launch Deck" {
       cmdLabel: "КОМАНДА ЗАПУСКА"
       cmdPlaceholder: "cd ~/проект && команда"
       noteLabel: "ПОДПИСЬ (НЕОБЯЗАТЕЛЬНО)"
-      notePlaceholder: "Показывается под названием; если пусто — команда"
+      notePlaceholder: "Необязательно; иначе команда"
       save: "СОХРАНИТЬ"
       cancel: "ОТМЕНА"
       clear: "ОЧИСТИТЬ"

@@ -1,0 +1,4 @@
+# The store's screens of this face, one per line: the states set before each is drawn (scripts/store-previews.sh).
+wait = 0; projects = [{"name":"Portfolio site","cmd":"cd ~/portfolio && npm run dev","hint":""},{"name":"Recipe API","cmd":"cd ~/recipes && cargo run","hint":"dev server on :8080"},{"name":"Field notes","cmd":"cd ~/notes && git pull && nvim .","hint":""},{"name":"Home backup","cmd":"rsync -a ~/photos /mnt/backup","hint":"photos and documents"},{"name":"Budget","cmd":"cd ~/budget && hledger balance","hint":"this month's report"},{"name":"Pixel garden","cmd":"cd ~/pixel-garden && make run","hint":""},{"name":"System monitor","cmd":"btop","hint":""}]
+screen = true
+editIndex = 1; fName = "Recipe API"; fCmd = "cd ~/recipes && cargo run"; fHint = "dev server on :8080"
