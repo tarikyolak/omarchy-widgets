@@ -4,7 +4,7 @@ widget "buds pixel" {
   size: 3x2
   minSize: 2x2
 
-  meta { owl: 25; description: "Pixel-style Bluetooth headphone battery widget: shows charge of the connected device only, and a pixel headphone icon when disconnected, with connect/disconnect animation."; version: "1.5.1"; license: "MIT"; category: "system" }
+  meta { owl: 25; description: "Pixel-style Bluetooth headphone battery widget: shows charge of the connected device only, and a pixel headphone icon when disconnected, with connect/disconnect animation."; version: "1.5.2"; license: "MIT"; category: "system" }
 
   let press = "https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf"
   let px = 4
@@ -62,7 +62,7 @@ widget "buds pixel" {
   }
 
   component PxLabel(t, size = 10, tint = foreground) {
-    Text { text: t; font: press; fontSize: size; color: tint; maxLines: 1 }
+    Text { text: t; font: press; fontSize: size; color: tint; maxLines: 1; align: center }
   }
 
   component PixelBattery(level, big = false) {
