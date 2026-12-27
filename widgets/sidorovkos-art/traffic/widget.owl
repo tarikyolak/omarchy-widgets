@@ -1,0 +1,199 @@
+widget "traffic" {
+  meta { owl: 16; description: "Pixel-art mobile and Wi-Fi traffic widget with daily/monthly totals and graphs."; version: "1.3"; license: "MIT"; category: "system" }
+  page: 1
+  order: 20
+  size: 2x3
+  minSize: 1x2
+
+  source now = clock every 60s
+  source n = android.network every 60s
+
+  strings {
+    en {
+      net: "NET"; day: "DAY"; mobileShort: "Mob"; wifi: "Wi-Fi";
+      traffic: "TRAFFIC"; today: "TODAY"; mobile: "Mobile"; total: "Total";
+      thisMonth: "THIS MONTH"; colors: "COLORS";
+      note: "Counts traffic while this widget is on screen."
+    }
+    ru {
+      net: "NET"; day: "ДЕНЬ"; mobileShort: "Моб"; wifi: "Wi-Fi";
+      traffic: "ТРАФИК"; today: "СЕГОДНЯ"; mobile: "Мобильный"; total: "Итого";
+      thisMonth: "ЭТОТ МЕСЯЦ"; colors: "ЦВЕТА";
+      note: "Считает трафик, пока этот виджет на экране."
+    }
+  }
+
+  state dayMobile = 0 persist
+  state dayWifi = 0 persist
+  state monthMobile = 0 persist
+  state monthWifi = 0 persist
+  state savedDayKey = "" persist
+  state savedMonthKey = "" persist
+  state lastTotal = null persist
+  state lastMobile = null persist
+  state lastUptime = null persist
+  state mobileHist = [] persist
+  state wifiHist = [] persist
+  state mobileColor = "#7dcfff" persist
+  state wifiColor = "#9ece6a" persist
+
+  let dayKey = fmtTime(now, "YYYY-MM-DD")
+  let monthKey = fmtTime(now, "YYYY-MM")
+  let mobileMax = max(1, len(mobileHist) > 0 ? max(mobileHist) : 1)
+  let wifiMax = max(1, len(wifiHist) > 0 ? max(wifiHist) : 1)
+  let palette = ["#7dcfff", "#9ece6a", "#f7768e", "#e0af68", "#bb9af7", "#ff9e64", "#c0caf5", "#73daca"]
+
+  on n first {
+    if value != null && dayKey != null && monthKey != null {
+      if dayKey != savedDayKey { dayMobile = 0; dayWifi = 0; mobileHist = []; wifiHist = []; savedDayKey = dayKey }
+      if monthKey != savedMonthKey { monthMobile = 0; monthWifi = 0; savedMonthKey = monthKey }
+      if lastTotal != null && lastUptime != null && value.uptime >= lastUptime && (value.rx + value.tx) >= lastTotal {
+        if (value.mobileRx ?? 0) + (value.mobileTx ?? 0) >= (lastMobile ?? 0) {
+          dayMobile = dayMobile + ((value.mobileRx ?? 0) + (value.mobileTx ?? 0) - (lastMobile ?? 0))
+          monthMobile = monthMobile + ((value.mobileRx ?? 0) + (value.mobileTx ?? 0) - (lastMobile ?? 0))
+          mobileHist = mobileHist + [((value.mobileRx ?? 0) + (value.mobileTx ?? 0) - (lastMobile ?? 0))]
+          if len(mobileHist) > 24 { mobileHist = drop(mobileHist, len(mobileHist) - 24) }
+        }
+        if ((value.rx + value.tx) - ((value.mobileRx ?? 0) + (value.mobileTx ?? 0))) >= (lastTotal - (lastMobile ?? 0)) {
+          dayWifi = dayWifi + (((value.rx + value.tx) - ((value.mobileRx ?? 0) + (value.mobileTx ?? 0))) - (lastTotal - (lastMobile ?? 0)))
+          monthWifi = monthWifi + (((value.rx + value.tx) - ((value.mobileRx ?? 0) + (value.mobileTx ?? 0))) - (lastTotal - (lastMobile ?? 0)))
+          wifiHist = wifiHist + [(((value.rx + value.tx) - ((value.mobileRx ?? 0) + (value.mobileTx ?? 0))) - (lastTotal - (lastMobile ?? 0)))]
+          if len(wifiHist) > 24 { wifiHist = drop(wifiHist, len(wifiHist) - 24) }
+        }
+      }
+      lastTotal = value.rx + value.tx
+      lastMobile = (value.mobileRx ?? 0) + (value.mobileTx ?? 0)
+      lastUptime = value.uptime
+    }
+  }
+
+  on now {
+    if dayKey != null && dayKey != savedDayKey { dayMobile = 0; dayWifi = 0; mobileHist = []; wifiHist = []; savedDayKey = dayKey }
+    if monthKey != null && monthKey != savedMonthKey { monthMobile = 0; monthWifi = 0; savedMonthKey = monthKey }
+  }
+
+  component PxLineGraph(values, maxVal, lineColor, graphH = 20) {
+    Canvas {
+      fill: width
+      height: graphH
+      radius: 0
+      let w = width
+      let h = height
+      let n = len(values)
+      rect(0, h - 1, w, 1, fill: muted)
+      if n > 1 {
+        let step = w / (n - 1)
+        for i in range(n - 1) {
+          let v1 = values[i] ?? 0
+          let v2 = values[i + 1] ?? 0
+          let y1 = h - 2 - (v1 / max(1, maxVal)) * (h - 4)
+          let y2 = h - 2 - (v2 / max(1, maxVal)) * (h - 4)
+          line(i * step, y1, (i + 1) * step, y2, stroke: lineColor, width: 1)
+        }
+      }
+      if n == 1 {
+        let y1 = h - 2 - ((values[0] ?? 0) / max(1, maxVal)) * (h - 4)
+        line(0, y1, w, y1, stroke: lineColor, width: 1)
+      }
+    }
+  }
+
+  onTap: screen()
+
+  Column {
+    padding: 6
+    gap: 4
+    Row {
+      gap: 4
+      align: center
+      Text { text: str.net; style: muted; fontSize: 11 }
+      Spacer { weight: 1 }
+      Text { text: str.day; style: muted; fontSize: 11 }
+    }
+
+    Column {
+      gap: 2
+      weight: 1
+      Row {
+        gap: 4
+        align: center
+        Box { width: 8; height: 8; radius: 0; background: mobileColor }
+        Text { text: str.mobileShort; fontSize: 12; color: mobileColor }
+        Spacer { weight: 1 }
+        Text { text: fmtBytes(dayMobile); fontSize: 12 }
+      }
+      PxLineGraph { values: mobileHist; maxVal: mobileMax; lineColor: mobileColor; graphH: 18 }
+    }
+
+    Column {
+      gap: 2
+      weight: 1
+      Row {
+        gap: 4
+        align: center
+        Box { width: 8; height: 8; radius: 0; background: wifiColor }
+        Text { text: str.wifi; fontSize: 12; color: wifiColor }
+        Spacer { weight: 1 }
+        Text { text: fmtBytes(dayWifi); fontSize: 12 }
+      }
+      PxLineGraph { values: wifiHist; maxVal: wifiMax; lineColor: wifiColor; graphH: 18 }
+    }
+  }
+
+  screen {
+    Column {
+      padding: 16
+      gap: 12
+      Text { text: str.traffic; style: title }
+
+      Text { text: str.today; style: muted }
+      Row { gap: 8; Box { width: 10; height: 10; radius: 0; background: mobileColor } Text { text: str.mobile; weight: 1; color: mobileColor } Text { text: fmtBytes(dayMobile) } }
+      PxLineGraph { values: mobileHist; maxVal: mobileMax; lineColor: mobileColor; graphH: 40 }
+      Row { gap: 8; Box { width: 10; height: 10; radius: 0; background: wifiColor } Text { text: str.wifi; weight: 1; color: wifiColor } Text { text: fmtBytes(dayWifi) } }
+      PxLineGraph { values: wifiHist; maxVal: wifiMax; lineColor: wifiColor; graphH: 40 }
+      Row { gap: 8; Text { text: str.total; weight: 1; color: muted } Text { text: fmtBytes(dayMobile + dayWifi); color: muted } }
+
+      Spacer { height: 8 }
+      Text { text: str.thisMonth; style: muted }
+      Row { gap: 8; Box { width: 10; height: 10; radius: 0; background: mobileColor } Text { text: str.mobile; weight: 1; color: mobileColor } Text { text: fmtBytes(monthMobile) } }
+      Row { gap: 8; Box { width: 10; height: 10; radius: 0; background: wifiColor } Text { text: str.wifi; weight: 1; color: wifiColor } Text { text: fmtBytes(monthWifi) } }
+      Row { gap: 8; Text { text: str.total; weight: 1; color: muted } Text { text: fmtBytes(monthMobile + monthWifi); color: muted } }
+
+      Spacer { height: 8 }
+      Text { text: str.colors; style: muted }
+      Text { text: str.mobile; style: muted; fontSize: 11 }
+      Row {
+        gap: 8
+        for c in palette {
+          Box {
+            width: 24
+            height: 24
+            radius: 0
+            background: c
+            border: mobileColor == c ? 2 : 1
+            borderColor: mobileColor == c ? foreground : border
+            onTap: mobileColor = c
+          }
+        }
+      }
+      Text { text: str.wifi; style: muted; fontSize: 11 }
+      Row {
+        gap: 8
+        for c in palette {
+          Box {
+            width: 24
+            height: 24
+            radius: 0
+            background: c
+            border: wifiColor == c ? 2 : 1
+            borderColor: wifiColor == c ? foreground : border
+            onTap: wifiColor = c
+          }
+        }
+      }
+
+      Spacer { weight: 1 }
+      Text { text: str.note; style: muted; fontSize: 11 }
+    }
+  }
+}
