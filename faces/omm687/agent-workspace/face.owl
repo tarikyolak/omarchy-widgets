@@ -6,10 +6,428 @@ face "agent-workspace" {
   // keeps it alive in the background, and Stop ends it. Sans carries the
   // structure, mono only the data.
 
-    meta { owl: 29; description: "An opencode workspace: service, sessions, plugins, agents, skills, models, usage and config files, with service start and stop, plugin and skill management, and a session one tap away."; version: "1.4.8"; license: "MIT"; category: "dev" }
+    meta { owl: 29; description: "An opencode workspace: service, sessions, plugins, agents, skills, models, usage and config files, with service start and stop, plugin and skill management, and a session one tap away."; version: "1.4.9"; license: "MIT"; category: "dev" }
 
 
   requires { pacman: ["opencode", "python", "findutils"] }
+
+  strings {
+    en {
+      overview: "Overview"
+      sessions: "Sessions"
+      projects: "Projects"
+      agents: "Agents"
+      plugins: "Plugins"
+      skills: "Skills"
+      models: "Models"
+      files: "Files"
+      tabOverviewNote: "The live setup, one tap from the editor."
+      tabSessionsNote: "Resume, search, or delete a saved session."
+      tabAgentsNote: "Built-in agents and what they can do."
+      tabPluginsNote: "What opencode loads at startup."
+      tabSkillsNote: "The capabilities opencode can reach for."
+      tabModelsNote: "The models this install can use, and its default."
+      tabProjectsNote: "Your project folders, one tap from a new session."
+      tabFilesNote: "The config behind all of it."
+      resume: "Resume"
+      start: "Start"
+      resumeSession: "Resume session"
+      startSession: "Start session"
+      stop: "Stop"
+      untitledSession: "Untitled session"
+      working: "working"
+      edit: "Edit"
+      internal: "internal"
+      agentRules: (id, perms) => "${id} · ${perms} rules"
+      ago: (t, now) => fmtAgo(t, now)
+      copyId: "Copy id"
+      offLower: "off"
+      onLower: "on"
+      manage: "Manage"
+      deactivate: "Deactivate"
+      activate: "Activate"
+      editConfig: "Edit config"
+      removePackage: "Remove package"
+      removePluginQ: id => "Remove ${id}?"
+      removePluginBody: "It leaves opencode.json; the installed package files stay. You can add it back with Add plugin."
+      cancel: "Cancel"
+      remove: "Remove"
+      open: "Open"
+      openSkill: "Open skill"
+      copyPath: "Copy path"
+      deleteSkill: "Delete skill"
+      deleteSkillQ: name => "Delete ${name}?"
+      deleteSkillBody: "Its folder moves to skills/.trash, so it can be recovered from the file manager. It leaves opencode's skill list right away."
+      delete: "Delete"
+      copy: "Copy"
+      defaultBadge: "Default"
+      localVersion: "local"
+      use: "Use"
+      restart: "Restart"
+      stopServiceQ: "Stop the service?"
+      restartServiceQ: "Restart the service?"
+      stopServiceBody: "This stops opencode's shared background service and the session opened from this workspace, so nothing starts the service again. Start it here when you need it."
+      restartServiceBody: "This restarts opencode's shared background service, not your TUI. A turn in progress may pause; configuration is reloaded on the way back."
+      startingService: "Starting the service…"
+      stoppingService: "Stopping the service…"
+      restartingService: "Restarting the service…"
+      autoModel: "auto · opencode picks a model"
+      autoShort: "auto"
+      serviceRunning: "Service running"
+      serviceStopped: "Service stopped"
+      tapStartToLaunch: "tap Start to launch"
+      dismiss: "Dismiss"
+      version: "Version"
+      theme: "Theme"
+      updates: "Updates"
+      autoupdate: "autoupdate"
+      active: "active"
+      defaultModel: "DEFAULT MODEL"
+      change: "Change"
+      usage: "Usage"
+      usageRange: (days, refreshed) => "last ${days} days · updated ${refreshed}"
+      prompts: "Prompts"
+      tokens: "Tokens"
+      cachedNote: pct => "${pct}% cached"
+      tools: "Tools"
+      failedNote: n => "${n} failed"
+      stepsPerDay: "steps per day"
+      stepsStreak: (streak, active) => "steps per day · ${streak}-day streak · ${active} active"
+      stepsActiveDays: active => "steps per day · ${active} active days"
+      recentSessions: "Recent sessions"
+      allSessions: "All sessions"
+      noSessionsYet: "No sessions yet — start one from the button above."
+      copyFolder: "Copy folder"
+      openFolder: "Open folder"
+      sessionInTerminal: "This session is open in the terminal."
+      deleteSession: "Delete session"
+      deleteSessionQ: "Delete this session?"
+      deleteSessionBody: "Its child sessions go too, and this can't be undone. The rest of the history stays."
+      searchSessions: "Search sessions"
+      clear: "Clear"
+      workingShowAll: (count, label) => "Working ${count} · show all ${label}"
+      allWorking: (label, count) => "All ${label} · ${count} working"
+      allCount: label => "All ${label}"
+      nothingRunning: "Nothing running now"
+      noSessionsYetShort: "No sessions yet"
+      noSessionsMatch: "No sessions match"
+      nothingRunningHint: "Tap All to see the saved history."
+      startSessionHint: "Start one from the button above; it will show up here."
+      clearSearchHistory: "Clear the search to see the whole history again."
+      chooseProject: "Choose a project folder"
+      fromRecentSessions: "FROM RECENT SESSIONS"
+      add: "Add"
+      parentFolder: "Parent folder"
+      noSubfolders: "No subfolders here"
+      alreadyAdded: "Already added"
+      useFolder: "Use this folder"
+      noProjects: "No projects yet"
+      addFolderHint: "Add a folder, then Open starts a session there."
+      addFolder: "Add folder"
+      projectsSaved: n => "${n} project${n == 1 ? "" : "s"} saved on this phone"
+      on: "On"
+      offState: "Off"
+      customizeFace: "Customize face"
+      customizeSubtitle: "Overview sections and appearance. Saved on this phone."
+      overviewSections: "OVERVIEW SECTIONS"
+      configFiles: "Config files"
+      serviceLabel: "Service"
+      actionsSettings: "Actions & settings"
+      tabCounts: "Tab counts"
+      statusBar: "Status bar"
+      appearance: "APPEARANCE"
+      frostedGlass: "Frosted glass"
+      terminalTextSize: "Terminal text size"
+      startTab: "Start tab"
+      copySummary: "Copy summary"
+      summary: (v, s, m, p, k, j) => "opencode ${v} · ${s} · model ${m} · ${p} plugins · ${k} skills · ${j} projects"
+      done: "Done"
+      allFiles: "All files"
+      noConfigFilesFound: "No config files found."
+      actions: "Actions"
+      editOpencodeJson: "Edit opencode.json"
+      mainConfig: "main config"
+      editAgentsMd: "Edit AGENTS.md"
+      globalInstructions: "global instructions"
+      openConfigFolder: "Open config folder"
+      reloadConfig: "Reload configuration"
+      settings: "Settings"
+      contextPruning: "Context pruning"
+      notifier: "Notifier"
+      soundLabel: "Sound"
+      phoneLabel: "Phone"
+      workingNow: n => "${n} session${n == 1 ? "" : "s"} working now"
+      viewSessions: "  ·  view sessions"
+      sessionBackground: "Session running in background"
+      setupFirst: "Set up opencode first"
+      setupBody: "This face shows a local opencode setup, and the opencode CLI isn't installed or isn't on PATH yet."
+      setupCommand: "pacman -S opencode"
+      setupHint: "Then pull to refresh, or reopen the face."
+      readingConfig: "Reading the opencode config"
+      notAnswering: "opencode is not answering · open a session to see why"
+      showLess: "Show less"
+      agentsHint: "Tap an agent to read it in full · Copy id gives the id for --agent."
+      primary: "Primary"
+      subagents: "Subagents"
+      internalTitle: "Internal"
+      hiddenFromPicker: "hidden from the picker"
+      noAgents: "No agents reported"
+      noAgentsHint: "Check that opencode is installed and its config loads."
+      pluginsCount: (on, off) => "${on} active · ${off} off"
+      addPlugin: "Add plugin"
+      addPackagePlugin: "Add a package plugin"
+      addPluginBody: "An npm package, as opencode plugin add takes it. opencode installs it and writes it to opencode.json."
+      activePlugins: "Active plugins"
+      noActivePlugins: "No active plugins"
+      noActivePluginsHint: "Add one with the package name above, or activate a deactivated one below."
+      deactivated: "Deactivated"
+      searchSkills: "Search skills"
+      skillsFound: (f, total) => "${f} of ${total} skills"
+      newSkill: "New skill"
+      newSkillBody: "Creates a SKILL.md with the description opencode matches on, then opens it in the editor."
+      skillNamePlaceholder: "skill-name"
+      skillDescPlaceholder: "when should opencode use it?"
+      createSkill: "Create skill"
+      noSkills: "No skills installed"
+      noSkillsMatch: q => "No skills match \"${q}\""
+      noSkillsHint: "Use New skill to make one, or add a skill folder under ~/.config/opencode/skills."
+      noSkillsMatchHint: "Try a shorter word, or clear the search."
+      searchModels: "Search models"
+      modelsFound: (f, total) => "${f} of ${total} models · tap a name to copy it, Use to make it the default"
+      noModels: "No models reported"
+      noModelsMatch: "No models match"
+      noModelsHint: "Check the provider in opencode.json, then reload."
+      noModelsMatchHint: "Clear the search to see all models again."
+      searchConfigFiles: "Search config files"
+      configuration: "Configuration"
+      noConfigFilesMatch: "No config files match."
+      backups: "Backups"
+      restoreBackup: "Restore the last managed backup"
+      restore: "Restore"
+      restoreQ: "Restore opencode.json?"
+      restoreBody: "It replaces the current config with the backup taken before the last managed change. The current file is saved as opencode.json.before-restore. Deactivated plugins and deleted skills are not undone."
+      serviceManaged: "service.json and the notifier state are managed by opencode."
+      workspace: "Workspace"
+      opencodeConfig: "OPENCODE CONFIG"
+      noService: "no service"
+      versionUpdated: (v, refreshed) => "v${v == "" ? "—" : v} · updated ${refreshed}"
+      customize: "Customize"
+      continueLast: "Continue last"
+      lastShort: "Last"
+      newSession: "New session"
+      refresh: "Refresh"
+      newShort: "New"
+      serviceStatus: (up, v) => "${up ? "service up" : "service down"} · v${v == "" ? "—" : v}"
+    }
+    ru {
+      overview: "Обзор"
+      sessions: "Сессии"
+      projects: "Проекты"
+      agents: "Агенты"
+      plugins: "Плагины"
+      skills: "Навыки"
+      models: "Модели"
+      files: "Файлы"
+      tabOverviewNote: "Живая конфигурация в одном касании от редактора."
+      tabSessionsNote: "Возобновляйте, ищите и удаляйте сохранённые сессии."
+      tabAgentsNote: "Встроенные агенты и их возможности."
+      tabPluginsNote: "Что opencode загружает при запуске."
+      tabSkillsNote: "Возможности, к которым может обратиться opencode."
+      tabModelsNote: "Модели, доступные этой установке, и модель по умолчанию."
+      tabProjectsNote: "Папки проектов — один тап от новой сессии."
+      tabFilesNote: "Конфигурация, стоящая за всем этим."
+      resume: "Продолжить"
+      start: "Запустить"
+      resumeSession: "Продолжить сессию"
+      startSession: "Начать сессию"
+      stop: "Остановить"
+      untitledSession: "Без названия"
+      working: "работает"
+      edit: "Изменить"
+      internal: "внутренний"
+      agentRules: (id, perms) => "${id} · правил: ${perms}"
+      ago: (t, now) => (now - t) < 60 ? "сейчас" : (now - t) < 3600 ? "${floor((now - t) / 60)} мин" : (now - t) < 86400 ? "${floor((now - t) / 3600)} ч" : (now - t) < 604800 ? "${floor((now - t) / 86400)} дн" : (now - t) < 31536000 ? "${floor((now - t) / 604800)} нед" : "${floor((now - t) / 31536000)} г"
+      copyId: "Копировать id"
+      offLower: "выкл"
+      onLower: "вкл"
+      manage: "Управление"
+      deactivate: "Отключить"
+      activate: "Включить"
+      editConfig: "Изменить конфиг"
+      removePackage: "Удалить пакет"
+      removePluginQ: id => "Удалить ${id}?"
+      removePluginBody: "Плагин будет убран из opencode.json; установленные файлы пакета останутся. Его можно вернуть через «Добавить плагин»."
+      cancel: "Отмена"
+      remove: "Удалить"
+      open: "Открыть"
+      openSkill: "Открыть навык"
+      copyPath: "Копировать путь"
+      deleteSkill: "Удалить навык"
+      deleteSkillQ: name => "Удалить ${name}?"
+      deleteSkillBody: "Папка перемещается в skills/.trash, поэтому её можно восстановить через файловый менеджер. Из списка навыков opencode она исчезает сразу."
+      delete: "Удалить"
+      copy: "Копировать"
+      defaultBadge: "По умолчанию"
+      localVersion: "локальный"
+      use: "Выбрать"
+      restart: "Перезапустить"
+      stopServiceQ: "Остановить сервис?"
+      restartServiceQ: "Перезапустить сервис?"
+      stopServiceBody: "Это остановит общий фоновый сервис opencode и сессию, открытую из этой рабочей области, и сервис больше не запустится сам. Запускайте его здесь, когда понадобится."
+      restartServiceBody: "Это перезапустит общий фоновый сервис opencode, а не ваш TUI. Текущий ход может приостановиться; конфигурация перезагрузится при возврате."
+      startingService: "Запуск сервиса…"
+      stoppingService: "Остановка сервиса…"
+      restartingService: "Перезапуск сервиса…"
+      autoModel: "авто · opencode выбирает модель"
+      autoShort: "авто"
+      serviceRunning: "Сервис работает"
+      serviceStopped: "Сервис остановлен"
+      tapStartToLaunch: "нажмите «Запустить»"
+      dismiss: "Скрыть"
+      version: "Версия"
+      theme: "Тема"
+      updates: "Обновления"
+      autoupdate: "автообновление"
+      active: "активно"
+      defaultModel: "МОДЕЛЬ ПО УМОЛЧАНИЮ"
+      change: "Изменить"
+      usage: "Расход"
+      usageRange: (days, refreshed) => "за ${days} дн. · обновлено ${refreshed}"
+      prompts: "Запросы"
+      tokens: "Токены"
+      cachedNote: pct => "${pct}% из кеша"
+      tools: "Инструменты"
+      failedNote: n => "ошибок: ${n}"
+      stepsPerDay: "шагов в день"
+      stepsStreak: (streak, active) => "шагов в день · серия ${streak} дн. · активно дней: ${active}"
+      stepsActiveDays: active => "шагов в день · активно дней: ${active}"
+      recentSessions: "Недавние сессии"
+      allSessions: "Все сессии"
+      noSessionsYet: "Сессий пока нет — начните её кнопкой выше."
+      copyFolder: "Копировать папку"
+      openFolder: "Открыть папку"
+      sessionInTerminal: "Эта сессия открыта в терминале."
+      deleteSession: "Удалить сессию"
+      deleteSessionQ: "Удалить эту сессию?"
+      deleteSessionBody: "Дочерние сессии тоже удалятся, отменить это нельзя. Остальная история сохранится."
+      searchSessions: "Поиск сессий"
+      clear: "Очистить"
+      workingShowAll: (count, label) => "Работают: ${count} · показать все (${label})"
+      allWorking: (label, count) => "Все (${label}) · работают: ${count}"
+      allCount: label => "Все (${label})"
+      nothingRunning: "Сейчас ничего не выполняется"
+      noSessionsYetShort: "Сессий пока нет"
+      noSessionsMatch: "Сессии не найдены"
+      nothingRunningHint: "Нажмите «Все», чтобы увидеть сохранённую историю."
+      startSessionHint: "Начните сессию кнопкой выше — она появится здесь."
+      clearSearchHistory: "Очистите поиск, чтобы снова увидеть всю историю."
+      chooseProject: "Выберите папку проекта"
+      fromRecentSessions: "ИЗ НЕДАВНИХ СЕССИЙ"
+      add: "Добавить"
+      parentFolder: "Родительская папка"
+      noSubfolders: "Здесь нет вложенных папок"
+      alreadyAdded: "Уже добавлена"
+      useFolder: "Выбрать эту папку"
+      noProjects: "Проектов пока нет"
+      addFolderHint: "Добавьте папку, а затем «Открыть» запустит там сессию."
+      addFolder: "Добавить папку"
+      projectsSaved: n => "Сохранено проектов на телефоне: ${n}"
+      on: "Вкл"
+      offState: "Выкл"
+      customizeFace: "Настроить интерфейс"
+      customizeSubtitle: "Разделы обзора и оформление. Сохраняется на телефоне."
+      overviewSections: "РАЗДЕЛЫ ОБЗОРА"
+      configFiles: "Файлы конфигурации"
+      serviceLabel: "Сервис"
+      actionsSettings: "Действия и настройки"
+      tabCounts: "Счётчики вкладок"
+      statusBar: "Строка состояния"
+      appearance: "ОФОРМЛЕНИЕ"
+      frostedGlass: "Матовое стекло"
+      terminalTextSize: "Размер текста терминала"
+      startTab: "Стартовая вкладка"
+      copySummary: "Копировать сводку"
+      summary: (v, s, m, p, k, j) => "opencode ${v} · ${s} · модель ${m} · плагинов: ${p} · навыков: ${k} · проектов: ${j}"
+      done: "Готово"
+      allFiles: "Все файлы"
+      noConfigFilesFound: "Файлы конфигурации не найдены."
+      actions: "Действия"
+      editOpencodeJson: "Редактировать opencode.json"
+      mainConfig: "основной конфиг"
+      editAgentsMd: "Редактировать AGENTS.md"
+      globalInstructions: "общие инструкции"
+      openConfigFolder: "Открыть папку конфигурации"
+      reloadConfig: "Перезагрузить конфигурацию"
+      settings: "Настройки"
+      contextPruning: "Сжатие контекста"
+      notifier: "Уведомления"
+      soundLabel: "Звук"
+      phoneLabel: "Телефон"
+      workingNow: n => "Сейчас работают сессии: ${n}"
+      viewSessions: "  ·  открыть сессии"
+      sessionBackground: "Сессия работает в фоне"
+      setupFirst: "Сначала установите opencode"
+      setupBody: "Этот экран показывает локальную конфигурацию opencode, но opencode CLI ещё не установлен или отсутствует в PATH."
+      setupCommand: "pacman -S opencode"
+      setupHint: "Затем потяните для обновления или откройте экран заново."
+      readingConfig: "Чтение конфигурации opencode"
+      notAnswering: "opencode не отвечает · откройте сессию, чтобы узнать причину"
+      showLess: "Свернуть"
+      agentsHint: "Нажмите на агента, чтобы прочитать полностью · «Копировать id» даёт id для --agent."
+      primary: "Основные"
+      subagents: "Субагенты"
+      internalTitle: "Служебные"
+      hiddenFromPicker: "скрыты из выбора"
+      noAgents: "Нет данных об агентах"
+      noAgentsHint: "Проверьте, что opencode установлен и его конфигурация загружается."
+      pluginsCount: (on, off) => "включено: ${on} · отключено: ${off}"
+      addPlugin: "Добавить плагин"
+      addPackagePlugin: "Добавить плагин из пакета"
+      addPluginBody: "npm-пакет в формате команды opencode plugin add. opencode установит его и пропишет в opencode.json."
+      activePlugins: "Активные плагины"
+      noActivePlugins: "Нет активных плагинов"
+      noActivePluginsHint: "Добавьте плагин по имени пакета выше или включите отключённый ниже."
+      deactivated: "Отключённые"
+      searchSkills: "Поиск навыков"
+      skillsFound: (f, total) => "Найдено навыков: ${f} из ${total}"
+      newSkill: "Новый навык"
+      newSkillBody: "Создаёт SKILL.md с описанием, по которому opencode выбирает навык, и открывает его в редакторе."
+      skillNamePlaceholder: "название-навыка"
+      skillDescPlaceholder: "когда opencode должен его использовать?"
+      createSkill: "Создать навык"
+      noSkills: "Навыки не установлены"
+      noSkillsMatch: q => "Нет навыков по запросу «${q}»"
+      noSkillsHint: "Нажмите «Новый навык» или добавьте папку навыка в ~/.config/opencode/skills."
+      noSkillsMatchHint: "Попробуйте более короткий запрос или очистите поиск."
+      searchModels: "Поиск моделей"
+      modelsFound: (f, total) => "Показано моделей: ${f} из ${total} · нажмите на название, чтобы скопировать, «Выбрать» делает её моделью по умолчанию"
+      noModels: "Нет данных о моделях"
+      noModelsMatch: "Модели не найдены по запросу"
+      noModelsHint: "Проверьте провайдера в opencode.json и перезагрузите."
+      noModelsMatchHint: "Очистите поиск, чтобы снова увидеть все модели."
+      searchConfigFiles: "Поиск файлов конфигурации"
+      configuration: "Конфигурация"
+      noConfigFilesMatch: "Файлы конфигурации не найдены по запросу."
+      backups: "Резервные копии"
+      restoreBackup: "Восстановить последнюю управляемую копию"
+      restore: "Восстановить"
+      restoreQ: "Восстановить opencode.json?"
+      restoreBody: "Текущая конфигурация заменится копией, снятой перед последним управляемым изменением. Текущий файл сохранится как opencode.json.before-restore. Отключённые плагины и удалённые навыки не восстановятся."
+      serviceManaged: "service.json и состояние уведомлений управляются opencode."
+      workspace: "Рабочая область"
+      opencodeConfig: "КОНФИГ OPENCODE"
+      noService: "нет сервиса"
+      versionUpdated: (v, refreshed) => "v${v == "" ? "—" : v} · обновлено ${refreshed}"
+      customize: "Настроить"
+      continueLast: "Продолжить последнюю"
+      lastShort: "Последняя"
+      newSession: "Новая сессия"
+      refresh: "Обновить"
+      newShort: "Новая"
+      serviceStatus: (up, v) => "${up ? "сервис работает" : "сервис остановлен"} · v${v == "" ? "—" : v}"
+    }
+  }
+
 
 
   statusBar: !hideStatusBar
@@ -97,6 +515,7 @@ face "agent-workspace" {
 
   HOME = os.path.expanduser("~")
   CFG = os.path.join(HOME, ".config", "opencode")
+  RU = os.environ.get("AW_LANG") == "ru"
 
 
   def run(cmd, timeout=3):
@@ -286,17 +705,17 @@ face "agent-workspace" {
 
   def plugin_note(plugin_id):
       if plugin_id == "opencode-dcp":
-          return "prunes context · ask at the limit", os.path.join(CFG, "dcp.jsonc")
+          return ("сжатие контекста · вопрос при лимите" if RU else "prunes context · ask at the limit"), os.path.join(CFG, "dcp.jsonc")
       if plugin_id == "opencode-notifier":
-          return "phone notifications and sound", os.path.join(CFG, "opencode-notifier.json")
+          return ("уведомления и звук на телефоне" if RU else "phone notifications and sound"), os.path.join(CFG, "opencode-notifier.json")
       if plugin_id == "opencode-agent-browser":
           return (
-              "local browser automation plugin",
+              "локальный плагин автоматизации браузера" if RU else "local browser automation plugin",
               os.path.join(CFG, "plugins", "opencode-agent-browser", "index.ts"),
           )
       if plugin_id == "knikolov.simple-memory":
-          return "remembers across sessions", ""
-      return "installed plugin", ""
+          return ("помнит между сессиями" if RU else "remembers across sessions"), ""
+      return ("установленный плагин" if RU else "installed plugin"), ""
 
 
   def disabled_plugins():
@@ -485,22 +904,22 @@ face "agent-workspace" {
 
   def files():
       wanted = [
-          ("opencode.json", "main config"),
-          ("tui.json", "TUI theme"),
-          ("cli.json", "CLI theme"),
-          ("dcp.jsonc", "context pruning"),
-          ("opencode-notifier.json", "notifications"),
-          ("AGENTS.md", "global instructions"),
-          ("plugins/opencode-agent-browser/index.ts", "local browser plugin"),
-          ("skills/SOURCES.txt", "where the skills came from"),
-          ("opencode.json.bak", "backup"),
-          ("opencode.json.bak-dcp", "backup before DCP"),
-          ("opencode.json.agent-workspace.bak", "backup before managed change"),
-          ("opencode.json.oc-manage.bak", "backup before managed change (old)"),
-          ("opencode.json.before-restore", "backup before restore"),
+          ("opencode.json", "main config", "основной конфиг"),
+          ("tui.json", "TUI theme", "тема TUI"),
+          ("cli.json", "CLI theme", "тема CLI"),
+          ("dcp.jsonc", "context pruning", "сжатие контекста"),
+          ("opencode-notifier.json", "notifications", "уведомления"),
+          ("AGENTS.md", "global instructions", "общие инструкции"),
+          ("plugins/opencode-agent-browser/index.ts", "local browser plugin", "локальный плагин браузера"),
+          ("skills/SOURCES.txt", "where the skills came from", "источник навыков"),
+          ("opencode.json.bak", "backup", "резервная копия"),
+          ("opencode.json.bak-dcp", "backup before DCP", "копия перед DCP"),
+          ("opencode.json.agent-workspace.bak", "backup before managed change", "копия перед управляемым изменением"),
+          ("opencode.json.oc-manage.bak", "backup before managed change (old)", "копия перед управляемым изменением (старая)"),
+          ("opencode.json.before-restore", "backup before restore", "копия перед восстановлением"),
       ]
       rows = []
-      for name, note in wanted:
+      for name, note, note_ru in wanted:
           path = os.path.join(CFG, name)
           try:
               stat = os.stat(path)
@@ -509,7 +928,8 @@ face "agent-workspace" {
           rows.append(
               {
                   "name": name,
-                  "note": note,
+                  "note": note_ru if RU else note,
+                  "backup": "backup" in note,
                   "path": path,
                   "size": stat.st_size,
                   "mtime": int(stat.st_mtime),
@@ -606,6 +1026,9 @@ face "agent-workspace" {
 
   HOME = os.path.expanduser("~")
   CFG = os.path.join(HOME, ".config", "opencode")
+  RU = os.environ.get("AW_LANG") == "ru"
+  def tr(en, ru):
+      return ru if RU else en
   CONFIG = os.path.join(CFG, "opencode.json")
   CLI_CONFIG = os.path.join(CFG, "cli.json")
   PLUGINS = os.path.join(CFG, "plugins")
@@ -621,18 +1044,18 @@ face "agent-workspace" {
       return target == cfg or target.startswith(cfg + os.sep)
 
 
-  def reject_dotdot(value, message="That path goes outside the opencode config folder."):
+  def reject_dotdot(value, message=None):
       if ".." in str(value).replace("\\", "/").split("/"):
-          fail(message)
+          fail(message or tr("That path goes outside the opencode config folder.", "Этот путь ведёт за пределы папки конфигурации opencode."))
 
   NOTES = {
-      "opencode-dcp": ("prunes context · ask at the limit", "dcp.jsonc"),
-      "opencode-notifier": ("phone notifications and sound", "opencode-notifier.json"),
+      "opencode-dcp": (tr("prunes context · ask at the limit", "сжатие контекста · вопрос при лимите"), "dcp.jsonc"),
+      "opencode-notifier": (tr("phone notifications and sound", "уведомления и звук на телефоне"), "opencode-notifier.json"),
       "opencode-agent-browser": (
-          "local browser automation plugin",
+          tr("local browser automation plugin", "локальный плагин автоматизации браузера"),
           "plugins/opencode-agent-browser/index.ts",
       ),
-      "knikolov.simple-memory": ("remembers across sessions", ""),
+      "knikolov.simple-memory": (tr("remembers across sessions", "помнит между сессиями"), ""),
   }
 
 
@@ -673,7 +1096,7 @@ face "agent-workspace" {
       '''opencode.json as a map, or stop rather than rewrite a file that won't read.'''
       config = read_json(CONFIG, None)
       if not isinstance(config, dict):
-          fail("opencode.json could not be read as JSON; fix it before changing the config.")
+          fail(tr("opencode.json could not be read as JSON; fix it before changing the config.", "Не удалось прочитать opencode.json как JSON; исправьте файл перед изменением конфигурации."))
       return config
 
 
@@ -865,7 +1288,7 @@ face "agent-workspace" {
   def plugin_disable(plugin_id):
       plugin_id = plugin_id.strip()
       if not plugin_id:
-          fail("No plugin id.")
+          fail(tr("No plugin id.", "Не указан id плагина."))
       active = active_plugin(plugin_id)
       specs = all_specs()
       spec = match_spec(plugin_id, specs, str(active.get("source", "")))
@@ -885,7 +1308,7 @@ face "agent-workspace" {
               }
           )
           reload_opencode()
-          print(f"Deactivated {plugin_id}. Its package was left installed.")
+          print(tr(f"Deactivated {plugin_id}. Its package was left installed.", f"Плагин {plugin_id} отключён. Пакет оставлен установленным."))
           return
 
       local = find_local(plugin_id)
@@ -893,7 +1316,7 @@ face "agent-workspace" {
           os.makedirs(DISABLED, exist_ok=True)
           dest = os.path.join(DISABLED, os.path.basename(local))
           if os.path.exists(dest):
-              fail(f"{plugin_id} is already in {DISABLED}.")
+              fail(tr(f"{plugin_id} is already in {DISABLED}.", f"{plugin_id} уже есть в {DISABLED}."))
           shutil.move(local, dest)
           registry_put(
               {
@@ -907,14 +1330,14 @@ face "agent-workspace" {
               }
           )
           reload_opencode()
-          print(f"Deactivated {plugin_id}. Its folder moved to {dest}.")
+          print(tr(f"Deactivated {plugin_id}. Its folder moved to {dest}.", f"Плагин {plugin_id} отключён. Папка перемещена в {dest}."))
           return
 
       disabled = next((row for row in registry_read() if row["id"] == plugin_id), None)
       if disabled:
-          print(f"{plugin_id} is already deactivated.")
+          print(tr(f"{plugin_id} is already deactivated.", f"{plugin_id} уже отключён."))
           return
-      fail(f"No plugin named {plugin_id}.")
+      fail(tr(f"No plugin named {plugin_id}.", f"Плагин с именем {plugin_id} не найден."))
 
 
   def plugin_enable(plugin_id):
@@ -922,15 +1345,15 @@ face "agent-workspace" {
       entry = registry_get(plugin_id)
       if not entry:
           if active_plugin(plugin_id):
-              print(f"{plugin_id} is already active.")
+              print(tr(f"{plugin_id} is already active.", f"{plugin_id} уже активен."))
               return
-          fail(f"No deactivated plugin named {plugin_id}.")
+          fail(tr(f"No deactivated plugin named {plugin_id}.", f"Отключённый плагин с именем {plugin_id} не найден."))
 
       kind = entry.get("kind", "")
       if kind == "package":
           spec = str(entry.get("spec", ""))
           if not spec:
-              fail(f"{plugin_id} has no package spec to restore.")
+              fail(tr(f"{plugin_id} has no package spec to restore.", f"У плагина {plugin_id} нет спецификации пакета для восстановления."))
           if spec not in all_specs():
               config_data = load_config()
               specs = config_specs()
@@ -939,7 +1362,7 @@ face "agent-workspace" {
               save_config(config_data)
           registry_pop(plugin_id)
           reload_opencode()
-          print(f"Activated {plugin_id}. opencode will load it again.")
+          print(tr(f"Activated {plugin_id}. opencode will load it again.", f"Плагин {plugin_id} включён. opencode загрузит его снова."))
           return
 
       source = str(entry.get("source", ""))
@@ -948,23 +1371,23 @@ face "agent-workspace" {
       disabled_path = os.path.join(DISABLED, os.path.basename(source))
       if os.path.exists(disabled_path):
           if os.path.exists(source):
-              fail(f"{source} already exists; {plugin_id} was not moved back.")
+              fail(tr(f"{source} already exists; {plugin_id} was not moved back.", f"{source} уже существует; {plugin_id} не был возвращён."))
           shutil.move(disabled_path, source)
       elif not os.path.exists(source):
-          fail(f"Could not find the folder for {plugin_id} in {DISABLED} or {PLUGINS}.")
+          fail(tr(f"Could not find the folder for {plugin_id} in {DISABLED} or {PLUGINS}.", f"Не удалось найти папку {plugin_id} в {DISABLED} или {PLUGINS}."))
       registry_pop(plugin_id)
       reload_opencode()
-      print(f"Activated {plugin_id}. Its folder is back in {PLUGINS}.")
+      print(tr(f"Activated {plugin_id}. Its folder is back in {PLUGINS}.", f"Плагин {plugin_id} включён. Папка возвращена в {PLUGINS}."))
 
 
   def plugin_add(spec):
       spec = spec.strip()
       if not spec:
-          fail("No package given.")
+          fail(tr("No package given.", "Не указан пакет."))
       if spec.startswith("-") or not re.fullmatch(r"[A-Za-z0-9@/._:+~^#-]+", spec):
-          fail("That does not look like an npm package.")
+          fail(tr("That does not look like an npm package.", "Это не похоже на npm-пакет."))
       if spec in all_specs():
-          print(f"{spec} is already configured.")
+          print(tr(f"{spec} is already configured.", f"{spec} уже настроен."))
           return
       try:
           result = subprocess.run(
@@ -974,9 +1397,9 @@ face "agent-workspace" {
               timeout=25,
           )
       except subprocess.TimeoutExpired:
-          fail("Installing the plugin took too long.")
+          fail(tr("Installing the plugin took too long.", "Установка плагина заняла слишком много времени."))
       if result.returncode != 0:
-          fail((result.stderr or result.stdout or "opencode plugin add failed.").strip())
+          fail((result.stderr or result.stdout or tr("opencode plugin add failed.", "opencode plugin add завершился с ошибкой.")).strip())
       # A package that was only deactivated is now active again: drop its old record.
       rows = registry_read()
       kept = [
@@ -990,28 +1413,28 @@ face "agent-workspace" {
       if len(kept) != len(rows):
           registry_write(kept)
       reload_opencode()
-      print(f"Added {spec}. opencode will load it on the next start.")
+      print(tr(f"Added {spec}. opencode will load it on the next start.", f"Пакет {spec} добавлен. opencode загрузит его при следующем запуске."))
 
 
   def plugin_remove(plugin_id):
       plugin_id = plugin_id.strip()
-      reject_dotdot(plugin_id, "That plugin id goes outside the opencode config folder.")
+      reject_dotdot(plugin_id, tr("That plugin id goes outside the opencode config folder.", "Этот id плагина ведёт за пределы папки конфигурации opencode."))
       active = active_plugin(plugin_id)
       specs = all_specs()
       spec = match_spec(plugin_id, specs, str(active.get("source", "")))
       entry = next((row for row in registry_read() if row["id"] == plugin_id), None)
 
       if entry and entry.get("kind") == "local":
-          fail("Local plugins are deactivated, not removed here; move the folder to delete it.")
+          fail(tr("Local plugins are deactivated, not removed here; move the folder to delete it.", "Локальные плагины здесь отключаются, а не удаляются; переместите папку, чтобы удалить его."))
       if not spec:
           if entry and entry.get("kind") == "package":
               spec = str(entry.get("spec", ""))
           elif find_local(plugin_id):
-              fail("Local plugins are deactivated, not removed here; move the folder to delete it.")
+              fail(tr("Local plugins are deactivated, not removed here; move the folder to delete it.", "Локальные плагины здесь отключаются, а не удаляются; переместите папку, чтобы удалить его."))
           elif active.get("version") == "local":
-              fail("Local plugins are deactivated, not removed here; move the folder to delete it.")
+              fail(tr("Local plugins are deactivated, not removed here; move the folder to delete it.", "Локальные плагины здесь отключаются, а не удаляются; переместите папку, чтобы удалить его."))
       if not spec:
-          fail(f"No removable package plugin named {plugin_id}.")
+          fail(tr(f"No removable package plugin named {plugin_id}.", f"Удаляемый плагин-пакет с именем {plugin_id} не найден."))
 
       removed_from = remove_spec(spec)
       if entry:
@@ -1019,9 +1442,9 @@ face "agent-workspace" {
       if removed_from:
           reload_opencode()
           where = " and ".join(removed_from)
-          print(f"Removed {plugin_id} from {where}. Its package files are left alone.")
+          print(tr(f"Removed {plugin_id} from {where}. Its package files are left alone.", f"Плагин {plugin_id} удалён из {where}. Файлы пакета оставлены."))
       else:
-          print(f"Forgot {plugin_id}, which was already out of the config. Its package files are left alone.")
+          print(tr(f"Forgot {plugin_id}, which was already out of the config. Its package files are left alone.", f"Плагин {plugin_id} забыт: его уже не было в конфигурации. Файлы пакета оставлены."))
 
 
   def model_set(model_id):
@@ -1031,7 +1454,7 @@ face "agent-workspace" {
           or model_id.startswith("-")
           or not re.fullmatch(r"[A-Za-z0-9@/._:+~#-]+", model_id)
       ):
-          fail("That is not a model id like provider/model.")
+          fail(tr("That is not a model id like provider/model.", "Это не id модели вида provider/model."))
       try:
           out = subprocess.run(
               ["opencode", "models"], text=True, capture_output=True, timeout=8
@@ -1040,15 +1463,15 @@ face "agent-workspace" {
           out = ""
       known = [line.strip() for line in out.splitlines() if "/" in line]
       if known and model_id not in known:
-          fail(f"{model_id} is not one of the models opencode reports.")
+          fail(tr(f"{model_id} is not one of the models opencode reports.", f"{model_id} отсутствует в списке моделей opencode."))
       config_data = load_config()
       if config_data.get("model") == model_id:
-          print(f"{model_id} is already the default.")
+          print(tr(f"{model_id} is already the default.", f"{model_id} уже является моделью по умолчанию."))
           return
       config_data["model"] = model_id
       save_config(config_data)
       reload_opencode()
-      print(f"Default model set to {model_id}.")
+      print(tr(f"Default model set to {model_id}.", f"Модель по умолчанию: {model_id}."))
 
 
   def config_restore():
@@ -1061,10 +1484,10 @@ face "agent-workspace" {
           CONFIG + ".agent-workspace.bak",
       )
       if not os.path.isfile(backup):
-          fail("No managed backup to restore yet.")
+          fail(tr("No managed backup to restore yet.", "Управляемой резервной копии для восстановления пока нет."))
       data = read_json(backup, None)
       if not isinstance(data, dict):
-          fail("The managed backup is not valid JSON; nothing was restored.")
+          fail(tr("The managed backup is not valid JSON; nothing was restored.", "Управляемая резервная копия не является корректным JSON; ничего не восстановлено."))
       try:
           shutil.copy2(CONFIG, CONFIG + ".before-restore")
       except Exception:
@@ -1072,8 +1495,7 @@ face "agent-workspace" {
       write_json(CONFIG, data)
       reload_opencode()
       print(
-          "Restored opencode.json from its managed backup. "
-          "The old file is at opencode.json.before-restore."
+tr("Restored opencode.json from its managed backup. The old file is at opencode.json.before-restore.", "opencode.json восстановлен из управляемой резервной копии. Старый файл сохранён как opencode.json.before-restore.")
       )
 
 
@@ -1081,7 +1503,7 @@ face "agent-workspace" {
       slug = re.sub(r"[^a-z0-9]+", "-", name.strip().lower()).strip("-")
       slug = re.sub(r"-{2,}", "-", slug)[:64].strip("-")
       if not slug:
-          fail("Give the skill a name with letters or numbers.")
+          fail(tr("Give the skill a name with letters or numbers.", "Название навыка должно содержать буквы или цифры."))
       return slug
 
 
@@ -1090,7 +1512,7 @@ face "agent-workspace" {
       folder = os.path.join(SKILLS, slug)
       path = os.path.join(folder, "SKILL.md")
       if os.path.exists(folder):
-          fail(f"A skill named {slug} already exists.")
+          fail(tr(f"A skill named {slug} already exists.", f"Навык с именем {slug} уже существует."))
       os.makedirs(folder, exist_ok=False)
       description = description.strip() or "Describe when opencode should use this skill."
       description = re.sub(r"\s+", " ", description)
@@ -1107,7 +1529,7 @@ face "agent-workspace" {
       )
       with open(path, "w", encoding="utf-8") as f:
           f.write(text)
-      print(f"Created ~/.config/opencode/skills/{slug}/SKILL.md")
+      print(tr(f"Created ~/.config/opencode/skills/{slug}/SKILL.md", f"Создан ~/.config/opencode/skills/{slug}/SKILL.md"))
       if edit:
           try:
               subprocess.Popen(
@@ -1117,26 +1539,26 @@ face "agent-workspace" {
                   start_new_session=True,
               )
           except Exception:
-              print("Open the file to edit its steps.")
+              print(tr("Open the file to edit its steps.", "Откройте файл, чтобы отредактировать шаги."))
 
 
   def skill_delete(folder):
       folder = folder.strip()
-      reject_dotdot(folder, "That is not a skill folder.")
+      reject_dotdot(folder, tr("That is not a skill folder.", "Это не папка навыка."))
       if not folder or os.path.basename(folder) != folder or folder in (".", ".."):
-          fail("That is not a skill folder.")
+          fail(tr("That is not a skill folder.", "Это не папка навыка."))
       source = os.path.join(SKILLS, folder)
       if not inside_cfg(source) or os.path.dirname(os.path.realpath(source)) != os.path.realpath(SKILLS):
-          fail("That skill folder is outside the opencode config folder.")
+          fail(tr("That skill folder is outside the opencode config folder.", "Эта папка навыка находится за пределами папки конфигурации opencode."))
       if not os.path.isdir(source):
-          fail(f"No skill folder named {folder}.")
+          fail(tr(f"No skill folder named {folder}.", f"Папка навыка с именем {folder} не найдена."))
       if not os.path.exists(os.path.join(source, "SKILL.md")):
-          fail(f"{folder} is not a skill; it has no SKILL.md.")
+          fail(tr(f"{folder} is not a skill; it has no SKILL.md.", f"{folder} не является навыком: в ней нет SKILL.md."))
       trash = os.path.join(SKILLS, ".trash")
       os.makedirs(trash, exist_ok=True)
       dest = os.path.join(trash, f"{folder}-{int(time.time())}")
       shutil.move(source, dest)
-      print(f"Deleted {folder}. It is recoverable in skills/.trash/{os.path.basename(dest)}.")
+      print(tr(f"Deleted {folder}. It is recoverable in skills/.trash/{os.path.basename(dest)}.", f"Навык {folder} удалён. Его можно восстановить из skills/.trash/{os.path.basename(dest)}."))
 
 
   def main():
@@ -1183,7 +1605,7 @@ face "agent-workspace" {
                   edit = True
                   i += 1
               else:
-                  fail(f"Unknown option {rest[i]}.")
+                  fail(tr(f"Unknown option {rest[i]}.", f"Неизвестный параметр {rest[i]}."))
           skill_add(name, description, edit)
       elif command == "skill-delete" and len(rest) == 1:
           skill_delete(rest[0])
@@ -1466,9 +1888,13 @@ face "agent-workspace" {
   let serviceOpsPy = """
   import json, os, subprocess, sys, time
 
+  RU = os.environ.get("AW_LANG") == "ru"
+  def tr(en, ru):
+      return ru if RU else en
+
   action = sys.argv[1] if len(sys.argv) > 1 else ""
   if action not in ("start", "stop", "restart"):
-      print("Unknown service action")
+      print(tr("Unknown service action", "Неизвестное действие сервиса"))
       raise SystemExit
 
   state = os.path.expanduser(
@@ -1533,13 +1959,13 @@ face "agent-workspace" {
               pass
           out = ""
       if alive(old_pid):
-          print("Service is still stopping")
+          print(tr("Service is still stopping", "Сервис всё ещё останавливается"))
       else:
           after = read_svc()
           if after.get("url"):
-              print("Service was restarted by a running opencode session")
+              print(tr("Service was restarted by a running opencode session", "Сервис перезапущен работающей сессией opencode"))
           else:
-              print("Service stopped")
+              print(tr("Service stopped", "Сервис остановлен"))
       raise SystemExit
 
   try:
@@ -1550,18 +1976,18 @@ face "agent-workspace" {
           timeout=25,
       )
   except Exception as e:
-      print(("Service %s failed: %s" % (action, e))[:160])
+      print(tr("Service %s failed: %s" % (action, e), "Сбой сервиса (%s): %s" % (action, e))[:160])
       raise SystemExit
 
   out = (proc.stdout + proc.stderr).strip()
   if proc.returncode != 0:
-      print((out or ("Service %s failed" % action)).splitlines()[-1][:160])
+      print((out or tr("Service %s failed" % action, "Сбой сервиса (%s)" % action)).splitlines()[-1][:160])
   else:
-      print("Service started" if action == "start" else "Service restarted")
+      print(tr("Service started" if action == "start" else "Service restarted", "Сервис запущен" if action == "start" else "Сервис перезапущен"))
   """
   source now = clock every 15m
   source modes = android.modes
-  source ws = cmd("python3 -c ${sh(workspacePy)}") every 4h json timeout 30s
+  source ws = cmd("AW_LANG=${sh(lang())} python3 -c ${sh(workspacePy)}") every 4h json timeout 30s
   source sess = cmd("python3 -c ${sh(sessPy)}") every 4h json timeout 30s
   source ocbin = cmd("command -v opencode >/dev/null 2>&1 && echo yes || true") every 12h
   source projDirs = cmd(projPicking ? "find ${sh(projBrowse)} -mindepth 1 -maxdepth 1 -type d -printf '%f\\n' 2>/dev/null | sort" : null) every 4h
@@ -1615,7 +2041,7 @@ face "agent-workspace" {
   let activeIds = active.ids ?? []
   let activeCount = active.count ?? 0
   let activeSessions = sessions.filter(s => indexOf(activeIds, s.id) >= 0)
-  let refreshed = (D.generated ?? 0) > 0 ? fmtAgo(D.generated, now) : "—"
+  let refreshed = (D.generated ?? 0) > 0 ? str.ago(D.generated, now) : "—"
   let found = q == "" ? skills : skills.filter(s => contains(lower(s.name), lower(q)) || contains(lower(s.description), lower(q)))
   let sqSessions = sq == "" ? sessions : sessions.filter(s => contains(lower(s.title ?? ""), lower(sq)) || contains(lower(s.directory ?? ""), lower(sq)))
   let foundSessions = sActiveOnly ? sqSessions.filter(s => indexOf(activeIds, s.id) >= 0) : sqSessions
@@ -1624,8 +2050,8 @@ face "agent-workspace" {
   let primaryAgents = agents.filter(a => a.mode == "primary" && !a.hidden)
   let subAgents = agents.filter(a => a.mode == "subagent" && !a.hidden)
   let internalAgents = agents.filter(a => a.hidden)
-  let configFiles = files.filter(f => !contains(lower(f.note), "backup"))
-  let backupFiles = files.filter(f => contains(lower(f.note), "backup"))
+  let configFiles = files.filter(f => !(f.backup ?? false))
+  let backupFiles = files.filter(f => f.backup ?? false)
   let foundConfigFiles = fq == "" ? configFiles : configFiles.filter(f => contains(lower(f.name), lower(fq)) || contains(lower(f.note), lower(fq)))
   let foundBackupFiles = fq == "" ? backupFiles : backupFiles.filter(f => contains(lower(f.name), lower(fq)) || contains(lower(f.note), lower(fq)))
   let hasManagedBackup = len(backupFiles.filter(f => contains(lower(f.name), "agent-workspace.bak") || contains(lower(f.name), "oc-manage.bak"))) > 0
@@ -1636,9 +2062,9 @@ face "agent-workspace" {
   // generation makes each start a fresh Terminal, never a stopped one.
   let lastDir = len(sessions) > 0 ? (sessions[0].directory ?? "") : ""
   let dcpText = dcpCfg.permission != "" ? "${dcpCfg.permission} · ${dcpCfg.min}–${dcpCfg.max}" : "—"
-  let notifText = "Sound ${notifCfg.sound ? "on" : "off"} · Phone ${notifCfg.command ? "on" : "off"}"
-  let tabTitle = tab == "overview" ? "Overview" : tab == "sessions" ? "Sessions" : tab == "agents" ? "Agents" : tab == "plugins" ? "Plugins" : tab == "skills" ? "Skills" : tab == "models" ? "Models" : tab == "projects" ? "Projects" : "Files"
-  let tabNote = tab == "overview" ? "The live setup, one tap from the editor." : tab == "sessions" ? "Resume, search, or delete a saved session." : tab == "agents" ? "Built-in agents and what they can do." : tab == "plugins" ? "What opencode loads at startup." : tab == "skills" ? "The capabilities opencode can reach for." : tab == "models" ? "The models this install can use, and its default." : tab == "projects" ? "Your project folders, one tap from a new session." : "The config behind all of it."
+  let notifText = "${str.soundLabel}: ${notifCfg.sound ? str.onLower : str.offLower} · ${str.phoneLabel}: ${notifCfg.command ? str.onLower : str.offLower}"
+  let tabTitle = tab == "overview" ? str.overview : tab == "sessions" ? str.sessions : tab == "agents" ? str.agents : tab == "plugins" ? str.plugins : tab == "skills" ? str.skills : tab == "models" ? str.models : tab == "projects" ? str.projects : str.files
+  let tabNote = tab == "overview" ? str.tabOverviewNote : tab == "sessions" ? str.tabSessionsNote : tab == "agents" ? str.tabAgentsNote : tab == "plugins" ? str.tabPluginsNote : tab == "skills" ? str.tabSkillsNote : tab == "models" ? str.tabModelsNote : tab == "projects" ? str.tabProjectsNote : str.tabFilesNote
 
   component LogoMark(size = 36) {
     Row {
@@ -1800,7 +2226,7 @@ face "agent-workspace" {
         haptic("light")
       }
       Text {
-        text: compact ? (started ? "Resume" : "Start") : (started ? "Resume session" : "Start session")
+        text: compact ? (started ? str.resume : str.start) : (started ? str.resumeSession : str.startSession)
         font: sans
         fontSize: compact ? 11 : 12
         fontWeight: 600
@@ -1840,7 +2266,7 @@ face "agent-workspace" {
         haptic("medium")
       }
       Box { width: compact ? 6 : 8; height: compact ? 6 : 8; radius: 1; background: red }
-      Text { text: "Stop"; font: sans; fontSize: compact ? 10 : 12; fontWeight: compact ? 500 : 600; color: red; maxLines: 1 }
+      Text { text: str.stop; font: sans; fontSize: compact ? 10 : 12; fontWeight: compact ? 500 : 600; color: red; maxLines: 1 }
     }
   }
 
@@ -1896,12 +2322,12 @@ face "agent-workspace" {
       Column {
         weight: 1
         gap: 2
-        Text { text: item.title ?? "Untitled session"; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
+        Text { text: item.title ?? str.untitledSession; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
         if (item.directory ?? "") != "" && replace(item.directory, "/root", "~") != "~" {
           Text { text: replace(item.directory, "/root", "~"); font: mono; fontSize: 9; color: faint; maxLines: 1 }
         }
       }
-      Text { text: isActive ? "working" : item.updated != null ? fmtAgo(item.updated / 1000, now) : ""; font: mono; fontSize: 9; color: isActive ? accent : dim; maxLines: 1 }
+      Text { text: isActive ? str.working : item.updated != null ? str.ago(item.updated / 1000, now) : ""; font: mono; fontSize: 9; color: isActive ? accent : dim; maxLines: 1 }
       Chevron { tint: faint; size: 11 }
     }
   }
@@ -1923,8 +2349,8 @@ face "agent-workspace" {
         Text { text: f.note; font: sans; fontSize: 9; color: dim; maxLines: 1 }
       }
       Text { text: fmtBytes(f.size); font: mono; fontSize: 9; color: faint; maxLines: 1 }
-      Text { text: fmtAgo(f.mtime, now); font: mono; fontSize: 9; color: faint; maxLines: 1 }
-      Text { text: "Edit"; font: sans; fontSize: 10; color: accent; maxLines: 1 }
+      Text { text: str.ago(f.mtime, now); font: mono; fontSize: 9; color: faint; maxLines: 1 }
+      Text { text: str.edit; font: sans; fontSize: 10; color: accent; maxLines: 1 }
     }
   }
 
@@ -1949,17 +2375,17 @@ face "agent-workspace" {
             align: center
             Text { text: a.name; font: sans; fontSize: 13; fontWeight: 600; color: a.hidden ? dim : ink; maxLines: 1 }
             if a.hidden {
-              Text { text: "internal"; font: sans; fontSize: 9; color: accent; padding: [6, 3]; radius: 4; background: accentSoft; maxLines: 1 }
+              Text { text: str.internal; font: sans; fontSize: 9; color: accent; padding: [6, 3]; radius: 4; background: accentSoft; maxLines: 1 }
             }
           }
           if a.description != "" {
             Text { text: a.description; font: sans; fontSize: 10; color: dim; maxLines: expandedAgent == a.id ? 14 : 2 }
           }
-          Text { text: "${a.id} · ${a.perms} rules"; font: mono; fontSize: 9; color: faint; maxLines: 1 }
+          Text { text: str.agentRules(a.id, a.perms); font: mono; fontSize: 9; color: faint; maxLines: 1 }
         }
       }
       Text {
-        text: "Copy id"
+        text: str.copyId
         font: sans
         fontSize: 10
         color: accent
@@ -1999,9 +2425,9 @@ face "agent-workspace" {
           gap: 8
           align: center
           Text { text: p.id; font: sans; fontSize: 13; fontWeight: 600; color: (p.enabled ?? true) ? ink : dim; maxLines: 1 }
-          Text { text: p.version; font: mono; fontSize: 9; color: faint; maxLines: 1 }
+          Text { text: p.version == "local" ? str.localVersion : p.version; font: mono; fontSize: 9; color: faint; maxLines: 1 }
           if !(p.enabled ?? true) {
-            Text { text: "off"; font: sans; fontSize: 9; color: accent; padding: [6, 3]; radius: 4; background: accentSoft; maxLines: 1 }
+            Text { text: str.offLower; font: sans; fontSize: 9; color: accent; padding: [6, 3]; radius: 4; background: accentSoft; maxLines: 1 }
           }
         }
           Text { text: p.note; font: sans; fontSize: 10; color: dim; maxLines: 1 }
@@ -2011,7 +2437,7 @@ face "agent-workspace" {
         }
       }
       Text {
-        text: "Manage"
+        text: str.manage
         font: sans
         fontSize: 9
         color: accent
@@ -2044,14 +2470,14 @@ face "agent-workspace" {
             Text { text: p.note; font: sans; fontSize: 9; color: dim; padding: [0, 10, 10, 10]; maxLines: 2 }
             if p.enabled ?? true {
               Text {
-                text: "Deactivate"
+                text: str.deactivate
                 font: sans
                 fontSize: 12
                 color: ink
                 padding: [11, 10]
                 maxLines: 1
                 onTap: {
-                  pluginMsg = run("python3 -c ${sh(managePy)} plugin-disable ${sh(p.id)} 2>&1")
+                  pluginMsg = run("AW_LANG=${sh(lang())} python3 -c ${sh(managePy)} plugin-disable ${sh(p.id)} 2>&1")
                   refresh()
                   pluginMenu = ""
                   haptic("light")
@@ -2059,7 +2485,7 @@ face "agent-workspace" {
               }
             } else {
               Text {
-                text: "Activate"
+                text: str.activate
                 font: sans
                 fontSize: 12
                 fontWeight: 500
@@ -2067,7 +2493,7 @@ face "agent-workspace" {
                 padding: [11, 10]
                 maxLines: 1
                 onTap: {
-                  pluginMsg = run("python3 -c ${sh(managePy)} plugin-enable ${sh(p.id)} 2>&1")
+                  pluginMsg = run("AW_LANG=${sh(lang())} python3 -c ${sh(managePy)} plugin-enable ${sh(p.id)} 2>&1")
                   refresh()
                   pluginMenu = ""
                   haptic("light")
@@ -2076,7 +2502,7 @@ face "agent-workspace" {
             }
             if p.config != "" {
               Text {
-                text: "Edit config"
+                text: str.editConfig
                 font: sans
                 fontSize: 12
                 color: ink
@@ -2090,7 +2516,7 @@ face "agent-workspace" {
               }
             }
             Text {
-              text: "Copy id"
+              text: str.copyId
               font: sans
               fontSize: 12
               color: ink
@@ -2104,7 +2530,7 @@ face "agent-workspace" {
             }
             if p.kind == "package" {
               Text {
-                text: "Remove package"
+                text: str.removePackage
                 font: sans
                 fontSize: 12
                 color: red
@@ -2131,13 +2557,13 @@ face "agent-workspace" {
           Column {
             gap: 9
             width: 280
-            Text { text: "Remove ${p.id}?"; font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 2 }
-            Text { text: "It leaves opencode.json; the installed package files stay. You can add it back with Add plugin."; font: sans; fontSize: 10; color: dim; maxLines: 3 }
+            Text { text: str.removePluginQ(p.id); font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 2 }
+            Text { text: str.removePluginBody; font: sans; fontSize: 10; color: dim; maxLines: 3 }
             Row {
               gap: 8
               align: center
               Text {
-                text: "Cancel"
+                text: str.cancel
                 font: sans
                 fontSize: 11
                 color: dim
@@ -2154,7 +2580,7 @@ face "agent-workspace" {
                 }
               }
               Text {
-                text: "Remove"
+                text: str.remove
                 font: sans
                 fontSize: 11
                 fontWeight: 500
@@ -2165,7 +2591,7 @@ face "agent-workspace" {
                 weight: 1
                 maxLines: 1
                 onTap: {
-                  pluginMsg = run("python3 -c ${sh(managePy)} plugin-remove ${sh(p.id)} 2>&1")
+                  pluginMsg = run("AW_LANG=${sh(lang())} python3 -c ${sh(managePy)} plugin-remove ${sh(p.id)} 2>&1")
                   refresh()
                   pluginAsk = ""
                   pluginMenu = ""
@@ -2202,10 +2628,10 @@ face "agent-workspace" {
             haptic("light")
           }
           Text { text: s.name; font: sans; fontSize: 12; fontWeight: 600; color: ink; weight: 1; maxLines: 1 }
-          Text { text: "Open"; font: sans; fontSize: 9; color: faint; maxLines: 1 }
+          Text { text: str.open; font: sans; fontSize: 9; color: faint; maxLines: 1 }
         }
         Text {
-          text: "Manage"
+          text: str.manage
           font: sans
           fontSize: 9
           color: accent
@@ -2253,7 +2679,7 @@ face "agent-workspace" {
               Text { text: s.description; font: sans; fontSize: 9; color: dim; padding: [0, 10, 10, 10]; maxLines: 3 }
             }
             Text {
-              text: "Open skill"
+              text: str.openSkill
               font: sans
               fontSize: 12
               color: ink
@@ -2266,7 +2692,7 @@ face "agent-workspace" {
               }
             }
             Text {
-              text: "Copy path"
+              text: str.copyPath
               font: sans
               fontSize: 12
               color: ink
@@ -2279,7 +2705,7 @@ face "agent-workspace" {
               }
             }
             Text {
-              text: "Delete skill"
+              text: str.deleteSkill
               font: sans
               fontSize: 12
               color: red
@@ -2305,13 +2731,13 @@ face "agent-workspace" {
           Column {
             gap: 9
             width: 280
-            Text { text: "Delete ${s.name}?"; font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 2 }
-            Text { text: "Its folder moves to skills/.trash, so it can be recovered from the file manager. It leaves opencode's skill list right away."; font: sans; fontSize: 10; color: dim; maxLines: 4 }
+            Text { text: str.deleteSkillQ(s.name); font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 2 }
+            Text { text: str.deleteSkillBody; font: sans; fontSize: 10; color: dim; maxLines: 4 }
             Row {
               gap: 8
               align: center
               Text {
-                text: "Cancel"
+                text: str.cancel
                 font: sans
                 fontSize: 11
                 color: dim
@@ -2328,7 +2754,7 @@ face "agent-workspace" {
                 }
               }
               Text {
-                text: "Delete"
+                text: str.delete
                 font: sans
                 fontSize: 11
                 fontWeight: 500
@@ -2339,7 +2765,7 @@ face "agent-workspace" {
                 weight: 1
                 maxLines: 1
                 onTap: {
-                  skillMsg = run("python3 -c ${sh(managePy)} skill-delete ${sh(s.folder)} 2>&1")
+                  skillMsg = run("AW_LANG=${sh(lang())} python3 -c ${sh(managePy)} skill-delete ${sh(s.folder)} 2>&1")
                   refresh()
                   skillAsk = ""
                   skillMenu = ""
@@ -2377,13 +2803,13 @@ face "agent-workspace" {
           haptic("light")
         }
         Text { text: m.name; font: mono; fontSize: 11; color: ink; weight: 1; maxLines: 1 }
-        Text { text: "Copy"; font: sans; fontSize: 9; color: accent; maxLines: 1 }
+        Text { text: str.copy; font: sans; fontSize: 9; color: accent; maxLines: 1 }
       }
       if isDefault {
-        Text { text: "Default"; font: sans; fontSize: 9; fontWeight: 500; color: accent; padding: [12, 14]; radius: 5 * corners; background: accentSoft; maxLines: 1 }
+        Text { text: str.defaultBadge; font: sans; fontSize: 9; fontWeight: 500; color: accent; padding: [12, 14]; radius: 5 * corners; background: accentSoft; maxLines: 1 }
       } else {
         Text {
-          text: "Use"
+          text: str.use
           font: sans
           fontSize: 9
           color: accent
@@ -2392,7 +2818,7 @@ face "agent-workspace" {
           background: accentSoft
           maxLines: 1
           onTap: {
-            modelMsg = run("python3 -c ${sh(managePy)} model-set ${sh(m.id)} 2>&1")
+            modelMsg = run("AW_LANG=${sh(lang())} python3 -c ${sh(managePy)} model-set ${sh(m.id)} 2>&1")
             refresh()
             haptic("light")
           }
@@ -2441,7 +2867,7 @@ face "agent-workspace" {
         Text { text: file; font: mono; fontSize: 9; color: faint; maxLines: 1 }
       }
       Text { text: value; font: mono; fontSize: 10; color: dim; maxLines: 1 }
-      Text { text: "Edit"; font: sans; fontSize: 9; color: accent; maxLines: 1 }
+      Text { text: str.edit; font: sans; fontSize: 9; color: accent; maxLines: 1 }
     }
   }
 
@@ -2449,7 +2875,7 @@ face "agent-workspace" {
     let isStop = action == "stop"
     let isRestart = action == "restart"
     Text {
-      text: isStop ? "Stop" : isRestart ? "Restart" : "Start"
+      text: isStop ? str.stop : isRestart ? str.restart : str.start
       font: sans
       fontSize: 11
       fontWeight: 600
@@ -2468,8 +2894,8 @@ face "agent-workspace" {
         } else if isRestart {
           serviceAsk = "restart"
         } else {
-          serviceMsg = "Starting the service…"
-          serviceMsg = run("python3 -c ${sh(serviceOpsPy)} start 2>&1")
+          serviceMsg = str.startingService
+          serviceMsg = run("AW_LANG=${sh(lang())} python3 -c ${sh(serviceOpsPy)} start 2>&1")
         }
         haptic("light")
       }
@@ -2490,13 +2916,13 @@ face "agent-workspace" {
       Column {
         gap: 9
         width: 286
-        Text { text: serviceAsk == "stop" ? "Stop the service?" : "Restart the service?"; font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 1 }
-        Text { text: serviceAsk == "stop" ? "This stops opencode's shared background service and the session opened from this workspace, so nothing starts the service again. Start it here when you need it." : "This restarts opencode's shared background service, not your TUI. A turn in progress may pause; configuration is reloaded on the way back."; font: sans; fontSize: 10; color: dim; maxLines: 5 }
+        Text { text: serviceAsk == "stop" ? str.stopServiceQ : str.restartServiceQ; font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 1 }
+        Text { text: serviceAsk == "stop" ? str.stopServiceBody : str.restartServiceBody; font: sans; fontSize: 10; color: dim; maxLines: 5 }
         Row {
           gap: 8
           align: center
           Text {
-            text: "Cancel"
+            text: str.cancel
             font: sans
             fontSize: 11
             color: dim
@@ -2513,7 +2939,7 @@ face "agent-workspace" {
             }
           }
           Text {
-            text: serviceAsk == "stop" ? "Stop" : "Restart"
+            text: serviceAsk == "stop" ? str.stop : str.restart
             font: sans
             fontSize: 11
             fontWeight: 600
@@ -2528,8 +2954,8 @@ face "agent-workspace" {
               let gen = generation
               serviceAsk = ""
               if act == "stop" {
-                serviceMsg = "Stopping the service…"
-                serviceMsg = run("AGENT_WORKSPACE_GEN=${int(gen)} sh -c ${sh(stopSh)} >/dev/null 2>&1; python3 -c ${sh(serviceOpsPy)} stop 2>&1")
+                serviceMsg = str.stoppingService
+                serviceMsg = run("AGENT_WORKSPACE_GEN=${int(gen)} sh -c ${sh(stopSh)} >/dev/null 2>&1; AW_LANG=${sh(lang())} python3 -c ${sh(serviceOpsPy)} stop 2>&1")
                 started = false
                 running = false
                 chosen = ""
@@ -2538,8 +2964,8 @@ face "agent-workspace" {
                 generation = generation + 1
                 sessionBarOpen = false
               } else {
-                serviceMsg = act == "restart" ? "Restarting the service…" : "Starting the service…"
-                serviceMsg = run("python3 -c ${sh(serviceOpsPy)} ${sh(act)} 2>&1")
+                serviceMsg = act == "restart" ? str.restartingService : str.startingService
+                serviceMsg = run("AW_LANG=${sh(lang())} python3 -c ${sh(serviceOpsPy)} ${sh(act)} 2>&1")
               }
               haptic("medium")
             }
@@ -2552,7 +2978,7 @@ face "agent-workspace" {
   component ServicePanel() {
     let modelParts = split(modelDefault, "/")
     let modelProvider = modelDefault == "" ? "" : len(modelParts) > 1 ? modelParts[0] : "opencode"
-    let modelName = modelDefault == "" ? "auto · opencode picks a model" : len(modelParts) > 1 ? join(drop(modelParts, 1), "/") : modelDefault
+    let modelName = modelDefault == "" ? str.autoModel : len(modelParts) > 1 ? join(drop(modelParts, 1), "/") : modelDefault
     Column {
       fill: width
       radius: 14 * corners
@@ -2574,10 +3000,10 @@ face "agent-workspace" {
           border: 1
           borderColor: serviceUp ? accentLine : alpha(red, 0.3)
           Box { width: 7; height: 7; radius: 4; background: serviceUp ? accent : red }
-          Text { text: serviceUp ? "Service running" : "Service stopped"; font: sans; fontSize: 12; fontWeight: 600; color: ink; maxLines: 1 }
+          Text { text: serviceUp ? str.serviceRunning : str.serviceStopped; font: sans; fontSize: 12; fontWeight: 600; color: ink; maxLines: 1 }
         }
         Text {
-          text: serviceUp ? replace(svc, "http://", "") : "tap Start to launch"
+          text: serviceUp ? replace(svc, "http://", "") : str.tapStartToLaunch
           font: mono
           fontSize: 10
           color: serviceUp ? dim : faint
@@ -2620,7 +3046,7 @@ face "agent-workspace" {
           Box { width: 2; height: 16; radius: 1; background: accent }
           Text { text: serviceMsg; font: sans; fontSize: 10; color: ink; weight: 1; maxLines: 3 }
           Text {
-            text: "Dismiss"
+            text: str.dismiss
             font: sans
             fontSize: 9
             padding: [8, 11]
@@ -2638,13 +3064,13 @@ face "agent-workspace" {
         fill: width
         align: center
         padding: [14, 12, 14, 10]
-        Stat { label: "Version"; figure: "v${ver == "" ? "—" : ver}"; note: "opencode" }
+        Stat { label: str.version; figure: "v${ver == "" ? "—" : ver}"; note: "opencode" }
         Box { width: 1; height: 32; background: hair }
-        Stat { label: "Theme"; figure: cfg.theme ?? "—" }
+        Stat { label: str.theme; figure: cfg.theme ?? "—" }
         Box { width: 1; height: 32; background: hair }
-        Stat { label: "Updates"; figure: cfg.update != "" ? cfg.update : "—"; note: "autoupdate" }
+        Stat { label: str.updates; figure: cfg.update != "" ? (cfg.update == "on" ? str.onLower : cfg.update == "off" ? str.offLower : cfg.update) : "—"; note: str.autoupdate }
         Box { width: 1; height: 32; background: hair }
-        Stat { label: "Plugins"; figure: str(len(pluginsOn)); note: "active" }
+        Stat { label: str.plugins; figure: str(len(pluginsOn)); note: str.active }
       }
       Box { fill: width; height: 1; background: hair }
       Row {
@@ -2655,7 +3081,7 @@ face "agent-workspace" {
         Column {
           weight: 1
           gap: 2
-          Text { text: "DEFAULT MODEL"; font: sans; fontSize: 9; color: faint; letterSpacing: 0.6; maxLines: 1 }
+          Text { text: str.defaultModel; font: sans; fontSize: 9; color: faint; letterSpacing: 0.6; maxLines: 1 }
           Text {
             spans: [{text: modelProvider == "" ? "" : "${modelProvider} "; fontSize: 9; color: accent; fontWeight: 700}, modelName]
             font: mono
@@ -2666,7 +3092,7 @@ face "agent-workspace" {
           }
         }
         Text {
-          text: "Change"
+          text: str.change
           font: sans
           fontSize: 10
           fontWeight: 500
@@ -2698,21 +3124,21 @@ face "agent-workspace" {
         align: center
         gap: 8
         padding: [14, 12, 14, 2]
-        Text { text: "Usage"; font: sans; fontSize: 13; fontWeight: 600; color: ink; letterSpacing: 0.2; maxLines: 1 }
-        Text { text: "last ${usage.days ?? 7} days · updated ${refreshed}"; font: mono; fontSize: 9; color: faint; weight: 1; maxLines: 1 }
+        Text { text: str.usage; font: sans; fontSize: 13; fontWeight: 600; color: ink; letterSpacing: 0.2; maxLines: 1 }
+        Text { text: str.usageRange(usage.days ?? 7, refreshed); font: mono; fontSize: 9; color: faint; weight: 1; maxLines: 1 }
       }
       Box { fill: width; height: 1; background: hair }
       Row {
         fill: width
         align: center
         padding: [14, 12, 14, 4]
-        Stat { label: "Sessions"; figure: str(usage.sessions ?? 0) }
+        Stat { label: str.sessions; figure: str(usage.sessions ?? 0) }
         Box { width: 1; height: 30; background: hair }
-        Stat { label: "Prompts"; figure: str(usage.prompts ?? 0) }
+        Stat { label: str.prompts; figure: str(usage.prompts ?? 0) }
         Box { width: 1; height: 30; background: hair }
-        Stat { label: "Tokens"; figure: (usage.tokensIn ?? 0) + (usage.tokensOut ?? 0) >= 1000 ? fmtBytes((usage.tokensIn ?? 0) + (usage.tokensOut ?? 0)) : str((usage.tokensIn ?? 0) + (usage.tokensOut ?? 0)); note: "${usage.cachePct ?? 0}% cached" }
+        Stat { label: str.tokens; figure: (usage.tokensIn ?? 0) + (usage.tokensOut ?? 0) >= 1000 ? fmtBytes((usage.tokensIn ?? 0) + (usage.tokensOut ?? 0)) : str((usage.tokensIn ?? 0) + (usage.tokensOut ?? 0)); note: str.cachedNote(usage.cachePct ?? 0) }
         Box { width: 1; height: 30; background: hair }
-        Stat { label: "Tools"; figure: fmtNum(usage.toolCalls ?? 0); note: "${usage.toolFailed ?? 0} failed" }
+        Stat { label: str.tools; figure: fmtNum(usage.toolCalls ?? 0); note: str.failedNote(usage.toolFailed ?? 0) }
       }
       if len(usage.activity ?? []) > 0 {
         Column {
@@ -2721,7 +3147,7 @@ face "agent-workspace" {
           padding: [4, 14, 16, 14]
           Sparkline { values: usage.activity; min: 0; area: true; color: accent; fill: width; height: 44 }
           Text {
-            text: (usage.activeDays ?? 0) > 0 ? (usage.streak ?? 0) > 0 ? "steps per day · ${usage.streak}-day streak · ${usage.activeDays} active" : "steps per day · ${usage.activeDays} active days" : "steps per day"
+            text: (usage.activeDays ?? 0) > 0 ? (usage.streak ?? 0) > 0 ? str.stepsStreak(usage.streak, usage.activeDays) : str.stepsActiveDays(usage.activeDays) : str.stepsPerDay
             font: mono
             fontSize: 9
             color: (usage.streak ?? 0) > 0 ? accent : faint
@@ -2740,10 +3166,10 @@ face "agent-workspace" {
         fill: width
         align: center
         justify: spaceBetween
-        SectionTitle { title: "Recent sessions" }
+        SectionTitle { title: str.recentSessions }
         if len(sessions) > 0 {
           Text {
-            text: "All sessions"
+            text: str.allSessions
             font: sans
             fontSize: 10
             color: accent
@@ -2767,7 +3193,7 @@ face "agent-workspace" {
         border: 1
         borderColor: hair
         if len(sessions) == 0 {
-          Text { text: "No sessions yet — start one from the button above."; font: sans; fontSize: 11; color: dim; padding: [0, 16]; maxLines: 2 }
+          Text { text: str.noSessionsYet; font: sans; fontSize: 11; color: dim; padding: [0, 16]; maxLines: 2 }
         } else {
           for s in sessions.take(wide ? 4 : 3) key s.id {
             Box { fill: width; height: 1; background: hair }
@@ -2809,16 +3235,16 @@ face "agent-workspace" {
         Column {
           weight: 1
           gap: 2
-          Text { text: (item.title ?? "") == "" ? "Untitled session" : item.title; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
+          Text { text: (item.title ?? "") == "" ? str.untitledSession : item.title; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
           if (item.directory ?? "") != "" && replace(item.directory, "/root", "~") != "~" {
             Text { text: replace(item.directory, "/root", "~"); font: mono; fontSize: 9; color: faint; maxLines: 1 }
           }
         }
-        Text { text: isActive ? "working" : item.updated != null ? fmtAgo(item.updated / 1000, now) : ""; font: mono; fontSize: 9; color: isActive ? accent : dim; maxLines: 1 }
+        Text { text: isActive ? str.working : item.updated != null ? str.ago(item.updated / 1000, now) : ""; font: mono; fontSize: 9; color: isActive ? accent : dim; maxLines: 1 }
         Chevron { tint: faint; size: 10 }
       }
       Text {
-        text: "Manage"
+        text: str.manage
         font: sans
         fontSize: 9
         color: accent
@@ -2846,10 +3272,10 @@ face "agent-workspace" {
           Column {
             gap: 0
             width: 256
-            Text { text: (item.title ?? "") == "" ? "Untitled session" : item.title; font: sans; fontSize: 12; fontWeight: 600; color: ink; padding: [10, 10]; maxLines: 2 }
+            Text { text: (item.title ?? "") == "" ? str.untitledSession : item.title; font: sans; fontSize: 12; fontWeight: 600; color: ink; padding: [10, 10]; maxLines: 2 }
             Text { text: item.id; font: mono; fontSize: 9; color: faint; padding: [0, 10, 10, 10]; maxLines: 1 }
             Text {
-              text: "Copy id"
+              text: str.copyId
               font: sans
               fontSize: 12
               color: ink
@@ -2863,7 +3289,7 @@ face "agent-workspace" {
             }
             if (item.directory ?? "") != "" {
               Text {
-                text: "Copy folder"
+                text: str.copyFolder
                 font: sans
                 fontSize: 12
                 color: ink
@@ -2876,7 +3302,7 @@ face "agent-workspace" {
                 }
               }
               Text {
-                text: "Open folder"
+                text: str.openFolder
                 font: sans
                 fontSize: 12
                 color: ink
@@ -2890,10 +3316,10 @@ face "agent-workspace" {
               }
             }
             if started && chosen == item.id {
-              Text { text: "This session is open in the terminal."; font: sans; fontSize: 10; color: dim; padding: [8, 10, 10, 10]; maxLines: 2 }
+              Text { text: str.sessionInTerminal; font: sans; fontSize: 10; color: dim; padding: [8, 10, 10, 10]; maxLines: 2 }
             } else {
               Text {
-                text: "Delete session"
+                text: str.deleteSession
                 font: sans
                 fontSize: 12
                 color: red
@@ -2920,13 +3346,13 @@ face "agent-workspace" {
           Column {
             gap: 9
             width: 288
-            Text { text: "Delete this session?"; font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 1 }
-            Text { text: "Its child sessions go too, and this can't be undone. The rest of the history stays."; font: sans; fontSize: 10; color: dim; maxLines: 3 }
+            Text { text: str.deleteSessionQ; font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 1 }
+            Text { text: str.deleteSessionBody; font: sans; fontSize: 10; color: dim; maxLines: 3 }
             Row {
               gap: 8
               align: center
               Text {
-                text: "Cancel"
+                text: str.cancel
                 font: sans
                 fontSize: 11
                 color: dim
@@ -2943,7 +3369,7 @@ face "agent-workspace" {
                 }
               }
               Text {
-                text: "Delete"
+                text: str.delete
                 font: sans
                 fontSize: 11
                 fontWeight: 500
@@ -2981,7 +3407,7 @@ face "agent-workspace" {
         gap: 8
         Input {
           text: sq
-          placeholder: "Search sessions"
+          placeholder: str.searchSessions
           font: sans
           fontSize: 12
           color: ink
@@ -2996,7 +3422,7 @@ face "agent-workspace" {
         }
         if sq != "" {
           Text {
-            text: "Clear"
+            text: str.clear
             font: sans
             fontSize: 10
             color: dim
@@ -3014,7 +3440,7 @@ face "agent-workspace" {
         }
       }
       Text {
-        text: sActiveOnly ? "Working ${activeCount} · show all ${sessionsLabel}" : activeCount > 0 ? "All ${sessionsLabel} · ${activeCount} working" : "All ${sessionsLabel}"
+        text: sActiveOnly ? str.workingShowAll(activeCount, sessionsLabel) : activeCount > 0 ? str.allWorking(sessionsLabel, activeCount) : str.allCount(sessionsLabel)
         font: sans
         fontSize: 10
         fontWeight: 500
@@ -3046,7 +3472,7 @@ face "agent-workspace" {
           Box { width: 2; height: 16; radius: 1; background: accent }
           Text { text: sessionMsg; font: sans; fontSize: 10; color: ink; weight: 1; maxLines: 4 }
           Text {
-            text: "Dismiss"
+            text: str.dismiss
             font: sans
             fontSize: 9
             padding: [8, 11]
@@ -3077,8 +3503,8 @@ face "agent-workspace" {
             Column {
               gap: 3
               padding: [0, 16]
-              Text { text: sq == "" ? sActiveOnly ? "Nothing running now" : "No sessions yet" : "No sessions match"; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
-              Text { text: sq == "" ? sActiveOnly ? "Tap All to see the saved history." : "Start one from the button above; it will show up here." : "Clear the search to see the whole history again."; font: sans; fontSize: 10; color: dim; maxLines: 2 }
+              Text { text: sq == "" ? sActiveOnly ? str.nothingRunning : str.noSessionsYetShort : str.noSessionsMatch; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
+              Text { text: sq == "" ? sActiveOnly ? str.nothingRunningHint : str.startSessionHint : str.clearSearchHistory; font: sans; fontSize: 10; color: dim; maxLines: 2 }
             }
           } else {
             for s in foundSessions key s.id {
@@ -3105,7 +3531,7 @@ face "agent-workspace" {
         Text { text: replace(p, "/root", "~"); font: mono; fontSize: 9; color: faint; maxLines: 1 }
       }
       Text {
-        text: "Open"
+        text: str.open
         font: sans
         fontSize: 11
         fontWeight: 600
@@ -3124,7 +3550,7 @@ face "agent-workspace" {
         }
       }
       Text {
-        text: "Remove"
+        text: str.remove
         font: sans
         fontSize: 10
         color: dim
@@ -3152,10 +3578,10 @@ face "agent-workspace" {
       Column {
         gap: 9
         width: 300
-        Text { text: "Choose a project folder"; font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 1 }
+        Text { text: str.chooseProject; font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 1 }
         Text { text: projBrowse; font: mono; fontSize: 10; color: dim; maxLines: 2 }
         if len(projSuggestions) > 0 {
-          Text { text: "FROM RECENT SESSIONS"; font: mono; fontSize: 9; color: faint; padding: [6, 4, 2, 4]; maxLines: 1 }
+          Text { text: str.fromRecentSessions; font: mono; fontSize: 9; color: faint; padding: [6, 4, 2, 4]; maxLines: 1 }
           for d in projSuggestions key d {
             Row {
               fill: width
@@ -3168,7 +3594,7 @@ face "agent-workspace" {
                 haptic("light")
               }
               Text { text: d; font: mono; fontSize: 10; color: ink; weight: 1; maxLines: 1 }
-              Text { text: "Add"; font: sans; fontSize: 11; fontWeight: 600; color: accent; maxLines: 1 }
+              Text { text: str.add; font: sans; fontSize: 11; fontWeight: 600; color: accent; maxLines: 1 }
             }
           }
           Box { fill: width; height: 1; background: hair }
@@ -3189,11 +3615,11 @@ face "agent-workspace" {
                 haptic("light")
               }
               Text { text: ".."; font: mono; fontSize: 12; color: accent; maxLines: 1 }
-              Text { text: "Parent folder"; font: sans; fontSize: 12; color: dim; maxLines: 1 }
+              Text { text: str.parentFolder; font: sans; fontSize: 12; color: dim; maxLines: 1 }
             }
           }
           if len(projDirList) == 0 {
-            Text { text: "No subfolders here"; font: sans; fontSize: 11; color: faint; padding: [10, 12]; maxLines: 1 }
+            Text { text: str.noSubfolders; font: sans; fontSize: 11; color: faint; padding: [10, 12]; maxLines: 1 }
           } else {
             for d in projDirList key d {
               Row {
@@ -3215,7 +3641,7 @@ face "agent-workspace" {
           gap: 8
           align: center
           Text {
-            text: "Cancel"
+            text: str.cancel
             font: sans
             fontSize: 11
             color: dim
@@ -3229,7 +3655,7 @@ face "agent-workspace" {
             onTap: projPicking = false
           }
           Text {
-            text: contains(projects, projBrowse) ? "Already added" : "Use this folder"
+            text: contains(projects, projBrowse) ? str.alreadyAdded : str.useFolder
             font: sans
             fontSize: 11
             fontWeight: 600
@@ -3258,9 +3684,9 @@ face "agent-workspace" {
         fill: width
         align: center
         justify: spaceBetween
-        SectionTitle { title: "Projects" }
+        SectionTitle { title: str.projects }
         Text {
-          text: "Add"
+          text: str.add
           font: sans
           fontSize: 10
           color: accent
@@ -3289,11 +3715,11 @@ face "agent-workspace" {
             Column {
               weight: 1
               gap: 2
-              Text { text: "No projects yet"; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
-              Text { text: "Add a folder, then Open starts a session there."; font: sans; fontSize: 10; color: dim; maxLines: 1 }
+              Text { text: str.noProjects; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
+              Text { text: str.addFolderHint; font: sans; fontSize: 10; color: dim; maxLines: 1 }
             }
             Text {
-              text: "Add folder"
+              text: str.addFolder
               font: sans
               fontSize: 10
               fontWeight: 500
@@ -3330,7 +3756,7 @@ face "agent-workspace" {
       gap: 20
       padding: [0, 0, 0, 24]
       ProjectsSection { }
-      Text { text: "${len(projects)} project${len(projects) == 1 ? "" : "s"} saved on this phone"; font: sans; fontSize: 10; color: faint; maxLines: 1 }
+      Text { text: str.projectsSaved(len(projects)); font: sans; fontSize: 10; color: faint; maxLines: 1 }
     }
   }
 
@@ -3353,7 +3779,7 @@ face "agent-workspace" {
         haptic("light")
       }
       Text { text: label; font: sans; fontSize: 12; color: ink; weight: 1; maxLines: 1 }
-      Text { text: on ? "On" : "Off"; font: sans; fontSize: 11; fontWeight: 600; color: on ? accent : dim; maxLines: 1 }
+      Text { text: on ? str.on : str.offState; font: sans; fontSize: 11; fontWeight: 600; color: on ? accent : dim; maxLines: 1 }
     }
   }
 
@@ -3371,31 +3797,31 @@ face "agent-workspace" {
       Column {
         gap: 9
         width: 292
-        Text { text: "Customize face"; font: sans; fontSize: 13; fontWeight: 600; color: ink; padding: [2, 4, 2, 4]; maxLines: 1 }
-        Text { text: "Overview sections and appearance. Saved on this phone."; font: sans; fontSize: 9; color: dim; padding: [0, 4, 4, 4]; maxLines: 1 }
+        Text { text: str.customizeFace; font: sans; fontSize: 13; fontWeight: 600; color: ink; padding: [2, 4, 2, 4]; maxLines: 1 }
+        Text { text: str.customizeSubtitle; font: sans; fontSize: 9; color: dim; padding: [0, 4, 4, 4]; maxLines: 1 }
         Column {
           fill: width
           height: 380
           scroll: true
           gap: 4
-        Text { text: "OVERVIEW SECTIONS"; font: mono; fontSize: 9; color: faint; padding: [6, 4, 2, 4]; maxLines: 1 }
-        CockpitRow { label: "Recent sessions"; key: "sessions"; on: secSessions }
-        CockpitRow { label: "Projects"; key: "projects"; on: secProjects }
-        CockpitRow { label: "Config files"; key: "config"; on: secConfig }
-        CockpitRow { label: "Service"; key: "service"; on: secService }
-        CockpitRow { label: "Usage"; key: "usage"; on: secUsage }
-        CockpitRow { label: "Actions & settings"; key: "actions"; on: secActions }
-        CockpitRow { label: "Tab counts"; key: "counts"; on: showCounts }
-        CockpitRow { label: "Status bar"; key: "statusbar"; on: !hideStatusBar }
+        Text { text: str.overviewSections; font: mono; fontSize: 9; color: faint; padding: [6, 4, 2, 4]; maxLines: 1 }
+        CockpitRow { label: str.recentSessions; key: "sessions"; on: secSessions }
+        CockpitRow { label: str.projects; key: "projects"; on: secProjects }
+        CockpitRow { label: str.configFiles; key: "config"; on: secConfig }
+        CockpitRow { label: str.serviceLabel; key: "service"; on: secService }
+        CockpitRow { label: str.usage; key: "usage"; on: secUsage }
+        CockpitRow { label: str.actionsSettings; key: "actions"; on: secActions }
+        CockpitRow { label: str.tabCounts; key: "counts"; on: showCounts }
+        CockpitRow { label: str.statusBar; key: "statusbar"; on: !hideStatusBar }
         Box { fill: width; height: 1; background: hair }
-        Text { text: "APPEARANCE"; font: mono; fontSize: 9; color: faint; padding: [8, 4, 2, 4]; maxLines: 1 }
-        CockpitRow { label: "Frosted glass"; key: "frost"; on: frosted }
+        Text { text: str.appearance; font: mono; fontSize: 9; color: faint; padding: [8, 4, 2, 4]; maxLines: 1 }
+        CockpitRow { label: str.frostedGlass; key: "frost"; on: frosted }
         Row {
           fill: width
           align: center
           gap: 10
           padding: [7, 12]
-          Text { text: "Terminal text size"; font: sans; fontSize: 12; color: ink; weight: 1; maxLines: 1 }
+          Text { text: str.terminalTextSize; font: sans; fontSize: 12; color: ink; weight: 1; maxLines: 1 }
           
           Text {
             text: "-"
@@ -3436,7 +3862,7 @@ face "agent-workspace" {
           align: center
           gap: 10
           padding: [7, 12]
-          Text { text: "Start tab"; font: sans; fontSize: 12; color: ink; weight: 1; maxLines: 1 }
+          Text { text: str.startTab; font: sans; fontSize: 12; color: ink; weight: 1; maxLines: 1 }
           Text {
             text: startTab
             font: mono
@@ -3455,7 +3881,7 @@ face "agent-workspace" {
           gap: 8
           align: center
           Text {
-            text: "Copy summary"
+            text: str.copySummary
             font: sans
             fontSize: 11
             color: dim
@@ -3467,12 +3893,12 @@ face "agent-workspace" {
             weight: 1
             maxLines: 1
             onTap: {
-              copy("opencode ${ver == "" ? "—" : ver} \u00b7 ${svc == "" ? "no service" : svc} \u00b7 model ${modelDefault == "" ? "auto" : modelDefault} \u00b7 ${len(plugins)} plugins \u00b7 ${len(skills)} skills \u00b7 ${len(projects)} projects")
+              copy(str.summary(ver == "" ? "—" : ver, svc == "" ? str.noService : svc, modelDefault == "" ? str.autoShort : modelDefault, len(plugins), len(skills), len(projects)))
               haptic("light")
             }
           }
           Text {
-            text: "Done"
+            text: str.done
             font: sans
             fontSize: 11
             fontWeight: 600
@@ -3497,9 +3923,9 @@ face "agent-workspace" {
         fill: width
         align: center
         justify: spaceBetween
-        SectionTitle { title: "Config files" }
+        SectionTitle { title: str.configFiles }
         Text {
-          text: "All files"
+          text: str.allFiles
           font: sans
           fontSize: 10
           color: accent
@@ -3521,7 +3947,7 @@ face "agent-workspace" {
         border: 1
         borderColor: hair
         if len(configFiles) == 0 {
-          Text { text: "No config files found."; font: sans; fontSize: 10; color: dim; padding: [0, 16]; maxLines: 1 }
+          Text { text: str.noConfigFilesFound; font: sans; fontSize: 10; color: dim; padding: [0, 16]; maxLines: 1 }
         } else {
           for f in configFiles.take(5) key f.path {
             Box { fill: width; height: 1; background: hair }
@@ -3536,7 +3962,7 @@ face "agent-workspace" {
     Column {
       fill: width
       gap: 8
-      SectionTitle { title: "Actions" }
+      SectionTitle { title: str.actions }
       Column {
         fill: width
         padding: [16, 0]
@@ -3545,13 +3971,13 @@ face "agent-workspace" {
         frost: panelFrost
         border: 1
         borderColor: hair
-        ActionRow { label: "Edit opencode.json"; detail: "main config"; action: "edit-config" }
+        ActionRow { label: str.editOpencodeJson; detail: str.mainConfig; action: "edit-config" }
         Box { fill: width; height: 1; background: hair }
-        ActionRow { label: "Edit AGENTS.md"; detail: "global instructions"; action: "edit-agents" }
+        ActionRow { label: str.editAgentsMd; detail: str.globalInstructions; action: "edit-agents" }
         Box { fill: width; height: 1; background: hair }
-        ActionRow { label: "Open config folder"; detail: "~/.config/opencode"; action: "open-config" }
+        ActionRow { label: str.openConfigFolder; detail: "~/.config/opencode"; action: "open-config" }
         Box { fill: width; height: 1; background: hair }
-        ActionRow { label: "Reload configuration"; detail: "opencode reload"; action: "reload" }
+        ActionRow { label: str.reloadConfig; detail: "opencode reload"; action: "reload" }
       }
     }
   }
@@ -3560,7 +3986,7 @@ face "agent-workspace" {
     Column {
       fill: width
       gap: 8
-      SectionTitle { title: "Settings" }
+      SectionTitle { title: str.settings }
       Column {
         fill: width
         padding: [16, 0]
@@ -3569,9 +3995,9 @@ face "agent-workspace" {
         frost: panelFrost
         border: 1
         borderColor: hair
-        SettingRow { label: "Context pruning"; value: dcpText; file: "dcp.jsonc" }
+        SettingRow { label: str.contextPruning; value: dcpText; file: "dcp.jsonc" }
         Box { fill: width; height: 1; background: hair }
-        SettingRow { label: "Notifier"; value: notifText; file: "opencode-notifier.json" }
+        SettingRow { label: str.notifier; value: notifText; file: "opencode-notifier.json" }
       }
     }
   }
@@ -3606,7 +4032,7 @@ face "agent-workspace" {
 
       if activeCount > 0 {
         Text {
-          spans: [{text: "${activeCount} session${activeCount == 1 ? "" : "s"} working now", fontSize: 12, fontWeight: 600, color: ink}, {text: "  ·  view sessions", fontSize: 11, color: accent}]
+          spans: [{text: str.workingNow(activeCount), fontSize: 12, fontWeight: 600, color: ink}, {text: str.viewSessions, fontSize: 11, color: accent}]
           font: sans
           fill: width
           padding: [12, 12]
@@ -3644,8 +4070,8 @@ face "agent-workspace" {
               haptic("light")
             }
             Box { width: 8; height: 8; radius: 4; background: accent }
-            Text { text: "Session running in background"; font: sans; fontSize: 12; fontWeight: 500; color: ink; weight: 1; maxLines: 1 }
-            Text { text: "Resume"; font: sans; fontSize: 11; color: accent; maxLines: 1 }
+            Text { text: str.sessionBackground; font: sans; fontSize: 12; fontWeight: 500; color: ink; weight: 1; maxLines: 1 }
+            Text { text: str.resume; font: sans; fontSize: 11; color: accent; maxLines: 1 }
             Chevron { tint: accent; size: 10 }
           }
           StopSessionButton { compact: true }
@@ -3661,10 +4087,10 @@ face "agent-workspace" {
           background: alpha(accent, 0.1)
           border: 1
           borderColor: alpha(accent, 0.4)
-          Text { text: "Set up opencode first"; font: sans; fontSize: 12; fontWeight: 600; color: ink; maxLines: 1 }
-          Text { text: "This face shows a local opencode setup, and the opencode CLI isn't installed or isn't on PATH yet."; font: sans; fontSize: 11; color: dim; maxLines: 3 }
-          Text { text: "pacman -S opencode"; font: mono; fontSize: 11; color: accent; maxLines: 1 }
-          Text { text: "Then pull to refresh, or reopen the face."; font: sans; fontSize: 10; color: faint; maxLines: 1 }
+          Text { text: str.setupFirst; font: sans; fontSize: 12; fontWeight: 600; color: ink; maxLines: 1 }
+          Text { text: str.setupBody; font: sans; fontSize: 11; color: dim; maxLines: 3 }
+          Text { text: str.setupCommand; font: mono; fontSize: 11; color: accent; maxLines: 1 }
+          Text { text: str.setupHint; font: sans; fontSize: 10; color: faint; maxLines: 1 }
         }
       } else if ws == null {
         Row {
@@ -3678,7 +4104,7 @@ face "agent-workspace" {
           border: 1
           borderColor: hair
           Spinner { }
-          Text { text: "Reading the opencode config"; font: sans; fontSize: 11; color: dim; maxLines: 1 }
+          Text { text: str.readingConfig; font: sans; fontSize: 11; color: dim; maxLines: 1 }
         }
       } else if !ok {
         Row {
@@ -3688,7 +4114,7 @@ face "agent-workspace" {
           background: alpha(accent, 0.1)
           border: 1
           borderColor: alpha(accent, 0.4)
-          Text { text: "opencode is not answering · open a session to see why"; font: sans; fontSize: 11; color: ink; maxLines: 2 }
+          Text { text: str.notAnswering; font: sans; fontSize: 11; color: ink; maxLines: 2 }
         }
       }
 
@@ -3698,7 +4124,7 @@ face "agent-workspace" {
           align: center
           gap: 8
           Box { width: 7; height: 7; radius: 4; background: serviceUp ? accent : red }
-          Text { text: serviceUp ? "Service running" : "Service stopped"; font: sans; fontSize: 11; fontWeight: 500; color: serviceUp ? dim : red; maxLines: 1 }
+          Text { text: serviceUp ? str.serviceRunning : str.serviceStopped; font: sans; fontSize: 11; fontWeight: 500; color: serviceUp ? dim : red; maxLines: 1 }
           Text { text: "v${ver == "" ? "—" : ver}"; font: mono; fontSize: 9; color: faint; maxLines: 1 }
         }
       }
@@ -3748,7 +4174,7 @@ face "agent-workspace" {
               ActionsSection { }
               SettingsSection { }
             }
-            OverviewMore { label: showActions ? "Show less" : "Actions & settings" }
+            OverviewMore { label: showActions ? str.showLess : str.actionsSettings }
           }
         }
       }
@@ -3763,10 +4189,10 @@ face "agent-workspace" {
       onPull: refresh()
       gap: 14
       padding: [0, 0, 0, 24]
-      Text { text: "Tap an agent to read it in full · Copy id gives the id for --agent."; font: sans; fontSize: 11; color: dim; maxLines: 2 }
+      Text { text: str.agentsHint; font: sans; fontSize: 11; color: dim; maxLines: 2 }
 
       if len(primaryAgents) > 0 {
-        SectionTitle { title: "Primary"; note: str(len(primaryAgents)) }
+        SectionTitle { title: str.primary; note: str(len(primaryAgents)) }
         Column {
           fill: width
           padding: [16, 0]
@@ -3783,7 +4209,7 @@ face "agent-workspace" {
       }
 
       if len(subAgents) > 0 {
-        SectionTitle { title: "Subagents"; note: str(len(subAgents)) }
+        SectionTitle { title: str.subagents; note: str(len(subAgents)) }
         Column {
           fill: width
           padding: [16, 0]
@@ -3800,7 +4226,7 @@ face "agent-workspace" {
       }
 
       if len(internalAgents) > 0 {
-        SectionTitle { title: "Internal"; note: "hidden from the picker" }
+        SectionTitle { title: str.internalTitle; note: str.hiddenFromPicker }
         Column {
           fill: width
           padding: [16, 0]
@@ -3826,8 +4252,8 @@ face "agent-workspace" {
           frost: panelFrost
           border: 1
           borderColor: hair
-          Text { text: "No agents reported"; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
-          Text { text: "Check that opencode is installed and its config loads."; font: sans; fontSize: 10; color: dim; maxLines: 2 }
+          Text { text: str.noAgents; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
+          Text { text: str.noAgentsHint; font: sans; fontSize: 10; color: dim; maxLines: 2 }
         }
       }
     }
@@ -3844,11 +4270,11 @@ face "agent-workspace" {
         fill: width
         align: center
         gap: 8
-        Text { text: "${len(pluginsOn)} active · ${len(pluginsOff)} off"; font: sans; fontSize: 11; color: dim; weight: 1; maxLines: 2 }
+        Text { text: str.pluginsCount(len(pluginsOn), len(pluginsOff)); font: sans; fontSize: 11; color: dim; weight: 1; maxLines: 2 }
         Row {
           align: center
           Text {
-            text: "Add plugin"
+            text: str.addPlugin
             font: sans
             fontSize: 10
             fontWeight: 500
@@ -3877,8 +4303,8 @@ face "agent-workspace" {
             Column {
               gap: 9
               width: 292
-              Text { text: "Add a package plugin"; font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 1 }
-              Text { text: "An npm package, as opencode plugin add takes it. opencode installs it and writes it to opencode.json."; font: sans; fontSize: 10; color: dim; maxLines: 3 }
+              Text { text: str.addPackagePlugin; font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 1 }
+              Text { text: str.addPluginBody; font: sans; fontSize: 10; color: dim; maxLines: 3 }
               Input {
                 text: pluginSpec
                 placeholder: "@scope/plugin@latest"
@@ -3896,7 +4322,7 @@ face "agent-workspace" {
                 onSubmit: {
                   let spec = trim(pluginSpec)
                   if spec != "" {
-                    pluginMsg = run("python3 -c ${sh(managePy)} plugin-add ${sh(spec)} 2>&1")
+                    pluginMsg = run("AW_LANG=${sh(lang())} python3 -c ${sh(managePy)} plugin-add ${sh(spec)} 2>&1")
                     refresh()
                   }
                   pluginAdd = false
@@ -3908,7 +4334,7 @@ face "agent-workspace" {
                 gap: 8
                 align: center
                 Text {
-                  text: "Cancel"
+                  text: str.cancel
                   font: sans
                   fontSize: 11
                   color: dim
@@ -3925,7 +4351,7 @@ face "agent-workspace" {
                   }
                 }
                 Text {
-                  text: "Add plugin"
+                  text: str.addPlugin
                   font: sans
                   fontSize: 11
                   fontWeight: 500
@@ -3938,7 +4364,7 @@ face "agent-workspace" {
                   onTap: {
                     let spec = trim(pluginSpec)
                     if spec != "" {
-                      pluginMsg = run("python3 -c ${sh(managePy)} plugin-add ${sh(spec)} 2>&1")
+                      pluginMsg = run("AW_LANG=${sh(lang())} python3 -c ${sh(managePy)} plugin-add ${sh(spec)} 2>&1")
                       refresh()
                     }
                     pluginAdd = false
@@ -3967,7 +4393,7 @@ face "agent-workspace" {
           Box { width: 2; height: 16; radius: 1; background: accent }
           Text { text: pluginMsg; font: sans; fontSize: 10; color: ink; weight: 1; maxLines: 4 }
           Text {
-            text: "Dismiss"
+            text: str.dismiss
             font: sans
             fontSize: 9
             padding: [8, 11]
@@ -3987,7 +4413,7 @@ face "agent-workspace" {
         scroll: true
         onPull: refresh()
         gap: 14
-        SectionTitle { title: "Active plugins"; note: str(len(pluginsOn)) }
+        SectionTitle { title: str.activePlugins; note: str(len(pluginsOn)) }
         Column {
           fill: width
           padding: [16, 0]
@@ -4000,8 +4426,8 @@ face "agent-workspace" {
             Column {
               gap: 3
               padding: [0, 16]
-              Text { text: "No active plugins"; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
-              Text { text: "Add one with the package name above, or activate a deactivated one below."; font: sans; fontSize: 10; color: dim; maxLines: 2 }
+              Text { text: str.noActivePlugins; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
+              Text { text: str.noActivePluginsHint; font: sans; fontSize: 10; color: dim; maxLines: 2 }
             }
           } else {
             for p in pluginsOn key p.id {
@@ -4012,7 +4438,7 @@ face "agent-workspace" {
         }
 
         if len(pluginsOff) > 0 {
-          SectionTitle { title: "Deactivated"; note: str(len(pluginsOff)) }
+          SectionTitle { title: str.deactivated; note: str(len(pluginsOff)) }
           Column {
             fill: width
             padding: [16, 0]
@@ -4043,7 +4469,7 @@ face "agent-workspace" {
         gap: 8
         Input {
           text: q
-          placeholder: "Search skills"
+          placeholder: str.searchSkills
           font: sans
           fontSize: 12
           color: ink
@@ -4058,7 +4484,7 @@ face "agent-workspace" {
         }
         if q != "" {
           Text {
-            text: "Clear"
+            text: str.clear
             font: sans
             fontSize: 10
             color: dim
@@ -4079,11 +4505,11 @@ face "agent-workspace" {
         fill: width
         align: center
         gap: 8
-        Text { text: "${len(found)} of ${len(skills)} skills"; font: sans; fontSize: 10; color: dim; weight: 1; maxLines: 1 }
+        Text { text: str.skillsFound(len(found), len(skills)); font: sans; fontSize: 10; color: dim; weight: 1; maxLines: 1 }
         Row {
           align: center
           Text {
-            text: "New skill"
+            text: str.newSkill
             font: sans
             fontSize: 10
             fontWeight: 500
@@ -4113,11 +4539,11 @@ face "agent-workspace" {
             Column {
               gap: 9
               width: 292
-              Text { text: "New skill"; font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 1 }
-              Text { text: "Creates a SKILL.md with the description opencode matches on, then opens it in the editor."; font: sans; fontSize: 10; color: dim; maxLines: 3 }
+              Text { text: str.newSkill; font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 1 }
+              Text { text: str.newSkillBody; font: sans; fontSize: 10; color: dim; maxLines: 3 }
               Input {
                 text: skillName
-                placeholder: "skill-name"
+                placeholder: str.skillNamePlaceholder
                 font: mono
                 fontSize: 11
                 color: ink
@@ -4132,7 +4558,7 @@ face "agent-workspace" {
               }
               Input {
                 text: skillDesc
-                placeholder: "when should opencode use it?"
+                placeholder: str.skillDescPlaceholder
                 font: sans
                 fontSize: 11
                 color: ink
@@ -4146,7 +4572,7 @@ face "agent-workspace" {
                 onSubmit: {
                   let name = trim(skillName)
                   if name != "" {
-                    skillMsg = run("python3 -c ${sh(managePy)} skill-add ${sh(name)} --description ${sh(trim(skillDesc))} --edit 2>&1")
+                    skillMsg = run("AW_LANG=${sh(lang())} python3 -c ${sh(managePy)} skill-add ${sh(name)} --description ${sh(trim(skillDesc))} --edit 2>&1")
                     refresh()
                   }
                   skillAdd = false
@@ -4159,7 +4585,7 @@ face "agent-workspace" {
                 gap: 8
                 align: center
                 Text {
-                  text: "Cancel"
+                  text: str.cancel
                   font: sans
                   fontSize: 11
                   color: dim
@@ -4177,7 +4603,7 @@ face "agent-workspace" {
                   }
                 }
                 Text {
-                  text: "Create skill"
+                  text: str.createSkill
                   font: sans
                   fontSize: 11
                   fontWeight: 500
@@ -4190,7 +4616,7 @@ face "agent-workspace" {
                   onTap: {
                     let name = trim(skillName)
                     if name != "" {
-                      skillMsg = run("python3 -c ${sh(managePy)} skill-add ${sh(name)} --description ${sh(trim(skillDesc))} --edit 2>&1")
+                      skillMsg = run("AW_LANG=${sh(lang())} python3 -c ${sh(managePy)} skill-add ${sh(name)} --description ${sh(trim(skillDesc))} --edit 2>&1")
                       refresh()
                     }
                     skillAdd = false
@@ -4205,7 +4631,7 @@ face "agent-workspace" {
           }
         }
         Text {
-          text: "Open folder"
+          text: str.openFolder
           font: sans
           fontSize: 10
           color: accent
@@ -4231,7 +4657,7 @@ face "agent-workspace" {
           Box { width: 2; height: 16; radius: 1; background: accent }
           Text { text: skillMsg; font: sans; fontSize: 10; color: ink; weight: 1; maxLines: 4 }
           Text {
-            text: "Dismiss"
+            text: str.dismiss
             font: sans
             fontSize: 9
             padding: [8, 11]
@@ -4259,8 +4685,8 @@ face "agent-workspace" {
             frost: panelFrost
             border: 1
             borderColor: hair
-            Text { text: q == "" ? "No skills installed" : "No skills match \"${q}\""; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
-            Text { text: q == "" ? "Use New skill to make one, or add a skill folder under ~/.config/opencode/skills." : "Try a shorter word, or clear the search."; font: sans; fontSize: 10; color: dim; maxLines: 2 }
+            Text { text: q == "" ? str.noSkills : str.noSkillsMatch(q); font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
+            Text { text: q == "" ? str.noSkillsHint : str.noSkillsMatchHint; font: sans; fontSize: 10; color: dim; maxLines: 2 }
           }
         } else {
           Grid {
@@ -4289,7 +4715,7 @@ face "agent-workspace" {
         gap: 8
         Input {
           text: mq
-          placeholder: "Search models"
+          placeholder: str.searchModels
           font: sans
           fontSize: 12
           color: ink
@@ -4304,7 +4730,7 @@ face "agent-workspace" {
         }
         if mq != "" {
           Text {
-            text: "Clear"
+            text: str.clear
             font: sans
             fontSize: 10
             color: dim
@@ -4321,7 +4747,7 @@ face "agent-workspace" {
           }
         }
       }
-      Text { text: "${len(foundModels)} of ${len(models)} models · tap a name to copy it, Use to make it the default"; font: sans; fontSize: 11; color: dim; maxLines: 2 }
+      Text { text: str.modelsFound(len(foundModels), len(models)); font: sans; fontSize: 11; color: dim; maxLines: 2 }
       if modelMsg != "" {
         Row {
           fill: width
@@ -4336,7 +4762,7 @@ face "agent-workspace" {
           Box { width: 2; height: 16; radius: 1; background: accent }
           Text { text: modelMsg; font: sans; fontSize: 10; color: ink; weight: 1; maxLines: 4 }
           Text {
-            text: "Dismiss"
+            text: str.dismiss
             font: sans
             fontSize: 9
             padding: [8, 11]
@@ -4369,8 +4795,8 @@ face "agent-workspace" {
           frost: panelFrost
           border: 1
           borderColor: hair
-          Text { text: mq == "" ? "No models reported" : "No models match"; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
-          Text { text: mq == "" ? "Check the provider in opencode.json, then reload." : "Clear the search to see all models again."; font: sans; fontSize: 10; color: dim; maxLines: 2 }
+          Text { text: mq == "" ? str.noModels : str.noModelsMatch; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
+          Text { text: mq == "" ? str.noModelsHint : str.noModelsMatchHint; font: sans; fontSize: 10; color: dim; maxLines: 2 }
         }
       }
     }
@@ -4390,7 +4816,7 @@ face "agent-workspace" {
         gap: 8
         Input {
           text: fq
-          placeholder: "Search config files"
+          placeholder: str.searchConfigFiles
           font: sans
           fontSize: 12
           color: ink
@@ -4405,7 +4831,7 @@ face "agent-workspace" {
         }
         if fq != "" {
           Text {
-            text: "Clear"
+            text: str.clear
             font: sans
             fontSize: 10
             color: dim
@@ -4427,7 +4853,7 @@ face "agent-workspace" {
         wrap: true
         gap: 7
         Text {
-          text: "Open config folder"
+          text: str.openConfigFolder
           font: sans
           fontSize: 10
           color: dim
@@ -4443,7 +4869,7 @@ face "agent-workspace" {
           }
         }
         Text {
-          text: "Reload configuration"
+          text: str.reloadConfig
           font: sans
           fontSize: 10
           color: dim
@@ -4460,7 +4886,7 @@ face "agent-workspace" {
         }
       }
 
-      SectionTitle { title: "Configuration"; note: str(len(foundConfigFiles)) }
+      SectionTitle { title: str.configuration; note: str(len(foundConfigFiles)) }
       Column {
         fill: width
         padding: [16, 0]
@@ -4470,7 +4896,7 @@ face "agent-workspace" {
         border: 1
         borderColor: hair
         if len(foundConfigFiles) == 0 {
-          Text { text: fq == "" ? "No config files found." : "No config files match."; font: sans; fontSize: 10; color: dim; padding: [0, 16]; maxLines: 1 }
+          Text { text: fq == "" ? str.noConfigFilesFound : str.noConfigFilesMatch; font: sans; fontSize: 10; color: dim; padding: [0, 16]; maxLines: 1 }
         } else {
           for f in foundConfigFiles key f.path {
             Box { fill: width; height: 1; background: hair }
@@ -4493,7 +4919,7 @@ face "agent-workspace" {
           Box { width: 2; height: 16; radius: 1; background: accent }
           Text { text: restoreMsg; font: sans; fontSize: 10; color: ink; weight: 1; maxLines: 4 }
           Text {
-            text: "Dismiss"
+            text: str.dismiss
             font: sans
             fontSize: 9
             padding: [8, 11]
@@ -4507,7 +4933,7 @@ face "agent-workspace" {
         }
       }
       if len(foundBackupFiles) > 0 {
-        SectionTitle { title: "Backups"; note: str(len(foundBackupFiles)) }
+        SectionTitle { title: str.backups; note: str(len(foundBackupFiles)) }
         Column {
           fill: width
           padding: [16, 0]
@@ -4532,9 +4958,9 @@ face "agent-workspace" {
             frost: panelFrost
             border: 1
             borderColor: hair
-            Text { text: "Restore the last managed backup"; font: sans; fontSize: 11; fontWeight: 500; color: ink; weight: 1; maxLines: 1 }
+            Text { text: str.restoreBackup; font: sans; fontSize: 11; fontWeight: 500; color: ink; weight: 1; maxLines: 1 }
             Text {
-              text: "Restore"
+              text: str.restore
               font: sans
               fontSize: 10
               fontWeight: 500
@@ -4563,13 +4989,13 @@ face "agent-workspace" {
               Column {
                 gap: 9
                 width: 286
-                Text { text: "Restore opencode.json?"; font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 1 }
-                Text { text: "It replaces the current config with the backup taken before the last managed change. The current file is saved as opencode.json.before-restore. Deactivated plugins and deleted skills are not undone."; font: sans; fontSize: 10; color: dim; maxLines: 5 }
+                Text { text: str.restoreQ; font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 1 }
+                Text { text: str.restoreBody; font: sans; fontSize: 10; color: dim; maxLines: 5 }
                 Row {
                   gap: 8
                   align: center
                   Text {
-                    text: "Cancel"
+                    text: str.cancel
                     font: sans
                     fontSize: 11
                     color: dim
@@ -4586,7 +5012,7 @@ face "agent-workspace" {
                     }
                   }
                   Text {
-                    text: "Restore"
+                    text: str.restore
                     font: sans
                     fontSize: 11
                     fontWeight: 500
@@ -4597,7 +5023,7 @@ face "agent-workspace" {
                     weight: 1
                     maxLines: 1
                     onTap: {
-                      restoreMsg = run("python3 -c ${sh(managePy)} config-restore 2>&1")
+                      restoreMsg = run("AW_LANG=${sh(lang())} python3 -c ${sh(managePy)} config-restore 2>&1")
                       refresh()
                       restoreAsk = false
                       haptic("medium")
@@ -4610,7 +5036,7 @@ face "agent-workspace" {
           }
         }
       }
-      Text { text: "service.json and the notifier state are managed by opencode."; font: sans; fontSize: 9; color: faint; maxLines: 2 }
+      Text { text: str.serviceManaged; font: sans; fontSize: 9; color: faint; maxLines: 2 }
     }
   }
 
@@ -4654,7 +5080,7 @@ face "agent-workspace" {
                 haptic("light")
               }
               Chevron { back: true; tint: ink; size: 11 }
-              Text { text: "Workspace"; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
+              Text { text: str.workspace; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
             }
             StopSessionButton { }
             Row {
@@ -4724,7 +5150,7 @@ face "agent-workspace" {
           Column {
             gap: 1
             Text { text: "agent workspace"; font: sans; fontSize: slimView ? 13 : 15; fontWeight: 700; color: ink; letterSpacing: -0.2; maxLines: 1 }
-            Text { text: "OPENCODE CONFIG"; font: mono; fontSize: 9; color: faint; letterSpacing: 1; maxLines: 1 }
+            Text { text: str.opencodeConfig; font: mono; fontSize: 9; color: faint; letterSpacing: 1; maxLines: 1 }
           }
         }
 
@@ -4733,21 +5159,21 @@ face "agent-workspace" {
           fill: width
           scroll: true
           gap: 0
-          Nav { tabName: "overview"; label: "Overview" }
-          Nav { tabName: "sessions"; label: "Sessions"; count: showCounts ? sessionsLabel : "" }
-          Nav { tabName: "projects"; label: "Projects"; count: showCounts ? str(len(projects)) : "" }
-          Nav { tabName: "agents"; label: "Agents"; count: showCounts ? str(len(agents)) : "" }
-          Nav { tabName: "plugins"; label: "Plugins"; count: showCounts ? str(len(plugins)) : "" }
-          Nav { tabName: "skills"; label: "Skills"; count: showCounts ? str(len(skills)) : "" }
-          Nav { tabName: "models"; label: "Models"; count: showCounts ? str(len(models)) : "" }
-          Nav { tabName: "files"; label: "Files"; count: showCounts ? str(len(configFiles)) : "" }
+          Nav { tabName: "overview"; label: str.overview }
+          Nav { tabName: "sessions"; label: str.sessions; count: showCounts ? sessionsLabel : "" }
+          Nav { tabName: "projects"; label: str.projects; count: showCounts ? str(len(projects)) : "" }
+          Nav { tabName: "agents"; label: str.agents; count: showCounts ? str(len(agents)) : "" }
+          Nav { tabName: "plugins"; label: str.plugins; count: showCounts ? str(len(plugins)) : "" }
+          Nav { tabName: "skills"; label: str.skills; count: showCounts ? str(len(skills)) : "" }
+          Nav { tabName: "models"; label: str.models; count: showCounts ? str(len(models)) : "" }
+          Nav { tabName: "files"; label: str.files; count: showCounts ? str(len(configFiles)) : "" }
         }
         // The overview says how the service is doing too, so a low screen leaves it out here.
         if !lowView {
           Box { fill: width; height: 1; background: hair }
           Spacer { height: 12 }
           Text {
-            spans: [{text: "●  ", fontSize: 9, color: serviceUp ? accent : red}, {text: serviceUp ? "Service running" : "Service stopped", fontSize: 11, fontWeight: 600, color: ink}]
+            spans: [{text: "●  ", fontSize: 9, color: serviceUp ? accent : red}, {text: serviceUp ? str.serviceRunning : str.serviceStopped, fontSize: 11, fontWeight: 600, color: ink}]
             font: sans
             padding: [9, 6]
             radius: 20 * corners
@@ -4756,12 +5182,12 @@ face "agent-workspace" {
             borderColor: serviceUp ? accentLine : alpha(red, 0.3)
             maxLines: 1
           }
-          Text { text: svc == "" ? "no service" : replace(svc, "http://", ""); font: mono; fontSize: 9; color: faint; padding: [0, 4, 0, 0]; maxLines: 1 ; onTap: { if serviceUp { copy(svc); haptic("light") } } }
-          Text { text: "v${ver == "" ? "—" : ver} · updated ${refreshed}"; font: mono; fontSize: 9; color: faint; maxLines: 2 }
+          Text { text: svc == "" ? str.noService : replace(svc, "http://", ""); font: mono; fontSize: 9; color: faint; padding: [0, 4, 0, 0]; maxLines: 1 ; onTap: { if serviceUp { copy(svc); haptic("light") } } }
+          Text { text: str.versionUpdated(ver, refreshed); font: mono; fontSize: 9; color: faint; maxLines: 2 }
           Spacer { height: 10 }
         }
         Text {
-          text: "Customize"
+          text: str.customize
           font: sans
           fontSize: 10
           color: dim
@@ -4809,7 +5235,7 @@ face "agent-workspace" {
             Text { text: tabNote; font: sans; fontSize: 11; color: dim; maxLines: 1 }
           }
           Text {
-            text: slimView ? "Last" : "Continue last"
+            text: slimView ? str.lastShort : str.continueLast
             font: sans
             fontSize: 11
             color: accent
@@ -4833,7 +5259,7 @@ face "agent-workspace" {
           }
           if started {
             Text {
-              text: "New session"
+              text: str.newSession
               font: sans
               fontSize: 11
               fontWeight: 500
@@ -4857,7 +5283,7 @@ face "agent-workspace" {
             }
           }
           Text {
-            text: "Refresh"
+            text: str.refresh
             font: sans
             fontSize: 11
             color: dim
@@ -4924,13 +5350,13 @@ face "agent-workspace" {
           gap: 1
           Text { text: "agent workspace"; font: sans; fontSize: (tileWidth ?? 400) < 360 ? 13 : 15; fontWeight: 700; color: ink; letterSpacing: -0.2; maxLines: 1 }
           Text {
-            spans: [{text: "● ", fontSize: 7, color: serviceUp ? accent : red}, {text: "${serviceUp ? "service up" : "service down"} · v${ver == "" ? "—" : ver}", fontSize: 9, color: faint}]
+            spans: [{text: "● ", fontSize: 7, color: serviceUp ? accent : red}, {text: str.serviceStatus(serviceUp, ver), fontSize: 9, color: faint}]
             font: mono
             maxLines: 1
           }
         }
         Text {
-          text: started ? "New" : "Last"
+          text: started ? str.newShort : str.lastShort
           font: sans
           fontSize: started ? 11 : 10
           fontWeight: 500
@@ -4969,14 +5395,14 @@ face "agent-workspace" {
         padding: [16, 0, 16, 6]
         background: panel
         frost: panelFrost
-        Chip { tabName: "overview"; label: "Overview" }
-        Chip { tabName: "sessions"; label: "Sessions"; count: showCounts ? sessionsLabel : "" }
-        Chip { tabName: "projects"; label: "Projects"; count: showCounts ? str(len(projects)) : "" }
-        Chip { tabName: "agents"; label: "Agents"; count: showCounts ? str(len(agents)) : "" }
-        Chip { tabName: "plugins"; label: "Plugins"; count: showCounts ? str(len(plugins)) : "" }
-        Chip { tabName: "skills"; label: "Skills"; count: showCounts ? str(len(skills)) : "" }
-        Chip { tabName: "models"; label: "Models"; count: showCounts ? str(len(models)) : "" }
-        Chip { tabName: "files"; label: "Files"; count: showCounts ? str(len(configFiles)) : "" }
+        Chip { tabName: "overview"; label: str.overview }
+        Chip { tabName: "sessions"; label: str.sessions; count: showCounts ? sessionsLabel : "" }
+        Chip { tabName: "projects"; label: str.projects; count: showCounts ? str(len(projects)) : "" }
+        Chip { tabName: "agents"; label: str.agents; count: showCounts ? str(len(agents)) : "" }
+        Chip { tabName: "plugins"; label: str.plugins; count: showCounts ? str(len(plugins)) : "" }
+        Chip { tabName: "skills"; label: str.skills; count: showCounts ? str(len(skills)) : "" }
+        Chip { tabName: "models"; label: str.models; count: showCounts ? str(len(models)) : "" }
+        Chip { tabName: "files"; label: str.files; count: showCounts ? str(len(configFiles)) : "" }
       }
 
       Row {
@@ -4991,7 +5417,7 @@ face "agent-workspace" {
           Text { text: tabNote; font: sans; fontSize: 11; color: dim; maxLines: 2 }
         }
         Text {
-          text: "Customize"
+          text: str.customize
           font: sans
           fontSize: 10
           color: dim
@@ -5015,7 +5441,7 @@ face "agent-workspace" {
           CockpitMenu { }
         }
         Text {
-          text: "Refresh"
+          text: str.refresh
           font: sans
           fontSize: 10
           color: dim
