@@ -1,5 +1,5 @@
 widget "omaprojects" {
-  meta { owl: 33; version: "1.2.0"; license: "MIT"; category: "dev"; description: "Open project files and launch your selected coding agent from the home screen." }
+  meta { owl: 33; version: "1.2.1"; license: "MIT"; category: "dev"; description: "Open project files and launch your selected coding agent from the home screen." }
   requires { pacman: ["python", "bash", "coreutils", "sqlite", "git", "openssh", "ca-certificates"] }
   size: 6x3
   minSize: 4x2
@@ -995,7 +995,7 @@ if __name__ == "__main__":
         except OSError:
             print("Не удалось создать проект. Проверьте доступ к ~/Projects." if ru else "Could not create project. Check access to ~/Projects.")
 END_PROJECTS_PYTHON
-""") every 30s json status
+""") every 5m json status
   source drawer = android.drawer
   let mainApp = find(drawer.apps, a => a.kind == "owl" && (a.key == "owl:market-sedekus-omaprojects.owl" || a.name == "omaprojects"))
   let narrow = (tileWidth ?? 360) < 280
