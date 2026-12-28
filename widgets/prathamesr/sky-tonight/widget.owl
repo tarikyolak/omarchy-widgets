@@ -17,13 +17,12 @@
 //
 // THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 widget "sky tonight" {
-  meta { owl: 33; description: "Stars, planets, the Moon and constellations where you point the phone. Tours the sky while it lies still and says what's up and when it gets dark. Tap to drag, pinch and find things, or for red light."; version: "1.8"; license: "MIT"; category: "fun" }
+  meta { owl: 33; description: "Stars, planets, the Moon and constellations where you point the phone, and when it gets dark. Tap to drag, pinch, find things or see it in red. Downloads a 13 MB light pollution map once."; version: "1.8.1"; license: "MIT"; category: "fun" }
   size: 3x3
   minSize: 2x2
   padding: 0
-  // 45 frames a second while the phone moves, 15 while it's still, 12 with battery saver on. The launcher halves the
-  // rate of a widget that's slow to draw, so then this asks for twice as many (60 is the most there is).
-  fps: asked
+  // 45 frames a second while the phone moves, 15 while it's still, 10 with battery saver on.
+  fps: wanted
   onTap: { ahead = 0; screen() }
 
   source clockNow = clock every 10s
@@ -43,8 +42,6 @@ widget "sky tonight" {
   state az = 0                   // the compass direction of the phone's reference line, below
   state mode = 1
   state seen = false
-  state halved = false
-  state pace = 1                 // how long a frame takes, averaged, against how long it should
   state lastFrame = 0
   state awake = true             // the phone moves, or a finger is on the full view
   state stillFor = 0             // seconds since it did
@@ -14440,11 +14437,14 @@ f 249 250 251 252
 """, STARS_COLORS)}
   ]
 
-  let night = mix(background, #02040c, 0.75)
+  let night = mix(background, #02040c, 0.9)
+  // The sky is dark in light themes too, so what's written on it is always pale.
+  let pale = #e8ebf4
+  let soft = #98a0b4
   // The full view's colors.
   let dark = redLight ? #080000 : night
-  let ink = redLight ? #ff5a48 : foreground
-  let dim = redLight ? #b03a2e : muted
+  let ink = redLight ? #ff5a48 : pale
+  let dim = redLight ? #b03a2e : soft
   let glow = redLight ? #e04434 : accent
   let warn = redLight ? #ff5a48 : yellow
   let lat = rad(spot.lat ?? 0)
@@ -14456,21 +14456,10 @@ f 249 250 251 252
   // The launcher's heading is that of the phone's top edge plus its back, which has none when the back looks 45°
   // up, right where the sky is. So: up to the horizon that line is kept, above it the back minus the top edge is
   // used, its bearing worked out from the heading and the tilt; near 45° the last bearing is held.
-  let wanted = modes.saver ? 12 : awake ? 45 : 15
-  let asked = halved ? min(wanted * 2, 60) : wanted
+  let wanted = modes.saver ? 10 : awake ? 45 : 15
   every frame {
-    // Is the launcher halving the rate?
     let real = clamp(time - lastFrame, 0, 0.25)
     lastFrame = time
-    pace = lerp(pace, min(real * asked, 2.2), 0.06)
-    if !halved && pace > 1.6 {
-      halved = true
-      pace = 1.5
-    }
-    if halved && pace < 1.25 {
-      halved = false
-      pace = 1
-    }
 
     // Battery saver stops everything where it is; a drag in the full view still works.
     if modes.saver && !frozen {
@@ -14970,7 +14959,7 @@ f 249 250 251 252
     clip: true
     background: night
     if ready {
-      Sky { view: tCam; ground: tLand; lines3d: tileLines; stars: tileStars; big: false; focus: stopNow.of ?? tGroup.name; names: tileNames; groups: tileGroups; wanderers: tilePlanets; headroom: 32; footroom: tall ? 84 : 54; tone: accent; words: foreground; night2: false; pointed: tNear.name }
+      Sky { view: tCam; ground: tLand; lines3d: tileLines; stars: tileStars; big: false; focus: stopNow.of ?? tGroup.name; names: tileNames; groups: tileGroups; wanderers: tilePlanets; headroom: 32; footroom: tall ? 84 : 54; tone: accent; words: pale; night2: false; pointed: tNear.name }
       Column {
         fill: true
         gap: 0
@@ -14978,7 +14967,7 @@ f 249 250 251 252
           fill: width
           padding: [8, 8, 8, 14]
           background: linear(0, 0, 0, 1, [alpha(night, 0.95), alpha(night, 0.7), alpha(night, 0)])
-          Text { text: "${frozen ? "paused," : drifting ? "looking" : "facing"} ${wind}${stopNow.of != null ? " · ${stopNow.of}" : tall ? "" : " · ${tNear.name ?? tGroup.name}"}${ahead != 0 ? " · at ${fmtTime(now, "HH:mm")}" : ""}"; fontSize: 11; color: foreground; maxLines: 1 }
+          Text { text: "${frozen ? "paused," : drifting ? "looking" : "facing"} ${wind}${stopNow.of != null ? " · ${stopNow.of}" : tall ? "" : " · ${tNear.name ?? tGroup.name}"}${ahead != 0 ? " · at ${fmtTime(now, "HH:mm")}" : ""}"; fontSize: 11; color: pale; maxLines: 1 }
         }
         Spacer { weight: 1 }
         Column {
@@ -14986,11 +14975,11 @@ f 249 250 251 252
           gap: 0
           padding: [8, 18, 8, 8]
           background: linear(0, 0, 0, 1, [alpha(night, 0), alpha(night, 0.8), alpha(night, 0.95), alpha(night, 0.95)])
-          Text { text: nextLight != null ? "${light} · ${nextLight.name} ${fmtTime(nextLight.t, "HH:mm")}${bortle != null && (tileWidth ?? 0) > 280 ? " · Bortle ${bortle}" : ""}" : light; fontSize: 10; color: muted; maxLines: 1 }
+          Text { text: nextLight != null ? "${light} · ${nextLight.name} ${fmtTime(nextLight.t, "HH:mm")}${bortle != null && (tileWidth ?? 0) > 280 ? " · Bortle ${bortle}" : ""}" : light; fontSize: 10; color: soft; maxLines: 1 }
           for b in up.take(tall ? 3 : 1) key b.name {
-            Text { text: "${b.name}: ${winds[round(b.az / 45) % 8]}, ${round(b.alt)}° up"; fontSize: 11; color: foreground; maxLines: 1 }
+            Text { text: "${b.name}: ${winds[round(b.az / 45) % 8]}, ${round(b.alt)}° up"; fontSize: 11; color: pale; maxLines: 1 }
           }
-          if len(up) == 0 { Text { text: "no planets up"; fontSize: 11; color: foreground; maxLines: 1 } }
+          if len(up) == 0 { Text { text: "no planets up"; fontSize: 11; color: pale; maxLines: 1 } }
         }
       }
     } else {
@@ -15199,7 +15188,7 @@ f 249 250 251 252
           fill: true
           justify: center
           padding: 24
-          Text { text: "The sky depends on where you are."; align: center }
+          Text { text: "The sky depends on where you are."; align: center; color: ink }
           Button { text: "use my location"; onTap: location("request") }
         }
       }
