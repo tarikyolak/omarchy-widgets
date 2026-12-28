@@ -1,0 +1,659 @@
+widget "pixel art" {
+  size: 3x4
+  minSize: 2x2
+  padding: 0
+  meta {
+    owl: 31
+    description: "Turn any photo into retro pixel art with custom palettes, dithering, and framing"
+    version: "1.0"
+    license: "MIT"
+    category: "fun"
+  }
+
+  state photo = null persist
+  state pixels = 40 persist
+  state palette = "16bit" persist
+  state dither = 0.5 persist
+  state pop = 0.35 persist
+  state grid = false persist
+  state aspect = "fill" persist
+  state zoom = 1.0 persist
+  state showOrig = false
+
+  // Palettes: count == 0 uses RGB channel quantization (levels); otherwise matches nearest palette color.
+  let palettes = [
+    {
+      id: "16bit", name: "16-bit", count: 0, levels: 7,
+      swatches: ["#1e2436", "#d94e4e", "#5ab552", "#f2c94c", "#4b8be8", "#f4f4f4"],
+      rgb: [
+        [0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],
+        [0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]
+      ]
+    },
+    {
+      id: "8bit", name: "8-bit", count: 0, levels: 4,
+      swatches: ["#000000", "#aa0000", "#00aa00", "#aaaa00", "#0055ff", "#ffffff"],
+      rgb: [
+        [0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],
+        [0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]
+      ]
+    },
+    {
+      id: "pico8", name: "PICO-8", count: 16, levels: 0,
+      swatches: ["#1d2b53", "#ff004d", "#ffa300", "#ffec27", "#00e436", "#29adff"],
+      rgb: [
+        [0.000, 0.000, 0.000], [0.114, 0.169, 0.325], [0.494, 0.145, 0.325], [0.000, 0.529, 0.318],
+        [0.671, 0.322, 0.212], [0.373, 0.341, 0.310], [0.761, 0.765, 0.780], [1.000, 0.945, 0.910],
+        [1.000, 0.000, 0.302], [1.000, 0.639, 0.000], [1.000, 0.925, 0.153], [0.000, 0.894, 0.212],
+        [0.161, 0.678, 1.000], [0.514, 0.463, 0.612], [1.000, 0.467, 0.659], [1.000, 0.800, 0.667]
+      ]
+    },
+    {
+      id: "sweetie", name: "Sweetie 16", count: 16, levels: 0,
+      swatches: ["#1a1c2c", "#b13e53", "#ef7d57", "#ffcd75", "#38b764", "#41a6f6"],
+      rgb: [
+        [0.102, 0.110, 0.173], [0.365, 0.153, 0.365], [0.694, 0.243, 0.325], [0.937, 0.490, 0.341],
+        [1.000, 0.804, 0.459], [0.655, 0.941, 0.439], [0.220, 0.718, 0.392], [0.145, 0.443, 0.475],
+        [0.161, 0.212, 0.435], [0.231, 0.365, 0.788], [0.255, 0.651, 0.965], [0.451, 0.937, 0.969],
+        [0.957, 0.957, 0.957], [0.580, 0.690, 0.761], [0.337, 0.424, 0.525], [0.200, 0.235, 0.341]
+      ]
+    },
+    {
+      id: "gameboy", name: "Game Boy", count: 4, levels: 0,
+      swatches: ["#0f380f", "#306230", "#8bac0f", "#9bbc0f"],
+      rgb: [
+        [0.059, 0.220, 0.059], [0.188, 0.384, 0.188], [0.545, 0.675, 0.059], [0.608, 0.737, 0.059],
+        [0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]
+      ]
+    },
+    {
+      id: "pocket", name: "GB Pocket", count: 4, levels: 0,
+      swatches: ["#1c1e1b", "#596057", "#a5aba0", "#e3e7dc"],
+      rgb: [
+        [0.110, 0.118, 0.106], [0.349, 0.376, 0.341], [0.647, 0.671, 0.627], [0.890, 0.906, 0.863],
+        [0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]
+      ]
+    },
+    {
+      id: "sunset", name: "Sunset", count: 8, levels: 0,
+      swatches: ["#1a1026", "#541b47", "#a62b52", "#e05a47", "#f4a259", "#f7e3af"],
+      rgb: [
+        [0.102, 0.063, 0.149], [0.235, 0.094, 0.278], [0.467, 0.145, 0.337], [0.710, 0.212, 0.345],
+        [0.878, 0.353, 0.278], [0.957, 0.565, 0.314], [0.976, 0.780, 0.447], [0.988, 0.925, 0.761],
+        [0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]
+      ]
+    },
+    {
+      id: "cyber", name: "Cyber", count: 8, levels: 0,
+      swatches: ["#0b0c1c", "#241748", "#8f1d78", "#ff2a85", "#00d4ff", "#e8fbff"],
+      rgb: [
+        [0.043, 0.047, 0.110], [0.141, 0.090, 0.282], [0.322, 0.125, 0.459], [0.561, 0.114, 0.471],
+        [1.000, 0.165, 0.522], [0.000, 0.533, 0.761], [0.000, 0.831, 1.000], [0.910, 0.984, 1.000],
+        [0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]
+      ]
+    },
+    {
+      id: "amber", name: "CRT Amber", count: 4, levels: 0,
+      swatches: ["#140c02", "#593006", "#b86b0e", "#ffbe3b"],
+      rgb: [
+        [0.078, 0.047, 0.008], [0.349, 0.188, 0.024], [0.722, 0.420, 0.055], [1.000, 0.745, 0.231],
+        [0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]
+      ]
+    },
+    {
+      id: "ink", name: "1-bit Ink", count: 2, levels: 0,
+      swatches: ["#171717", "#f2efe6"],
+      rgb: [
+        [0.090, 0.090, 0.090], [0.949, 0.937, 0.902],
+        [0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]
+      ]
+    }
+  ]
+
+  let activePal = find(palettes, p => p.id == palette) ?? palettes[0]
+  let aspectRatio = aspect == "3:4" ? 0.75 : aspect == "4:3" ? 1.3333 : aspect == "1:1" ? 1.0 : aspect == "9:16" ? 0.5625 : aspect == "16:9" ? 1.7778 : 0.0
+
+  let pixelShader = """
+    uniform shader img;
+    uniform float cols;
+    uniform float palCount;
+    uniform float levels;
+    uniform float dither;
+    uniform float pop;
+    uniform float grid;
+    uniform float photoAspect;
+    uniform float zoom;
+    uniform float showOrig;
+    uniform float3 pal[16];
+
+    float bayer2(float2 a) {
+      a = floor(a);
+      return fract(a.x * 0.5 + a.y * a.y * 0.75);
+    }
+
+    float bayer4(float2 p) {
+      float2 q = mod(floor(p), 4.0);
+      return bayer2(mod(q, 2.0)) + bayer2(floor(q * 0.5)) * 0.25;
+    }
+
+    half4 main(float2 p) {
+      float tileRatio = size.x / max(size.y, 1.0);
+      float2 cropScale = float2(1.0, 1.0);
+      if (photoAspect > 0.01) {
+        if (tileRatio > photoAspect) {
+          cropScale = float2(1.0, photoAspect / tileRatio);
+        } else {
+          cropScale = float2(tileRatio / photoAspect, 1.0);
+        }
+      }
+      float2 uvScale = cropScale / max(zoom, 1.0);
+
+      if (showOrig > 0.5) {
+        float2 suv = p / max(size, float2(1.0));
+        float2 uv = clamp((suv - 0.5) * uvScale + 0.5, float2(0.001), float2(0.999));
+        return half4(img.eval(uv).rgb, 1.0);
+      }
+
+      float cCount = max(cols, 8.0);
+      float cellPx = size.x / cCount;
+      float2 cell = floor(p / cellPx);
+      float2 local = fract(p / cellPx);
+      float2 suv = (cell + 0.5) * cellPx / max(size, float2(1.0));
+      float2 uv = (suv - 0.5) * uvScale + 0.5;
+      float2 duv = (cellPx / max(size, float2(1.0))) * uvScale;
+
+      // 2x2 box supersample within each art pixel for crisp, low-alias color
+      float3 s0 = float3(img.eval(clamp(uv + float2(-0.25, -0.25) * duv, float2(0.001), float2(0.999))).rgb);
+      float3 s1 = float3(img.eval(clamp(uv + float2( 0.25, -0.25) * duv, float2(0.001), float2(0.999))).rgb);
+      float3 s2 = float3(img.eval(clamp(uv + float2(-0.25,  0.25) * duv, float2(0.001), float2(0.999))).rgb);
+      float3 s3 = float3(img.eval(clamp(uv + float2( 0.25,  0.25) * duv, float2(0.001), float2(0.999))).rgb);
+      float3 col = (s0 + s1 + s2 + s3) * 0.25;
+
+      // Subtle saturation & contrast boost for punchy pixel art
+      float luma = dot(col, float3(0.299, 0.587, 0.114));
+      col = mix(float3(luma), col, 1.0 + pop * 0.45);
+      col = (col - 0.5) * (1.0 + pop * 0.25) + 0.5;
+      col = clamp(col, 0.0, 1.0);
+
+      float b = bayer4(cell) - 0.46875;
+
+      if (palCount < 0.5) {
+        float lv = max(levels - 1.0, 1.0);
+        col = clamp(col + b * (dither / lv), 0.0, 1.0);
+        col = floor(col * lv + 0.5) / lv;
+      } else {
+        float spread = dither * mix(0.32, 0.15, clamp((palCount - 2.0) / 14.0, 0.0, 1.0));
+        col = clamp(col + b * spread, 0.0, 1.0);
+        float bestDist = 999.0;
+        float3 bestCol = pal[0];
+        for (int i = 0; i < 16; i++) {
+          if (float(i) < palCount) {
+            float3 diff = col - pal[i];
+            float d = diff.r * diff.r * 2.0 + diff.g * diff.g * 4.0 + diff.b * diff.b * 3.0;
+            if (d < bestDist) {
+              bestDist = d;
+              bestCol = pal[i];
+            }
+          }
+        }
+        col = bestCol;
+      }
+
+      if (grid > 0.5 && cellPx >= 5.0) {
+        float edge = min(min(local.x, 1.0 - local.x), min(local.y, 1.0 - local.y)) * cellPx;
+        if (edge < 0.85) {
+          col *= 0.80;
+        }
+      }
+
+      return half4(half3(col), 1.0);
+    }
+  """
+
+  let cameraArt = """
+    ..bbbbbbbbbbbb..
+    .bssssssssssssb.
+    bs..bbbbbbbb..sb
+    bs.b........b.sb
+    bs.b..yyyy..b.sb
+    bs.b..yyyy..b.sb
+    bs.b.....g..b.sb
+    bs.b..g.ggg.b.sb
+    bs.b.gggggggb.sb
+    bs.bggggggggb.sb
+    bs..bbbbbbbb..sb
+    .bssssssssssssb.
+    ..bbbbbbbbbbbb..
+  """
+
+  component PixelView(orig = false) {
+    Shader {
+      fill: true
+      fallback: surface
+      uniforms: {
+        img: photo,
+        cols: pixels,
+        palCount: activePal.count,
+        levels: activePal.levels,
+        dither: dither,
+        pop: pop,
+        grid: grid ? 1.0 : 0.0,
+        photoAspect: aspectRatio,
+        zoom: zoom,
+        showOrig: orig ? 1.0 : 0.0,
+        pal: activePal.rgb
+      }
+      code: pixelShader
+    }
+  }
+
+  // Tile view
+  Box {
+    fill: true
+    align: center
+    onTap: {
+      if photo == null {
+        photo = pickImage()
+      } else {
+        showOrig = false
+        screen()
+      }
+    }
+
+    if photo != null {
+      PixelView { orig: false }
+      Box {
+        fill: true
+        align: bottomEnd
+        padding: 8
+        Row {
+          padding: [9, 5]
+          radius: 6 * corners
+          background: alpha(background, 0.78)
+          border: 1
+          borderColor: alpha(foreground, 0.25)
+          align: center
+          onTap: { haptic("light"); photo = pickImage() }
+          Text {
+            text: "gallery"
+            style: small
+            bold: true
+            color: foreground
+            maxLines: 1
+          }
+        }
+      }
+    } else {
+      Column {
+        fill: true
+        align: center
+        justify: center
+        gap: 10
+        padding: 12
+
+        Canvas {
+          width: 64
+          height: 52
+          let px = 4
+          let ox = (width - 16 * px) / 2
+          let oy = (height - 13 * px) / 2
+          sprite(cameraArt, ox, oy, px, palette: {
+            b: muted,
+            s: surface,
+            y: yellow,
+            g: accent
+          })
+        }
+
+        Text {
+          text: "pixel art"
+          style: title
+          color: foreground
+          align: center
+        }
+
+        Row {
+          padding: [12, 8]
+          radius: 8 * corners
+          background: accent
+          align: center
+          onTap: { haptic("light"); photo = pickImage() }
+          Text {
+            text: (tileWidth ?? 180) < 145 ? "gallery" : "from gallery"
+            style: small
+            bold: true
+            color: background
+            maxLines: 1
+          }
+        }
+      }
+    }
+  }
+
+  // Full-screen Pixel Art Studio
+  screen {
+    title: "pixel art"
+
+    Column {
+      fill: true
+      gap: 12
+      padding: [14, 10, 14, 14]
+
+      // Large live preview
+      Box {
+        fill: width
+        height: min(max((screenHeight ?? 700) * 0.40, 200), 340)
+        radius: 10 * corners
+        clip: true
+        border: 1
+        borderColor: border
+        background: surface
+        align: center
+        onTap: {
+          haptic("light")
+          if photo == null {
+            photo = pickImage()
+          } else {
+            showOrig = !showOrig
+          }
+        }
+
+        if photo != null {
+          PixelView { orig: showOrig }
+
+          // Top-right badge while comparing original
+          if showOrig {
+            Box {
+              fill: true
+              align: topEnd
+              padding: 8
+              Row {
+                padding: [8, 4]
+                radius: 4 * corners
+                background: alpha(background, 0.85)
+                Text { text: "original"; style: small; color: foreground; bold: true }
+              }
+            }
+          }
+        } else {
+          Column {
+            align: center
+            justify: center
+            gap: 8
+            Canvas {
+              width: 64
+              height: 52
+              let px = 4
+              let ox = (width - 16 * px) / 2
+              let oy = (height - 13 * px) / 2
+              sprite(cameraArt, ox, oy, px, palette: {
+                b: muted,
+                s: surface,
+                y: yellow,
+                g: accent
+              })
+            }
+            Text { text: "no photo yet"; style: title; color: foreground; align: center }
+            Text { text: "select a photo from gallery below"; style: small; color: muted; align: center }
+          }
+        }
+      }
+
+      // Action bar
+      Row {
+        fill: width
+        gap: 8
+        align: center
+
+        Box {
+          weight: 2
+          padding: [10, 9]
+          radius: 8 * corners
+          background: accent
+          align: center
+          onTap: { haptic("light"); photo = pickImage() }
+          Text { text: photo == null ? "select from gallery" : "change photo"; style: body; bold: true; color: background; align: center; maxLines: 1 }
+        }
+
+        if photo != null {
+          Box {
+            weight: 1
+            padding: [8, 9]
+            radius: 8 * corners
+            background: showOrig ? foreground : surface
+            border: 1
+            borderColor: showOrig ? foreground : border
+            align: center
+            onTap: { haptic("light"); showOrig = !showOrig }
+            Text { text: showOrig ? "pixel" : "orig"; style: body; bold: showOrig; color: showOrig ? background : foreground; align: center; maxLines: 1 }
+          }
+
+          Box {
+            weight: 1
+            padding: [8, 9]
+            radius: 8 * corners
+            background: surface
+            border: 1
+            borderColor: border
+            align: center
+            onTap: { haptic("medium"); photo = null; showOrig = false }
+            Text { text: "clear"; style: body; color: red; align: center; maxLines: 1 }
+          }
+        }
+      }
+
+      // Scrollable controls
+      Column {
+        weight: 1
+        fill: width
+        scroll: true
+        gap: 14
+
+        // Pixel resolution
+        Column {
+          fill: width
+          gap: 6
+          Row {
+            fill: width
+            justify: spaceBetween
+            align: center
+            Text { text: "resolution"; style: label; color: muted }
+            Text { text: "${round(pixels)} px wide"; style: small; color: accent; bold: true }
+          }
+          Slider {
+            value: pixels
+            min: 12
+            max: 108
+            step: 2
+            live: true
+            height: 28
+            fill: width
+            onChange: pixels = round(value)
+          }
+          Row {
+            fill: width
+            gap: 6
+            for n in [16, 24, 32, 48, 64, 96] {
+              let sel = round(pixels) == n
+              Box {
+                weight: 1
+                padding: [4, 7]
+                radius: 6 * corners
+                background: sel ? accent : surface
+                border: 1
+                borderColor: sel ? accent : border
+                align: center
+                onTap: { haptic("light"); pixels = n }
+                Text { text: "${n}"; style: small; bold: sel; color: sel ? background : foreground; align: center }
+              }
+            }
+          }
+        }
+
+        // Color palettes
+        Column {
+          fill: width
+          gap: 6
+          Row {
+            fill: width
+            justify: spaceBetween
+            align: center
+            Text { text: "palette"; style: label; color: muted }
+            Text { text: activePal.name; style: small; color: foreground; bold: true }
+          }
+          Grid {
+            columns: 2
+            gap: 8
+            fill: width
+            for p in palettes key p.id {
+              let sel = p.id == palette
+              Column {
+                fill: width
+                padding: [10, 8]
+                gap: 5
+                radius: 8 * corners
+                background: sel ? alpha(accent, 0.16) : surface
+                border: sel ? 2 : 1
+                borderColor: sel ? accent : border
+                onTap: { haptic("light"); palette = p.id; showOrig = false }
+
+                Row {
+                  fill: width
+                  justify: spaceBetween
+                  align: center
+                  Text { text: p.name; style: small; bold: sel; color: sel ? accent : foreground }
+                  Text { text: p.count == 0 ? "RGB" : "${p.count}c"; style: small; color: muted }
+                }
+                Row {
+                  fill: width
+                  gap: 2
+                  for c in p.swatches {
+                    Box {
+                      weight: 1
+                      height: 8
+                      radius: 2 * corners
+                      background: c
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // Dithering & color pop
+        Column {
+          fill: width
+          gap: 6
+          Row {
+            fill: width
+            justify: spaceBetween
+            align: center
+            Text { text: "dither"; style: label; color: muted }
+            Text { text: "${round(dither * 100)}%"; style: small; color: foreground }
+          }
+          Slider {
+            value: dither
+            min: 0
+            max: 1
+            step: 0.05
+            live: true
+            height: 28
+            fill: width
+            onChange: dither = value
+          }
+        }
+
+        Column {
+          fill: width
+          gap: 6
+          Row {
+            fill: width
+            justify: spaceBetween
+            align: center
+            Text { text: "color pop"; style: label; color: muted }
+            Text { text: "${round(pop * 100)}%"; style: small; color: foreground }
+          }
+          Slider {
+            value: pop
+            min: 0
+            max: 1
+            step: 0.05
+            live: true
+            height: 28
+            fill: width
+            onChange: pop = value
+          }
+        }
+
+        // Pixel grid & framing
+        Column {
+          fill: width
+          gap: 8
+          Row {
+            fill: width
+            justify: spaceBetween
+            align: center
+            Text { text: "pixel grid"; style: label; color: muted }
+            Row {
+              padding: [12, 6]
+              radius: 6 * corners
+              background: grid ? accent : surface
+              border: 1
+              borderColor: grid ? accent : border
+              align: center
+              onTap: { haptic("light"); grid = !grid }
+              Text { text: grid ? "on" : "off"; style: small; bold: grid; color: grid ? background : foreground }
+            }
+          }
+
+          Row {
+            fill: width
+            justify: spaceBetween
+            align: center
+            Text { text: "photo aspect"; style: label; color: muted }
+            Text { text: aspect == "fill" ? "match tile" : aspect; style: small; color: muted }
+          }
+          Row {
+            fill: width
+            gap: 6
+            for a in ["fill", "3:4", "1:1", "4:3", "9:16", "16:9"] {
+              let sel = aspect == a
+              Box {
+                weight: 1
+                padding: [4, 7]
+                radius: 6 * corners
+                background: sel ? accent : surface
+                border: 1
+                borderColor: sel ? accent : border
+                align: center
+                onTap: { haptic("light"); aspect = a }
+                Text { text: a == "fill" ? "fit" : a; style: small; bold: sel; color: sel ? background : foreground; align: center }
+              }
+            }
+          }
+
+          Row {
+            fill: width
+            justify: spaceBetween
+            align: center
+            Text { text: "zoom"; style: label; color: muted }
+            Text { text: "${fixed(zoom, 1)}x"; style: small; color: foreground }
+          }
+          Slider {
+            value: zoom
+            min: 1.0
+            max: 2.2
+            step: 0.1
+            live: true
+            height: 28
+            fill: width
+            onChange: zoom = value
+          }
+        }
+
+        Spacer { height: 12 }
+      }
+    }
+  }
+}
