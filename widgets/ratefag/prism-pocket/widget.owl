@@ -1,0 +1,46 @@
+widget "Prism Pocket" {
+  page: 1
+  order: 1
+  size: 5x12
+  minSize: 3x4
+  padding: 0
+  background: "#061417"
+
+  meta {
+    owl: 23
+    description: "Prism Pocket: an emulator of pocket color games in a drawn console with touch controls"
+    version: "2.6.0"
+    license: "MIT"
+    category: "games"
+  }
+
+  requires { }
+
+  strings {
+    en { description: "Prism Pocket: an emulator of pocket color games in a drawn console with touch controls" }
+    ru { description: "Prism Pocket: эмулятор карманных цветных игр в нарисованной приставке с сенсорным управлением" }
+  }
+
+  state pageUrl = ""
+
+  on pageUrl {
+    if contains(value, "#haptic-strong") {
+      haptic("strong")
+    } else if contains(value, "#haptic-light") {
+      haptic("light")
+    } else if contains(value, "#haptic") {
+      haptic()
+    } else if !contains(value, "ratefag.github.io/prism-pocket/") {
+      web("back")
+      url(value)
+    }
+  }
+
+  Box {
+    Browser {
+      url: "https://ratefag.github.io/prism-pocket/?v=19"
+      js: true
+      onNavigate: pageUrl = value
+    }
+  }
+}
