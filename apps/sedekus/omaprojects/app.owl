@@ -1,0 +1,1852 @@
+app "omaprojects" {
+  meta { owl: 33; version: "1.2.0"; license: "MIT"; category: "dev"; description: "Manage local projects, Git branches, commits and project-specific Omalauncher agents." }
+  requires { pacman: ["python", "bash", "coreutils", "sqlite", "git", "openssh", "ca-certificates", "micro"] }
+  title: ""
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <rect width="256" height="256" rx="56" fill="#141B24"/>
+  <rect x="91" y="34" width="130" height="130" rx="24" fill="#8294A7"/>
+  <rect x="62" y="63" width="130" height="130" rx="24" fill="currentColor" stroke="#141B24" stroke-width="10"/>
+  <rect x="33" y="92" width="130" height="130" rx="24" fill="#F9F3E4" stroke="#141B24" stroke-width="10"/>
+  <path d="M66 157L89 180L131 134" stroke="#141B24" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
+"""
+  strings {
+    en {
+      systemAgent: "System default"
+      inherited: "Use app default"
+      projectAgent: "Project agent"
+      noAgents: "No agents installed"
+      unavailable: "Unavailable"
+      chooseAgent: "Choose agent"
+      newOnly: "This agent starts a new chat."
+      appChoice: "App default"
+      project: "Project"
+      search: "Search projects"
+      archive: "Archive"
+      allProjects: "Active"
+      restore: "Restore from archive"
+      hideProject: "Archive project"
+      pin: "Pin"
+      unpin: "Unpin"
+      save: "Save"
+      saved: "Done"
+      working: "Working…"
+      edit: "Edit project"
+      display: "Only the display name and description change. The folder and AGENTS.md stay intact."
+      editGuide: "Edit AGENTS.md"
+      sessions: "Agent"
+      newChat: "New chat"
+      resume: "Continue"
+      recent: "Chat history"
+      occupied: "Open"
+      task: "Task for a new chat"
+      dev: "Develop"
+      tests: "Tests"
+      docs: "Docs"
+      noChat: "No saved chats"
+      installAgent: "Install or configure agents"
+      defaultAgent: "Default agent"
+      templates: "AGENTS.md template"
+      templateHelp: "The default instructions are in English. Custom templates are saved per interface language. Name and description are added automatically."
+      resetTpl: "Restore default template"
+      autoKey: "Use SSH configuration"
+      newKey: "Create SSH key in terminal"
+      keyNote: "Choose a key in ~/.ssh. Background operations require noninteractive access. Verify the server fingerprint on first connection in a terminal."
+      filesChanged: "Changed files"
+      history: "Commit history"
+      branches: "Branches"
+      switchBranch: "Switch to branch"
+      newBranch: "New branch name"
+      createBranch: "Create and switch"
+      author: "Commit author"
+      authorNote: "Name and email are saved for this repository only."
+      message: "Commit message"
+      commit: "Commit selected"
+      pushConfirm: "Confirm push"
+      pushNote: "Send commits to this remote branch?"
+      pullNote: "Fast-forward the current branch from origin? Project files will change."
+      cancel: "Cancel"
+      selectFiles: "Commits the full current contents of selected files."
+      limited: "Showing a partial list."
+      none: "Nothing here"
+      retry: "Retry"
+      check: "Check the details and try again."
+      sshInfo: "Git over SSH"
+      refresh: "Refresh"
+      copyPublic: "Copy public key"
+      noKey: "No available keys"
+      current: "Current"
+      localMode: "Local"
+      initMode: "New Git"
+      cloneMode: "Clone"
+      repo: "Repository"
+      branch: "Branch"
+      noRemote: "No origin configured"
+      remoteHint: "Origin URL (optional)"
+      connect: "Set up Git"
+      addRemote: "Add origin"
+      refreshGit: "Refresh status"
+      statusHint: "Compared with the last fetched data. Refresh checks local files only."
+      connectHint: "Initializes a local repository without committing. You can add origin later."
+      clean: "Clean"
+      dirty: "Changes"
+      conflict: "Conflict"
+      diverged: "Branches differ"
+      gitError: "Git error"
+      autoName: "From repository URL"
+      cloneHint: "Use HTTPS or SSH without a token. Existing AGENTS.md is preserved. For SSH, set up a key and verify the host in a terminal first."
+      cloneAction: "Clone repository"
+      cloning: "Cloning…"
+      failed: "Could not start Git."
+      heading: "omaprojects"
+      newProject: "New project"
+      settings: "Settings"
+      addProject: "＋  Add project"
+      total: "Total"
+      loading: "Loading…"
+      loadError: "Could not read ~/Projects. Tap to retry."
+      empty: "Add your first project"
+      files: "Files"
+      agent: "Agent  ↗"
+      name: "Name"
+      nameHint: "Project name"
+      description: "Description"
+      optional: "Optional"
+      hint: "A folder will be created in ~/Projects. Its AGENTS.md file will contain the description and agent instructions."
+      creating: "Creating…"
+      create: "Create project"
+      sort: "Sort by"
+      descriptions: "Descriptions"
+      byName: "Name"
+      byDate: "Folder date"
+      shown: "Shown"
+      hidden: "Hidden"
+      openFolder: "Open projects folder  ↗"
+    }
+    ru {
+      systemAgent: "Системный"
+      inherited: "Как в приложении"
+      projectAgent: "Агент проекта"
+      noAgents: "Нет установленных агентов"
+      unavailable: "Недоступен"
+      chooseAgent: "Выбрать агента"
+      newOnly: "Для этого агента доступен новый диалог."
+      appChoice: "По умолчанию в приложении"
+      project: "Проект"
+      search: "Поиск проектов"
+      archive: "Архив"
+      allProjects: "Активные"
+      restore: "Вернуть из архива"
+      hideProject: "В архив"
+      pin: "Закрепить"
+      unpin: "Открепить"
+      save: "Сохранить"
+      saved: "Готово"
+      working: "Выполняется…"
+      edit: "Изменить карточку"
+      display: "Имя и описание меняются только в списке. Папка и AGENTS.md останутся прежними."
+      editGuide: "Редактировать AGENTS.md"
+      sessions: "Агент"
+      newChat: "Новый диалог"
+      resume: "Продолжить"
+      recent: "История диалогов"
+      occupied: "Открыт"
+      task: "Задача для нового диалога"
+      dev: "Разработка"
+      tests: "Тесты"
+      docs: "Документы"
+      noChat: "Нет сохранённых диалогов"
+      installAgent: "Установка и настройка агентов"
+      defaultAgent: "Агент по умолчанию"
+      templates: "Шаблон AGENTS.md"
+      templateHelp: "Стандартные инструкции на английском. Ваш шаблон сохраняется для текущего языка интерфейса. Название и описание добавляются автоматически."
+      resetTpl: "Вернуть стандартный шаблон"
+      autoKey: "Из конфигурации SSH"
+      newKey: "Создать SSH-ключ в терминале"
+      keyNote: "Выберите ключ из ~/.ssh. Для фоновых операций ключ должен быть доступен без запроса пароля. Проверьте отпечаток сервера при первом подключении в терминале."
+      filesChanged: "Изменённые файлы"
+      history: "История коммитов"
+      branches: "Ветки"
+      switchBranch: "Переключиться на ветку"
+      newBranch: "Название новой ветки"
+      createBranch: "Создать и перейти"
+      author: "Автор коммитов"
+      authorNote: "Имя и почта сохраняются только в этом репозитории."
+      message: "Сообщение коммита"
+      commit: "Создать коммит"
+      pushConfirm: "Подтвердить Push"
+      pushNote: "Отправить коммиты в эту ветку на сервере?"
+      pullNote: "Обновить текущую ветку из origin без слияния? Изменятся файлы проекта."
+      cancel: "Отмена"
+      selectFiles: "В коммит войдёт всё текущее содержимое выбранных файлов."
+      limited: "Показана только часть списка."
+      none: "Список пуст"
+      retry: "Повторить"
+      check: "Проверьте данные и повторите."
+      sshInfo: "SSH для Git"
+      refresh: "Обновить"
+      copyPublic: "Копировать открытый ключ"
+      noKey: "Нет доступных ключей"
+      current: "Текущая"
+      localMode: "Без Git"
+      initMode: "Новый Git"
+      cloneMode: "Из Git"
+      repo: "Репозиторий"
+      branch: "Ветка"
+      noRemote: "Нет привязки к origin"
+      remoteHint: "Адрес origin (необязательно)"
+      connect: "Подключить Git"
+      addRemote: "Добавить origin"
+      refreshGit: "Обновить статус"
+      statusHint: "Сравнение с последними полученными данными. Обновление не обращается к серверу."
+      connectHint: "Создаст локальный репозиторий без коммита. Адрес origin можно добавить позже."
+      clean: "Без изменений"
+      dirty: "Есть изменения"
+      conflict: "Конфликт"
+      diverged: "Ветки различаются"
+      gitError: "Ошибка Git"
+      autoName: "Из адреса репозитория"
+      cloneHint: "Используйте HTTPS или SSH без токена. Существующий AGENTS.md сохранится. Для SSH заранее настройте ключ и подтвердите хост в терминале."
+      cloneAction: "Клонировать"
+      cloning: "Клонирование…"
+      failed: "Не удалось запустить Git."
+      heading: "omaprojects"
+      newProject: "Новый проект"
+      settings: "Настройки"
+      addProject: "＋  Добавить проект"
+      total: "Всего"
+      loading: "Загрузка…"
+      loadError: "Не удалось прочитать ~/Projects. Нажмите для повтора."
+      empty: "Добавьте первый проект"
+      files: "Файлы"
+      agent: "Агент  ↗"
+      name: "Название"
+      nameHint: "Название проекта"
+      description: "Описание"
+      optional: "Необязательно"
+      hint: "В ~/Projects появится папка проекта. Описание и инструкции для агента сохранятся в AGENTS.md."
+      creating: "Создание…"
+      create: "Создать проект"
+      sort: "Сортировка"
+      descriptions: "Описания"
+      byName: "По имени"
+      byDate: "По дате папки"
+      shown: "Показаны"
+      hidden: "Скрыты"
+      openFolder: "Открыть папку проектов  ↗"
+    }
+  }
+  source registry = android.agents
+  let available = registry.installed ?? []
+  let systemBin = registry.default.bin ?? ""
+  let bins = map(available, a => a.bin)
+  source data = cmd("""python -I -c '
+import hashlib, os, sys, tempfile
+from pathlib import Path
+names = ("agents_backend.py", "git_projects.py", "manager.py", "omaprojects.py")
+payload = sys.stdin.buffer.read()
+version = hashlib.sha256(payload).hexdigest()
+if version != "6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b":
+    raise ValueError("Invalid omaprojects package")
+target = Path.home() / ".local/share/omalauncher-projects" / version
+target.mkdir(mode=0o700, parents=True, exist_ok=True)
+if target.is_symlink():
+    raise ValueError("Invalid runtime directory")
+parts = payload.split(b"# --- PROJECTS MODULE ---" + bytes([10]))
+for name, data in zip(names, parts, strict=True):
+    path = target / name
+    if not path.is_symlink() and path.is_file() and path.read_bytes() == data:
+        continue
+    compile(data, name, "exec")
+    with tempfile.NamedTemporaryFile(dir=target, delete=False) as f:
+        f.write(data)
+    os.replace(f.name, path)
+sys.path.insert(0, str(target))
+import manager
+manager.main("list")
+' <<'END_PROJECTS_PYTHON'
+'''Project-scoped Codex sessions and Omalauncher agent launches.'''
+
+from contextlib import closing
+from datetime import datetime
+import fcntl
+import os
+import re
+import subprocess
+from pathlib import Path
+import sqlite3
+import sys
+from uuid import UUID
+
+
+def _busy(home, session_id):
+    '''Probe Codex's advisory writer lock. Stale lock files alone are harmless.'''
+    lock = home / "thread-writer-locks" / (session_id + ".lock")
+    try:
+        with lock.open("rb") as stream:
+            fcntl.flock(stream, fcntl.LOCK_SH | fcntl.LOCK_NB)
+    except FileNotFoundError:
+        return False
+    except BlockingIOError:
+        return True
+    return False
+
+
+def _sessions(folder):
+    home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+    state = Path(os.environ.get("CODEX_SQLITE_HOME") or home)
+    indexes = [p for p in state.glob("state_*.sqlite") if p.stem[6:].isdigit()]
+    if not indexes:
+        return
+    index = max(indexes, key=lambda p: int(p.stem[6:]))
+    # An explicitly linked first session can outlive a project directory rename.
+    initial = None
+    state_dir = Path.home() / ".local/state/omalauncher-projects"
+    ref = state_dir / "initial-session"
+    target = state_dir / "initial-project"
+    if ref.is_file() and target.is_file() and target.read_text().strip() == str(folder):
+        initial = ref.read_text().strip()
+    with closing(sqlite3.connect(index.resolve().as_uri() + "?mode=ro", uri=True, timeout=2)) as db:
+        fields = {r[1] for r in db.execute("PRAGMA table_info(threads)")}
+        # Select only static columns available in this local Codex schema.
+        times = [c for c in ("recency_at_ms", "updated_at_ms") if c in fields]
+        time_expr = "COALESCE(" + ", ".join(times + ["updated_at * 1000", "0"]) + ")"
+        title_expr = "COALESCE(" + ", ".join(
+            [f"NULLIF({c}, '')" for c in ("name", "title") if c in fields] + ["id", "''"]
+        ) + ")"
+        rows = db.execute(f'''
+            SELECT id, rollout_path, substr({title_expr}, 1, 150), {time_expr} AS recent
+            FROM threads WHERE archived = 0 AND source = 'cli'
+              AND (cwd = ? OR id = ?)
+            ORDER BY recent DESC, updated_at DESC
+        ''', (str(folder), initial))
+        for raw_id, path, title, millis in rows:
+            try:
+                tid = str(UUID(raw_id))
+                if not path or not Path(path).is_file():
+                    continue
+                date = datetime.fromtimestamp(millis / 1000).strftime("%Y-%m-%d %H:%M")
+            except (TypeError, ValueError, AttributeError, OSError, OverflowError):
+                continue
+            yield dict(id=tid, title=" ".join(title.split()) or tid,
+                       date=date, busy=_busy(home, tid))
+
+
+def history(folder, agent="codex"):
+    '''Read only index metadata. Pi provides its own picker via --resume.'''
+    if agent != "codex":
+        return []
+    try:
+        with closing(_sessions(Path(folder))) as rows:
+            result = []
+            for row in rows:
+                result.append(row)
+                if len(result) >= 500:
+                    break
+            return result
+    except (OSError, sqlite3.Error):
+        return []
+
+
+_TASKS = {
+    "new": "Summarize the project goal briefly and ask what to work on. Wait for a task before changing anything.",
+    "dev": "Implement the requested behavior using existing project conventions. Verify it and report any gaps. Ask for the task first if none is provided.",
+    "tests": "Independently verify the requested behavior. Cover normal, boundary and failure cases in isolated fixtures. Edit only tests. Report commands, results and reproducible failures.",
+    "docs": "Check the actual implementation and update only the relevant documentation. Include prerequisites, a verified usage example and limitations.",
+}
+
+
+# Omalauncher linux/Agents.kt defines the prompt conventions. Use argv, never
+# execute the launcher command string, and keep the CLI's own permission settings.
+AGENTS = frozenset("claude opencode codex grok copilot crush cursor-agent agy pi hermes omp ori muse kimi qwen mcode kiro-cli kilo devin amp commandcode".split())
+CONTINUE = frozenset(("claude", "pi", "kimi", "qwen", "omp"))
+PICKER = frozenset(("claude", "pi", "qwen", "omp"))
+
+
+def valid_bin(name, installed=()):
+    return bool(isinstance(name, str) and re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.+-]{0,79}", name)
+                and (name in AGENTS or name in installed))
+
+
+def prompt_args(agent, prompt):
+    prefixes = {
+        "opencode": ["--prompt"], "copilot": ["-i"], "agy": ["-i"],
+        "ori": ["code", "--interactive", "--prompt"], "kimi": ["--prompt"],
+        "kiro-cli": ["chat", "--"], "mcode": ["--"], "devin": ["--"],
+        "commandcode": ["--"],
+    }
+    if agent == "hermes":
+        return [agent, "chat", "--query=" + prompt]
+    if agent == "qwen":
+        return [agent, "--prompt-interactive=" + prompt]
+    if agent == "kilo":
+        return [agent, "--prompt=" + prompt]
+    return [agent, *prefixes.get(agent, ()), prompt]
+
+
+def command(folder, ru, agent="codex", action="last", session_id="", task="", installed=()):
+    '''Build argv without shell interpolation. Explicit resumes never cross projects.'''
+    folder = Path(folder)
+    if not valid_bin(agent, installed):
+        raise ValueError("Неизвестный агент." if ru else "Unknown agent.")
+    if action == "history":
+        if agent in PICKER:
+            return [agent, "--resume"]
+        if agent == "codex":
+            return [agent, "resume"]
+        raise ValueError("No project session picker")
+    if action == "last" and agent in CONTINUE:
+        return [agent, "--continue"]
+    if action == "last" and agent != "codex":
+        action = "new"
+    if action in ("last", "resume") and agent == "codex":
+        try:
+            with closing(_sessions(folder)) as rows:
+                selected = next((r for r in rows if action == "last" or r["id"] == session_id), None)
+        except (OSError, sqlite3.Error) as exc:
+            if action == "last":
+                return ["codex", "resume", "--last"]
+            raise ValueError("История недоступна." if ru else "History unavailable.") from exc
+        if selected:
+            if selected["busy"]:
+                raise BlockingIOError("Диалог уже открыт в другом окне." if ru else "Chat already open in another window.")
+            return ["codex", "resume", selected["id"], "-C", str(folder)]
+        if action == "resume":
+            raise ValueError("Диалог не найден в проекте." if ru else "Chat not found in this project.")
+        action = "new"
+    if action not in _TASKS:
+        raise ValueError("Неизвестное действие." if ru else "Unknown action.")
+    start = ("Read AGENTS.md in this directory. " if (folder / "AGENTS.md").is_file()
+             else "Review the project structure and README if available. ")
+    language = "Russian" if ru else "English"
+    prompt = start + f"Reply in the user's language, defaulting to {language}. " + _TASKS[action]
+    if (folder / ".git").exists():
+        prompt += " Check git status before editing. Preserve existing work. Never push without explicit permission."
+    if task.strip():
+        prompt += "\n\nUser task\n" + task.strip()
+    return prompt_args(agent, prompt)
+
+
+def launch(folder, ru, agent="codex", action="last", session_id="", task="", installed=()):
+    '''Run in the selected project, offering a retry instead of overwriting locked sessions.'''
+    folder = Path(folder).absolute()
+    guide = folder / "AGENTS.md"
+    repo = folder / ".git"
+    if (folder.is_symlink() or not folder.is_dir() or guide.is_symlink() or repo.is_symlink()
+            or (guide.exists() and not guide.is_file())
+            or not (guide.is_file() or repo.is_dir() or repo.is_file())):
+        raise ValueError("Проверьте папку и AGENTS.md." if ru else "Check the folder and AGENTS.md.")
+    os.chdir(folder)
+    while True:
+        try:
+            argv = command(folder, ru, agent, action, session_id, task, installed)
+            break
+        except BlockingIOError as exc:
+            if not sys.stdin.isatty():
+                raise
+            print(exc)
+            print("В другом окне выйдите через /exit для продолжения здесь." if ru
+                  else "Use /exit in the other window to resume here.")
+            try:
+                key = input("Enter — повторить, N — новый диалог, Q — выйти: " if ru
+                            else "Enter to retry, N for new chat, Q to exit: ").strip().lower()
+            except EOFError:
+                return
+            if key in ("q", "й"):
+                return
+            if key in ("n", "т"):
+                action, session_id = "new", ""
+    try:
+        if agent == "amp":
+            # Amp reads its initial message from stdin.
+            raise SystemExit(subprocess.run(["amp"], input=argv[-1] + "\n", text=True).returncode)
+        if agent == "kimi" and argv[1] == "--prompt":
+            rc = subprocess.run(argv).returncode
+            if rc:
+                raise SystemExit(rc)
+            argv = ["kimi", "--continue"]
+        os.execvp(argv[0], argv)
+    except FileNotFoundError:
+        raise SystemExit(f"Установите {agent}." if ru else f"Install {agent} first.") from None
+# --- PROJECTS MODULE ---
+'''Git operations for the omaprojects launcher. No network access during listing.'''
+import hashlib
+import os
+from pathlib import Path
+import shlex
+import tempfile
+import re
+import subprocess
+from urllib.parse import urlsplit
+
+
+def valid_url(value):
+    if not value or len(value) > 2048 or any(c.isspace() or not c.isprintable() for c in value):
+        return False
+    if any(c in value for c in "?#\\"):
+        return False
+    if re.fullmatch(r"[a-zA-Z0-9_][\w.-]*@[\w][\w.-]*:[\w./~-]+", value):
+        return True
+    try:
+        u = urlsplit(value)
+        return bool(u.scheme in ("https", "ssh") and u.hostname and
+                    re.fullmatch(r"[\w][\w.-]*", u.hostname) and
+                    (u.port is None or u.port > 0) and u.password is None and
+                    ("@" not in u.netloc or (u.scheme == "ssh" and
+                     re.fullmatch(r"[\w][\w.-]*", u.username or ""))) and
+                    u.path.strip("/"))
+    except ValueError:
+        return False
+
+
+def ssh_keys():
+    '''Only enumerate key filenames, never load the contents of a private key.'''
+    ssh = Path.home() / ".ssh"
+    try:
+        return sorted(p.name for p in ssh.iterdir()
+                      if p.is_file() and not p.is_symlink()
+                      and not p.name.endswith(".pub") and not p.name.startswith(".")
+                      and p.name.isprintable()
+                      and (p.name.startswith("id_") or p.with_name(p.name + ".pub").is_file()))
+    except OSError:
+        return []
+
+
+def _key_file():
+    return Path.home() / ".config" / "omalauncher-projects" / "ssh-key"
+
+
+def ssh_key():
+    try:
+        return _key_file().read_text(encoding="utf-8").strip()
+    except FileNotFoundError:
+        return ""
+
+
+def set_ssh_key(name, ru=True):
+    if name and (name not in ssh_keys() or name.strip() != name):
+        return "Выберите существующий ключ из ~/.ssh." if ru else "Choose an existing key from ~/.ssh."
+    path = _key_file()
+    try:
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", delete=False) as f:
+            f.write(name)
+        os.replace(f.name, path)
+        return "OK"
+    except OSError:
+        return "Не удалось сохранить выбор ключа." if ru else "Could not save your SSH key setting."
+
+
+def git(folder, *args, timeout=4, check=True, index=None):
+    ssh = "ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15"
+    key = ssh_key()
+    if key:
+        if key in ssh_keys():
+            ssh += " -o IdentitiesOnly=yes -i " + shlex.quote(str(Path.home() / ".ssh" / key))
+        else:
+            ssh = "false"  # Never silently change identity if a configured key disappears.
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_OPTIONAL_LOCKS="0",
+               GIT_ALLOW_PROTOCOL="https:ssh",
+               GIT_SSH_COMMAND=ssh, GIT_LITERAL_PATHSPECS="1")
+    # Commands always address the project passed as cwd, regardless of the
+    # terminal or hook environment the launcher happened to inherit.
+    for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
+                "GIT_OBJECT_DIRECTORY", "GIT_NAMESPACE", "GIT_ALTERNATE_OBJECT_DIRECTORIES"):
+        env.pop(key, None)
+    if index is not None:
+        env["GIT_INDEX_FILE"] = str(index)
+    # Respect local checks on explicit commits and pushes. Avoid hooks while
+    # inspecting projects or checking out content obtained over the network.
+    hooks = [] if args[0] == "hook" or args[:3] == ("-c", "remote.origin.mirror=false", "push") else ["-c", "core.hooksPath=/dev/null"]
+    return subprocess.run(["git", *hooks, "-c", "core.fsmonitor=false", *args], cwd=folder, env=env,
+                          stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                          errors="replace", timeout=timeout, check=check)
+
+
+def status(folder):
+    info = dict(state="local", branch="", origin="", ahead="", upstream="")
+    if not (folder / ".git").exists():
+        return info
+    try:
+        report = git(folder, "status", "--porcelain=v2", "--branch", "--untracked-files=normal").stdout
+        remote = git(folder, "config", "--get", "remote.origin.url", check=False).stdout.strip()
+        info["origin"] = remote if valid_url(remote) else ("•••" if remote else "")
+        info["state"] = "clean"
+        for line in report.splitlines():
+            if line.startswith("# branch.head "):
+                info["branch"] = line.removeprefix("# branch.head ")
+            elif line.startswith("# branch.upstream "):
+                info["upstream"] = line.removeprefix("# branch.upstream ")
+            elif line.startswith("# branch.ab "):
+                a, b = line.split()[-2:]
+                info["ahead"] = f"↑{a[1:]} ↓{b[1:]}"
+                if a != "+0" or b != "-0":
+                    info["state"] = "diverged"
+            elif line.startswith("u "):
+                info["state"] = "conflict"
+            elif not line.startswith("#") and info["state"] != "conflict":
+                info["state"] = "dirty"
+        # A first push uses an explicit commit refspec and does not create
+        # branch.*.merge. Compare against the same target as pull and push.
+        if not info["upstream"] and info["origin"] and info["branch"] not in ("", "(detached)"):
+            target = "origin/" + info["branch"]
+            counts = git(folder, "rev-list", "--left-right", "--count",
+                         "HEAD...refs/remotes/" + target, "--", check=False)
+            if not counts.returncode:
+                ahead, behind = counts.stdout.split()
+                info.update(upstream=target, ahead=f"↑{ahead} ↓{behind}")
+                if (ahead != "0" or behind != "0") and info["state"] == "clean":
+                    info["state"] = "diverged"
+    except (OSError, subprocess.SubprocessError):
+        info["state"] = "error"
+    return info
+
+
+def connect(folder, url, ru):
+    if url and not valid_url(url):
+        return invalid_url(ru)
+    if not (folder / ".git").exists():
+        git(folder, "init", "-b", "main")
+    if url:
+        if "origin" in git(folder, "remote").stdout.splitlines():
+            return "origin уже задан." if ru else "origin already exists."
+        git(folder, "remote", "add", "origin", url)
+    return "OK"
+
+
+def invalid_url(ru):
+    return ("Нужен адрес HTTPS или SSH без пароля и токена." if ru
+            else "Use an HTTPS or SSH URL without a password or token.")
+
+
+def clone(folder, url):
+    git(folder.parent, "clone", "--", url, str(folder), timeout=600)
+
+
+def _push_target(folder, info):
+    '''Bind the confirmation to a single destination, exact branch and commit.'''
+    target = git(folder, "remote", "get-url", "--push", "--all", "origin", check=False)
+    urls = target.stdout.splitlines()
+    if len(urls) != 1 or not valid_url(urls[0]):
+        return
+    info["pushUrl"] = urls[0]
+    if info["head"] and info["branch"] and info["branch"] != "(detached)":
+        values = (str(folder.resolve()), info["head"], info["branch"], urls[0])
+        info["token"] = hashlib.sha256("\0".join(values).encode()).hexdigest()
+
+
+def _changes(folder):
+    # Represent a rename as deletion + addition so the selection is unambiguous.
+    data = git(folder, "status", "--porcelain=v1", "--no-renames", "-z", "-uall").stdout
+    return [dict(path=line[3:], code=line[:2].strip()) for line in data.split("\0") if line]
+
+
+def details(folder):
+    folder = Path(folder)
+    info = dict(changes=[], history=[], branches=[], head="", pushUrl="", token="",
+                moreChanges=False, moreBranches=False)
+    if folder.is_symlink() or (folder / ".git").is_symlink():
+        return dict(info, state="error", branch="", origin="", ahead="", upstream="")
+    info.update(status(folder))
+    if info["state"] in ("local", "error"):
+        return info
+    try:
+        changes = _changes(folder)
+        info["moreChanges"] = len(changes) > 200
+        info["changes"] = changes[:200]
+        names = git(folder, "for-each-ref", "--count=201", "--format=%(refname:lstrip=2)",
+                    "refs/heads/").stdout.splitlines()
+        info["moreBranches"] = len(names) > 200
+        info["branches"] = names[:200]
+        head = git(folder, "rev-parse", "--verify", "HEAD", check=False)
+        if not head.returncode:
+            info["head"] = head.stdout.strip()
+            log = git(folder, "log", "-30", "--no-show-signature", "--format=%h%x00%as%x00%s").stdout
+            for line in log.splitlines():
+                parts = line.split("\0", 2)
+                if len(parts) == 3:
+                    info["history"].append(dict(hash=parts[0], date=parts[1], subject=parts[2][:250]))
+        if info["origin"]:
+            _push_target(folder, info)
+    except (OSError, subprocess.SubprocessError):
+        info["state"] = "error"
+        info["token"] = ""
+    return info
+
+
+def _commit(folder, info, message, files, ru):
+    if isinstance(files, str):
+        files = files.splitlines()
+    selected = list(dict.fromkeys(files))
+    if not message.strip() or len(message) > 4000 or not selected:
+        return ("Выберите файлы и введите сообщение до 4000 символов." if ru
+                else "Select files and enter a message of up to 4000 characters.")
+    allowed = {f["path"] for f in info["changes"]}
+    if any(path not in allowed or not path.isprintable() or "\ufffd" in path for path in selected):
+        return "Список изменился. Выберите файлы заново." if ru else "Changes differ. Reselect files."
+    for role in ("GIT_AUTHOR_IDENT", "GIT_COMMITTER_IDENT"):
+        if git(folder, "var", role, check=False).returncode:
+            return ("Укажите имя и почту в разделе «Автор коммитов»." if ru
+                    else "Set name and email under Commit author.")
+    # Prepare the full current contents of selected paths in an isolated index.
+    # This keeps unrelated staged changes out of the commit, even the first one.
+    with tempfile.TemporaryDirectory() as temp:
+        index = Path(temp) / "index"
+        if info["head"]:
+            git(folder, "read-tree", info["head"], index=index)
+        git(folder, "add", "-A", "--", *selected, index=index, timeout=20)
+        # Run the standard checks once, before the final path check. A formatter
+        # can modify this temporary index, but cannot include an unselected path.
+        msg = Path(temp) / "COMMIT_EDITMSG"
+        msg.write_text(message.strip() + "\n", encoding="utf-8")
+        for hook, params in (("pre-commit", ()), ("prepare-commit-msg", (str(msg), "message")),
+                             ("commit-msg", (str(msg),))):
+            check = git(folder, "hook", "run", "--ignore-missing", hook, "--", *params,
+                        index=index, timeout=20, check=False)
+            if check.returncode:
+                return f"Коммит остановлен: {hook}" if ru else f"Commit stopped by {hook}"
+        included = git(folder, "diff", "--cached", "--no-renames", "--name-only", "-z",
+                       index=index).stdout.split("\0")
+        if {path for path in included if path} != set(selected):
+            return ("Набор изменений отличается. Обновите список." if ru
+                    else "Changed paths differ. Refresh the list.")
+        current = git(folder, "rev-parse", "--verify", "HEAD", check=False).stdout.strip()
+        if info["head"] != current:
+            return "HEAD изменился. Повторите выбор." if ru else "HEAD changed. Select again."
+        git(folder, "commit", "-F", str(msg), index=index, timeout=20)
+    try:
+        git(folder, "reset", "-q", "HEAD", "--", *selected, timeout=20)
+        git(folder, "hook", "run", "--ignore-missing", "post-commit", timeout=20, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return ("Коммит создан, проверьте индекс командой git status." if ru
+                else "Commit created. Check the index with git status.")
+    return "OK"
+
+
+def _in_progress(folder):
+    for name in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply"):
+        path = git(folder, "rev-parse", "--git-path", name).stdout.strip()
+        if (folder / path).exists():
+            return True
+    return False
+
+
+def action(folder, op, arg="", files=(), ru=True):
+    '''Return OK or a localized, credential-free error suitable for display.'''
+    folder = Path(folder).absolute()
+    try:
+        info = details(folder)
+        if info["state"] in ("local", "error"):
+            return "Проверьте репозиторий." if ru else "Check the repository."
+        if op != "fetch" and (info["state"] == "conflict" or _in_progress(folder)):
+            return ("Завершите текущую операцию Git в терминале." if ru
+                    else "Finish the current Git operation in the terminal.")
+        if op == "commit":
+            return _commit(folder, info, arg, files, ru)
+        if op in ("pull", "switch", "create") and info["changes"]:
+            return ("Сначала сохраните изменения коммитом." if ru
+                    else "Commit your changes first.")
+        if op in ("create", "switch"):
+            if (not arg or arg.startswith("-") or arg.startswith("@{") or
+                    git(folder, "check-ref-format", "--branch", arg, check=False).returncode):
+                return "Проверьте имя ветки." if ru else "Check the branch name."
+            if not info["head"]:
+                return "Сначала создайте первый коммит." if ru else "Make a first commit."
+            if op == "create":
+                git(folder, "switch", "-c", arg, timeout=20)
+            else:
+                git(folder, "switch", "--no-guess", "--", arg, timeout=20)
+            return "OK"
+        if op not in ("fetch", "pull", "push"):
+            return "Неизвестная операция." if ru else "Unknown operation."
+        branch = info["branch"]
+        if op == "push":
+            if not arg or arg != info["token"]:
+                return ("Подтвердите текущую ветку, коммит и адрес заново." if ru
+                        else "Confirm the current branch, commit and URL again.")
+            ref = f'{info["head"]}:refs/heads/{branch}'
+            git(folder, "-c", "remote.origin.mirror=false", "push", "--no-follow-tags",
+                "--recurse-submodules=no", "origin", ref, timeout=600)
+        else:
+            remote = git(folder, "remote", "get-url", "--all", "origin", check=False).stdout.splitlines()
+            if len(remote) != 1 or not valid_url(remote[0]):
+                return invalid_url(ru)
+            if op == "fetch":
+                git(folder, "fetch", "--no-recurse-submodules", "origin", timeout=600)
+            elif branch and branch != "(detached)":
+                git(folder, "pull", "--ff-only", "--no-rebase", "--no-recurse-submodules",
+                    "origin", "refs/heads/" + branch, timeout=600)
+            else:
+                return "Сначала выберите ветку." if ru else "Select a branch first."
+        return "OK"
+    except subprocess.TimeoutExpired:
+        return "Git не ответил вовремя. Проверьте статус." if ru else "Git timed out. Check status."
+    except (OSError, ValueError, subprocess.SubprocessError):
+        if op in ("push", "pull", "fetch"):
+            return ("Проверьте доступ к origin, ключ SSH, имя ветки и расхождение истории." if ru
+                    else "Check origin access, SSH key, branch name and diverging history.")
+        return ("Git не завершил операцию. Проверьте файлы и ветку." if ru
+                else "Git could not finish. Check files and branch.")
+# --- PROJECTS MODULE ---
+'''Application commands shared by the OWL app and the home widget.'''
+import json
+import os
+import sqlite3
+import subprocess
+import sys
+import uuid
+from contextlib import contextmanager
+from pathlib import Path
+
+import agents_backend as agents
+import omaprojects as app
+import git_projects as git
+
+
+@contextmanager
+def store():
+    path = Path.home() / ".local/state/omalauncher-projects"
+    path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    db = sqlite3.connect(path / "preferences.sqlite")
+    try:
+        with db:
+            db.execute("CREATE TABLE IF NOT EXISTS prefs (key TEXT PRIMARY KEY, value TEXT)")
+            yield db
+    finally:
+        db.close()
+
+
+def read(db, key):
+    row = db.execute("SELECT value FROM prefs WHERE key=?", (key,)).fetchone()
+    return json.loads(row[0]) if row else {}
+
+
+def settings():
+    with store() as db:
+        return read(db, "settings")
+
+
+def folder_for(path):
+    folder = Path(path)
+    if (folder.parent != app.ROOT or folder.name.startswith(".") or folder.is_symlink()
+            or not folder.is_dir() or (folder / ".git").is_symlink()
+            or (folder / "AGENTS.md").is_symlink()
+            or ((folder / "AGENTS.md").exists() and not (folder / "AGENTS.md").is_file())
+            or not ((folder / "AGENTS.md").is_file() or (folder / ".git").exists())):
+        raise ValueError("project")
+    return folder
+
+
+def listing():
+    rows = app.projects()
+    with store() as db:
+        fallback = read(db, "settings").get("agent", "")
+        for row in rows:
+            meta = read(db, row["path"])
+            row.update(pinned=False, archived=False, agent="", defaultAgent=fallback)
+            row.update(meta)
+    return sorted(rows, key=lambda x: not x["pinned"])
+
+
+def public_key():
+    import re
+    key = git.ssh_key()
+    if not key or key not in git.ssh_keys():
+        return ""
+    pub = Path.home() / ".ssh" / (key + ".pub")
+    if pub.is_symlink() or not pub.is_file() or pub.stat().st_size > 16384:
+        return ""
+    parts = pub.read_text(errors="replace").strip().split()
+    if len(parts) < 2 or not parts[0].startswith(("ssh-", "ecdsa-", "sk-")):
+        return ""
+    if not re.fullmatch(r"[a-zA-Z0-9+/]+=*", parts[1]):
+        return ""
+    return " ".join(parts[:2])
+
+
+def resolve(path, system="", installed=None):
+    '''Resolve local preferences against the current launcher snapshot.'''
+    with store() as db:
+        pref = read(db, str(folder_for(path))).get("agent") if path else None
+        name = pref or read(db, "settings").get("agent") or system
+    if installed is not None and name not in installed:
+        raise ValueError("Selected agent is not installed")
+    return name
+
+
+def system_bin():
+    try:
+        return (Path.home() / ".config/omalauncher/agent").read_text().strip()
+    except OSError:
+        return ""
+
+
+def view(path, ru=True, system=""):
+
+    cfg = settings()
+    agent = cfg.get("agent", "")
+    if not path:
+        return dict(agent=agent, publicKey=public_key(), keys=git.ssh_keys(), key=git.ssh_key(),
+                    template=cfg.get("ru" if ru else "en", app.GUIDE if ru else app.EN_GUIDE))
+    folder = folder_for(path)
+    agent = resolve(path, system or system_bin())
+    result = dict(path=str(folder), agent=agent, sessions=agents.history(folder, agent)[:60],
+                  canResume=agent == "codex" or agent in agents.CONTINUE,
+                  hasPicker=agent in agents.PICKER)
+    if (folder / ".git").exists():
+        result.update(git=git.details(folder))
+        for field in ("name", "email"):
+            result[field] = git.git(folder, "config", "--get", "user."+field, check=False).stdout.strip()
+    return result
+
+
+def change(op, path, arg="", extra="", ru=True):
+    fail = "Проверьте проект и введённые данные." if ru else "Check project and input."
+    try:
+        if op == "ssh":
+            return git.set_ssh_key(arg, ru)
+        global_op = op == "template" or (op == "agent" and not path)
+        key = "settings" if global_op else str(folder_for(path))
+        if op == "identity":
+            if not (Path(key) / ".git").exists() or not all(
+                    v.strip() and v.isprintable() and len(v) < 200 for v in (arg, extra)) or "@" not in extra:
+                return fail
+            for field, value in (("name", arg), ("email", extra)):
+                git.git(Path(key), "config", "--local", "--", "user."+field, value.strip())
+            return "OK"
+        if op in ("fetch", "pull", "push", "commit", "create", "switch"):
+            if not (Path(key) / ".git").exists():
+                return fail
+            files = json.loads(extra) if op == "commit" else []
+            if not isinstance(files, list) or not all(isinstance(s, str) for s in files):
+                return fail
+            return git.action(Path(key), op, arg, files, ru)
+        with store() as db:
+            db.execute("BEGIN IMMEDIATE")
+            meta = read(db, key)
+            if op == "edit":
+                if not arg.strip() or len(arg) > 80 or not arg.isprintable() or len(extra) > 4000:
+                    return fail
+                meta.update(name=arg.strip(), desc=extra.strip())
+            elif op in ("pin", "archive"):
+                field = "pinned" if op == "pin" else "archived"
+                meta[field] = not meta.get(field, False)
+            elif op == "agent":
+                installed = json.loads(extra) if extra else None
+                if installed is not None and not isinstance(installed, list):
+                    return fail
+                if arg:
+                    if not agents.valid_bin(arg, installed or ()) or (installed is not None and arg not in installed):
+                        return fail
+                    meta["agent"] = arg
+                else:
+                    meta.pop("agent", None)
+            elif op == "template":
+                lang = "ru" if ru else "en"
+                if len(arg) > 16000:
+                    return fail
+                if arg.strip():
+                    meta[lang] = "\n" + arg.strip() + "\n"
+                else:
+                    meta.pop(lang, None)
+            else:
+                return fail
+            db.execute("INSERT OR REPLACE INTO prefs VALUES (?,?)", (key, json.dumps(meta)))
+        return "OK"
+    except (OSError, sqlite3.Error, ValueError, subprocess.SubprocessError):
+        return fail
+
+
+def launch_job(args):
+    token = uuid.uuid4().hex
+    cache = Path.home() / ".cache"
+    cache.mkdir(exist_ok=True)
+    subprocess.Popen([sys.executable, __file__, "worker", token, *args], start_new_session=True,
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return token
+
+
+def main(cmd, *args):
+    if cmd == "list":
+        print(json.dumps(listing(), ensure_ascii=False))
+    elif cmd == "view":
+        print(json.dumps(view(args[1], args[0] == "ru", args[2] if len(args) > 2 else ""), ensure_ascii=False))
+    elif cmd == "change":
+        print(change(*args[1:], ru=args[0] == "ru"))
+    elif cmd == "job":
+        print(launch_job(args))
+    elif cmd == "worker":
+        token = uuid.UUID(args[0]).hex
+        result = change(*args[2:], ru=args[1] == "ru")
+        dest = Path.home() / ".cache/omalauncher-projects-git.json"
+        tmp = dest.with_name(".git-" + token)
+        tmp.write_text(json.dumps(dict(token=token, message=result)), encoding="utf-8")
+        tmp.replace(dest)
+    elif cmd == "agent":
+        lang, path, action, sid, task, *snapshot = args
+        folder = folder_for(path)
+        installed = None
+        system = system_bin()
+        if snapshot:
+            system, raw, expected = snapshot
+            installed = json.loads(raw)
+            if not isinstance(installed, list) or not all(isinstance(n, str) for n in installed):
+                raise SystemExit("Invalid launcher data")
+        try:
+            name = resolve(folder, system, installed)
+            if snapshot and expected != name:
+                raise ValueError("Stale selection")
+        except ValueError:
+            raise SystemExit("Обновите выбор агента." if lang == "ru" else "Refresh agent selection.") from None
+        if not name:
+            raise SystemExit("Выберите агента в Omalauncher." if lang == "ru" else "Choose an agent in Omalauncher.")
+        if action == "quick":
+            action = "last"
+            if name in agents.CONTINUE:
+                with store() as db:
+                    seen = read(db, "launched:" + str(folder))
+                if not seen.get(name):
+                    action = "new"
+        if name in agents.CONTINUE and action != "last":
+            with store() as db:
+                db.execute("BEGIN IMMEDIATE")
+                key = "launched:" + str(folder)
+                seen = read(db, key)
+                seen[name] = True
+                db.execute("INSERT OR REPLACE INTO prefs VALUES (?,?)", (key, json.dumps(seen)))
+        agents.launch(folder, lang == "ru", name, action, sid, task, installed or ())
+    elif cmd == "keygen":
+        ssh = Path.home() / ".ssh"
+        ssh.mkdir(exist_ok=True, mode=0o700)
+        key = ssh / "id_ed25519_projects"
+        if os.path.lexists(key) or os.path.lexists(str(key) + ".pub"):
+            key = ssh / ("id_ed25519_projects_" + uuid.uuid4().hex[:8])
+        os.execvp("ssh-keygen", ["ssh-keygen", "-t", "ed25519", "-f", str(key)])
+    elif cmd == "guide":
+        folder = folder_for(args[0])
+        guide = folder / "AGENTS.md"
+        if not guide.exists():
+            with guide.open("x", encoding="utf-8") as f:
+                f.write("# " + folder.name + "\n" + settings().get(args[1], app.GUIDE if args[1] == "ru" else app.EN_GUIDE))
+        os.execvp("omarchy-edit", ["omarchy-edit", str(guide)])
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])
+# --- PROJECTS MODULE ---
+import json
+import sqlite3
+import subprocess
+import tempfile
+import git_projects as vcs
+import os
+import sys
+from pathlib import Path
+
+ROOT = Path.home() / "Projects"
+GUIDE = '''
+## Working agreement
+
+- Reply in the user's language. Treat the project description as context. If there is no task, ask what to do before making changes.
+- Read the relevant README, local instructions and nearby code. Identify the expected outcome and how to verify it. Ask about ambiguity only when it affects the result.
+- Keep changes focused. Follow existing patterns and avoid unnecessary dependencies. Preserve unrelated work and keep secrets, local paths and private data out of logs, fixtures and commits.
+- In Git repositories, inspect status and relevant diffs first. Preserve staged changes. Never push, publish or discard work without explicit approval.
+- Test the changed behavior and at least one failure case. Use isolated fixtures for writes and network tests. Run relevant project checks, review the final diff and update documentation when behavior changes.
+- Report what changed, the checks actually run and any remaining limitations. Distinguish simulated checks from live verification.
+
+## Delegation
+
+When the user requests delegation, use the agent's native delegation tools. For Codex, call spawn_agent if available with a concrete task, working directory, allowed files and acceptance criteria. Replace the placeholders below.
+
+- Development: spawn_agent(task_name="dev", message="In <directory>, implement <behavior> in <files>. Verify <criteria>. Leave tests and docs to their owners.")
+- Independent tests: spawn_agent(task_name="tests", message="In <directory>, verify <behavior> independently, including failure and regression cases. Edit only <test files>. Report commands, results and reproducible failures.")
+- Documentation: spawn_agent(task_name="docs", message="In <directory>, check the implemented behavior and update <docs> with usage, prerequisites and limitations. Edit only those files.")
+
+Parallelize independent work with separate file ownership. Wait for implementation before final verification. Use wait_agent when available, review the combined changes and rerun checks. If delegation is unavailable, perform the steps directly and say which checks were independent.
+'''
+
+EN_GUIDE = GUIDE
+
+
+def create(name, description, ru=True, mode="local", url=""):
+    ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
+    url = url.strip()
+    if mode == "clone":
+        if not vcs.valid_url(url):
+            return vcs.invalid_url(ru)
+        if not name.strip():
+            name = url.rstrip("/").rsplit("/", 1)[-1].rsplit(":", 1)[-1].removesuffix(".git")
+    name, description = name.strip(), description.strip()
+    if not name or name.startswith(".") or "/" in name or not name.isprintable():
+        return "Введите название без / и точки в начале." if ru else "Enter a name without slashes or a leading dot."
+    if len(name.encode()) > 240 or len(name) > 80:
+        return "Сократите название до 80 символов." if ru else "Use up to 80 characters for the project name."
+    if len(description) > 4000:
+        return "Сократите описание до 4000 символов." if ru else "Use up to 4000 characters for the description."
+    folder = ROOT / name
+    duplicate = "Папка с таким названием уже есть." if ru else "This folder already exists."
+    if os.path.lexists(folder):
+        return duplicate
+    with tempfile.TemporaryDirectory(dir=ROOT, prefix=".new-") as temp:
+        stage = Path(temp) / "project"
+        stage.mkdir(mode=0o700)
+        if mode == "clone":
+            vcs.clone(stage, url)
+        elif mode == "init":
+            error = vcs.connect(stage, url, ru)
+            if error != "OK":
+                return error
+        guide = stage / "AGENTS.md"
+        if guide.is_symlink() or (guide.exists() and not guide.is_file()):
+            return "Некорректный файл AGENTS.md." if ru else "Invalid AGENTS.md file."
+        if not guide.exists():
+            body = "# " + name + "\n"
+            if description:
+                body += "\n## Description\n\n" + description + "\n"
+            from manager import settings
+            template = settings().get("ru" if ru else "en", GUIDE if ru else EN_GUIDE)
+            guide.write_text(body + template, encoding="utf-8")
+        elif description:
+            (stage / ".git" / "projects-description").write_text(description, encoding="utf-8")
+        if os.path.lexists(folder):
+            return duplicate
+        stage.rename(folder)
+    return "OK"
+
+
+def projects():
+    ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
+    rows = []
+    for folder in ROOT.iterdir():
+        guide = folder / "AGENTS.md"
+        if guide.exists() and not guide.is_file():
+            continue
+        if folder.name.startswith(".") or folder.is_symlink() or not folder.is_dir() or guide.is_symlink() or (folder / ".git").is_symlink() or not (guide.is_file() or (folder / ".git").exists()):
+            continue
+        try:
+            body = ""
+            if guide.is_file():
+                with guide.open(encoding="utf-8", errors="replace") as f:
+                    body = f.read(5000)
+            desc = body.replace("\n## Description\n", "\n## Описание\n", 1).partition("\n## Описание\n")[2].split("\n## ")[0].strip()
+            note = folder / ".git" / "projects-description"
+            if note.is_file() and not note.is_symlink():
+                desc = note.read_text(encoding="utf-8", errors="replace").strip()
+            rows.append(dict(git=vcs.status(folder), name=folder.name, path=str(folder), desc=desc[:4000], modified=folder.stat().st_mtime))
+        except OSError:
+            continue
+    return sorted(rows, key=lambda row: -row["modified"])
+
+def last_session(folder):
+    import agents_backend
+    history = agents_backend.history(folder)
+    return history[0]["id"] if history else None
+
+
+def agent_command(folder, ru):
+    import agents_backend
+    from manager import resolve, system_bin
+    return agents_backend.command(folder, ru, resolve(folder, system_bin()))
+
+
+def operate(mode, name, description, url, ru):
+    try:
+        if mode == "connect":
+            from manager import folder_for
+            folder = folder_for(ROOT / name)
+            return vcs.connect(folder, url.strip(), ru)
+        return create(name, description, ru, mode, url)
+    except subprocess.TimeoutExpired:
+        return "Git не ответил вовремя." if ru else "Git timed out."
+    except (OSError, ValueError, sqlite3.Error, subprocess.SubprocessError):
+        return ("Ошибка Git или файловой системы. Проверьте адрес, доступ к папке и авторизацию. Для SSH нужен известный хост и ключ."
+                if ru else "Git or file error. Check the URL, folder access and credentials. SSH requires a known host and key.")
+
+
+def start_clone(args):
+    # A launcher run() is limited to 30 seconds. Let a separate process finish the clone.
+    import uuid
+    token = uuid.uuid4().hex
+    (Path.home() / ".cache").mkdir(exist_ok=True)
+    subprocess.Popen([sys.executable, __file__, "--worker", token, *args],
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL, start_new_session=True)
+    return token
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["--worker"]:
+        _, _, token, language, name, description, url = sys.argv
+        import uuid
+        token = uuid.UUID(token).hex
+        message = operate("clone", name, description, url, language == "ru")
+        dest = Path.home() / ".cache" / "omalauncher-projects-clone.json"
+        temp = dest.with_name(".clone-" + token)
+        temp.write_text(json.dumps(dict(token=token, message=message)), encoding="utf-8")
+        temp.replace(dest)
+        sys.exit()
+    if sys.argv[1:2] == ["--clone"]:
+        print(start_clone(sys.argv[2:]))
+        sys.exit()
+    ru = True
+    if len(sys.argv) >= 4 and sys.argv[1] == "--lang":
+        ru = sys.argv[2] == "ru"
+        del sys.argv[1:3]
+    if len(sys.argv) == 5:
+        print(operate(*sys.argv[1:], ru))
+    elif len(sys.argv) == 2:
+        from manager import main
+        main("agent", "ru" if ru else "en", sys.argv[1], "last", "", "")
+    elif len(sys.argv) == 1:
+        print(json.dumps(projects(), ensure_ascii=False))
+    else:
+        try:
+            print(create(*sys.argv[1:], ru=ru))
+        except OSError:
+            print("Не удалось создать проект. Проверьте доступ к ~/Projects." if ru else "Could not create project. Check access to ~/Projects.")
+END_PROJECTS_PYTHON
+""") every 30s json status
+  source job = file("~/.cache/omalauncher-projects-clone.json") json
+  source tick = clock every 30s
+  state deadline = 0 persist
+  state cloneId = "" persist
+  state modeId = 0 persist
+  state remoteUrl = ""
+  state selected = ""
+  state pageId = 0
+  state byName = false persist
+  state details = true persist
+  state pname = ""
+  state description = ""
+  state result = ""
+  state picking = false
+  state query = ""
+  state archived = false
+  state section = 0
+  state editing = false
+  state editName = ""
+  state editDesc = ""
+  state taskText = ""
+  state panelId = 0
+  state chosen = []
+  state comment = ""
+  state branchName = ""
+  state authorName = ""
+  state authorEmail = ""
+  state confirmOp = ""
+  state pushToken = ""
+  state targetBranch = ""
+  state response = ""
+  state gitOperation = ""
+  state gitJob = "" persist
+  state gitDeadline = 0 persist
+  state templateText = ""
+  state editTemplate = false
+  let viewPath = pageId == 3 ? selected : ""
+  source more = cmd("test ${sh(data.ok ? 'ready' : 'wait')} = ready && python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py view ${sh(lang())} ${sh(viewPath)} ${sh(systemBin)}") every 60s json status
+  source gitResult = file("~/.cache/omalauncher-projects-git.json") json
+  let metaInfo = more.out
+  let loaded = metaInfo.path == selected && selected != ""
+  let repo = loaded ? metaInfo.git : null
+  let items = data.out ?? []
+  let matches = filter(items, x => x.archived == archived && contains(lower(x.name + " " + x.desc), lower(trim(query))))
+  let projects = sortBy(byName ? sortBy(matches, x => lower(x.name)) : matches, x => x.pinned ? 0 : 1)
+  let active = find(items, x => x.path == selected)
+  let baseChoice = pageId == 3 ? (active.defaultAgent ?? "") : (metaInfo.agent ?? "")
+  let appBin = baseChoice != "" ? baseChoice : systemBin
+  let preference = pageId == 3 ? (active.agent ?? "") : baseChoice
+  let agentBin = preference != "" ? preference : appBin
+  let agentInfo = find(available, a => a.bin == agentBin)
+  let inheritedBin = pageId == 3 ? appBin : systemBin
+  let inheritedName = find(available, a => a.bin == inheritedBin).name ?? inheritedBin
+  let canResume = metaInfo.canResume == true
+  let busy = result == "..." || cloneId != "" || response == "..." || gitJob != ""
+  let canCreate = modeId == 2 ? trim(remoteUrl) != "" : trim(pname) != ""
+  let ink = foreground
+  let sub = mix(background, foreground, 0.72)
+  let mint = accent
+  let card = mix(background, foreground, 0.055)
+  let deep = background
+  component AgentPicker() {
+    Column {
+      fill: width
+      gap: 6
+      if len(available) == 0 {
+        Text { text: str.noAgents; color: sub }
+      } else {
+        Row {
+          fill: width
+          background: card
+          radius: 8 * corners
+          padding: 12
+          align: center
+          onTap: picking = !picking
+          if agentInfo != null { Image { src: agentInfo.icon; size: 25 } }
+          Column {
+            weight: 1
+            gap: 3
+            Text { text: agentInfo == null ? "${str.unavailable} · ${agentBin}" : agentInfo.name; color: agentInfo == null ? yellow : ink; bold: true }
+            Text { text: preference == "" ? (pageId == 3 ? str.inherited : str.systemAgent) : (pageId == 3 ? str.projectAgent : str.appChoice); fontSize: 12; color: sub }
+          }
+          Text { text: picking ? "−" : "＋"; color: mint; fontSize: 18 }
+        }
+        if picking {
+          for option in flatten([[{bin: "", name: (pageId == 3 ? str.inherited : str.systemAgent) + " · " + inheritedName}], available]) key option.bin {
+            Row {
+              fill: width
+              padding: [12, 10]
+              align: center
+              onTap: {
+                if !busy {
+                  response = "..."
+                  response = run("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py change ${sh(lang())} agent ${sh(viewPath)} ${sh(option.bin)} ${sh(toJson(bins))}")
+                  picking = false
+                }
+              }
+              Text { text: preference == option.bin ? "●" : "○"; color: mint }
+              if option.bin != "" { Image { src: option.icon; size: 22 } }
+              Text { text: option.name; weight: 1; fontSize: 14; color: ink }
+            }
+          }
+        }
+      }
+      Text { text: str.installAgent; color: mint; fontSize: 14; padding: [0, 8]; onTap: launcher("agents") }
+    }
+  }
+  back: pageId != 0
+  onBack: { if picking { picking = false } else if confirmOp != "" { confirmOp = "" } else { pageId = 0; picking = false; response = ""; editTemplate = false } }
+  when gitDeadline > 0 && tick > gitDeadline { gitDeadline = 0; gitJob = ""; response = str.failed }
+  when gitJob != "" && gitResult.token == gitJob { gitDeadline = 0; gitJob = ""; response = gitResult.message; if response != "OK" { gitOperation = "" } }
+  when response == "OK" {
+    response = str.saved
+    if gitOperation == "commit" { chosen = []; comment = "" }
+    if gitOperation == "create" { branchName = "" }
+    gitOperation = ""
+    editing = false
+    editTemplate = false
+    refresh()
+    run("owl-send market-sedekus-omaprojects-widget.owl refresh >/dev/null 2>&1 || true")
+  }
+  when deadline > 0 && tick > deadline {
+    cloneId = ""
+    deadline = 0
+    result = str.failed
+    pageId = 1
+  }
+  when cloneId != "" && job.token == cloneId {
+    deadline = 0
+    cloneId = ""
+    result = job.message
+    if result != "OK" { pageId = 1; modeId = 2 }
+  }
+  when result == "OK" {
+    archived = false
+    query = ""
+    remoteUrl = ""
+    modeId = 0
+    pageId = 0
+    pname = ""
+    description = ""
+    result = ""
+    refresh()
+    run("owl-send market-sedekus-omaprojects-widget.owl refresh >/dev/null 2>&1 || true")
+  }
+  Column {
+    fill: width; height: screenHeight
+    background: deep
+    padding: [14, 14]
+    gap: 12
+    Row {
+      fill: width
+      align: center
+      if pageId != 0 {
+        Box { size: 44; radius: 8 * corners; background: card; align: center; onTap: { pageId = 0; picking = false; response = ""; confirmOp = ""; editTemplate = false }
+          Text { text: "←"; align: center; fontSize: 24; color: ink }
+        }
+      }
+      Text { text: pageId == 0 ? str.heading : pageId == 1 ? str.newProject : pageId == 3 ? (active.name ?? str.project) : str.settings; weight: 1; maxLines: 1; fontSize: 24; bold: true; color: ink }
+      if pageId == 0 {
+        Box { size: 44; radius: 8 * corners; background: card; align: center; onTap: pageId = 2
+          Text { text: "⚙︎"; fontSize: 22; color: ink; align: center }
+        }
+      }
+    }
+    if response != "" || gitJob != "" {
+      Text { text: busy ? str.working : response; color: busy ? sub : response == str.saved ? green : red; fontSize: 14; onTap: { if !busy { response = "" } } }
+    }
+    if pageId == 0 {
+      Row {
+        fill: width
+        align: center
+        Input { weight: 1; text: query; placeholder: str.search; color: ink; background: card; padding: 11; radius: 8 * corners; underline: false; onChange: query = value }
+        Text { text: archived ? str.allProjects : str.archive; padding: [6, 10]; color: mint; onTap: { archived = !archived; query = "" } }
+      }
+      Box { fill: width; height: 54; background: mint; radius: 8 * corners; align: center
+        onTap: { if !busy { pageId = 1; result = ""; remoteUrl = "" } }
+        Text { text: cloneId != "" ? str.cloning : str.addProject; align: center; fontSize: 17; bold: true; color: deep }
+      }
+      Row {
+        fill: width
+        align: center
+        Text { text: "~/Projects"; color: sub; fontSize: 14; weight: 1; onTap: run("omarchy-files ~/Projects") }
+        Text { text: "${str.total}: ${len(projects)}"; color: sub; fontSize: 14 }
+      }
+      Column {
+        fill: width
+        weight: 1
+        lazy: true
+        gap: 12
+        if data == null || !data.ok || len(projects) == 0 {
+          Text { text: data == null ? str.loading : !data.ok ? str.loadError : str.none; color: sub; onTap: refresh() }
+        }
+        for p in projects key p.path {
+          let rowBin = p.agent != "" ? p.agent : p.defaultAgent != "" ? p.defaultAgent : systemBin
+          let rowAgent = find(available, a => a.bin == rowBin)
+          Column {
+            fill: width
+            padding: 16
+            gap: 12
+            radius: 8 * corners
+            background: card
+            Row {
+              align: center
+              fill: width
+              onTap: { if !busy { selected = p.path; remoteUrl = ""; result = ""; response = ""; confirmOp = ""; panelId = 0; chosen = []; comment = ""; branchName = ""; taskText = ""; editing = false; section = 0; pageId = 3 } }
+              Text { text: p.pinned ? "★ ${p.name}" : p.name; bold: true; fontSize: 20; weight: 1; color: ink }
+              Text { text: "›"; color: accent; fontSize: 21; bold: true }
+            }
+            if p.git.state != "local" {
+              Row {
+                fill: width
+                align: center
+                onTap: { if !busy { selected = p.path; remoteUrl = ""; result = ""; response = ""; confirmOp = ""; panelId = 0; chosen = []; comment = ""; branchName = ""; taskText = ""; editing = false; section = 1; pageId = 3 } }
+                Text { text: "●"; color: p.git.state == "clean" ? green : p.git.state == "conflict" || p.git.state == "error" ? red : yellow }
+                Text { text: p.git.branch; weight: 1; maxLines: 1; fontSize: 13; color: ink }
+                Text { text: p.git.state == "clean" ? str.clean : p.git.state == "dirty" ? str.dirty : p.git.state == "conflict" ? str.conflict : p.git.state == "diverged" ? p.git.ahead : str.gitError; fontSize: 13; color: sub }
+              }
+            }
+            if details && p.desc != "" {
+              Text { text: p.desc; fontSize: 15; color: sub; maxLines: 4 }
+            }
+            Row {
+              fill: width
+              gap: 10
+              Box { weight: 1; height: 46; background: alpha(foreground, 0.08); radius: 8 * corners; align: center
+                onTap: run("omarchy-files ${sh(p.path)}")
+                Text { text: str.files; color: ink; bold: true; align: center }
+              }
+              Box { weight: 1; height: 46; background: alpha(accent, 0.13); radius: 8 * corners; align: center
+                onTap: {
+                  if rowAgent == null {
+                    if len(available) == 0 { launcher("agents") } else { selected = p.path; section = 2; response = ""; result = ""; taskText = ""; confirmOp = ""; pageId = 3; picking = true }
+                  } else {
+                    terminal("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py agent ${sh(lang())} ${sh(p.path)} quick '' '' ${sh(systemBin)} ${sh(toJson(bins))} ${sh(rowBin)}", p.name)
+                  }
+                }
+                Text { text: rowAgent == null ? str.chooseAgent : str.agent; color: mix(accent, foreground, 0.35); bold: true; align: center }
+              }
+            }
+          }
+        }
+      }
+    } else {
+      Column {
+        weight: 1
+        fill: width
+        scroll: true
+        gap: 14
+        if pageId == 1 {
+          Row {
+            fill: width
+            gap: 5
+            for i in range(3) {
+              Box {
+                weight: 1
+                height: 44
+                align: center
+                radius: 8 * corners
+                background: modeId == i ? mint : card
+                onTap: { if !busy { modeId = i; result = "" } }
+                Text { text: i == 0 ? str.localMode : i == 1 ? str.initMode : str.cloneMode; fontSize: 13; align: center; color: modeId == i ? deep : ink }
+              }
+            }
+          }
+          if modeId != 0 {
+            Text { text: modeId == 2 ? str.repo : str.remoteHint; color: ink }
+            Input { text: remoteUrl; placeholder: "https://… / git@…"; fill: width; color: ink; background: card; radius: 8 * corners; padding: 12; underline: false; onChange: remoteUrl = value }
+          }
+          Text { text: str.name; color: ink; bold: true }
+          Input { text: pname; placeholder: modeId == 2 ? str.autoName : str.nameHint; fill: width; color: ink; background: card; radius: 8 * corners; padding: 14; underline: false; onChange: pname = value }
+          Text { text: str.description; color: ink; bold: true }
+          Input { text: description; placeholder: str.optional; lines: 6; fill: width; color: ink; background: card; radius: 8 * corners; padding: 14; underline: false; onChange: description = value }
+          Text { text: modeId == 2 ? str.cloneHint : str.hint; color: sub; fontSize: 14 }
+          if result != "" && result != "..." {
+            Text { text: result; color: red }
+          }
+          Box { fill: width; height: 52; radius: 8 * corners; align: center; background: !canCreate || busy ? sub : mint
+            onTap: {
+              if canCreate && !busy {
+                if modeId == 2 {
+                  result = ""
+                  cloneId = "..."
+                  deadline = tick + 660
+                  cloneId = run("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/omaprojects.py --clone ${sh(lang())} ${sh(pname)} ${sh(description)} ${sh(remoteUrl)}")
+                } else {
+                  result = "..."
+                  result = run("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/omaprojects.py --lang ${sh(lang())} ${sh(modeId == 1 ? 'init' : 'local')} ${sh(pname)} ${sh(description)} ${sh(remoteUrl)}")
+                }
+              }
+            }
+            Text { text: busy ? (modeId == 2 ? str.cloning : str.creating) : modeId == 2 ? str.cloneAction : str.create; bold: true; color: deep; align: center }
+          }
+        } else if pageId == 3 {
+          Row {
+            fill: width
+            for i in range(3) {
+              Box { weight: 1; height: 42; radius: 8 * corners; align: center; background: i == section ? mint : card
+                onTap: { if !busy { section = i; picking = false; confirmOp = ""; response = ""; result = "" } }
+                Text { text: i == 0 ? str.project : i == 1 ? "Git" : str.sessions; align: center; color: section == i ? deep : ink; fontSize: 14; bold: true }
+              }
+            }
+          }
+          if active == null {
+            Text { text: str.loadError; color: sub; onTap: refresh() }
+          } else if section == 0 {
+          Text { text: active.path; fontSize: 14; color: sub }
+          Row { fill: width; gap: 6
+          Box { weight: 1; height: 45; background: card; radius: 8 * corners; align: center
+            onTap: { if !busy { response = "..."; response = run("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py change ${sh(lang())} pin ${sh(selected)} '' ''") } }
+            Text { text: active.pinned ? str.unpin : str.pin; align: center; fontSize: 14; bold: true; color: ink }
+          }
+          Box { weight: 1; height: 45; background: card; radius: 8 * corners; align: center
+            onTap: { if !busy { response = "..."; response = run("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py change ${sh(lang())} archive ${sh(selected)} '' ''") } }
+            Text { text: active.archived ? str.restore : str.hideProject; align: center; fontSize: 14; bold: true; color: ink }
+          }
+          }
+          if editing {
+          Input { text: editName; placeholder: str.name; lines: 1; fill: width; color: ink; background: card; radius: 8 * corners; padding: 12; underline: false; onChange: editName = value }
+          Input { text: editDesc; placeholder: str.description; lines: 6; fill: width; color: ink; background: card; radius: 8 * corners; padding: 12; underline: false; onChange: editDesc = value }
+          Text { text: str.display; fontSize: 14; color: sub }
+          Row { fill: width; gap: 6
+          Box { weight: 1; height: 45; background: card; radius: 8 * corners; align: center
+            onTap: { editing = false }
+            Text { text: str.cancel; align: center; fontSize: 14; bold: true; color: ink }
+          }
+          Box { weight: 1; height: 45; background: mint; radius: 8 * corners; align: center
+            onTap: { if !busy { response = "..."; response = run("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py change ${sh(lang())} edit ${sh(selected)} ${sh(editName)} ${sh(editDesc)}") } }
+            Text { text: str.save; align: center; fontSize: 14; bold: true; color: deep }
+          }
+          }
+          } else {
+            if active.desc != "" { Text { text: active.desc; color: ink } }
+          Box { fill: width; height: 45; background: card; radius: 8 * corners; align: center
+            onTap: { editName = active.name; editDesc = active.desc; editing = true }
+            Text { text: str.edit; align: center; fontSize: 14; bold: true; color: ink }
+          }
+          }
+          Box { fill: width; height: 45; background: card; radius: 8 * corners; align: center
+            onTap: { terminal("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py guide ${sh(selected)} ${sh(lang())}", "AGENTS.md") }
+            Text { text: str.editGuide; align: center; fontSize: 14; bold: true; color: ink }
+          }
+          Box { fill: width; height: 45; background: card; radius: 8 * corners; align: center
+            onTap: { run("omarchy-files ${sh(selected)}") }
+            Text { text: str.files; align: center; fontSize: 14; bold: true; color: ink }
+          }
+
+          } else if !loaded {
+            Text { text: more.ok ? str.loading : str.retry; color: sub; onTap: refresh() }
+          } else if section == 2 {
+          AgentPicker { }
+          if agentInfo != null && !picking && metaInfo.agent == agentBin {
+          if !canResume { Text { text: str.newOnly; fontSize: 14; color: sub } }
+          Row { fill: width; gap: 6
+          if canResume {
+          Box { weight: 1; height: 45; background: mint; radius: 8 * corners; align: center
+            onTap: { terminal("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py agent ${sh(lang())} ${sh(selected)} last '' '' ${sh(systemBin)} ${sh(toJson(bins))} ${sh(agentBin)}", active.name) }
+            Text { text: str.resume; align: center; fontSize: 14; bold: true; color: deep }
+          }
+          }
+          Box { weight: 1; height: 45; background: card; radius: 8 * corners; align: center
+            onTap: { terminal("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py agent ${sh(lang())} ${sh(selected)} new '' '' ${sh(systemBin)} ${sh(toJson(bins))} ${sh(agentBin)}", active.name) }
+            Text { text: str.newChat; align: center; fontSize: 14; bold: true; color: ink }
+          }
+          }
+          Input { text: taskText; placeholder: str.task; lines: 4; fill: width; color: ink; background: card; radius: 8 * corners; padding: 12; underline: false; onChange: taskText = value }
+          Row { fill: width; gap: 6
+          Box { weight: 1; height: 45; background: card; radius: 8 * corners; align: center
+            onTap: { terminal("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py agent ${sh(lang())} ${sh(selected)} dev '' ${sh(taskText)} ${sh(systemBin)} ${sh(toJson(bins))} ${sh(agentBin)}", active.name) }
+            Text { text: str.dev; align: center; fontSize: 14; bold: true; color: ink }
+          }
+          Box { weight: 1; height: 45; background: card; radius: 8 * corners; align: center
+            onTap: { terminal("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py agent ${sh(lang())} ${sh(selected)} tests '' ${sh(taskText)} ${sh(systemBin)} ${sh(toJson(bins))} ${sh(agentBin)}", active.name) }
+            Text { text: str.tests; align: center; fontSize: 14; bold: true; color: ink }
+          }
+          Box { weight: 1; height: 45; background: card; radius: 8 * corners; align: center
+            onTap: { terminal("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py agent ${sh(lang())} ${sh(selected)} docs '' ${sh(taskText)} ${sh(systemBin)} ${sh(toJson(bins))} ${sh(agentBin)}", active.name) }
+            Text { text: str.docs; align: center; fontSize: 14; bold: true; color: ink }
+          }
+          }
+          if metaInfo.hasPicker {
+          Box { fill: width; height: 45; background: card; radius: 8 * corners; align: center
+            onTap: { terminal("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py agent ${sh(lang())} ${sh(selected)} history '' '' ${sh(systemBin)} ${sh(toJson(bins))} ${sh(agentBin)}", active.name) }
+            Text { text: str.recent; align: center; fontSize: 14; bold: true; color: ink }
+          }
+          } else if agentBin == "codex" {
+            Text { text: str.recent; fontSize: 14; color: sub }
+            if len(metaInfo.sessions) == 0 { Text { text: str.noChat; color: sub } }
+            for chat in metaInfo.sessions key chat.id {
+              Column {
+                fill: width
+                background: card
+                padding: 12
+                radius: 8 * corners
+                onTap: terminal("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py agent ${sh(lang())} ${sh(selected)} resume ${sh(chat.id)} '' ${sh(systemBin)} ${sh(toJson(bins))} ${sh(agentBin)}", active.name)
+                Text { text: chat.title; color: ink; maxLines: 2; fontSize: 15 }
+                Text { text: chat.busy ? "${chat.date}  ·  ${str.occupied}" : chat.date; color: chat.busy ? yellow : sub; fontSize: 13 }
+              }
+            }
+          }
+          }
+          } else {
+            let g = repo ?? active.git
+            if g.state == "local" {
+              Text { text: str.connectHint; color: sub }
+            } else {
+              Column {
+                fill: width
+                padding: 14
+                gap: 10
+                background: card
+                radius: 8 * corners
+                Text { text: g.state == "clean" ? str.clean : g.state == "dirty" ? str.dirty : g.state == "conflict" ? str.conflict : g.state == "diverged" ? str.diverged : str.gitError; color: g.state == "clean" ? green : g.state == "conflict" || g.state == "error" ? red : yellow }
+                Text { text: "${str.branch}  ${g.branch}"; color: ink }
+                if g.upstream != "" {
+                  Text { text: "${g.upstream}  ${g.ahead}"; color: ink }
+                }
+                Text { text: g.origin == "" ? str.noRemote : "origin  ${g.origin}"; color: sub }
+              }
+              Text { text: str.statusHint; color: sub; fontSize: 14 }
+              Text { text: str.refreshGit; padding: [0, 10]; color: mint; onTap: { refresh(); confirmOp = "" } }
+          if repo != null {
+            if confirmOp != "" {
+              Column {
+                fill: width
+                gap: 10
+                background: alpha(accent, 0.1)
+                padding: 12
+                Text { text: confirmOp == "push" ? str.pushNote : confirmOp == "pull" ? str.pullNote : str.switchBranch; color: ink }
+                Text { text: targetBranch; color: ink; bold: true }
+                if confirmOp != "switch" {
+                  Text { text: confirmOp == "push" ? repo.pushUrl : repo.origin; color: sub; fontSize: 13 }
+                }
+                if confirmOp == "push" { Text { text: repo.head; color: sub; fontSize: 12 } }
+          Box { fill: width; height: 45; background: mint; radius: 8 * corners; align: center
+            onTap: { if !busy {
+            if confirmOp == "push" {
+              if !busy { gitOperation = "push"; gitJob = "..."; gitDeadline = tick + 660; gitJob = run("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py job ${sh(lang())} push ${sh(selected)} ${sh(pushToken)} ''") }
+            } else if confirmOp == "pull" {
+              if targetBranch == repo.branch { if !busy { gitOperation = "pull"; gitJob = "..."; gitDeadline = tick + 660; gitJob = run("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py job ${sh(lang())} pull ${sh(selected)} '' ''") } }
+            } else {
+              if !busy { gitOperation = "switch"; gitJob = "..."; gitDeadline = tick + 660; gitJob = run("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py job ${sh(lang())} switch ${sh(selected)} ${sh(targetBranch)} ''") }
+            }
+            confirmOp = ""
+          } }
+            Text { text: confirmOp == "push" ? str.pushConfirm : confirmOp == "pull" ? "Pull" : str.switchBranch; align: center; fontSize: 14; bold: true; color: deep }
+          }
+          Box { fill: width; height: 45; background: card; radius: 8 * corners; align: center
+            onTap: { confirmOp = "" }
+            Text { text: str.cancel; align: center; fontSize: 14; bold: true; color: ink }
+          }
+
+              }
+            } else {
+              if repo.origin != "" {
+                Row {
+                  fill: width
+          Box { weight: 1; height: 45; background: card; radius: 8 * corners; align: center
+            onTap: { if !busy { gitOperation = "fetch"; gitJob = "..."; gitDeadline = tick + 660; gitJob = run("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py job ${sh(lang())} fetch ${sh(selected)} '' ''") } }
+            Text { text: "Fetch"; align: center; fontSize: 14; bold: true; color: ink }
+          }
+          Box { weight: 1; height: 45; background: card; radius: 8 * corners; align: center
+            onTap: { targetBranch = repo.branch; confirmOp = "pull" }
+            Text { text: "Pull"; align: center; fontSize: 14; bold: true; color: ink }
+          }
+          if repo.token != "" {
+          Box { weight: 1; height: 45; background: card; radius: 8 * corners; align: center
+            onTap: { pushToken = repo.token; targetBranch = repo.branch; confirmOp = "push" }
+            Text { text: "Push"; align: center; fontSize: 14; bold: true; color: ink }
+          }
+          }
+                }
+              }
+              for i in range(4) {
+                Row { fill: width; align: center; background: card; radius: 8 * corners; padding: 13
+                  onTap: { panelId = i+1 == panelId ? 0 : i+1; if panelId == 4 { authorName = metaInfo.name; authorEmail = metaInfo.email } }
+                  Text { text: i == 0 ? str.filesChanged : i == 1 ? str.history : i == 2 ? str.branches : str.author; weight: 1; color: ink; bold: true; fontSize: 15 }
+                  Text { text: i+1 == panelId ? "−" : "+"; color: mint; fontSize: 19 }
+                }
+                if panelId == i+1 {
+                  if i == 0 {
+                    if len(repo.changes) == 0 { Text { text: str.clean; color: sub } }
+                    if repo.moreChanges { Text { text: str.limited; color: yellow } }
+                    if len(repo.changes) > 0 {
+                      Text { text: str.selectFiles; color: sub; fontSize: 14 }
+                      for f in repo.changes key f.path {
+                        Text { text: (contains(chosen, f.path) ? "☑ " : "□ ") + f.code + "  " + f.path; color: contains(chosen, f.path) ? mint : ink; padding: [4, 10]; fontSize: 14
+                          onTap: { chosen = contains(chosen, f.path) ? filter(chosen, x => x != f.path) : flatten([chosen, [f.path]]) }
+                        }
+                      }
+          Input { text: comment; placeholder: str.message; lines: 3; fill: width; color: ink; background: card; radius: 8 * corners; padding: 12; underline: false; onChange: comment = value }
+          Box { fill: width; height: 45; background: mint; radius: 8 * corners; align: center
+            onTap: { if len(chosen) > 0 && trim(comment) != "" { if !busy { gitOperation = "commit"; gitJob = "..."; gitDeadline = tick + 660; gitJob = run("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py job ${sh(lang())} commit ${sh(selected)} ${sh(comment)} ${sh(toJson(chosen))}") } } else { response = str.check } }
+            Text { text: str.commit + " (" + str(len(chosen)) + ")"; align: center; fontSize: 14; bold: true; color: deep }
+          }
+
+                    }
+                  } else if i == 1 {
+                    if len(repo.history) == 0 { Text { text: str.none; color: sub } }
+                    for c in repo.history {
+                      Column { fill: width
+                        Text { text: c.subject; color: ink; fontSize: 15 }
+                        Text { text: "${c.hash}   ${c.date}"; color: sub; fontSize: 13 }
+                      }
+                    }
+                  } else if i == 2 {
+                    if repo.moreBranches { Text { text: str.limited; color: yellow } }
+                    for b in repo.branches {
+                      Text { text: b == repo.branch ? "●  ${b}" : "○  ${b}"; color: b == repo.branch ? mint : ink; padding: [0, 10]
+                        onTap: { if b != repo.branch { targetBranch = b; confirmOp = "switch" } }
+                      }
+                    }
+          Input { text: branchName; placeholder: str.newBranch; lines: 1; fill: width; color: ink; background: card; radius: 8 * corners; padding: 12; underline: false; onChange: branchName = value }
+          Box { fill: width; height: 45; background: card; radius: 8 * corners; align: center
+            onTap: { if !busy { gitOperation = "create"; gitJob = "..."; gitDeadline = tick + 660; gitJob = run("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py job ${sh(lang())} create ${sh(selected)} ${sh(branchName)} ''") } }
+            Text { text: str.createBranch; align: center; fontSize: 14; bold: true; color: ink }
+          }
+
+                  } else {
+          Text { text: str.authorNote; fontSize: 14; color: sub }
+          Input { text: authorName; placeholder: str.name; lines: 1; fill: width; color: ink; background: card; radius: 8 * corners; padding: 12; underline: false; onChange: authorName = value }
+          Input { text: authorEmail; placeholder: "Email"; lines: 1; fill: width; color: ink; background: card; radius: 8 * corners; padding: 12; underline: false; onChange: authorEmail = value }
+          Box { fill: width; height: 45; background: mint; radius: 8 * corners; align: center
+            onTap: { if !busy { response = "..."; response = run("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py change ${sh(lang())} identity ${sh(selected)} ${sh(authorName)} ${sh(authorEmail)}") } }
+            Text { text: str.save; align: center; fontSize: 14; bold: true; color: deep }
+          }
+
+                  }
+                }
+              }
+            }
+          }
+            }
+            if g.origin == "" && g.state != "error" {
+              Text { text: g.state == "local" ? str.remoteHint : str.repo; color: ink }
+              Input { text: remoteUrl; placeholder: "https://… / git@…"; fill: width; color: ink; background: card; radius: 8 * corners; padding: 12; underline: false; onChange: remoteUrl = value }
+              if result != "" && result != "..." { Text { text: result; color: red } }
+              Box {
+                fill: width
+                height: 50
+                background: busy || (g.state != "local" && trim(remoteUrl) == "") ? sub : mint
+                radius: 8 * corners
+                align: center
+                onTap: {
+                  if !busy && (g.state == "local" || trim(remoteUrl) != "") {
+                    result = "..."
+                    result = run("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/omaprojects.py --lang ${sh(lang())} connect ${sh(last(split(active.path, "/")))} '' ${sh(remoteUrl)}")
+                  }
+                }
+                Text { text: g.state == "local" ? str.connect : str.addRemote; color: deep; bold: true; align: center }
+              }
+            }
+          }
+        } else {
+          for i in range(2) {
+            Row {
+              fill: width
+              background: card
+              radius: 8 * corners
+              padding: 16
+              align: center
+              onTap: { if i == 0 { byName = !byName } else { details = !details } }
+              Text { text: i == 0 ? str.sort : str.descriptions; weight: 1; color: ink }
+              Text { text: i == 0 ? (byName ? str.byName : str.byDate) : (details ? str.shown : str.hidden); color: mint }
+            }
+          }
+          Text { text: str.defaultAgent; fontSize: 14; color: sub }
+          AgentPicker { }
+          if editTemplate {
+          Text { text: str.templateHelp; fontSize: 14; color: sub }
+          Input { text: templateText; placeholder: str.templates; lines: 12; fill: width; color: ink; background: card; radius: 8 * corners; padding: 12; underline: false; onChange: templateText = value }
+          Row { fill: width; gap: 6
+          Box { weight: 1; height: 45; background: card; radius: 8 * corners; align: center
+            onTap: { editTemplate = false }
+            Text { text: str.cancel; align: center; fontSize: 14; bold: true; color: ink }
+          }
+          Box { weight: 1; height: 45; background: mint; radius: 8 * corners; align: center
+            onTap: { if !busy { response = "..."; response = run("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py change ${sh(lang())} template '' ${sh(templateText)} ''") } }
+            Text { text: str.save; align: center; fontSize: 14; bold: true; color: deep }
+          }
+          }
+          Box { fill: width; height: 45; background: card; radius: 8 * corners; align: center
+            onTap: { if !busy { response = "..."; response = run("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py change ${sh(lang())} template '' '' ''") } }
+            Text { text: str.resetTpl; align: center; fontSize: 14; bold: true; color: ink }
+          }
+          } else {
+          Box { fill: width; height: 45; background: card; radius: 8 * corners; align: center
+            onTap: { if metaInfo.template != null { templateText = metaInfo.template; editTemplate = true } }
+            Text { text: str.templates; align: center; fontSize: 14; bold: true; color: ink }
+          }
+          }
+          Text { text: str.sshInfo; fontSize: 14; color: sub }
+          for k in flatten([[""], metaInfo.keys ?? []]) {
+            Text { text: (k == metaInfo.key ? "●  " : "○  ") + (k == "" ? str.autoKey : k); color: k == metaInfo.key ? mint : ink; padding: 10; background: card; radius: 8 * corners
+              onTap: { if !busy { response = "..."; response = run("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py change ${sh(lang())} ssh '' ${sh(k)} ''") } }
+            }
+          }
+          if metaInfo.publicKey != null && metaInfo.publicKey != "" {
+          Box { fill: width; height: 45; background: card; radius: 8 * corners; align: center
+            onTap: { copy(metaInfo.publicKey) }
+            Text { text: str.copyPublic; align: center; fontSize: 14; bold: true; color: ink }
+          }
+          }
+          Text { text: str.keyNote; fontSize: 14; color: sub }
+          Box { fill: width; height: 45; background: card; radius: 8 * corners; align: center
+            onTap: { terminal("python -Es ~/.local/share/omalauncher-projects/6351fb82274afbe32d2cd3edb0c71fb00789133a7d4dc9c8b14040ad499da38b/manager.py keygen", "SSH") }
+            Text { text: str.newKey; align: center; fontSize: 14; bold: true; color: ink }
+          }
+          Box { fill: width; height: 45; background: card; radius: 8 * corners; align: center
+            onTap: { refresh() }
+            Text { text: str.refresh; align: center; fontSize: 14; bold: true; color: ink }
+          }
+          Box { fill: width; height: 45; background: card; radius: 8 * corners; align: center
+            onTap: { run("omarchy-files ~/Projects") }
+            Text { text: str.openFolder; align: center; fontSize: 14; bold: true; color: ink }
+          }
+
+        }
+      }
+    }
+  }
+}
+
+// MIT License
+//
+// Copyright (c) 2026 Sedekus
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
