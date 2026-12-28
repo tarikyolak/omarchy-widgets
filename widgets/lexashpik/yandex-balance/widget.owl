@@ -1,0 +1,87 @@
+widget "yandex balance" {
+  page: 1
+  order: 10
+  size: 2x1
+  minSize: 2x1
+  padding: 8
+
+  meta {
+    owl: 9
+    description: "Shows Yandex Bank balance from the latest notification"
+    version: "1.0"
+    license: "MIT"
+    category: "finance"
+  }
+
+  onTap: androidApp("com.yandex.bank")
+
+  source n = android.notifications
+  state saved = null persist
+
+  on n first {
+    if value.available {
+      let bItems = filter(value.items ?? [], item =>
+        contains(lower(item.app ?? ""), "яндекс") ||
+        contains(lower(item.app ?? ""), "yandex") ||
+        contains(lower(item.package ?? ""), "yandex")
+      )
+      let bNewest = first(filter(bItems, item =>
+        match(lower("${item.title ?? ""} ${item.text ?? ""}"), "(?:доступно|баланс|остаток)[^0-9]*[0-9]") != null
+      ))
+      if bNewest != null {
+        let bMsg = "${bNewest.title ?? ""} ${bNewest.text ?? ""}"
+        let bFound = match(lower(bMsg), "(?:доступно|баланс|остаток)[^0-9]*([0-9][0-9 .,]*[0-9]|[0-9]+)")
+        if bFound != null {
+          saved = {amount: bFound[0], icon: bNewest.icon ?? "", time: bNewest.time ?? 0, message: bMsg}
+        }
+      }
+    }
+  }
+
+  let bank = filter(n.items ?? [], item =>
+    contains(lower(item.app ?? ""), "яндекс") ||
+    contains(lower(item.app ?? ""), "yandex") ||
+    contains(lower(item.package ?? ""), "yandex")
+  )
+  let latest = first(filter(bank, item =>
+    match(lower("${item.title ?? ""} ${item.text ?? ""}"), "(?:доступно|баланс|остаток)[^0-9]*[0-9]") != null
+  ))
+  let message = latest != null ? "${latest.title ?? ""} ${latest.text ?? ""}" : (saved != null ? (saved.message ?? "") : "")
+  let found = match(lower(message), "(?:доступно|баланс|остаток)[^0-9]*([0-9][0-9 .,]*[0-9]|[0-9]+)")
+  let amount = found != null ? found[0] : null
+  let cleanAmount = amount != null ? replace(join(matchAll(amount, "[0-9.,]"), ""), ",", ".") : null
+  let wholeAmount = cleanAmount != null ? floor(num(cleanAmount, 0)) : null
+  let icon = latest != null ? latest.icon : (saved != null ? saved.icon : null)
+
+  if !n.available {
+    Column {
+      justify: center
+      fill: true
+      Text { text: "Нужен доступ к уведомлениям"; style: small }
+      Button { text: "Разрешить"; onTap: notification("open", "") }
+    }
+  } else if amount == null {
+    Column {
+      justify: center
+      fill: true
+      Text { text: "Уведомлений не найдено"; style: small }
+    }
+  } else {
+    Row {
+      gap: 6
+      align: center
+      fill: true
+      if icon != null && icon != "" {
+        Image { src: icon; size: 20; fit: contain }
+      }
+      Text {
+        text: "${fmtNum(wholeAmount)}"
+        style: title
+        fontSize: 16
+        align: end
+        maxLines: 1
+        weight: 1
+      }
+    }
+  }
+}
