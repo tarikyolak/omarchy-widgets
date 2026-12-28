@@ -1,0 +1,78 @@
+widget "bank balance" {
+  page: 1
+  order: 10
+  size: 2x1
+  minSize: 2x1
+  padding: 8
+
+  meta {
+    owl: 16
+    description: "Your balance from the latest Yandex Bank notification. It's read on the phone and sent nowhere; needs notification access"
+    version: "1.0.1"
+    license: "MIT"
+    category: "finance"
+  }
+
+  strings {
+    en { access: "Needs notification access"; allow: "Allow"; empty: "No balance yet" }
+    ru { access: "Нужен доступ к уведомлениям"; allow: "Разрешить"; empty: "Баланса пока нет" }
+  }
+
+  onTap: androidApp("com.yandex.bank")
+
+  source n = android.notifications
+  // Only the amount, the icon and the time are kept, never the message.
+  state saved = null persist
+
+  // Only the bank's own notifications: other Yandex apps write "доступно 3 обновления" too.
+  let latest = first(filter(n.items ?? [], item =>
+    item.package == "com.yandex.bank" &&
+    match(lower("${item.title ?? ""} ${item.text ?? ""}"), "(?:доступно|баланс|остаток)[^0-9]*[0-9]") != null
+  ))
+  let found = latest != null
+    ? match(lower("${latest.title ?? ""} ${latest.text ?? ""}"), "(?:доступно|баланс|остаток)[^0-9]*([0-9][0-9  .,]*[0-9]|[0-9]+)")
+    : null
+  let fresh = found != null ? {amount: found[0], icon: latest.icon ?? "", time: latest.time ?? 0} : null
+
+  on fresh first {
+    if value != null { saved = value }
+  }
+
+  let shown = fresh ?? saved
+  let amount = shown != null ? shown.amount : null
+  let cleanAmount = amount != null ? replace(join(matchAll(amount, "[0-9.,]"), ""), ",", ".") : null
+  let wholeAmount = cleanAmount != null ? floor(num(cleanAmount, 0)) : null
+  let icon = shown != null ? shown.icon : null
+
+  if !n.available {
+    Column {
+      justify: center
+      fill: true
+      Text { text: str.access; style: small }
+      Button { text: str.allow; onTap: notification("open", "") }
+    }
+  } else if amount == null {
+    Column {
+      justify: center
+      fill: true
+      Text { text: str.empty; style: small }
+    }
+  } else {
+    Row {
+      gap: 6
+      align: center
+      fill: true
+      if icon != null && icon != "" {
+        Image { src: icon; size: 20; fit: contain }
+      }
+      Text {
+        text: "${fmtNum(wholeAmount)} ₽"
+        style: title
+        fontSize: 16
+        align: end
+        maxLines: 1
+        weight: 1
+      }
+    }
+  }
+}
