@@ -2,7 +2,7 @@ panel "cube drawer" {
   // All the phone's apps as a figure of blocks you turn with a finger: swiping up on home opens it (gestures.swipe-up in
   // style.toml). Typing in the prompt bar rebuilds the figure from what's found. Should it ever fail to compile, the
   // launcher opens drawer.owl instead.
-  meta { owl: 33; description: "All your apps as a 3D figure of blocks to turn, search, group and reshape, with your own shapes too."; version: "2.0"; license: "MIT"; category: "drawer" }
+  meta { owl: 33; description: "All your apps as a 3D figure of blocks to turn, search, group and reshape, with your own shapes too."; version: "2.1"; license: "MIT"; category: "drawer" }
   strings {
     en {
       t1: a => "Group ${a}"
@@ -2369,6 +2369,7 @@ panel "cube drawer" {
           for l in lbP { path(l.p.map(p => [p[0], -2.9, p[2]]).map(p => [dot(p, lbr), dot(p, lbup), 8 / (8 - dot(p, lbe))]).map(v => [ox + v[0] * v[2] * u, oy - v[1] * v[2] * u]), closed: l.c, stroke: alpha(#000000, 0.38), width: 9) }
         }
         if lbN > 1 { for i in range(14) { let v = 2.6 - i * 0.4; line(ox + lbup[1] * 0 , oy - v * lbup[1] * u, ox, oy - (v - 0.18) * lbup[1] * u, stroke: alpha(foreground, 0.16), width: 1.4) } }
+        // (towards the foreground when near, not towards white: that would drown in a light theme)
         // the cords, far to near: under each piece a wider one of the background's colour, so the nearer strand cuts a gap in the farther
         for s in lbseg {
           let near = clamp((s.a[3] + s.b[3]) / 9 + 0.5, 0, 1)
@@ -2378,12 +2379,12 @@ panel "cube drawer" {
           let bx = ox + s.b[0] * u
           let by = oy - s.b[1] * u
           line(ax, ay, bx, by, stroke: shade, width: wide + 8)
-          line(ax, ay, bx, by, stroke: s.m ? mix(mix(accent, background, 0.62), mix(accent, #FFFFFF, 0.35), near) : mix(mix(foreground, background, 0.72), mix(foreground, background, 0.12), near), width: wide, cap: round)
+          line(ax, ay, bx, by, stroke: s.m ? mix(mix(accent, shade, 0.5), mix(accent, foreground, 0.35), near) : mix(mix(foreground, shade, 0.66), mix(foreground, background, 0.12), near), width: wide, cap: round)
         }
         // free ends are beads: they're what joins
         for l in lbX { if !l.c { for e, n in [l.q[0], last(l.q)] {
           let hot = l.k == 0 && ((lbQ != null && lbQ.l == l.l && lbQ.i == n) || (lbQ != null && lbG != null && lbG.l == l.l && (lbG.i == 0 ? 0 : 1) == n))
-          circle(ox + e[0] * u, oy - e[1] * u, (hot ? 13 : l.k == 0 ? 8 : 5.5) * e[2], fill: hot ? alpha(accent, 0.55) : l.k == 0 ? mix(accent, #FFFFFF, 0.45) : mix(foreground, background, 0.3))
+          circle(ox + e[0] * u, oy - e[1] * u, (hot ? 13 : l.k == 0 ? 8 : 5.5) * e[2], fill: hot ? alpha(accent, 0.55) : l.k == 0 ? mix(accent, foreground, 0.45) : mix(foreground, background, 0.3))
         } } }
         if lbMo == 0 && lbG != null && lbG.i >= 0 && len(lbX) > lbG.k * len(lbP) + lbG.l {
           let q = lbX[lbG.k * len(lbP) + lbG.l].q[lbG.i]
