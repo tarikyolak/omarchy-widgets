@@ -1,7 +1,9 @@
+// Adapted from the MIT-licensed Yandex Weather widget by sougstron.
+// https://github.com/SimonSchubert/omarchy-widgets/tree/main/widgets/sougstron/yandex-weather
 widget "terminal weather" {
   size: 3x3
   minSize: 3x2
-  meta { description: "Animated ASCII weather from Open-Meteo, wttr.in or Yandex. Pick a city or use approximate location. Tap for hourly and daily forecasts."; version: "2.1.0"; license: "MIT"; category: "world"; owl: 19 }
+  meta { description: "Animated ASCII weather from Open-Meteo or wttr.in. Pick a city or use approximate location. Tap for hourly and daily forecasts."; version: "2.1.1"; license: "MIT"; category: "world"; owl: 19 }
   requires { pacman: ["python", "tzdata", "ca-certificates"] }
   strings {
     en {
@@ -268,7 +270,7 @@ widget "terminal weather" {
   state provider = "meteo" persist
   state hiddenProviders = [] persist
   state editProviders = false
-  let providers = [{id: "meteo", name: "Open-Meteo"}, {id: "wttr", name: "wttr.in"}, {id: "yandex", name: "Yandex"}]
+  let providers = [{id: "meteo", name: "Open-Meteo"}, {id: "wttr", name: "wttr.in"}]
   let visibleProviders = providers.filter(p => p.id == provider || !contains(hiddenProviders, p.id))
   source geo = android.location
   state loc = {} persist
@@ -280,8 +282,8 @@ widget "terminal weather" {
   let lat = loc.lat ?? (geo.available ? round(geo.lat, 2) : fix.lat)
   let lon = loc.lon ?? (geo.available ? round(geo.lon, 2) : fix.lon)
   let ready = lat != null && lon != null
-  let service = provider == "yandex" ? "Yandex" : provider == "wttr" ? "wttr.in" : "Open-Meteo"
-  let serviceUrl = provider == "yandex" ? (ready ? "https://yandex.com/weather/en?lat=${lat}&lon=${lon}" : "https://yandex.com/weather/en") : provider == "wttr" ? "https://wttr.in/" : "https://open-meteo.com/"
+  let service = provider == "wttr" ? "wttr.in" : "Open-Meteo"
+  let serviceUrl = provider == "wttr" ? "https://wttr.in/" : "https://open-meteo.com/"
   state recent = [] persist
   state picking = false
   // The search's JSON, "searching" while it runs, or "".
@@ -289,8 +291,6 @@ widget "terminal weather" {
   // Normalize both JSON APIs into the same local-day and three-hour display format.
   let script = """
 import json
-import html
-import re
 import sys
 import time
 import urllib.parse
@@ -298,7 +298,7 @@ import urllib.request
 from datetime import datetime, date, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-UA = "TerminalWeather/2.1.0 (Omalauncher; https://github.com/Luciy90)"
+UA = "TerminalWeather/2.1.1 (Omalauncher; https://github.com/Luciy90)"
 
 def get(url, **params):
     req = urllib.request.Request(url + "?" + urllib.parse.urlencode(params, safe=","),
@@ -425,225 +425,13 @@ def wttr(lat,lon,zone):
                pressure=round(float(c["pressure"])*0.750062),visibility=float(c["visibility"])*1000)
     return now,hours[:8],days,d["nearest_area"][0]["areaName"][0]["value"]
 
-def yandex_page(url, headers=None):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "en", **(headers or {})})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        return r.read().decode("utf-8", "replace")
-
-
-def text(s):
-    s = re.sub(r"<br\s*/?>", "\n", s)
-    s = re.sub(r"<[^>]+>", "", s)
-    return html.unescape(s).replace("⁠", "").replace("\xa0", " ").strip()
-
-
-def num(s):
-    m = re.search(r"[-+−]?\d+(?:[.,]\d+)?", s or "")
-    return None if m is None else float(m.group(0).replace("−", "-").replace(",", "."))
-
-
-def deg(s):
-    n = num(s)
-    return None if n is None else int(n)
-
-
-# Yandex's condition text -> the wttr.in weatherCode omarchy's weatherIcon() draws.
-CODES = [
-    ("thunder", 389), ("hail", 350), ("sleet", 317), ("wet snow", 317), ("snow and rain", 317),
-    ("heavy snow", 338), ("snowfall", 338), ("blizzard", 230), ("light snow", 326), ("snow", 332),
-    ("heavy rain", 308), ("downpour", 308), ("shower", 356), ("drizzle", 266), ("light rain", 296),
-    ("rain", 302), ("fog", 248), ("mist", 143), ("haze", 143), ("overcast", 122), ("mostly cloudy", 119),
-    ("cloudy with clear", 116), ("partly cloudy", 116), ("mostly clear", 116), ("cloudy", 119), ("clear", 113),
-]
-
-
-def code(cond):
-    c = (cond or "").lower()
-    return next((v for k, v in CODES if k in c), 116)
-
-
-def yclock(s):
-    # '7:32 am' -> '07:32'.
-    m = re.search(r"(\d+):(\d+)\s*([ap])\.?m", s or "", re.I)
-    if not m:
-        m = re.search(r"(\d+):(\d+)", s or "")
-        return None if not m else f"{int(m.group(1)):02d}:{m.group(2)}"
-    h = int(m.group(1)) % 12 + (12 if m.group(3).lower() == "p" else 0)
-    return f"{h:02d}:{m.group(2)}"
-
-
-def hour(s):
-    # '2 pm' -> '14', 'sunset 5:57 pm' -> '17:57'.
-    if ":" in s:
-        return yclock(s)
-    m = re.search(r"(\d+)\s*([ap])", s, re.I)
-    return s if not m else f"{int(m.group(1)) % 12 + (12 if m.group(2).lower() == 'p' else 0):02d}"
-
-
-def flight(page):
-    # The Next.js data the page embeds, as one string.
-    parts = re.findall(r'self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)', page)
-    return "".join(json.loads(p) for p in parts)
-
-
-def weather(lat=None, lon=None):
-    q = f"?lat={lat}&lon={lon}" if lat is not None else ""
-    page = yandex_page("https://yandex.com/weather/en" + q)
-    data = flight(page)
-
-    m = re.search(r'"fact":(\{[^{}]*\})', data)
-    # No fact means a captcha or a new page, not weather: fail so the tile says offline.
-    if not m:
-        sys.exit("no weather on the yandex page")
-    f = json.loads(m.group(1))
-    m = re.search(r'"point":\{"lon":([-\d.]+),"lat":([-\d.]+)\}', data)
-    point = {"lat": float(m.group(2)), "lon": float(m.group(1))} if m else {"lat": lat, "lon": lon}
-    m = re.search(r"<title>Weather in (.*?) —", page)
-    place = text(m.group(1)) if m else None
-
-    m = re.search(r'class="AppFact_warning[^"]*"[^>]*data-has-dot[^>]*>([^<]*)<', page)
-    cond = text(m.group(1)) if m else (f.get("condition") or "").replace("_", " ").lower()
-    m = re.search(r'class="AppFact_warning[^"]*" aria-hidden="true">([^<]*)<', page)
-    note = text(m.group(1)) if m else None
-    m = re.search(r"Yesterday[^<]*?([-+−]?\d+)°", page)
-    yesterday = deg(m.group(1)) if m else None
-    m = re.search(r"m/s, ([A-Z]+)<", page)
-    wind_dir = m.group(1) if m else None
-
-    # Hourly: the page renders the list twice (mobile and desktop); keep the first.
-    hours, seen = [], set()
-    for li in re.findall(r'<li class="AppHourlyItem_container.*?</li>', page, re.S):
-        t = re.search(r'dateTime="([^"]+)"[^>]*>([^<]*)<', li)
-        main = re.search(r'AppHourlyItem_main[^>]*>([^<]*)<', li)
-        a11y = re.search(r'A11Y_visuallyHidden[^>]*>([^<]*)<', li)
-        # Sunrise and sunset sit in the list too, without a temperature.
-        if not (t and main and a11y) or t.group(1) in seen or "°" not in main.group(1):
-            continue
-        seen.add(t.group(1))
-        desc = text(a11y.group(1))
-        rain = re.search(r"precipitation (\d+)%", desc)
-        m = re.search(r"°, ([^,.]+)", desc)
-        cond_h = m.group(1).strip() if m else ""
-        hours.append({
-            "time": t.group(1),
-            "label": hour(text(t.group(2))),
-            "temp": deg(text(main.group(1))),
-            "cond": cond_h,
-            "code": code(cond_h),
-            "rain": int(rain.group(1)) if rain else None,
-        })
-
-    # Days: one <article data-day> card each, again rendered twice.
-    days, seen = [], set()
-    cards = re.split(r'(?=<article [^>]*data-day=")', page)[1:]
-    for card in cards:
-        card = card.split("</article>")[0]
-        did = re.search(r'data-day="([^"]+)"', card).group(1)
-        if did in seen:
-            continue
-        seen.add(did)
-        title = re.search(r'AppForecastDayHeader_dayTitle[^>]*>(.*?)</h3>', card, re.S)
-
-        def area(name):
-            m = re.search(r'grid-area:' + name + r'"[^>]*>(.*?)</div>', card, re.S)
-            return text(m.group(1)) if m else None
-
-        def wind(card, p):
-            m = re.search(r'grid-area:' + p + r'-dir".*?</span><div class="AppForecastDayPart_direction[^>]*>([^<]*)<', card, re.S)
-            return text(m.group(1)) if m else None
-
-        parts = []
-        for p, label in (("m", "morning"), ("d", "day"), ("e", "evening"), ("n", "night")):
-            cond_p = area(p + "-text")
-            parts.append({
-                "part": label,
-                "temp": deg(area(p + "-temp")),
-                "feels": deg(area(p + "-feels")),
-                "cond": cond_p,
-                "code": code(cond_p),
-                "wind": num(area(p + "-wind")),
-                "dir": wind(card, p),
-                "humidity": deg(area(p + "-hum")),
-                "pressure": deg(area(p + "-press")),
-            })
-        dur = [text(x) for x in re.findall(r'AppForecastDayDuration_text[^>]*>(.*?)</div>', card, re.S)]
-        info = dict(
-            (text(k).lower(), text(v))
-            for k, v in re.findall(r'AppForecastDayDuration_caption[^>]*>([^<]*)</div><div class="AppForecastDayDuration_value[^>]*>(.*?)</div></div>(?=<div class="AppForecastDayDuration_item|</div></div>)', card, re.S)
-        )
-        moon = re.search(r'media/([a-z-]+)\.[0-9a-f]+\.svg', card)
-        uv = info.get("uv index")
-        temps = [p["temp"] for p in parts if p["temp"] is not None]
-        days.append({
-            "title": text(title.group(1)) if title else did,
-            "min": min(temps) if temps else None,
-            "max": max(temps) if temps else None,
-            "code": parts[1]["code"],
-            "cond": parts[1]["cond"],
-            "parts": parts,
-            "sunrise": yclock(dur[0]) if len(dur) > 0 else None,
-            "daylight": dur[1] if len(dur) > 1 else None,
-            "sunset": yclock(dur[2]) if len(dur) > 2 else None,
-            "water": deg(info.get("water t°")),
-            "moon": moon.group(1).replace("-", " ") if moon else None,
-            "uv": deg(uv),
-            "uvText": uv.split(",", 1)[1].strip() if uv and "," in uv else None,
-            "magnetic": info.get("magnetic field"),
-        })
-
-    return {
-        "place": place,
-        "fetched": int(time.time()),
-        "lat": point["lat"],
-        "lon": point["lon"],
-        "url": "https://yandex.com/weather/en" + q,
-        "now": {
-            "temp": f.get("temperature"),
-            "feels": f.get("feelsLike"),
-            "cond": cond,
-            "code": code(cond),
-            "night": f.get("daytime") == "NIGHT",
-            "note": note,
-            "yesterday": yesterday,
-            "wind": f.get("windSpeed"),
-            "gust": f.get("windGust"),
-            "windDir": wind_dir,
-            "pressure": f.get("pressure"),
-            "humidity": f.get("humidity"),
-            "visibility": f.get("visibility"),
-            "uv": f.get("uvIndex"),
-            "water": f.get("waterTemperature"),
-        },
-        "hours": hours,
-        "days": days,
-    }
-
-
-
-def yandex(lat,lon,zone):
-    data = weather(lat,lon)
-    days = data["days"]
-    hours = data["hours"][:24]
-    today = datetime.now(ZoneInfo(zone) if zone else None).date()
-    if not days or not hours or data["now"]["temp"] is None:
-        sys.exit("Incomplete Yandex forecast")
-    for i,d in enumerate(days):
-        day = today + timedelta(days=i)
-        d["title"] = day.isoformat()
-        d["stamp"] = datetime(day.year,day.month,day.day,tzinfo=timezone.utc).timestamp()
-    for i,h in enumerate(hours):
-        day = days[min((int(hours[0]["label"])+i)//24,len(days)-1)]
-        t = h["label"]+":00"
-        h["night"] = not (day["sunrise"] <= t < day["sunset"]) if day["sunrise"] and day["sunset"] else data["now"]["night"]
-    return data["now"],hours,days,data["place"]
-
 def main(mode,*args):
     if mode == "--search":
         return search(*args)
     lat,lon,zone = args
     if not lat or not lon:
         return {}
-    now,hours,days,place = {"wttr":wttr,"meteo":meteo,"yandex":yandex}[mode](float(lat),float(lon),zone)
+    now,hours,days,place = {"wttr":wttr,"meteo":meteo}[mode](float(lat),float(lon),zone)
     if not days or not hours:
         sys.exit("Incomplete forecast")
     stride = 3 if mode=="wttr" else 1
