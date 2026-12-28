@@ -8,7 +8,7 @@ widget "song lines" {
   meta {
     owl: 23
     description: "The line being sung now and the next one, in time with the music. Lyrics from lrclib.net; needs notification access"
-    version: "1.0.1"
+    version: "1.1"
     license: "MIT"
     category: "media"
   }
@@ -24,9 +24,19 @@ widget "song lines" {
       ? "https://lrclib.net/api/get?track_name=${enc(m.title)}&artist_name=${enc(m.artist ?? "")}&duration=${round(num(m.duration, 0))}"
       : null
   ) every 12h json timeout 15s status
+  // The exact lookup wants the same length and spelling. When it finds nothing, a wider search by title and artist.
+  source wide = http(
+    m != null && m.title != null && (m.artist ?? "") != "" && lyrics != null && !lyrics.ok
+      ? "https://lrclib.net/api/search?track_name=${enc(m.title)}&artist_name=${enc(m.artist)}"
+      : null
+  ) every 12h json timeout 15s status
   fps: m.playing ? 4 : 1
 
-  let found = lyrics != null && lyrics.ok ? lyrics.out : null
+  let exact = lyrics != null && lyrics.ok ? lyrics.out : null
+  let hits = exact == null && wide != null && wide.ok
+    ? filter(wide.out ?? [], x => lower(x.trackName ?? "") == lower(m.title ?? "") && contains(lower(x.artistName ?? ""), lower(m.artist ?? "")))
+    : []
+  let found = exact ?? find(hits, x => (x.syncedLyrics ?? "") != "") ?? first(hits)
   let has = m != null && m.title != null
   let allowed = m == null || m.available != false
   let pos = num(m.position, 0)
@@ -93,7 +103,7 @@ widget "song lines" {
           }
         } else if len(plainLines) > 0 {
           Text { text: plainLines[plainIndex]; fontSize: 20; bold: true; align: center; maxLines: 4 }
-        } else if lyrics != null {
+        } else if lyrics != null && (lyrics.ok || (m.artist ?? "") == "" || wide != null) {
           Text { text: str.none; fontSize: 15; color: muted; align: center }
         } else {
           Text { text: str.searching; fontSize: 15; color: muted; align: center }
