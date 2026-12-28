@@ -384,6 +384,14 @@
         "description": "Track Steam games and DLC on Steam and licensed key stores: see where each is cheapest and get told when one hits your discount or price target."
       }
     },
+    "b1ue/omatime": {
+      "name": "omatime",
+      "description": "Companheiro do mostrador OmaTime para Pebble: bateria, passos, tema e notas. Depois de pareado, compartilha com o mostrador o próximo evento, a localização, o que está tocando e o alarme",
+      "source": {
+        "name": "omatime",
+        "description": "Companion for the OmaTime Pebble watchface: battery, steps, theme sync and notes. Shares your next event, location, now playing and alarm with the watchface once paired"
+      }
+    },
     "badr2004/hackernews": {
       "name": "hackernews",
       "description": "Resumo matinal do Hacker News e leitor de artigos no próprio widget, com seleção de texto, cópia, busca, controle de não lidos e carregamento do arquivo",
