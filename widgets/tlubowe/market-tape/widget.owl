@@ -1,0 +1,195 @@
+widget "Market Tape" {
+  size: 8x1
+  minSize: 4x1
+  fps: 30
+  meta {
+    owl: 29
+    description: "Scroll through stock prices and percentage changes from Yahoo Finance. Tap to edit up to 12 listings, colors and speed."
+    version: "1.0"
+    license: "MIT"
+    category: "finance"
+  }
+  requires { pacman: ["bash", "coreutils", "curl", "jq"] }
+  strings {
+    en {
+      watchlist: "Watchlist"
+      refreshQuotes: "Refresh"
+      notice: "Yahoo Finance · Every 30 sec · Quotes may be delayed. Times are local."
+      loading: "Loading"
+      unavailable: "Unavailable"
+      missing: "No quote"
+      exchange: "Check exchange"
+      noPrice: "No price"
+      tapEdit: "Tap to edit"
+      addListing: "Add a listing"
+      ticker: "Ticker"
+      cancel: "Cancel"
+      add: "Add"
+      save: "Save"
+      already: "Already listed"
+      limit: "12 listings maximum"
+      hint: "Tap a listing to edit. Enter the local ticker without an exchange suffix."
+      colors: "Theme colors"
+      quote: "Quote"
+      gain: "Gain"
+      loss: "Loss"
+      speed: "Speed"
+      slow: "Slow"
+      normal: "Normal"
+      fast: "Fast"
+      edit: listing => "Edit ${listing}"
+    }
+  }
+  state picks = ["NASDAQ:AAPL","NYSE:JPM","NASDAQ:NVDA","TSX:RY"] persist
+  state inks = [0,1,2] persist
+  state speed = 36 persist
+  state venue = "NASDAQ"
+  state symbol = ""
+  state editing = -1
+  let palette = [yellow,green,red,foreground,cyan,blue,magenta,orange]
+  let secondary = mix(background,foreground,0.76)
+  let ink = palette[inks[0]]
+  let venues = ["NASDAQ","NYSE","TSX","LSE"]
+  let code = upper(trim(symbol))
+  let entry = "${venue}:${code}"
+  let valid = match(code, "^[A-Z0-9][A-Z0-9.-]{0,9}$") != null
+  let duplicate = contains(picks,entry) && (editing < 0 || picks[editing] != entry)
+  source quotes = cmd("set -- ${sh(join(picks, ' '))}\n" + """
+    # Fetch a bounded watchlist concurrently. Output is keyed by the original listing.
+    set -eu
+    work=$(mktemp -d)
+    trap 'rm -f "$work"/*.json && rmdir "$work"' EXIT
+    quote() {
+        local key=$1 venue=${1%:*} symbol=${1#*:} exchanges='' suffix=''
+        [[ $symbol =~ ^[A-Z0-9][A-Z0-9.-]{0,9}$ ]] || return 0
+        if [[ $venue == NASDAQ ]]; then
+            exchanges='NMS NGM NCM NAS'
+        elif [[ $venue == NYSE ]]; then
+            exchanges=NYQ
+        elif [[ $venue == TSX ]]; then
+            exchanges=TOR
+            suffix=.TO
+        elif [[ $venue == LSE ]]; then
+            exchanges=LSE
+            suffix=.L
+        else
+            return 0
+        fi
+        symbol=${symbol//./-}
+        curl -sSL --max-time 8 -A Mozilla/5.0 "https://query1.finance.yahoo.com/v8/finance/chart/$symbol$suffix?interval=1d&range=5d" |
+        jq -c --arg k "$key" --arg exchanges "$exchanges" '
+          .chart.result[0].meta as $m |
+          {($k): (if $m == null then {error:"missing"}
+          elif ($exchanges|split(" ")|index($m.exchangeName)) == null then {error:"exchange"}
+          elif ($m.regularMarketPrice|type) != "number" then {error:"price"}
+          else {price:$m.regularMarketPrice,pct:$m.regularMarketChangePercent,ccy:$m.currency,stamp:$m.regularMarketTime} end)}' 2>/dev/null || true
+    }
+    read -ra picks < <(printf '%s\n' "$1")
+    for i in "${!picks[@]}"; do
+        [[ $i -lt 12 ]] || break
+        quote "${picks[i]}" > "$work/$i.json" &
+    done
+    wait
+    jq -s 'add // {}' "$work"/*.json
+  """) every 30s json timeout 12s
+  let errors = {missing: str.missing, exchange: str.exchange, price: str.noPrice}
+  let tape = picks.map(k => {name: split(k,":")[1], market:split(k,":")[0], price:(quotes[k].price != null ? fixed(quotes[k].price,2) : errors[quotes[k].error] ?? (quotes == null ? str.loading : str.unavailable)), change:quotes[k].price == null ? "" : (quotes[k].pct == null ? "—" : (quotes[k].pct > 0 ? "▲" : quotes[k].pct < 0 ? "▼" : "") + fixed(abs(quotes[k].pct),2) + "%"), hue:(quotes[k].pct > 0 ? palette[inks[1]] : quotes[k].pct < 0 ? palette[inks[2]] : ink)})
+  let lengths = tape.map(q => max(54,10*len(q.name)) + 10*len(q.price) + 10*len(q.change) + 36)
+  let ends = scan(lengths,(s,n) => s+n,0)
+  let span = sum(lengths)
+  onTap: screen()
+  Canvas {
+    fill: true
+    rect(0,0,width,height,fill:background)
+    let mid = height/2
+    let shift = (time*speed)%span
+    for lap in range(ceil(width/span)+1) {
+      for q,i in tape {
+        let pos = lap*span + ends[i] - lengths[i] - shift + 8
+        if pos < width && pos + lengths[i] > 0 {
+          let px = pos + max(54,10*len(q.name))
+          text(q.name,pos,mid-5,size:15,font:mono,bold:true,color:ink)
+          text(q.market,pos,mid+8,size:9,font:mono,color:alpha(ink,0.78))
+          text(q.price,px,mid,size:15,font:mono,color:ink)
+          text(q.change,px+10*len(q.price)+7,mid,size:15,font:mono,bold:true,color:q.hue)
+          line(pos-12,mid-10,pos-12,mid+10,stroke:border)
+        }
+      }
+    }
+  }
+  screen {
+    title: "Market Tape"
+    Column {
+      fill: true
+      scroll: true
+      padding: 14
+      gap: 8
+      background: background
+      Row {
+        Text { text: str.watchlist; fontSize: 22; bold: true; color: foreground; weight: 1 }
+        Button { text: str.refreshQuotes; onTap: refresh() }
+      }
+      Text { text: str.notice; color: secondary; fontSize: 12 }
+      for k,i in picks key k {
+        let q = quotes[k]
+        Row {
+          background: editing == i ? mix(background,accent,0.22) : lighter_background
+          radius: 10
+          padding: 10
+          onTap: { editing = i; venue = split(k,":")[0]; symbol = split(k,":")[1] }
+          Column {
+            weight: 1
+            gap: 3
+            Text { text: k; color: ink; bold: true; font: mono; fontSize: 14 }
+            Text { text: q.stamp == null ? str.tapEdit : fmtTime(q.stamp,"MMM d · HH:mm"); fontSize: 11; color: secondary }
+          }
+          Column {
+            gap: 3
+            Text { text: (q.price != null ? fixed(q.price,2) : errors[quotes[k].error] ?? (quotes == null ? str.loading : str.unavailable)) + (q.ccy == null ? "" : " " + q.ccy); color: ink; font: mono }
+            Text { text: q.price == null ? "" : (q.pct == null ? "—" : (q.pct > 0 ? "▲" : q.pct < 0 ? "▼" : "") + fixed(abs(q.pct),2) + "%"); color: (q.pct > 0 ? palette[inks[1]] : q.pct < 0 ? palette[inks[2]] : ink); font: mono }
+          }
+          if len(picks)>1 {
+            Text { text: "×"; padding: 8; fontSize: 20; color: secondary; onTap: { picks = remove(picks,i); editing = -1; symbol = "" } }
+          }
+        }
+      }
+      Text { text: editing < 0 ? str.addListing : str.edit(picks[editing]); bold: true; color: foreground }
+      Row {
+        gap: 5
+        for v in venues {
+          Text { text: v; weight: 1; align: center; fontSize: 12; padding: 8; radius: 7; background: venue == v ? ink : lighter_background; color: venue == v ? background : foreground; onTap: venue = v }
+        }
+      }
+      Row {
+        Input { text: symbol; placeholder: str.ticker; color: foreground; weight: 1; onChange: symbol = value }
+        if editing >= 0 {
+          Button { text: str.cancel; onTap: { editing = -1; symbol = "" } }
+        }
+        if valid && !duplicate && (editing >= 0 || len(picks)<12) {
+          Button { text: editing < 0 ? str.add : str.save; onTap: {
+            picks = editing < 0 ? picks + [entry] : set(picks,editing,entry)
+            editing = -1
+            symbol = ""
+          } }
+        }
+      }
+      Text { text: duplicate ? str.already : editing < 0 && len(picks)>=12 ? str.limit : str.hint; color: secondary; fontSize: 12 }
+      Text { text: str.colors; color: foreground; bold: true }
+      for label,j in [str.quote,str.gain,str.loss] {
+        Row {
+          gap: 4
+          Text { text: label; width: 52; color: palette[inks[j]]; fontSize: 13 }
+          for swatch,n in palette {
+            Text { text: inks[j] == n ? "✓" : " "; color: background; background: swatch; align: center; bold: true; radius: 8; weight: 1; padding: 6; onTap: inks = set(inks,j,n) }
+          }
+        }
+      }
+      Row {
+        Text { text: str.speed; color: foreground; width: 52 }
+        for rate,j in [20,36,54] {
+          Text { text: [str.slow,str.normal,str.fast][j]; weight: 1; align: center; padding: 8; radius: 7; color: speed == rate ? background : foreground; background: speed == rate ? ink : lighter_background; onTap: speed = rate }
+        }
+      }
+    }
+  }
+}
