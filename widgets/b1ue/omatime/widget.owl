@@ -1,8 +1,8 @@
 widget "omatime" {
   meta {
     owl: 18
-    description: "OmaTime Pebble companion: watch telemetry, live theme palette sync, Android data bridge, Scout notes, and helper controls"
-    version: "0.4.2"
+    description: "Companion for the OmaTime Pebble watchface: battery, steps, theme sync and notes. Shares your next event, location, now playing and alarm with the watchface once paired"
+    version: "0.4.3"
     license: "MIT"
     category: "system"
   }
@@ -47,7 +47,7 @@ try:
 except (OSError, ValueError, HTTPException):
     raise SystemExit(1)
 """
-  source bridge = cmd("python3 -c ${sh(bridgeStatusPy)} ${sh(metricsUntil > now ? "metrics" : "status")}") every 10s timeout 3s json status
+  source bridge = cmd("python3 -c ${sh(bridgeStatusPy)} ${sh(metricsUntil > now ? "metrics" : "status")}") every 30s timeout 3s json status
 
   // The store submission contains the full helper source.
   let bridgePy = """
@@ -1398,7 +1398,7 @@ os.replace(tmp, p)
     } : null
   })
 
-  every 20s {
+  every 60s {
     if helperUp { run("mkdir -p ~/.cache/omatime && printf '%s' ${sh(androidPayload)} > ~/.cache/omatime/android.json.tmp && mv ~/.cache/omatime/android.json.tmp ~/.cache/omatime/android.json") }
   }
   on media.title {
@@ -1899,7 +1899,7 @@ os.replace(tmp, p)
           if helperUp {
             Button {
               text: metricsUntil > now ? "Sampling metrics…" : "Refresh metrics"
-              onTap: { if metricsUntil <= now { metricsUntil = now + 30 } }
+              onTap: { if metricsUntil <= now { metricsUntil = now + 60 } }
             }
             Button {
               text: "Show Pairing Token"
