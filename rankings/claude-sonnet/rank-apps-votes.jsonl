@@ -1348,3 +1348,13 @@
 {"a": "gustig/money-manager", "b": "simonschubert/snow-peak", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 61, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
 {"a": "gustig/money-manager", "b": "simonschubert/gemblade", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "A"}, "round": 61, "model": "claude-sonnet", "looks": 0.0, "useful": 0.5}
 {"a": "gustig/money-manager", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 61, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "sedekus/omaprojects", "b": "xonars/owl-guide", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 62, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "sedekus/omaprojects", "b": "ghostonthe3rdfloor/ollama", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 62, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "sedekus/omaprojects", "b": "simonschubert/linux-commands", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 62, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "sedekus/omaprojects", "b": "shafiqimtiaz/omagit", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 62, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "sedekus/omaprojects", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 62, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "sedekus/omaprojects", "b": "phoenixbyrd/atom-trap", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 62, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "sedekus/omaprojects", "b": "nikitaseroun-ux/now-playing", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 62, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "sedekus/omaprojects", "b": "gustig/money-manager", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 62, "model": "claude-sonnet", "looks": 0.5, "useful": 0.0}
+{"a": "sedekus/omaprojects", "b": "madness807/libre", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 62, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "sedekus/omaprojects", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 62, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
