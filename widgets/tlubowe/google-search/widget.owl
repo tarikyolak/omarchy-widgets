@@ -1,0 +1,91 @@
+widget "google search" {
+  meta { owl: 15; description: "Google search bar with voice search"; version: "1.0"; license: "MIT"; category: "productivity" }
+  size: 8x1
+  minSize: 3x1
+
+  source said = android.speech
+  state query = ""
+
+  on said.final {
+    let q = trim(value)
+    if q != "" {
+      query = ""
+      url("https://www.google.com/search?q=${enc(q)}")
+    }
+  }
+
+  Row {
+    fill: true
+    align: center
+    gap: 10
+    padding: [4, 0]
+
+    Box {
+      size: 28
+      radius: 14 * corners
+      background: alpha(accent, 0.16)
+      align: center
+      onTap: url("https://www.google.com")
+      Text {
+        text: "G"
+        fontSize: 16
+        bold: true
+        color: accent
+        align: center
+      }
+    }
+
+    Input {
+      weight: 1
+      text: query
+      placeholder: (said.listening ?? false) ? ((said.partial ?? "") != "" ? said.partial : "Listening…") : "Search Google"
+      underline: false
+      clear: true
+      onChange: query = value
+      onSubmit: {
+        let q = trim(value)
+        if q != "" {
+          query = ""
+          url("https://www.google.com/search?q=${enc(q)}")
+        }
+      }
+    }
+
+    if trim(query) != "" {
+      Box {
+        size: 28
+        radius: 14 * corners
+        background: accent
+        align: center
+        onTap: {
+          let q = trim(query)
+          if q != "" {
+            query = ""
+            url("https://www.google.com/search?q=${enc(q)}")
+          }
+        }
+        Text {
+          text: "→"
+          fontSize: 15
+          bold: true
+          color: background
+          align: center
+        }
+      }
+    } else {
+      Box {
+        size: 28
+        radius: 14 * corners
+        background: (said.listening ?? false) ? alpha(red, 0.2) : alpha(foreground, 0.08)
+        align: center
+        onTap: speech("toggle")
+        Text {
+          text: (said.listening ?? false) ? "■" : "🎙"
+          fontSize: 13
+          color: (said.listening ?? false) ? red : muted
+          align: center
+        }
+      }
+    }
+  }
+}
