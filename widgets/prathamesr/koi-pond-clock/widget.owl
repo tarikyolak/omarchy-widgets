@@ -1,0 +1,1127 @@
+widget "koi pond clock" {
+  meta { owl: 22; description: "A clock and the date in a pixel-art koi pond in your theme's colors. Tap the water to feed the koi, or a lily pad five times quickly for a surprise. Based on SimonSchubert's koi pond."; version: "2.5"; license: "MIT"; category: "fun" }
+  // Idle the koi move less than an art pixel a frame at 20; feeding, they dart, and 30 keeps that smooth.
+  fps: feeding || party ? 30 : modes.saver ? 12 : 20
+  source modes = android.modes
+  source now = clock every 1s
+  size: 6x3
+  minSize: 2x2
+  padding: 0
+
+  // Pixel-art koi in theme colors. A Canvas keeps nothing between frames, so
+  // every koi is a function of `time`: the head swims a path, and the body is
+  // drawn where the head was a moment ago, as blocky discs on a pixel grid.
+  //
+  // Tap the water to feed them. A tap stores each koi's body and speed as they
+  // are, and works out a route from there the way a fish would swim it: turn
+  // in an arc from where it's facing, swim straight, and slip onto a circle
+  // round the food. After a while it leaves along that circle the same way,
+  // onto its home loop. Another tap starts a new route from wherever it is.
+  state fedAt = -100
+  state foodX = 0
+  state foodY = 0
+  state fromK = []
+  state plan = []
+
+  // The last tap's ripple.
+  state ringAt = -100
+  state ringX = 0
+  state ringY = 0
+
+  // The last five taps, newest first, as [x, y, time], for the water.
+  state drops = []
+
+  // Pellets a new tap finds uneaten: `loose` is where they were, as [x, y], and
+  // `left` how they float on until a koi eats them.
+  state loose = []
+  state left = []
+
+  // Five quick taps on a lily pad start a surprise that lasts 15 seconds.
+  // `bag` holds the ones still to come, shuffled, so none repeats until all
+  // have been seen. `extra` are the pellets tapped in during a frenzy.
+  state clicks = 0
+  state clickAt = -100
+  state partyAt = -100
+  state which = ""
+  state bag = []
+  // The second pad, bottom left, has surprises and a bag of its own.
+  // `clickPad` is the pad tapped last: 0 the first, 1 the second.
+  state pondBag = []
+  // What its surprises keep, all in seconds into the surprise: `poke` is the last tap as [x, y, when], `pokes` all of
+  // them, `way` the points the ducks, turtle, minnows or dragonfly go through, as [when, x, y, speed x, speed y],
+  // `crumb` the food they're after, as [x, y, when they get it], and `tuckAt` when the turtle hid in its shell.
+  state poke = null
+  state pokes = []
+  state way = []
+  state crumb = null
+  state tuckAt = -100
+  state clickPad = 0
+  state extra = []
+  // Starts a surprise: [which pad's, when]. Five taps set it, and so does the pond itself, at `nextAt` (Unix seconds),
+  // 20 to 40 minutes after the last one.
+  state launch = null
+  state nextAt = 0 persist
+  // The pond's time at the last tick of the clock: it only moves on while the tile is on screen.
+  state lastPond = 0
+
+  // Paths are in fractions of the tile: x = sin(t), y = cos(ratio * t + ph).
+  // The loops are wide enough to go round the clock in the middle.
+  // `spots` are [segment, side] pairs that get a patch in `spot`.
+  let koi = [
+    {cx: 0.50, cy: 0.50, rx: 0.37, ry: 0.35, ratio: 1, ph: 0.1, speed: 0.22, dir: 1, body: foreground, spot: red, spots: [[0, 0], [2, 1], [3, 0], [6, -1], [7, 1]]},
+    {cx: 0.50, cy: 0.50, rx: 0.41, ry: 0.37, ratio: 1, ph: -0.1, speed: 0.18, dir: -1, body: orange, spot: foreground, spots: [[2, -1], [5, 1]]}
+  ]
+  // The patches on each segment, looked up while drawing.
+  let patches = koi.map(f => range(15).map(k => f.spots.filter(sp => sp[0] == k)))
+  // Body half-width per segment in art pixels, head first.
+  let profile = [2, 3, 3, 3, 3, 3, 3, 2, 2, 2, 1, 1, 1, 1, 0]
+
+  // The pond's own time. On battery saver it stops and the koi hold still, until a tap or the owl wakes them; then it goes
+  // on from where it stopped, so nothing jumps. `held` is when it stopped, -1 while it runs; `lag` how far it's behind.
+  state held = -1
+  state lag = 0
+  let pond = held >= 0 ? held : time >= lag ? time - lag : time
+
+  // Seconds since the last tap. `time` starts again from 0 when the tile's
+  // frame clock restarts (say, after its page was off screen), so a tap that
+  // seems to be in the future was really long ago.
+  let since = pond >= fedAt ? pond - fedAt : 1000
+  // Long enough to swim there, eat, swim home and for the body to follow.
+  let feeding = since < 30
+
+  // Seconds into the surprise, and which one is on.
+  let pe = pond >= partyAt ? pond - partyAt : 1000
+  let party = pe < 15
+  let act = party ? which : ""
+  let ring = pond >= ringAt ? pond - ringAt : 1000
+  // Extra laps the koi swim meanwhile. Whole ones, so they end where they'd be.
+  let laps = get({frenzy: 1, disco: 1, zoomies: 3}, act, 0)
+  // How much faster that makes them, in radians a second.
+  let boost = laps * 2 * rad(180) / 15
+  // Over, or the frame clock restarted: forget it, so it can't start again
+  // when the clock gets back to the same time.
+  let rippling = len(drops) > 0 && pond >= drops[0][2] && pond - drops[0][2] < 10
+  on party { if !value { partyAt = -100; extra = []; pokes = []; way = []; crumb = null } }
+  on feeding { if !value { fedAt = -100; plan = plan.map(t => {r: t.r, go: null, dh: t.dh}) } }
+
+  // One art pixel, in dp. With no padding the Canvas is the whole tile.
+  let p = clamp(round(min(tileWidth ?? 300, tileHeight ?? 200) / 70), 2, 5)
+  // The koi are worked out here rather than in the Canvas, because onTap
+  // stores how they are at the tap. The Canvas fills the tile.
+  let W = tileWidth ?? 300
+  let H = tileHeight ?? 200
+  // Body segments are this far apart, in dp.
+  let ds = 1.5 * p
+  let turn = 2 * rad(180)
+
+  // Centre column and row, and radius, in art pixels
+  let pad = [floor((tileWidth ?? 300) * 0.89 / p), floor((tileHeight ?? 200) * 0.24 / p), round(0.13 * min(tileWidth ?? 300, tileHeight ?? 200) / p)]
+  let padX = (pad[0] + 0.5) * p
+  let padY = (pad[1] + 0.5) * p
+  // The second pad, across the pond: the same size, mirrored.
+  let pad2X = (floor(W * 0.1 / p) + 0.5) * p
+  let pad2Y = (floor(H * 0.77 / p) + 0.5) * p
+
+  // The clock, in pixel letters like the koi: digits 5x7, the date 3x5.
+  let digits = {
+    "0": [".aaa.", "a...a", "a...a", "a...a", "a...a", "a...a", ".aaa."],
+    "1": ["..a..", ".aa..", "..a..", "..a..", "..a..", "..a..", ".aaa."],
+    "2": [".aaa.", "a...a", "....a", "..aa.", ".a...", "a....", "aaaaa"],
+    "3": [".aaa.", "a...a", "....a", "..aa.", "....a", "a...a", ".aaa."],
+    "4": ["...a.", "..aa.", ".a.a.", "a..a.", "aaaaa", "...a.", "...a."],
+    "5": ["aaaaa", "a....", "aaaa.", "....a", "....a", "a...a", ".aaa."],
+    "6": [".aaa.", "a....", "a....", "aaaa.", "a...a", "a...a", ".aaa."],
+    "7": ["aaaaa", "....a", "...a.", "...a.", "..a..", "..a..", "..a.."],
+    "8": [".aaa.", "a...a", "a...a", ".aaa.", "a...a", "a...a", ".aaa."],
+    "9": [".aaa.", "a...a", "a...a", ".aaaa", "....a", "....a", ".aaa."],
+    ":": [".", ".", "c", ".", "c", ".", "."]
+  }
+  let letters = {
+    " ": ["..", "..", "..", "..", ".."], "0": ["aaa", "a.a", "a.a", "a.a", "aaa"], "1": [".a.", "aa.", ".a.", ".a.", "aaa"],
+    "2": ["aaa", "..a", "aaa", "a..", "aaa"], "3": ["aaa", "..a", "aaa", "..a", "aaa"], "4": ["a.a", "a.a", "aaa", "..a", "..a"],
+    "5": ["aaa", "a..", "aaa", "..a", "aaa"], "6": ["aaa", "a..", "aaa", "a.a", "aaa"], "7": ["aaa", "..a", "..a", "..a", "..a"], "K": ["a.a", "a.a", "aa.", "a.a", "a.a"], "Z": ["aaa", "..a", ".a.", "a..", "aaa"], "X": ["a.a", "a.a", ".a.", "a.a", "a.a"],
+    "8": ["aaa", "a.a", "aaa", "a.a", "aaa"], "9": ["aaa", "a.a", "aaa", "..a", "aaa"], "A": ["aaa", "a.a", "aaa", "a.a", "a.a"],
+    "B": ["aa.", "a.a", "aa.", "a.a", "aa."], "C": ["aaa", "a..", "a..", "a..", "aaa"], "D": ["aa.", "a.a", "a.a", "a.a", "aa."],
+    "E": ["aaa", "a..", "aa.", "a..", "aaa"], "F": ["aaa", "a..", "aa.", "a..", "a.."], "G": ["aaa", "a..", "a.a", "a.a", "aaa"],
+    "H": ["a.a", "a.a", "aaa", "a.a", "a.a"], "I": ["aaa", ".a.", ".a.", ".a.", "aaa"], "J": ["..a", "..a", "..a", "a.a", "aaa"],
+    "L": ["a..", "a..", "a..", "a..", "aaa"], "M": ["a...a", "aa.aa", "a.a.a", "a...a", "a...a"], "N": ["a..a", "aa.a", "a.aa", "a..a", "a..a"],
+    "O": ["aaa", "a.a", "a.a", "a.a", "aaa"], "P": ["aaa", "a.a", "aaa", "a..", "a.."], "R": ["aa.", "a.a", "aa.", "a.a", "a.a"],
+    "S": ["aaa", "a..", "aaa", "..a", "aaa"], "T": ["aaa", ".a.", ".a.", ".a.", ".a."], "U": ["a.a", "a.a", "a.a", "a.a", "aaa"],
+    "V": ["a.a", "a.a", "a.a", "a.a", ".a."], "W": ["a...a", "a...a", "a.a.a", "aa.aa", "a...a"], "Y": ["a.a", "a.a", ".a.", ".a.", ".a."]
+  }
+  // In English, as those are the letters there are.
+  let timeText = fmtTime(now, "h:mm", null, "en")
+  let ampmText = upper(fmtTime(now, "a", null, "en"))
+  let secText = fmtTime(now, "ss", null, "en")
+  // The day in full where there's room. A surprise puts its name there.
+  let names = {tricks: "KOI TRICKS", frenzy: "FEEDING FRENZY", disco: "DISCO", storm: "THUNDERSTORM", frog: "FROG VISIT", babies: "BABY KOI", zoomies: "ZOOMIES", lotus: "LOTUS BLOOM",
+    ducks: "DUCK FAMILY", turtle: "TURTLE", minnows: "MINNOWS", dragonfly: "DRAGONFLY", striders: "WATER STRIDERS", leaves: "AUTUMN LEAVES", ice: "FROZEN POND", lanterns: "LANTERN NIGHT"}
+  let dateText = party ? get(names, which, "SURPRISE") : upper(fmtTime(now, W / p >= 100 ? "EEEE d MMM" : "EEE d MMM", null, "en"))
+  // As on a OnePlus, a 1 in the hour is red: its pixels are `r` instead of `a`.
+  let timeRows = range(7).map(r => join(matchAll(timeText, ".").map((c, n) => c == "1" && n < len(timeText) - 3 ? replace(digits[c][r], "a", "r") : digits[c][r]), "."))
+  let ampmRows = range(5).map(r => join(matchAll(ampmText, ".").map(c => (letters[c] ?? letters[" "])[r]), "."))
+  let secRows = range(5).map(r => join(matchAll(secText, ".").map(c => letters[c][r]), "."))
+  let dateRows = range(5).map(r => join(matchAll(dateText, ".").map(c => (letters[c] ?? letters[" "])[r]), "."))
+  // A digit's pixel is `q` dp, a whole number of art pixels, as big as fits
+  // inside the loops. The time, a gap and the date are centred on the tile.
+  let q = p * clamp(floor(min(W * 0.45 / 25, H * 0.28 / 7) / p), 1, 4)
+  // AM or PM and the seconds stand to the right of the time, 9 art pixels wide.
+  let clockW = len(timeRows[0]) * q + 11 * p
+  let clockX = round((W - clockW) / 2 / p) * p
+  let sideX = clockX + clockW - 9 * p
+  let clockY = round((H - 7 * q - 9 * p) / 2 / p) * p
+  let sideY = clockY + floor(min(7 * q - 11 * p, 0) / 2 / p) * p
+  let secY = sideY + max(7 * q, 11 * p) - 5 * p
+  let dateX = round((W - len(dateRows[0]) * p) / 2 / p) * p
+
+  // Lambdas in lets can't be called directly, only passed to map and friends,
+  // so they take one list of arguments.
+
+  // Each koi's home loop and its circle round the food, in dp. `s2` is which
+  // way round the food it swims: 1 turns from x towards y. `w` is how fast it
+  // goes round, in radians a second: both swim at 14 art pixels a second.
+  let rig = koi.map((f, i) => [(9 + i * 5) * p].map(fr => {
+    i: i, f: f, fr: fr, w: 14 * p / fr, s2: -f.dir, cx: f.cx * W, cy: f.cy * H, rx: f.rx * W, ry: f.ry * H,
+    fx: clamp(foodX, fr + 4 * p, W - fr - 4 * p), fy: clamp(foodY, fr + 4 * p, H - fr - 4 * p)
+  })[0])
+
+  // [rig, angle] → the home loop there as [x, y], and which way it runs, per
+  // unit of angle: [dx, dy].
+  let homeAt = v => [
+    v[0].cx + v[0].rx * sin(v[1]), v[0].cy + v[0].ry * cos(v[0].f.ratio * v[1] + v[0].f.ph),
+    v[0].f.dir * v[0].rx * cos(v[1]), -v[0].f.dir * v[0].ry * v[0].f.ratio * sin(v[0].f.ratio * v[1] + v[0].f.ph)
+  ]
+
+  // Idle, the body is just the loop: step back along it directly, by the
+  // loop's speed halfway back, so the body keeps its length where the loop
+  // speeds up or slows down. From [rig, angle offset].
+  let loop = v => [v[0].f.ph + v[0].f.dir * pond * v[0].f.speed + v[1]]
+    .map(th => range(len(profile) + 1).map(k => th - v[0].f.dir * k * ds / 2 / max(sqrt(pow(v[0].rx * cos(th), 2) + pow(v[0].ry * v[0].f.ratio * sin(v[0].f.ratio * th + v[0].f.ph), 2)), 1))
+      .map((m, k) => th - v[0].f.dir * k * ds / max(sqrt(pow(v[0].rx * cos(m), 2) + pow(v[0].ry * v[0].f.ratio * sin(v[0].f.ratio * m + v[0].f.ph), 2)), 1))
+      .map(t => [[v[0], t]].map(homeAt)[0]))[0]
+
+  // [point, centre, angle] → the point turned about the centre.
+  let spin = v => [
+    v[1][0] + (v[0][0] - v[1][0]) * cos(v[2]) - (v[0][1] - v[1][1]) * sin(v[2]),
+    v[1][1] + (v[0][0] - v[1][0]) * sin(v[2]) + (v[0][1] - v[1][1]) * cos(v[2])
+  ]
+
+  // A route: from [point, heading, s1, R, centre, s2, r] turn s1 on a circle of
+  // radius R, then swim straight and join the circle of radius r round the
+  // centre, going s2 (1 or -1) round it. The straight runs along u, from t1 on
+  // the first circle to t2 on the second; phi is the turn before it. `ok` is
+  // false when the two circles are too close for one.
+  let route = v => [[v[0][0] - v[2] * v[3] * v[1][1], v[0][1] + v[2] * v[3] * v[1][0]]]
+    // [first centre, dx, dy, k] between the centres
+    .map(c => [c, v[4][0] - c[0], v[4][1] - c[1], v[5] * v[6] - v[2] * v[3]])
+    // [.., distance², straight length]
+    .map(w => [w[0], w[1], w[2], w[3], max(w[1] * w[1] + w[2] * w[2], 0.001), sqrt(max(w[1] * w[1] + w[2] * w[2] - w[3] * w[3], 0))])
+    .map(w => [w, [(w[5] * w[1] + w[3] * w[2]) / w[4], (w[5] * w[2] - w[3] * w[1]) / w[4]]])
+    .map(w => [w[0], w[1], v[2] * (atan2(w[1][1], w[1][0]) - atan2(v[1][1], v[1][0]))])
+    .map(w => [w[0], w[1], w[2] - turn * floor(w[2] / turn)])
+    .map(w => {
+      ok: w[0][4] > pow(abs(w[0][3]) + 0.01, 2),
+      a: v[0], s1: v[2], R: v[3], c1: w[0][0], phi: w[2], u: w[1], lam: w[0][5],
+      t1: [w[0][0][0] + v[2] * v[3] * w[1][1], w[0][0][1] - v[2] * v[3] * w[1][0]],
+      c2: v[4], s2: v[5], r2: v[6],
+      t2: [v[4][0] + v[5] * v[6] * w[1][1], v[4][1] - v[5] * v[6] * w[1][0]],
+      len: v[3] * w[2] + w[0][5]
+    })[0]
+
+  // [route, distance along it] → [x, y]. Past the straight it carries on round
+  // the second circle.
+  let along = v => v[1] < v[0].R * v[0].phi ? [[v[0].a, v[0].c1, v[0].s1 * v[1] / v[0].R]].map(spin)[0] :
+    v[1] < v[0].R * v[0].phi + v[0].lam ? [v[0].t1[0] + v[0].u[0] * (v[1] - v[0].R * v[0].phi), v[0].t1[1] + v[0].u[1] * (v[1] - v[0].R * v[0].phi)] :
+    [[v[0].t2, v[0].c2, v[0].s2 * (v[1] - v[0].R * v[0].phi - v[0].lam) / v[0].r2]].map(spin)[0]
+
+  // [route, its length, start, speed at the start, speed at the end] → a leg:
+  // the route swum from time t0, taking T seconds. The distance swum eases
+  // from one speed to the other, so it neither jerks off nor brakes hard.
+  let legOf = v => [clamp(v[1] / (20 * p), 0.8, 5)].map(T => {
+    c: v[0], S: max(v[1], 0.001), t0: v[2], T: T,
+    m0: clamp(v[3] * T / max(v[1], 0.001), 0, 3), m1: clamp(v[4] * T / max(v[1], 0.001), 0, 3)
+  })[0]
+  // [leg, tau] → how far along it the koi is at time tau.
+  let swum = v => [clamp((v[1] - v[0].t0) / v[0].T, 0, 1)]
+    .map(g => v[0].S * (3 * g * g - 2 * g * g * g + v[0].m0 * (g * g * g - 2 * g * g + g) + v[0].m1 * (g * g * g - g * g)))[0]
+
+  // How far round the food each koi swims, in radians, and where on the way its
+  // pellets lie, counted from where it arrives.
+  let lap = 4.8
+  let bites = [0.6, 2.3, 4.2]
+
+  // Each koi's trip since the last tap: `go` to the food, round it from `arr`,
+  // `back` from `tl`, and home from `ret`, its loop shifted by `dh` so it joins
+  // where it arrives. onTap works these out and keeps them in `plan`, so the
+  // frame after a tap doesn't have to.
+  let trips = rig.map(r => [fromK[r.i]].map(k => k == null ? {r: r, go: null, dh: 0} :
+    // Where the head was at the tap, and which way it faced
+    [[[k.body[0][0], k.body[0][1]], k.body[0][0] - k.body[1][0], k.body[0][1] - k.body[1][1]]]
+      .map(h => [h[0], [h[1] / max(sqrt(h[1] * h[1] + h[2] * h[2]), 0.001), h[2] / max(sqrt(h[1] * h[1] + h[2] * h[2]), 0.001)]])
+      // The shortest route there, turning as tightly as the koi can (7 px)
+      // unless the food is so close that it needs a wider turn.
+      .map(h => flatten([7, 12, 20, 30].map(m => [1, -1].map(s1 => [h[0], h[1], s1, m * p, [r.fx, r.fy], r.s2, r.fr]))).map(route)
+        .filter(c => c.ok).sortBy(c => c.len + c.R)[0])
+      .map(c => [[c, c.len, fedAt, k.speed, r.fr * r.w]].map(legOf)[0])
+      // [go, arrival, angle offset round the food]
+      .map(g => [g, fedAt + g.T, atan2(g.c.t2[0] - r.fx, g.c.t2[1] - r.fy) - r.f.dir * r.w * (fedAt + g.T)])
+      // [.., leaving, its angle round the food]
+      .map(w => [w[0], w[1], w[2], w[1] + lap / r.w, w[2] + r.f.dir * r.w * (w[1] + lap / r.w)])
+      .map(w => [w, [r.fx + r.fr * sin(w[4]), r.fy + r.fr * cos(w[4])], [r.f.dir * cos(w[4]), -r.f.dir * sin(w[4])]])
+      // Home: the shortest route to any of 24 points on the loop, ending on a
+      // turn that lines up with it there. [route, loop angle, speed, length]
+      .map(w => [w[0], flatten(range(24).map(j => [j * turn / 24, [[r, j * turn / 24]].map(homeAt)[0]])
+        .map(q => [q[0], q[1], sqrt(q[1][2] * q[1][2] + q[1][3] * q[1][3])])
+        .map(q => [q[0], q[1], [q[1][2] / q[2], q[1][3] / q[2]], q[2]])
+        .map(q => [1, -1].map(s3 => [1, -1].map(s1 => [w[1], w[2], s1, 7 * p, [q[1][0] - s3 * 7 * p * q[2][1], q[1][1] + s3 * 7 * p * q[2][0]], s3, 7 * p])
+          .map(route).filter(c => c.ok)
+          .map(c => [c, q[0], q[3] * r.f.speed, c.len + 7 * p * [s3 * (atan2(q[2][1], q[2][0]) - atan2(c.u[1], c.u[0]))].map(a => a - turn * floor(a / turn))[0]]))))
+        .map(q => flatten(q)).sortBy(q => q[3])[0]])
+      .map(w => [w[0], [[w[1][0], w[1][3], w[0][3], r.fr * r.w, w[1][2]]].map(legOf)[0], w[1][1]])
+      .map(w => {
+        r: r, go: w[0][0], arr: w[0][1], dl: w[0][2], tl: w[0][3],
+        back: w[1], ret: w[0][3] + w[1].T,
+        dh: w[2] - r.f.ph - r.f.dir * r.f.speed * (w[0][3] + w[1].T)
+      })[0])[0])
+
+  // When a surprise interrupts a feeding, the koi swim straight home the same
+  // way, without the food: `go` leads to the loop, and joins it at the speed
+  // the surprise has them swim at.
+  let homes = rig.map(r => [fromK[r.i]].map(k => k == null || (plan[r.i] ?? {go: null}).go == null || fedAt >= plan[r.i].ret ? {r: r, go: null, dh: (plan[r.i] ?? {dh: 0}).dh} :
+    [[[k.body[0][0], k.body[0][1]], k.body[0][0] - k.body[1][0], k.body[0][1] - k.body[1][1]]]
+      .map(h => [null, h[0], [h[1] / max(sqrt(h[1] * h[1] + h[2] * h[2]), 0.001), h[2] / max(sqrt(h[1] * h[1] + h[2] * h[2]), 0.001)]])
+      // As above, but from where it is now
+      .map(w => [w[0], flatten(range(24).map(j => [j * turn / 24, [[r, j * turn / 24]].map(homeAt)[0]])
+        .map(q => [q[0], q[1], sqrt(q[1][2] * q[1][2] + q[1][3] * q[1][3])])
+        .map(q => [q[0], q[1], [q[1][2] / q[2], q[1][3] / q[2]], q[2]])
+        .map(q => [1, -1].map(s3 => [1, -1].map(s1 => [w[1], w[2], s1, 7 * p, [q[1][0] - s3 * 7 * p * q[2][1], q[1][1] + s3 * 7 * p * q[2][0]], s3, 7 * p])
+          .map(route).filter(c => c.ok)
+          .map(c => [c, q[0], q[3] * (r.f.speed + boost), c.len + 7 * p * [s3 * (atan2(q[2][1], q[2][0]) - atan2(c.u[1], c.u[0]))].map(a => a - turn * floor(a / turn))[0]]))))
+        .map(q => flatten(q)).sortBy(q => q[3])[0]])
+      .map(w => [w[0], [[w[1][0], w[1][3], fedAt, k.speed, w[1][2]]].map(legOf)[0], w[1][1]])
+      .map(w => {
+        r: r, go: w[1], arr: fedAt + w[1].T, tl: fedAt + w[1].T, back: {S: 0}, ret: fedAt + w[1].T,
+        dh: w[2] - r.f.ph - r.f.dir * (r.f.speed * (fedAt + w[1].T) + boost * w[1].T)
+      })[0])[0])
+
+  // [trip, tau] → the head at time tau, as [x, y].
+  let headAt = v => v[0].go == null || v[1] >= v[0].ret ? [[v[0].r, v[0].r.f.ph + v[0].r.f.dir * (v[0].r.f.speed * v[1] + boost * max(v[1] - partyAt, 0)) + v[0].dh]].map(homeAt)[0] :
+    v[1] < v[0].arr ? [[v[0].go, v[1]]].map(swum).map(s => [v[0].go.c, s]).map(along)[0] :
+    v[1] < v[0].tl ? [v[0].dl + v[0].r.f.dir * v[0].r.w * v[1]].map(th => [v[0].r.fx + v[0].r.fr * sin(th), v[0].r.fy + v[0].r.fr * cos(th)])[0] :
+    [[v[0].back, v[1]]].map(swum).map(s => [v[0].back.c, s]).map(along)[0]
+
+  // [trip, tau] → how far the head has swum since the tap. Along the home
+  // loop that's its speed summed with Simpson's rule, close enough for the
+  // few seconds the body takes to follow it there.
+  let odometer = v => v[1] < v[0].arr ? [[v[0].go, v[1]]].map(swum)[0] :
+    v[1] < v[0].tl ? v[0].go.S + v[0].r.fr * v[0].r.w * (v[1] - v[0].arr) :
+    v[1] < v[0].ret ? v[0].go.S + v[0].r.fr * v[0].r.w * (v[0].tl - v[0].arr) + [[v[0].back, v[1]]].map(swum)[0] :
+    [[v[0].r.f.ph + v[0].r.f.dir * (v[0].r.f.speed * v[0].ret + boost * max(v[0].ret - partyAt, 0)) + v[0].dh, v[0].r.f.ph + v[0].r.f.dir * (v[0].r.f.speed * v[1] + boost * max(v[1] - partyAt, 0)) + v[0].dh]]
+      .map(a => [a[0], (a[0] + a[1]) / 2, a[1]].map(th => [[v[0].r, th]].map(homeAt)[0]).map(q => sqrt(q[2] * q[2] + q[3] * q[3])))
+      .map(q => v[0].go.S + v[0].r.fr * v[0].r.w * (v[0].tl - v[0].arr) + v[0].back.S + (v[0].r.f.speed + boost) * (v[1] - v[0].ret) / 6 * (q[0] + 4 * q[1] + q[2]))[0]
+
+  // The trips planned at the last tap. Before any, and on the home loop, the
+  // loop follows the tile's size now.
+  let live = rig.map((r, i) => plan[i] ?? {r: r, go: null, dh: 0})
+
+  // Where the heads are in the ten seconds after a tap, as [time, x, y, koi], once
+  // the pellets have scattered.
+  let track = flatten(plan.map(t => t.go == null || t.dl == null ? [] : range(100)
+    .map(n => [[t, fedAt + 0.6 + n * 0.1]].map(v => [v[1], [v].map(headAt)[0]])[0])
+    .map(q => [q[0], q[1][0], q[1][1], t.r.i])))
+
+  // The pellets, `len(bites)` for each koi, worked out once a tap. They lie on
+  // the circle the koi is going to swim, so its mouth, 2 art pixels ahead of
+  // the middle of its head, runs over each one. `at` is when that happens, or
+  // when a koi, this or the other, brushes it with its head before that.
+  let pellets = flatten(plan.map(t => t.go == null || t.dl == null ? [] : bites
+    .map((b, j) => b + (hash(fedAt, t.r.i, j) - 0.5) * 0.7)
+    .map(b => [t.dl + t.r.f.dir * (t.r.w * t.arr + b), t.arr + (b - 2 * p / t.r.fr) / t.r.w])
+    .map(q => [t.r.fx + t.r.fr * sin(q[0]), t.r.fy + t.r.fr * cos(q[0]), q[1], t.r.i])
+    .map(q => {x: q[0], y: q[1], at: (track.filter(s => s[0] < q[2] - (s[3] == q[3] ? 0.6 : 0) && pow(s[1] - q[0], 2) + pow(s[2] - q[1], 2) < 20 * p * p).sortBy(s => s[0])[0] ?? [q[2]])[0]})))
+
+  // Uneaten pellets drift onto a koi's home loop, to be there just as it comes
+  // by: `to` is when, `x` and `y` where. If a koi on its way to the new food
+  // brushes one before that, it's eaten then: `at`. onTap keeps this in `left`.
+  let sweep = track.filter(s => round((s[0] - fedAt - 0.6) * 10) % 2 == 0)
+  let settled = loose.map(l => flatten(live.map((t, i) => range(24).map(j => [t, j * turn / 24, max(t.ret ?? 0, fedAt + 2.5)])))
+    .map(c => [c[0], c[1], c[2], c[0].r.f.dir * (c[1] - c[0].r.f.ph - c[0].dh) - c[0].r.f.speed * c[2]])
+    // The wait while a surprise has them swim faster, and without
+    .map(c => [c[0], c[1], c[2], c[3], c[3] - boost * (c[2] - partyAt)])
+    .map(c => [c[0], c[1], c[2] + (c[4] - turn * floor(c[4] / turn)) / (c[0].r.f.speed + boost), c[3] + c[0].r.f.speed * (c[2] - partyAt - 15)])
+    .map(c => [[[c[0].r, c[1]]].map(homeAt)[0], boost == 0 || c[2] < partyAt + 15 ? c[2] : partyAt + 15 + (c[3] - turn * floor(c[3] / turn)) / c[0].r.f.speed])
+    // The nearest that isn't a long wait
+    .sortBy(c => sqrt(pow(c[0][0] - l[0], 2) + pow(c[0][1] - l[1], 2)) + 3 * p * (c[1] - fedAt))[0])
+    .map((c, n) => {x0: loose[n][0], y0: loose[n][1], x: c[0][0], y: c[0][1], t0: fedAt, to: c[1]})
+    .map(q => {x0: q.x0, y0: q.y0, x: q.x, y: q.y, t0: q.t0, to: q.to, at: (sweep.map(s => [s, clamp((s[0] - q.t0) / (q.to - q.t0), 0, 1)])
+      .filter(s => s[0][0] < q.to && pow(s[0][1] - lerp(q.x0, q.x, s[1] * s[1] * (3 - 2 * s[1])), 2) + pow(s[0][2] - lerp(q.y0, q.y, s[1] * s[1] * (3 - 2 * s[1])), 2) < 20 * p * p)
+      .map(s => s[0][0]).sortBy(s => s)[0]) ?? q.to})
+  // Where those still floating are now, as [x, y, when eaten]
+  let floats = left.filter(q => pond >= q.t0 && pond < q.at + 0.6)
+    .map(q => [q, clamp((min(pond, q.at) - q.t0) / (q.to - q.t0), 0, 1)])
+    .map(q => [lerp(q[0].x0, q[0].x, q[1] * q[1] * (3 - 2 * q[1])), lerp(q[0].y0, q[0].y, q[1] * q[1] * (3 - 2 * q[1])), q[0].at])
+  let floating = len(floats) > 0
+  let still = modes.saver == true && !feeding && !party && !floating && !rippling
+  on still first { if value { held = pond } else if held >= 0 { lag = time - held; held = -1 } }
+  on floating { if !value { left = [] } }
+
+  // Feeding, the body lies along the head's path, a segment's length apart:
+  // find when the head was each distance back, between 32 samples of the
+  // odometer, and put the segment where the head was then. Further back than
+  // the tap it lies along the body as it was at the tap. Once it's all back on
+  // the home loop, the idle body takes over.
+  let bodies = live.map((t, i) => !feeding || t.go == null || pond > t.ret + 6 * rig[i].f.speed / (rig[i].f.speed + boost) ? [[rig[i], t.dh + rig[i].f.dir * laps * turn * pe / 15]].map(loop)[0] :
+    [range(33).map(j => pond - j * min(since, 25) / 32)]
+      .map(ts => [ts, ts.map(tau => [t, tau]).map(odometer)])
+      .map(w => [w[0], w[1].map(o => w[1][0] - o)])
+      .map(w => range(len(profile) + 1).map(k => k * ds >= w[1][32] ?
+          [clamp((k * ds - w[1][32]) / ds, 0, len(profile) - 0.001)]
+            .map(x => [fromK[i].body[floor(x)], fromK[i].body[floor(x) + 1], x - floor(x)])
+            .map(q => [lerp(q[0][0], q[1][0], q[2]), lerp(q[0][1], q[1][1], q[2])])[0] :
+          [clamp(count(w[1], o => o <= k * ds) - 1, 0, 31)]
+            .map(j => [[t, lerp(w[0][j], w[0][j + 1], clamp((k * ds - w[1][j]) / max(w[1][j + 1] - w[1][j], 0.001), 0, 1))]].map(headAt)[0])[0]))[0])
+
+  // When both koi are back on their loops, for what needs them there.
+  let ready = max(partyAt, max(live.map(t => t.go == null ? -100 : t.ret)))
+
+  // The second pad's surprises: things seen from above, that answer to taps.
+  // How the ones that find their own way go: seconds from one point to the next, how far round the pond that is in
+  // degrees, their speed towards a tap in art pixels a second, and whether they live under the second pad.
+  let roamers = {ducks: [2.4, 68, 30, false], turtle: [3, 48, 20, true], minnows: [2, 75, 42, true], dragonfly: [1.8, 105, 80, false]}
+  let roaming = contains(roamers, act) && len(way) > 1
+  // {act, now, from: [x, y, speed x, speed y], goal: [x, y] or null} → the way from there: to the goal, then round the
+  // pond, and off at the end. The dragonfly stops at each point; the others pass through without slowing down.
+  let wayFrom = v => [get(roamers, v.act)].map(m => [m, v.goal == null ? v.now : v.now + clamp(sqrt(pow(v.goal[0] - v.from[0], 2) + pow(v.goal[1] - v.from[1], 2)) / (m[2] * p), 0.6, 2.6), v.goal ?? v.from])
+    .map(m => [m[0], m[1], m[2], atan2((m[2][0] - W / 2) / W, (m[2][1] - H / 2) / H)])
+    .map(m => (v.goal == null ? [] : [[m[1], v.goal[0], v.goal[1]]]) + range(1, max(floor((12.2 - m[1]) / m[0][0]), 0) + 1)
+      .map(i => [m[1] + i * m[0][0], m[3] + rad(m[0][1]) * i + (hash(partyAt, v.now, i) - 0.5) * 0.6])
+      .map(q => [q[0], W / 2 + 0.33 * W * sin(q[1]), H / 2 + 0.3 * H * cos(q[1])]))
+    .map(q => [[v.now, v.from[0], v.from[1]]] + q + [[max(13.8, (q[-1] ?? [v.now])[0] + 1.2)]
+      .map(t => get(roamers, v.act)[3] ? [t, pad2X, pad2Y] : [t, (q[-1] ?? [0, v.from[0]])[1] < W / 2 ? -16 * p : W + 16 * p, (q[-1] ?? [0, 0, v.from[1]])[2]])[0]])
+    .map(q => v.act == "dragonfly" ? flatten(q.map((k, i) => i == 0 ? [[k[0], k[1], k[2], v.from[2], v.from[3]]] : i == len(q) - 1 ? [[k[0], k[1], k[2], 0, 0]] : [[k[0], k[1], k[2], 0, 0], [k[0] + 0.9, k[1], k[2], 0, 0]])) :
+      q.map((k, i) => i == 0 ? [k[0], k[1], k[2], v.from[2], v.from[3]] : i == len(q) - 1 && get(roamers, v.act)[3] ? [k[0], k[1], k[2], 0, 0] :
+        [[q[i - 1], q[min(i + 1, len(q) - 1)]]].map(n => [k[0], k[1], k[2], (n[1][1] - n[0][1]) / (n[1][0] - n[0][0]), (n[1][2] - n[0][2]) / (n[1][0] - n[0][0])])[0]))[0]
+  // Which one → its way from the start: out from under the second pad, or in from the right. The dragonfly lands on that pad first.
+  let firstWay = a => [{act: a, now: 0, from: get(roamers, a)[3] ? [pad2X, pad2Y, 14 * p, -8 * p] : [W + 14 * p, H * 0.6, -26 * p, 0], goal: a == "dragonfly" ? [pad2X, pad2Y] : null}].map(wayFrom)[0]
+  // Seconds into the surprise → where on its way it is then, as [x, y, speed x, speed y]
+  let wayAt = t => [clamp(count(way, k => k[0] <= t) - 1, 0, len(way) - 2)].map(i => [way[i], way[i + 1]])
+    .map(k => t < k[0][0] ? [k[0][1] + k[0][3] * (t - k[0][0]), k[0][2] + k[0][4] * (t - k[0][0]), k[0][3], k[0][4]] :
+      t > k[1][0] ? [k[1][1] + k[1][3] * (t - k[1][0]), k[1][2] + k[1][4] * (t - k[1][0]), k[1][3], k[1][4]] :
+      [max(k[1][0] - k[0][0], 0.001)].map(T => [T, (t - k[0][0]) / T])
+        .map(g => [1, 2].map(a => [
+          k[0][a] + (k[1][a] - k[0][a]) * g[1] * g[1] * (3 - 2 * g[1]) + g[0] * (k[0][a + 2] * g[1] * (1 - g[1]) * (1 - g[1]) - k[1][a + 2] * g[1] * g[1] * (1 - g[1])),
+          6 * (k[1][a] - k[0][a]) * g[1] * (1 - g[1]) / g[0] + k[0][a + 2] * (1 - g[1]) * (1 - 3 * g[1]) + k[1][a + 2] * g[1] * (3 * g[1] - 2)]))
+        .map(q => [q[0][0], q[1][0], q[0][1], q[1][1]])[0])[0]
+  // [x, y, speed x, speed y] → the same place, and which way it faces
+  let facing = q => [max(sqrt(q[2] * q[2] + q[3] * q[3]), 0.001)].map(l => [q[0], q[1], q[2] / l, q[3] / l])[0]
+  let lead = roaming ? [pe].map(wayAt)[0] : [0, 0, 1, 0]
+
+  // [x, y, [[x, y, how far it reaches, how far it pushes], ..]] → the point pushed away from each of those
+  let shove = v => [v[2].map(t => [v[0] - t[0], v[1] - t[1], t[2], t[3]]).map(d => [d[0], d[1], d[2], d[3], sqrt(d[0] * d[0] + d[1] * d[1])])
+      .filter(d => d[4] < d[2]).map(d => [d[0], d[1], d[3] * pow(1 - d[4] / d[2], 2) / max(d[4], 5 * p)])]
+    .map(d => [v[0] + sum(d, e => e[0] * e[2]), v[1] + sum(d, e => e[1] * e[2])])[0]
+  // A tap startles what swims, for a second or two: [x, y, reach, push]
+  let frights = pokes.filter(k => pe >= k[2] && pe < k[2] + 1.8).map(k => [k[0], k[1], 26 * p, 26 * p * min((pe - k[2]) * 3, 1) * (1 - (pe - k[2]) / 1.8)])
+  // What the koi swim round: a tap, the ducks, the turtle. Holes in the ice draw them, for the air.
+  let scares = act == "ice" ? pokes.filter(k => pe >= k[2] && pe < k[2] + 6).map(k => [k[0], k[1], 34 * p, -16 * p * clamp(min(pe - k[2] - 0.4, (k[2] + 6 - pe) / 2), 0, 1)]) :
+    !roaming ? (contains(["striders", "leaves", "lanterns"], act) ? frights : []) :
+    act == "dragonfly" || act == "minnows" ? frights : [[lead[0], lead[1], 20 * p, 20 * p]] + frights
+
+  // A koi's body → the same body, swum aside. It moves as one, its head the most, by 11 art pixels at most, and each
+  // segment stays as far from the one before as it was, so it bends but never stretches.
+  let dodge = b => [[b[0], b[6]].map(q => [[q[0], q[1], scares]].map(shove).map(n => [n[0] - q[0], n[1] - q[1]])[0])]
+    .map(d => [(d[0][0] + d[1][0]) / 2, (d[0][1] + d[1][1]) / 2])
+    .map(d => [d, min(1, 11 * p / max(sqrt(d[0] * d[0] + d[1] * d[1]), 0.001))])
+    .map(d => b.map((q, k) => [q[0] + d[0][0] * d[1] * (1 - k / 30), q[1] + d[0][1] * d[1] * (1 - k / 30)]))
+    .map(t => range(1, len(b)).reduce((done, k) => done + [[t[k][0] - done[-1][0], t[k][1] - done[-1][1], sqrt(pow(b[k][0] - b[k - 1][0], 2) + pow(b[k][1] - b[k - 1][1], 2))]]
+      .map(g => [g[0], g[1], g[2] / max(sqrt(g[0] * g[0] + g[1] * g[1]), 0.001)])
+      .map(g => [done[-1][0] + g[0] * g[2], done[-1][1] + g[1] * g[2]]), [t[0]]))[0]
+
+  // A tap in one of them: the animals turn towards it from wherever they are, and what floats is pushed.
+  on poke {
+    if value != null && party && contains(["ducks", "turtle", "minnows", "dragonfly", "striders", "leaves", "ice", "lanterns"], act) && len(pokes) < 24 {
+      pokes = pokes + [value]
+      if roaming && value[2] < 10.5 {
+        let was = [value[2]].map(wayAt)[0]
+        let past = way.filter(k => k[0] < value[2])
+        if act == "turtle" && pow(was[0] - value[0], 2) + pow(was[1] - value[1], 2) < 110 * p * p {
+          // Touched, it pulls in its legs and head and glides to a stop for a while.
+          tuckAt = value[2]
+          crumb = null
+          let stop = [was[0] + was[2] * 0.4, was[1] + was[3] * 0.4, was[2] * 0.03, was[3] * 0.03]
+          way = past + [[value[2]] + was, [value[2] + 0.7] + stop] + [{act: act, now: value[2] + 2.2, from: stop, goal: null}].map(wayFrom)[0]
+        } else if act == "minnows" {
+          // They flee to the far side.
+          let a = atan2((was[0] - value[0]) / W, (was[1] - value[1]) / H)
+          way = past + [{act: act, now: value[2], from: was, goal: [W / 2 + 0.34 * W * sin(a), H / 2 + 0.3 * H * cos(a)]}].map(wayFrom)[0]
+        } else {
+          way = past + [{act: act, now: value[2], from: was, goal: [value[0], value[1]]}].map(wayFrom)[0]
+          crumb = act == "dragonfly" ? null : [value[0], value[1], (way.find(k => k[0] > value[2] && k[1] == value[0] && k[2] == value[1]) ?? [value[2]])[0]]
+        }
+      }
+    }
+  }
+
+  // Tricks: every 2.6 seconds each koi swims a quick loop-the-loop towards the
+  // middle. [koi, tau] → its head at time tau: where it would be, plus a circle
+  // that sets off the way it's swimming.
+  let trickAt = v => [[live[v[0]], v[1]]].map(headAt)
+    .map(h => [h, partyAt + 0.3 + v[0] * 1.1])
+    .map(u => [u[0], u[1] + 2.6 * clamp(floor((v[1] - u[1]) / 2.6), 0, 4)])
+    .map(u => u[1] < (live[v[0]].ret ?? -100) + 1.5 || v[1] <= u[1] || v[1] >= u[1] + 1.8 ? u[0] :
+      [[rig[v[0]], koi[v[0]].ph + koi[v[0]].dir * koi[v[0]].speed * v[1] + live[v[0]].dh]].map(homeAt)
+        .map(q => [q[2] / max(sqrt(q[2] * q[2] + q[3] * q[3]), 0.001), q[3] / max(sqrt(q[2] * q[2] + q[3] * q[3]), 0.001), (v[1] - u[1]) / 1.8])
+        .map(q => [q[0], q[1], turn * q[2] * q[2] * (3 - 2 * q[2])])
+        .map(q => [u[0][0] + 8 * p * (q[0] * sin(q[2]) + koi[v[0]].dir * q[1] * (1 - cos(q[2]))),
+          u[0][1] + 8 * p * (q[1] * sin(q[2]) - koi[v[0]].dir * q[0] * (1 - cos(q[2])))])[0])[0]
+
+  // Their bodies lie along the way the head came, a segment's length apart:
+  // points on it, close together where the head was fast, and how far back
+  // along the path each one is.
+  let shown = len(scares) > 0 ? bodies.map(dodge) : act != "tricks" ? bodies : koi.map((f, i) => [range(38).map(j => [i, pond - (j < 29 ? j * 0.07 : 1.96 + (j - 28) * 0.6)]).map(trickAt)]
+    .map(h => [h, h.map((q, j) => j == 0 ? 0 : sqrt(pow(q[0] - h[j - 1][0], 2) + pow(q[1] - h[j - 1][1], 2)))])
+    .map(h => [h[0], h[1].map((d, j) => sum(take(h[1], j + 1)))])
+    // (Until it has come far enough, just after a feeding, the usual body.)
+    .map(h => h[1][37] < 15 * ds ? bodies[i] : range(len(profile) + 1).map(k => [clamp(count(h[1], d => d <= k * ds) - 1, 0, 36)]
+      .map(j => [j, clamp((k * ds - h[1][j]) / max(h[1][j + 1] - h[1][j], 0.001), 0, 1)])
+      .map(j => [lerp(h[0][j[0]][0], h[0][j[0] + 1][0], j[1]), lerp(h[0][j[0]][1], h[0][j[0] + 1][1], j[1])])[0]))[0])
+
+  // The frenzy's pellets lie between the two loops, where both koi's mouths
+  // pass. The koi swim at a steady pace then, so when the first one gets to a
+  // pellet, `at`, can be worked out at once.
+  let feast = which != "frenzy" ? [] : (range(60).map(n => [hash(partyAt, n) * turn, ready + (n < 14 ? n * 0.05 : 0.7 + (n - 14) * 0.2), null, null]).filter(q => q[1] < partyAt + 10) + extra)
+    // From when it's there and the koi are back on their loops
+    .map(q => [q[0], q[1], q[2], q[3], max(q[1], ready)])
+    .map(q => {
+      x: W / 2 + 0.39 * W * sin(q[0]), y: H / 2 + 0.36 * H * cos(q[0]), t0: q[1], x0: q[2], y0: q[3],
+      at: min(koi.map((f, i) => [f.dir * (q[0] - f.ph * 1.5 - (live[i].dh + f.dir * (f.speed * q[4] + turn * (q[4] - partyAt) / 15))) - 0.07]
+          .map(a => q[4] + (a - turn * floor(a / turn)) / (f.speed + turn / 15))[0]))
+    })
+
+  // Baby koi: three behind each big one, growing as they come up from the
+  // deep and shrinking as they go back. [x, y, heading x, heading y, color]
+  let babies = act != "babies" ? [] : flatten(koi.map((f, i) => range(3).map(j =>
+    [[rig[i], f.ph + live[i].dh + f.dir * (pond * f.speed - 0.62 - j * 0.24)]].map(homeAt)
+      .map(q => [q, max(sqrt(q[2] * q[2] + q[3] * q[3]), 0.001)])
+      .map(q => [q[0][0] + sin(pond * 3 + j * 2) * p, q[0][1] + cos(pond * 2.6 + j * 2) * p, q[0][2] / q[1], q[0][3] / q[1], j == 1 ? f.spot : f.body])[0])))
+
+  // Zoomies: where each koi's head was a moment ago, for its bubbles.
+  let wake = act != "zoomies" ? [] : flatten(koi.map((f, i) => range(9).map(j =>
+    [[rig[i], f.ph + live[i].dh + f.dir * (pond * f.speed + laps * turn * pe / 15 - 0.45 - j * 0.11)]].map(homeAt)
+      .map(q => [q[0] + (hash(floor(pe * 8) - j, i) - 0.5) * 9 * p, q[1] + (hash(i, floor(pe * 8) - j) - 0.5) * 9 * p, j])[0])))
+
+  let discoColors = [#ff4d6d, #ffb703, #80ed99, #4cc9f0, #9d4edd, #f15bb5]
+
+  // The frog's stops: out of the water onto the pad, over the clock and back.
+  // It sits at each for 2 seconds, and the hop there takes 0.6.
+  let stops = [[W * 0.7, H + 8 * p], [padX, padY], [clockX + clockW * 0.78, clockY], [clockX + clockW * 0.22, clockY], [W * 0.12, H * 0.55], [clockX + clockW * 0.22, clockY], [clockX + clockW * 0.78, clockY], [padX, padY], [W * 0.7, H + 8 * p]]
+  let hopN = clamp(floor(pe / 1.9), 0, 7)
+  let hop = clamp((pe - hopN * 1.9) / 0.6, 0, 1)
+  let frogX = lerp(stops[hopN][0], stops[hopN + 1][0], hop)
+  let frogY = lerp(stops[hopN][1], stops[hopN + 1][1], hop) - 12 * p * sin(rad(180 * hop))
+  let frogArt = [
+    "..w.....w..", ".wkw...wkw.", ".ggggggggg.", "ggggggggggg", "gglllllllgg", ".glllllllg.", "ggg.....ggg"
+  ]
+  let lotusArt = [
+    ".....p.....", "..p.ppp.p..", "..ppdpdpp..", "pp.pdydp.pp", ".pppyyyppp.", "..ddpppdd..", "....ddd...."
+  ]
+
+  // The dragonfly sits still between one flight and the next.
+  let perched = act == "dragonfly" && roaming && abs(lead[2]) + abs(lead[3]) < 0.5 * p
+
+  // Animals from above, in discs as the koi are: [how far ahead of its middle, how far to its right, radius, color],
+  // in art pixels. A radius of 0 is one pixel and 0.5 two by two.
+  let duck = [[-7, 0, 0.5, #b98d5f], [-5, 0, 2, #8a6239], [-1, 0, 4, #a87b4c], [2, 0, 3, #a87b4c], [-2, -3, 1, #6f4d2b], [0, -3, 1, #6f4d2b], [-2, 3, 1, #6f4d2b], [0, 3, 1, #6f4d2b],
+    [-4, -2, 0, #3f7fd0], [-4, 2, 0, #3f7fd0], [6, 0, 2, #8a6239], [6, 0, 1, #6f4d2b], [9, 0, 0.5, #ff9f1c], [10, 0, 0, #ff9f1c]]
+  let duckling = [[-3, 0, 0, #e0b030], [-1, 0, 2, #ffd93d], [-1, -1, 0, #c99a20], [-1, 1, 0, #c99a20], [2, 0, 1, #ffe675], [4, 0, 0, #ff7b00]]
+  let shell = [[0, 0, 6, #3d5a2a], [0, 0, 5, #6b8f3c]] + range(6).map(j => [cos(rad(j * 60)) * 3.6, sin(rad(j * 60)) * 3.6, 0.5, #3d5a2a]) + [[0, 0, 1, #48692f], [0, 0, 0, #8fb356]]
+  // How far the turtle's legs are out, 0 to 1
+  let legs = 1 - clamp(min((pe - tuckAt) * 6, (tuckAt + 2.4 - pe) * 2), 0, 1)
+  let insect = [[2, 0], [1, 0], [0, 0], [-1, 0], [-2, 0], [1, -1], [2, -2], [1, 1], [2, 2], [-1, -1], [-2, -2], [-1, 1], [-2, 2]].map(q => q + [0, #9a7650])
+    + [[3, -3], [3, 3], [-3, -3], [-3, 3]].map(q => q + [0, #d8f3ff])
+  // Which animals are on, as [[x, y, facing x, facing y], parts]
+  let beasts = act == "ducks" && roaming ? [0, 0.55, 0.9, 1.25, 1.6].map((b, i) => [[[pe - b].map(wayAt)[0]].map(facing)[0], i == 0 ? duck : duckling])
+      .map((b, i) => [[b[0][0] - b[0][3] * sin(pe * 6 + i * 1.5) * 0.5 * p, b[0][1] + b[0][2] * sin(pe * 6 + i * 1.5) * 0.5 * p, b[0][2], b[0][3]], b[1]])
+    : act == "turtle" && roaming ? [[[lead].map(facing)[0],
+      flatten([[4, -1], [4, 1], [-4, -1], [-4, 1]].map(g => [g[0], g[1], sin(pe * 3.2 + (g[0] > 0 ? 0 : 2)) * (g[0] > 0 ? 2 : 1)])
+        .map(g => [[g[0] * legs * 1.1 + g[2] * legs, g[1] * (2 + 5 * legs), 1, #7a9c4a], [g[0] * legs * 1.1 + (g[2] * 1.6 - 1) * legs, g[1] * (2 + 7 * legs), 0.5, #5f7d38]])
+        ) + [[-7 * legs, 0, 0, #7a9c4a], [3 + 5 * legs, 0, 1, #8fb356], [3 + 6.5 * legs, 0, 0.5, #8fb356], [3 + 6 * legs, -1, 0, #1b1b1b], [3 + 6 * legs, 1, 0, #1b1b1b]] + shell]]
+    : act == "minnows" && roaming ? range(15).map(i => [i, [pe - hash(i, 3) * 0.5].map(wayAt)[0], clamp(min(pe / 1.5, (13.8 - pe) / 1.2), 0, 1)])
+      .map(v => [v[0], [v[1]].map(facing)[0], v[1][0] + ((hash(v[0]) - 0.5) * 26 + sin(pe * 2 + v[0]) * 2) * p * v[2], v[1][1] + ((hash(v[0], 1) - 0.5) * 20 + cos(pe * 1.7 + v[0]) * 2) * p * v[2]])
+      .map(v => [v[0], v[1], [[v[2], v[3], frights + shown.map(b => [b[0][0], b[0][1], 13 * p, 14 * p])]].map(shove)[0]])
+      .map(v => [[v[2][0], v[2][1], v[1][2], v[1][3]], [[1, 0, 0.5, #dfe9f2], [-1, 0, 0, #a9bccb], [-2, 0, 0, #a9bccb], [-3, sin(pe * 14 + v[0] * 2) * 0.9, 0, #7f95a8]]])
+    : act == "striders" ? range(7).map(i => [i, pe / 1.1 + hash(i), clamp(min(pe, 15 - pe) / 1.2, 0, 1)])
+      // They rest, then skate a little way at once.
+      .map(v => [v[0], floor(v[1]), 1 - pow(1 - clamp(v[1] % 1 / 0.45, 0, 1), 3), 1 + 1.6 * pow(1 - v[2], 2)])
+      .map(v => [v[2], v[3]] + [0, 1].map(n => [(0.14 + 0.72 * ((v[0] * 0.382 + 0.1) % 1)) * W + (hash(v[0], v[1] + n, 1) - 0.5) * 32 * p, (0.2 + 0.6 * hash(v[0], 9)) * H + (hash(v[0], v[1] + n, 2) - 0.5) * 24 * p]))
+      .map(v => [[W / 2 + (lerp(v[2][0], v[3][0], v[0]) - W / 2) * v[1], H / 2 + (lerp(v[2][1], v[3][1], v[0]) - H / 2) * v[1], v[3][0] - v[2][0], v[3][1] - v[2][1]]].map(facing)[0])
+      .map(q => [[[q[0], q[1], pokes.map(k => [k[0], k[1], 34 * p, 40 * p * clamp(min((pe - k[2]) * 5, (k[2] + 3 - pe) / 2), 0, 1)])]].map(shove)[0] + [q[2], q[3]], insect])
+    : act == "dragonfly" && roaming ? [clamp(count(way, k => k[0] <= pe) - 1, 0, len(way) - 2)].map(i => way[i][1] == way[i + 1][1] && i > 0 ? i - 1 : i)
+      // It faces the way it last flew, and its wings blur unless it sits.
+      .map(i => [[lead[0], lead[1], way[i + 1][1] - way[i][1], way[i + 1][2] - way[i][2]]].map(facing)[0])
+      .map(q => [q, flatten([-1, 1].map(g => flatten(range(1, 5).map(j => [[1.5 + j * 0.5 + (perched ? 0 : sin(pe * 40) * j * 0.4), g * j * 2, 0.5, alpha(#d6f3ff, perched ? 0.85 : 0.6)], [-0.5 - j * 0.5 - (perched ? 0 : sin(pe * 40) * j * 0.4), g * j * 1.8, 0.5, alpha(#a8dcf5, perched ? 0.85 : 0.6)]]))))
+        + range(9).map(j => [-2 - j, 0, 0, j % 3 == 2 ? #14506e : #22a6d6]) + [[0, 0, 1, #22a6d6], [2, 0, 0.5, #14506e], [2, -1, 0, #e2483d], [2, 1, 0, #e2483d]]])
+    : []
+  // Each part as [x, y, size, color] on the pond's pixel grid
+  let blocks = flatten(beasts.map(b => b[1].map(q => [floor((b[0][0] + (b[0][2] * q[0] - b[0][3] * q[1]) * p) / p), floor((b[0][1] + (b[0][3] * q[0] + b[0][2] * q[1]) * p) / p), q[2], q[3]])))
+  component Beasts() {
+    Canvas {
+      fill: true
+      clip(0, 0, width, height) {
+        if act == "ducks" {
+          // Their wake
+          for j in range(2, 9) {
+            let q = [[pe - j * 0.16].map(wayAt)[0]].map(facing)[0]
+            for g in [-1, 1] {
+              rect(floor((q[0] - q[3] * g * (2 + j * 0.8) * p) / p) * p, floor((q[1] + q[2] * g * (2 + j * 0.8) * p) / p) * p, p, p, fill: alpha(#d8f3ff, 0.75 - j * 0.08))
+            }
+          }
+        }
+        if act == "dragonfly" {
+          // A ring on the water wherever it touches down
+          for k, i in way {
+            if pe >= k[0] && pe < k[0] + 1.2 && (way[i + 1] ?? [0, null])[1] == k[1] {
+              for a in range(16) {
+                rect(floor((k[1] + cos(rad(a * 22.5)) * (2 + (pe - k[0]) * 9) * p) / p) * p, floor((k[2] + sin(rad(a * 22.5)) * (2 + (pe - k[0]) * 9) * p) / p) * p, p, p, fill: alpha(#d8f3ff, 0.8 * (1 - (pe - k[0]) / 1.2)))
+              }
+            }
+          }
+        }
+        if crumb != null && pe < crumb[2] - 0.2 { rect(floor(crumb[0] / p - 0.5) * p, floor(crumb[1] / p - 0.5) * p, 2 * p, 2 * p, fill: yellow) }
+        if act != "striders" {
+          let high = act == "dragonfly" && !perched ? 2 : act == "minnows" ? 0.75 : 1
+          layer(0.24) {
+            for b in blocks {
+              if b[2] >= 4 { for n in range(-b[2], b[2] + 1) { let half = floor(sqrt(b[2] * b[2] - n * n) + 0.5); rect((b[0] - half + 2 * high) * p, (b[1] + n + 4 * high) * p, (2 * half + 1) * p, p + 0.5, fill: #000000) } }
+              else if b[2] >= 1 { rect((b[0] - b[2] + 2 * high) * p, (b[1] - b[2] + 1 + 4 * high) * p, (2 * b[2] + 1) * p, (2 * b[2] - 1) * p, fill: #000000) }
+              else { rect((b[0] + 2 * high) * p, (b[1] + 4 * high) * p, (b[2] * 2 + 1) * p, (b[2] * 2 + 1) * p, fill: #000000) }
+            }
+          }
+        }
+        for b in blocks {
+          if b[2] >= 4 {
+            for n in range(-b[2], b[2] + 1) {
+              let half = floor(sqrt(b[2] * b[2] - n * n) + 0.5)
+              rect((b[0] - half) * p, (b[1] + n) * p, (2 * half + 1) * p + 0.5, p + 0.5, fill: b[3])
+            }
+          } else if b[2] >= 1 {
+            rect((b[0] - b[2]) * p, (b[1] - b[2] + 1) * p, (2 * b[2] + 1) * p + 0.5, (2 * b[2] - 1) * p + 0.5, fill: b[3])
+            rect((b[0] - b[2] + 1) * p, (b[1] - b[2]) * p, (2 * b[2] - 1) * p + 0.5, (2 * b[2] + 1) * p + 0.5, fill: b[3])
+          } else {
+            rect(b[0] * p, b[1] * p, (b[2] * 2 + 1) * p + 0.5, (b[2] * 2 + 1) * p + 0.5, fill: b[3])
+          }
+        }
+      }
+    }
+  }
+
+  // Leaves float where they land until a tap's ripple gets there and carries them off: [x, y, how far down, turned]
+  let mapleArt = ["...m...", ".m.m.m.", ".mmvmm.", "mmmvmmm", ".mmvmm.", "..mvm..", "...v..."]
+  let leafAt = act != "leaves" ? [] : range(16).map(i => [i, hash(partyAt, i) * 4.5, (0.06 + 0.88 * ((i * 0.618 + hash(partyAt)) % 1)) * W, (0.1 + 0.8 * hash(partyAt, i, 2)) * H])
+    .filter(v => pe >= v[1])
+    .map(v => [v[0], clamp((pe - v[1]) / 1.6, 0, 1), v[2] + sin(pe * 0.7 + v[0]) * 2 * p, v[3] + cos(pe * 0.6 + v[0] * 2) * 1.5 * p, pokes.filter(k => k[2] > v[1] + 1.4)
+      .map(k => [k[0], k[1], 40 * p, 34 * p * [clamp((pe - k[2] - sqrt(pow(v[2] - k[0], 2) + pow(v[3] - k[1], 2)) / (14 * p)) / 1.6, 0, 1)].map(g => g * (2 - g))[0]])])
+    .map(v => [v[0], v[1], [[v[2], v[3], v[4]]].map(shove)[0], v[2]])
+    .map(v => [clamp(v[2][0], 3 * p, W - 3 * p), clamp(v[2][1], 3 * p, H - 3 * p), v[1], (v[0] + floor(abs(v[2][0] - v[3]) / (5 * p)) + floor((1 - v[1]) * 4)) % 4, v[0]])
+
+  // Paper lanterns, square from above with the flame in the middle: some float in, and each tap sets one down.
+  let lampArt = [".fffff.", "fcccccf", "fcyyycf", "fcywycf", "fcyyycf", "fcccccf", ".fffff."]
+  let lamps = act != "lanterns" ? [] : (range(4).map(i => [(0.2 + i * 0.2) * W, (i % 2 == 0 ? 0.2 : 0.82) * H, 0.4 + i * 0.7]) + pokes)
+    .filter(k => pe >= k[2])
+    .map((k, i) => [k[0] + sin(pe * 0.5 + i * 2) * 3 * p - sin(k[2] * 0.5 + i * 2) * 3 * p, k[1] + sin(pe * 0.9 + i) * p, pokes.filter(o => o[2] > k[2]).map(o => [o[0], o[1], 34 * p, 26 * p * [clamp((pe - o[2]) / 1.8, 0, 1)].map(g => g * (2 - g))[0]]), min((pe - k[2]) * 3, 1), i])
+    .map(k => [[k[0], k[1], k[2]]].map(shove)[0] + [k[3], k[4]])
+    .map(k => [clamp(k[0], 4 * p, W - 4 * p), clamp(k[1], 4 * p, H - 4 * p), k[2], k[3]])
+
+  // What moves the water, as [x, y, age, strength] in art pixels and seconds:
+  // four ripples that open by themselves, three that each koi leaves behind
+  // where its head was, and the last five taps. Always 15, as the shader wants.
+  let ripples = range(4).map(j => [j, pond / (4.5 + j * 0.7) + j * 0.27])
+      .map(v => [(0.05 + 0.9 * hash(v[0], floor(v[1]), 1)) * W / p, (0.08 + 0.84 * hash(v[0], floor(v[1]), 2)) * H / p, v[1] % 1 * 3, 0.6])
+    + flatten(range(2).map(i => range(3).map(j => [i, (floor(pond / 0.8) - j) * 0.8])
+      .map(v => [[[live[v[0]], v[1]]].map(headAt)[0], pond - v[1]])
+      .map(v => [v[0][0] / p, v[0][1] / p, v[1], 0.5])))
+    + range(5).map(j => drops[j] ?? [0, 0, 1000]).map(d => [d[0] / p, d[1] / p, pond >= d[2] ? min(pond - d[2], 100) : 100, 1])
+  // Every other body segment, for the koi's shadows: [x, y, radius]
+  let shades = flatten(shown.map(b => range(8).map(k => [b[k * 2][0] / p, b[k * 2][1] / p, profile[k * 2] + 0.4])))
+  // A tap's ripple rocks each pad when it gets there, in whole art pixels.
+  let bobs = [[padX, padY], [pad2X, pad2Y]].map(c => clamp(round(sum(drops.map(d => pond - d[2] - sqrt(pow(d[0] - c[0], 2) + pow(d[1] - c[1], 2)) / (14 * p))
+    .map(a => a > 0 && a < 1.6 ? 1.8 * sin(a * 7.85) * (1 - a / 1.6) : 0))), -2, 2) * p)
+
+  // The lily pad only changes with the tile's size, so its rects are worked out
+  // here, once, rather than every frame: [x, y, w, h, color]. A pixel disc a row
+  // at a time, with a thin slit running down and right from the centre (one
+  // pixel wide, widening towards the edge), a darker rim below, faint veins and
+  // a highlight along the top. Rows are half a dp taller than a pixel so no
+  // seam shows where p isn't whole device pixels.
+  // Its greens are fixed: a theme's `green` can be any color.
+  let leaf = #5a9e4b
+  let slope = 0.8
+  let padRects = flatten([
+    // Rows: [j, half width, slit column, slit width]
+    range(1 - pad[2], pad[2]).map(j => [j, floor(sqrt(pad[2] * pad[2] - j * j) + 0.5), pad[0] + round(slope * j), 1 + floor(j * 1.5 / pad[2])])
+      .map(r => r[0] > 0 ?
+        [[(pad[0] - r[1]) * p, (pad[1] + r[0]) * p, max(r[2] - pad[0] + r[1], 0) * p, p + 0.5, leaf],
+         [(r[2] + r[3]) * p, (pad[1] + r[0]) * p, max(pad[0] + r[1] - r[2] - r[3] + 1, 0) * p, p + 0.5, leaf]] :
+        [[(pad[0] - r[1]) * p, (pad[1] + r[0]) * p, (2 * r[1] + 1) * p, p + 0.5, leaf]]),
+    // The rim: the pixels just below the lower half's edge, [j, half, half of the row below]
+    range(0, pad[2]).map(j => [j, floor(sqrt(pad[2] * pad[2] - j * j) + 0.5), j + 1 < pad[2] ? floor(sqrt(pad[2] * pad[2] - (j + 1) * (j + 1)) + 0.5) : -1])
+      .filter(r => r[2] < r[1])
+      .map(r => [[(pad[0] - r[1]) * p, (pad[1] + r[0] + 1) * p, (r[1] - r[2]) * p, p, #35682f],
+                 [(pad[0] + r[2] + 1) * p, (pad[1] + r[0] + 1) * p, (r[1] - r[2]) * p, p, #35682f]]),
+    // Veins: at right angles to the slit, and opposite it
+    [[-1, slope], [-slope, -1], [1, -slope]].map(v => range(3, pad[2] - 2).map(r => [(pad[0] + round(v[0] * r / sqrt(1 + slope * slope))) * p, (pad[1] + round(v[1] * r / sqrt(1 + slope * slope))) * p, p, p, #4c8a40])),
+    // Highlight along the top-left edge
+    [range(-3, 4).map(q => [(pad[0] + round(cos(rad(q * 9 - 115)) * (pad[2] - 2))) * p, (pad[1] + round(sin(rad(q * 9 - 115)) * (pad[2] - 2))) * p, p, p, #86c46f])]
+  ].map(group => flatten(group)))
+
+  // A surprise starts, from a tap or by itself.
+  on launch {
+    if value != null && !party {
+      // As for feeding, in onTap: where the koi are, before anything changes
+      fromK = bodies.map((b, i) => {body: b, speed: [[[live[i], pond], [live[i], pond - 0.1]].map(headAt)]
+        .map(q => sqrt(pow(q[0][0] - q[1][0], 2) + pow(q[0][1] - q[1][1], 2)) / 0.1)[0]})
+      extra = []
+      if value[0] == 0 {
+        if len(bag) == 0 { bag = shuffle(["tricks", "frenzy", "disco", "storm", "frog", "babies", "zoomies", "lotus"]) }
+        which = bag[0]
+        bag = drop(bag, 1)
+      } else {
+        if len(pondBag) == 0 { pondBag = shuffle(["ducks", "turtle", "minnows", "dragonfly", "striders", "leaves", "ice", "lanterns"]) }
+        which = pondBag[0]
+        pondBag = drop(pondBag, 1)
+      }
+      partyAt = pond
+      fedAt = pond
+      pokes = []
+      crumb = null
+      tuckAt = -100
+      way = contains(roamers, which) ? [which].map(firstWay)[0] : []
+      plan = homes
+      left = settled
+      nextAt = now + random(1200, 2400)
+    }
+  }
+  on now {
+    if nextAt == 0 || nextAt > value + 2400 {
+      nextAt = value + random(1200, 2400)
+    } else if value >= nextAt && modes.saver != true && pond - lastPond > 0.4 {
+      // Due while the page was off screen, or the koi are busy: a few seconds from now, so it's seen from the start.
+      if value - nextAt > 3 || feeding || party {
+        nextAt = value + random(4, 15)
+      } else {
+        launch = [random() < 0.5 ? 0 : 1, pond]
+      }
+    }
+    lastPond = pond
+  }
+
+  Box {
+  fill: true
+  Box {
+    fill: true
+
+    // On the Box, as the pad's Canvas covers the water.
+    onTap: {
+      // Before anything changes: the pellets nobody has eaten yet
+      loose = take((feeding ? pellets.filter(q => pond < q.at).map(q => [q, 1 - pow(1 - clamp(since / 0.8, 0, 1), 3)])
+        .map(q => [lerp(foodX, q[0].x, q[1]), lerp(foodY, q[0].y, q[1])]) : []) + floats.filter(q => pond < q[2]).map(q => [q[0], q[1]]), 24)
+      drops = take([[x, y, pond]] + drops, 5)
+      ringX = x
+      ringY = y
+      ringAt = pond
+      if party { poke = [x, y, pe] }
+      if min(pow(x - padX, 2) + pow(y - padY, 2), pow(x - pad2X, 2) + pow(y - pad2Y, 2)) < pow((pad[2] + 3) * p, 2) {
+        // A lily pad: a click, and the fifth quick one starts a surprise.
+        haptic()
+        clicks = pond >= clickAt && pond - clickAt < 0.8 && clickPad == (x > W / 2 ? 0 : 1) ? clicks + 1 : 1
+        clickPad = x > W / 2 ? 0 : 1
+        clickAt = pond
+        if clicks >= 5 && !party {
+          clicks = 0
+          launch = [clickPad, pond]
+        }
+      } else if party {
+        // The koi are busy, but in a frenzy every tap throws in more pellets.
+        if act == "frenzy" && len(extra) < 60 {
+          extra = extra + range(5).map(n => [atan2((x - W / 2) / W, (y - H / 2) / H) + (n - 2) * 0.13, pond, x, y])
+        }
+      } else {
+        // Before fedAt changes: bodies read it. The speed is the head's, in dp/s,
+        // over the last tenth of a second.
+        fromK = bodies.map((b, i) => {body: b, speed: [[[live[i], pond], [live[i], pond - 0.1]].map(headAt)]
+          .map(q => sqrt(pow(q[0][0] - q[1][0], 2) + pow(q[0][1] - q[1][1], 2)) / 0.1)[0]})
+        fedAt = pond
+        foodX = x
+        foodY = y
+        plan = trips
+        left = settled
+      }
+    }
+
+    // The water, on the same pixel grid as the koi. It's clear: only faint
+    // ripples and the shadows of the koi and the pads show, over the tile's own
+    // background.
+    Shader {
+      fill: true
+      fallback: alpha(background, 0)
+      uniforms: {
+        light: mix(foreground, #7fd4f0, 0.5),
+        cols: W / p, ripples: ripples, shades: shades, pads: [padX / p, padY / p, pad2X / p, pad2Y / p], padR: pad[2]
+      }
+      code: """
+        uniform half4 light;
+        uniform float cols;
+        uniform float4 ripples[15];
+        uniform float3 shades[16];
+        uniform float4 pads;
+        uniform float padR;
+        half4 main(float2 pos) {
+          float2 c = floor(pos * cols / size.x) + 0.5;
+          float h = 0.0;
+          for (int i = 0; i < 15; i++) {
+            float4 r = ripples[i];
+            float a = r.z;
+            float life = 1.0 - a / 3.0;
+            if (life > 0.0) {
+              float d = distance(c, r.xy) - a * (r.w > 0.9 ? 14.0 : 6.0);
+              h += r.w * life * min(a * 4.0, 1.0) * cos(d * 1.1) * exp(-d * d * 0.09);
+            }
+          }
+          float lit = h > 0.45 ? 0.22 : h > 0.2 ? 0.1 : 0.0;
+          float shade = 0.0;
+          float2 s = c - float2(2.0, 4.0);
+          for (int i = 0; i < 16; i++) {
+            if (distance(s, shades[i].xy) < shades[i].z) { shade = 0.22; }
+          }
+          if (distance(s, pads.xy) < padR || distance(s, pads.zw) < padR) { shade = 0.22; }
+          // Colors here are multiplied by their alpha; a shadow is black.
+          float a = lit + shade * (1.0 - lit);
+          return half4(light.rgb * half(lit), half(a));
+        }
+      """
+    }
+
+    // The dance floor, under the clock.
+    if act == "disco" {
+      Canvas {
+        for c in range(8) {
+          for r in range(3) {
+            rect(c * W / 8, r * H / 3, W / 8 - p, H / 3 - p, fill: alpha(discoColors[floor(hash(c, r, floor(pe * 2.5)) * 6)], 0.32))
+          }
+        }
+      }
+    }
+
+    // On the pond's floor, so the koi swim over it when they come to eat. In
+    // Canvases of their own, drawn again only when what they show changes.
+    Canvas {
+      sprite(timeRows, clockX + p, clockY + p, q, palette: {a: mix(background, #000000, 0.35), r: mix(background, #000000, 0.35), c: mix(background, #000000, 0.35)})
+      sprite(timeRows, clockX, clockY, q, palette: {a: mix(foreground, background, 0.12), r: #eb0028, c: accent})
+      sprite(ampmRows, sideX, sideY, p, palette: {a: accent})
+      sprite(dateRows, dateX, clockY + 7 * q + 4 * p, p, palette: {a: mix(accent, foreground, 0.25)})
+    }
+    Canvas {
+      sprite(secRows, sideX, secY, p, palette: {a: mix(foreground, background, 0.12)})
+    }
+
+    Canvas {
+      let fed = since
+
+      clip(0, 0, width, height) {
+        // Food: a pixel ring where it landed, and pellets that scatter from there
+        // and float until a koi's mouth reaches them.
+        if ring < 2.5 {
+          for q in range(20) {
+            let qa = rad(q * 18)
+            rect(floor((ringX + cos(qa) * ring * 14 * p) / p) * p, floor((ringY + sin(qa) * ring * 14 * p) / p) * p, p, p, fill: alpha(accent, 0.8 * (1 - ring / 2.5)))
+          }
+        }
+        // The splash: drops thrown up and out where the finger landed.
+        if ring < 0.5 {
+          for j in range(9) {
+            let far = (4 + hash(ringAt, j) * 6) * ring * 2 * p
+            rect(floor((ringX + cos(rad(j * 40)) * far) / p) * p, floor((ringY + sin(rad(j * 40)) * far - sin(rad(ring * 360)) * 5 * p) / p) * p, p, p, fill: alpha(#d8f3ff, 1 - ring))
+          }
+        }
+        if act == "frenzy" {
+          for q in feast {
+            if pond >= q.t0 && pond < q.at {
+              // Dropping in from above, or from the finger that threw it
+              let drop = clamp((pond - q.t0) / 0.4, 0, 1)
+              rect(floor(lerp(q.x0 ?? q.x, q.x, drop) / p - 0.5) * p, floor(lerp(q.y0 ?? q.y - 9 * p, q.y, drop) / p - 0.5) * p, 2 * p, 2 * p, fill: yellow)
+            } else if pond >= q.at && pond < q.at + 0.3 {
+              for a in range(4) {
+                rect(floor((q.x + cos(rad(a * 90 + 45)) * (3 + (pond - q.at) * 10) * p) / p) * p, floor((q.y + sin(rad(a * 90 + 45)) * (3 + (pond - q.at) * 10) * p) / p) * p, p, p, fill: accent)
+              }
+            }
+          }
+        }
+        for b in babies {
+          for k in range(4, -1, -1) {
+            let bs = ceil((k < 2 ? 3 : k < 4 ? 2 : 1) * clamp(min(pe, 15 - pe) / 1.2, 0, 1))
+            rect(floor((b[0] - b[2] * k * 1.6 * p + b[3] * sin(pond * 9 - k) * k * 0.25 * p) / p - bs / 2) * p, floor((b[1] - b[3] * k * 1.6 * p - b[2] * sin(pond * 9 - k) * k * 0.25 * p) / p - bs / 2) * p, bs * p + 0.5, bs * p + 0.5, fill: b[4])
+          }
+        }
+        for b in wake {
+          circle(b[0], b[1], (b[2] % 3 + 1) * 0.8 * p, stroke: alpha(foreground, 0.7 - b[2] * 0.07), width: p * 0.6)
+        }
+        for q in floats {
+          if pond < q[2] {
+            rect(floor(q[0] / p - 0.5) * p, floor(q[1] / p - 0.5) * p, 2 * p, 2 * p, fill: yellow)
+          } else {
+            for a in range(8) {
+              rect(floor((q[0] + cos(rad(a * 45)) * (2 + (pond - q[2]) * 8) * p) / p) * p, floor((q[1] + sin(rad(a * 45)) * (2 + (pond - q[2]) * 8) * p) / p) * p, p, p, fill: alpha(accent, 0.8 * (1 - (pond - q[2]) / 0.6)))
+            }
+          }
+        }
+        if feeding {
+          let out = 1 - pow(1 - clamp(fed / 0.8, 0, 1), 3)
+          for q in pellets {
+            if pond < q.at {
+              rect(floor(lerp(foodX, q.x, out) / p - 0.5) * p, floor(lerp(foodY, q.y, out) / p - 0.5) * p, 2 * p, 2 * p, fill: yellow)
+            } else if pond < q.at + 0.6 {
+              // Eaten: a small ripple where it was
+              let rip = (2 + (pond - q.at) * 8) * p
+              for a in range(8) {
+                rect(floor((q.x + cos(rad(a * 45)) * rip) / p) * p, floor((q.y + sin(rad(a * 45)) * rip) / p) * p, p, p, fill: alpha(accent, 0.8 * (1 - (pond - q.at) / 0.6)))
+              }
+            }
+          }
+        }
+
+        for f, i in koi {
+          let body = shown[i]
+          // In a disco the koi change color with the beat.
+          let bodyC = act == "disco" ? discoColors[(floor(pe * 2.5) + i * 3) % 6] : f.body
+          let sway = sin(pond * 4 + i * 2)
+          let fin = mix(bodyC, background, 0.25)
+
+          // Tail first, so the head lands on top.
+          for k in range(len(profile) - 1, -1, -1) {
+            let x = body[k][0]
+            let y = body[k][1]
+            // Heading, from the neighbouring points on the path
+            let hx0 = body[max(k - 1, 0)][0] - body[k + 1][0]
+            let hy0 = body[max(k - 1, 0)][1] - body[k + 1][1]
+            let hl = max(sqrt(hx0 * hx0 + hy0 * hy0), 0.001)
+            let hx = hx0 / hl
+            let hy = hy0 / hl
+            let px = floor(x / p) * p
+            let py = floor(y / p) * p
+            let h = profile[k]
+
+            if k == len(profile) - 1 {
+              // Tail: two lobes of small blocks fanning out, swinging with the swim.
+              for j in range(1, 5) {
+                for side in [-1, 1] {
+                  let spread = j * 0.7 * side + sway * j * 0.4
+                  let tx = floor((x - hx * j * p * 1.1 - hy * spread * p) / p) * p
+                  let ty = floor((y - hy * j * p * 1.1 + hx * spread * p) / p) * p
+                  rect(tx, ty, (j < 3 ? 2 : 1) * p, (j < 3 ? 2 : 1) * p, fill: fin)
+                }
+              }
+            }
+            if k == 2 {
+              // Pectoral fins: small blocks swept back from each side.
+              for side in [-1, 1] {
+                for j in range(1, 3) {
+                  let out = h + j * 1.2 + sway * 0.4 * side
+                  let fx = floor((x - hy * side * out * p - hx * (j * 1.3) * p) / p) * p
+                  let fy = floor((y + hx * side * out * p - hy * (j * 1.3) * p) / p) * p
+                  rect(fx, fy, (3 - j % 2) * p, (2 - j % 2) * p, fill: fin)
+                }
+              }
+            }
+            if h > 0 {
+              // A blocky disc: two overlapping rects make a pixel circle. Half a dp
+              // extra keeps seams from showing where p isn't whole device pixels.
+              rect(px - h * p, py - (h - 1) * p, (2 * h + 1) * p + 0.5, (2 * h - 1) * p + 0.5, fill: bodyC)
+              rect(px - (h - 1) * p, py - h * p, (2 * h - 1) * p + 0.5, (2 * h + 1) * p + 0.5, fill: bodyC)
+            } else {
+              rect(px, py, p, p, fill: bodyC)
+            }
+            for sp in patches[i][k] {
+              let sx = floor((x - hy * sp[1] * h * 0.4 * p) / p) * p
+              let sy = floor((y + hx * sp[1] * h * 0.4 * p) / p) * p
+              let sh = max(h - 1, 1)
+              rect(sx - sh * p, sy - (sh - 1) * p, (2 * sh + 1) * p, (2 * sh - 1) * p, fill: f.spot)
+              rect(sx - (sh - 1) * p, sy - sh * p, (2 * sh - 1) * p, (2 * sh + 1) * p, fill: f.spot)
+            }
+            if k == 0 {
+              for side in [-1, 1] {
+                rect(floor((x + hx * p - hy * side * 1.5 * p) / p) * p, floor((y + hy * p + hx * side * 1.5 * p) / p) * p, p, p, fill: background)
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // The turtle and the minnows swim under the pads, and ice forms round them.
+    if act == "turtle" || act == "minnows" { Beasts { } }
+    if act == "ice" {
+      Shader {
+        fill: true
+        fallback: alpha(#dff3ff, 0.3)
+        uniforms: {
+          cols: W / p, age: pe, seed: hash(partyAt) * 50,
+          holes: range(24).map(j => pokes[j] ?? [0, 0, 1000]).map(k => [k[0] / p, k[1] / p, pe - k[2]])
+        }
+        code: """
+          uniform float cols;
+          uniform float age;
+          uniform float seed;
+          uniform float3 holes[24];
+          float rnd(float2 v) { return fract(sin(dot(v, float2(12.9898, 78.233)) + seed) * 43758.5453); }
+          half4 main(float2 pos) {
+            float2 c = floor(pos * cols / size.x) + 0.5;
+            float2 all = float2(cols, cols * size.y / size.x);
+            float2 cell = floor((c + float2(floor(c.y / 5.0) * 2.0, 0.0)) / 5.0);
+            float n = rnd(cell);
+            // It grows in from the edges, a floe at a time, and melts the same way.
+            float edge = min(min(c.x, all.x - c.x), min(c.y, all.y - c.y));
+            float grown = min(clamp(age / 4.5, 0.0, 1.0), clamp((15.0 - age) / 2.5, 0.0, 1.0)) * (all.y * 0.5 + 12.0);
+            float depth = grown - edge - n * 10.0;
+            float line = 0.0;
+            for (int i = 0; i < 24; i++) {
+              float t = holes[i].z;
+              if (t >= 0.0 && t < 8.0) {
+                float2 d = c - holes[i].xy;
+                float l = length(d);
+                // The hole a finger makes, which freezes over again
+                float r = min(t * 40.0, 8.0) * clamp((7.0 - t) / 3.0, 0.0, 1.0);
+                depth = min(depth, l - r - n * 2.5);
+                // Cracks run out from it.
+                float a = atan(d.y, d.x) * 7.0 / 6.2832 + rnd(float2(floor(l / 4.0), float(i))) * 0.35;
+                float off = abs(fract(a) - 0.5) * l * 0.9;
+                if (off < 0.6 && l < min(t * 90.0, 26.0) && t < 6.0) { line = 1.0; }
+              }
+            }
+            if (depth <= 0.0) { return half4(0.0); }
+            float a = 0.3 + 0.1 * n;
+            if (depth < 1.5) { a = 0.75; }
+            if (line > 0.5) { a = 0.8; }
+            return half4(half3(0.87, 0.95, 1.0) * half(a), half(a));
+          }
+        """
+      }
+    }
+
+    // The lily pad floats above the fish, drifting a pixel or two. It has its
+    // own Canvas, moved by `offset`, so it isn't drawn again every frame.
+    Canvas {
+      // Pressed, it dips.
+      offset: [round(sin(pond * 0.07) * 2) * p, pond >= clickAt && pond - clickAt < 0.2 && clickPad == 0 ? 2 * p : bobs[0]]
+      for r in padRects {
+        rect(r[0], r[1], r[2], r[3], fill: r[4])
+      }
+    }
+
+    // The second one, with a flower on it.
+    Canvas {
+      offset: [round(sin(pond * 0.06 + 2) * 2) * p, pond >= clickAt && pond - clickAt < 0.2 && clickPad == 1 ? 2 * p : bobs[1]]
+      translate(pad2X - padX, pad2Y - padY) {
+        scale(-1, 1, padX, padY) {
+          for r in padRects {
+            rect(r[0], r[1], r[2], r[3], fill: r[4])
+          }
+        }
+      }
+      sprite(["..p..", ".ppp.", "ppypp", ".dpd.", "..d.."], pad2X + 0.5 * p, pad2Y - 5.5 * p, p, palette: {p: #ff9ecb, d: #e0689f, y: #ffd166})
+    }
+
+    if act == "ducks" || act == "striders" || act == "dragonfly" { Beasts { } }
+
+    // How many quick clicks so far, as dots under the first pad or over the second.
+    if clicks > 1 && pond >= clickAt && pond - clickAt < 0.8 {
+      Canvas {
+        for j in range(5) {
+          rect((clickPad == 0 ? padX : pad2X) + (j * 3 - 6.5) * p, clickPad == 0 ? padY + (pad[2] + 3) * p : pad2Y - (pad[2] + 5) * p, 2 * p, 2 * p, fill: j < clicks ? yellow : alpha(foreground, 0.25))
+        }
+      }
+    }
+
+    // What a surprise puts over the pond.
+    if party {
+      Canvas {
+        clip(0, 0, width, height) {
+          if act == "tricks" {
+            // Sparkles round the koi
+            for b, i in shown {
+              for j in range(7) {
+                if hash(i, j, floor(pe * 6)) > 0.45 {
+                  rect(floor((b[j * 2][0] + (hash(j, i, floor(pe * 6)) - 0.5) * 16 * p) / p) * p, floor((b[j * 2][1] + (hash(floor(pe * 6), j, i) - 0.5) * 16 * p) / p) * p, p, p, fill: yellow)
+                }
+              }
+            }
+          }
+          if act == "storm" {
+            rect(0, 0, width, height, fill: alpha(#000814, 0.35 * clamp(min(pe, 15 - pe), 0, 1)))
+            for j in range(34) {
+              let fall = pe * (1.3 + hash(j) * 0.5) + hash(j, 1)
+              rect(floor((hash(j, floor(fall)) * 1.1 * W - fall % 1 * 8 * p) / p) * p, floor(fall % 1 * H / p) * p, p, 3 * p, fill: alpha(#8ecae6, 0.75))
+            }
+            for j in range(8) {
+              let drop = pe * 1.4 + j / 8
+              let s = (1 + drop % 1 * 4) * p
+              let dx = hash(j, floor(drop), 2) * W
+              let dy = hash(j, floor(drop), 3) * H
+              for a in [[-1, 0], [1, 0], [0, -1], [0, 1]] {
+                rect(floor((dx + a[0] * s) / p) * p, floor((dy + a[1] * s * 0.6) / p) * p, p, p, fill: alpha(#8ecae6, 1 - drop % 1))
+              }
+            }
+            // Lightning, three times
+            for t, j in [2.5, 7, 11.5] {
+              if pe >= t && pe < t + 0.45 {
+                rect(0, 0, width, height, fill: alpha(#ffffff, 0.45 * (1 - (pe - t) / 0.45)))
+                for k in range(floor(H / p / 4)) {
+                  rect(floor(((0.2 + j * 0.27) * W + (hash(j, k) - 0.5) * 9 * p) / p) * p, k * 4 * p, 2 * p, 4 * p + 0.5, fill: #fff3b0)
+                }
+              }
+            }
+          }
+          if act == "frog" {
+            sprite(frogArt, floor(frogX / p - 5) * p, floor(frogY / p - 6) * p, p, palette: {g: #6fbf44, l: hop == 1 && floor(pe * 5) % 3 == 0 ? #fff3b0 : #b5e08c, w: #ffffff, k: #1b1b1b})
+          }
+          for v in leafAt {
+            // Falling, it looks bigger the nearer it is to you.
+            let size = p * (1 + pow(1 - v[2], 2) * 2)
+            let show = min(v[2] * 4, clamp((15 - pe) / 1.2, 0, 1))
+            let lx = floor(v[0] / p) * p + p / 2
+            let ly = floor(v[1] / p) * p + p / 2
+            let tone = [#d1495b, #e07a2f, #edae49, #b5452c][v[4] % 4]
+            translate((2 + (1 - v[2]) * 8) * p, (3 + (1 - v[2]) * 12) * p) {
+              rotate(v[3] * 90, lx, ly) { sprite(mapleArt, lx - 3.5 * p, ly - 3.5 * p, p, palette: {m: alpha(#000000, 0.2 * show), v: alpha(#000000, 0.2 * show)}) }
+            }
+            rotate(v[3] * 90, lx, ly) { sprite(mapleArt, lx - 3.5 * size, ly - 3.5 * size, size, palette: {m: alpha(tone, show), v: alpha(mix(tone, #3a1a0a, 0.4), show)}) }
+          }
+          if act == "lanterns" {
+            let show = clamp(min(pe, 15 - pe) / 1.2, 0, 1)
+            rect(0, 0, width, height, fill: alpha(#000814, 0.4 * show))
+            for k in lamps {
+              let glow = (15 + sin(pe * 7 + k[3] * 2) + sin(pe * 11 + k[3])) * p
+              circle(k[0], k[1], glow, fill: radial(k[0], k[1], glow, [alpha(#ffb347, 0.6 * show * k[2]), alpha(#ffb347, 0)]))
+            }
+            for k in lamps {
+              sprite(lampArt, floor(k[0] / p - 3) * p, floor(k[1] / p - 3) * p, p, palette: {f: alpha(#8a3b22, show * k[2]), c: alpha(#ffcf87, show * k[2]), y: alpha(#ffe9a8, show * k[2]), w: alpha(#ffffff, show * k[2])})
+            }
+          }
+          if act == "lotus" {
+            let open = clamp(min(pe, 15 - pe) / 1.2, 0, 1)
+            scale(open, open, padX, padY) {
+              sprite(lotusArt, padX - 5.5 * p, padY - 5 * p, p, palette: {p: #ff9ecb, d: #e0689f, y: #ffd166})
+            }
+            for j in range(26) {
+              let drift = pe * (0.09 + hash(j) * 0.07) + hash(j, 1)
+              let show = clamp(min(pe, 15 - pe) / 1.5, 0, 1)
+              let fx = (drift % 1 * 1.1 - 0.05) * W
+              let fy = (hash(j, 2) + sin(pe * 1.2 + j) * 0.05) * H
+              rect(floor(fx / p) * p, floor(fy / p) * p, (floor(pe * 2 + j) % 2 + 1) * p, (floor(pe * 2 + j + 1) % 2 + 1) * p, fill: alpha(j % 3 == 0 ? #ffd6e8 : #ff9ecb, show))
+            }
+          }
+        }
+      }
+    }
+  }
+  }
+}
