@@ -7,7 +7,7 @@ widget "racetrack" {
   // Where the steps come from: Samsung Health syncs to Android's Health Connect, and the app HC Webhook (com.hcwebhook.app)
   // serves that as JSON on this phone, on port 8787. Tapping the tile shows how to set it up. Where the launcher can count
   // steps itself (android.steps: not in the one from Google Play), those are used while Health Connect doesn't answer.
-  meta { owl: 33; description: "A running race you're in by walking, against five made-up rivals, with the podium after midnight"; version: "6.1"; license: "MIT"; category: "productivity" }
+  meta { owl: 33; description: "A running race you're in by walking, against five made-up rivals, with the podium after midnight"; version: "6.1.1"; license: "MIT"; category: "sport" }
   size: 6x3
   minSize: 3x2
   padding: 0
