@@ -5,7 +5,7 @@ widget "pixel art" {
   meta {
     owl: 31
     description: "Turn any photo into retro pixel art with custom palettes, dithering, and framing"
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "fun"
   }
@@ -16,7 +16,9 @@ widget "pixel art" {
   state dither = 0.5 persist
   state pop = 0.35 persist
   state grid = false persist
-  state aspect = "fill" persist
+  // A shader can't tell a photo's size, so it's cropped as if it had this shape: 3:4 is what phone cameras take.
+  // "fill" stretches it to the tile.
+  state aspect = "3:4" persist
   state zoom = 1.0 persist
   state showOrig = false
 
@@ -612,7 +614,7 @@ widget "pixel art" {
             justify: spaceBetween
             align: center
             Text { text: "photo aspect"; style: label; color: muted }
-            Text { text: aspect == "fill" ? "match tile" : aspect; style: small; color: muted }
+            Text { text: aspect == "fill" ? "stretched to the tile" : aspect; style: small; color: muted }
           }
           Row {
             fill: width
@@ -628,7 +630,7 @@ widget "pixel art" {
                 borderColor: sel ? accent : border
                 align: center
                 onTap: { haptic("light"); aspect = a }
-                Text { text: a == "fill" ? "fit" : a; style: small; bold: sel; color: sel ? background : foreground; align: center }
+                Text { text: a == "fill" ? "tile" : a; style: small; bold: sel; color: sel ? background : foreground; align: center }
               }
             }
           }
