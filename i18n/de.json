@@ -2224,6 +2224,14 @@
         "description": "Mechanical split-flap day board: time, date, weather, calendar events and quick tasks. Tap for the forecast and finishes. With no location set, it finds your city by IP (geojs.io)"
       }
     },
+    "lexashpik/bank-balance": {
+      "name": "kontostand",
+      "description": "Dein Kontostand aus der letzten Benachrichtigung der Yandex Bank. Wird nur auf dem Handy gelesen und nirgends hingesendet; braucht Zugriff auf Benachrichtigungen",
+      "source": {
+        "name": "bank balance",
+        "description": "Your balance from the latest Yandex Bank notification. It's read on the phone and sent nowhere; needs notification access"
+      }
+    },
     "lexashpik/middle-finger": {
       "name": "mittelfinger",
       "description": "Eine Hand, die den Mittelfinger zeigt. Schieb den Regler, um den Finger zu heben oder zu senken.",
@@ -3304,6 +3312,14 @@
         "description": "A themed app folder: pick a theme and Claude Code sorts your apps into it. Add or remove apps by hand."
       }
     },
+    "ratefag/prism-pocket": {
+      "name": "prism pocket",
+      "description": "Prism Pocket: ein Emulator für Farbspiele im Taschenformat, in einer gezeichneten Konsole mit Touch-Steuerung",
+      "source": {
+        "name": "Prism Pocket",
+        "description": "Prism Pocket: an emulator of pocket color games in a drawn console with touch controls"
+      }
+    },
     "rcrohmana/breakout": {
       "name": "breakout",
       "description": "Entspanntes Breakout mit thematischen Steinen, Wischsteuerung, Multiball, Breitschläger- und Durchschlag-Boni. Tippe zum Aufschlag, pausiere jederzeit, spiel ohne Leben weiter.",
@@ -3534,6 +3550,14 @@
       "source": {
         "name": "appointments",
         "description": "Your next appointments from all of the phone's calendars, grouped by day, in calm colors."
+      }
+    },
+    "sedekus/omaprojects-widget": {
+      "name": "omaprojects",
+      "description": "Projektdateien öffnen und den gewählten Coding-Agenten direkt vom Startbildschirm starten.",
+      "source": {
+        "name": "omaprojects",
+        "description": "Open project files and launch your selected coding agent from the home screen."
       }
     },
     "sergeylyadov93-collab/school": {
@@ -4302,6 +4326,14 @@
       "source": {
         "name": "spider",
         "description": "A pet jumping spider: it wanders a scrolling meadow, grooms, looks around, courts, blinks, and pounces on a fly you drop with a tap. Left alone, it falls asleep and wakes on a double tap."
+      }
+    },
+    "tlubowe/market-tape": {
+      "name": "börsenticker",
+      "description": "Laufband mit Aktienkursen und prozentualen Änderungen von Yahoo Finance. Tippen, um bis zu 12 Werte, Farben und Tempo zu ändern.",
+      "source": {
+        "name": "Market Tape",
+        "description": "Scroll through stock prices and percentage changes from Yahoo Finance. Tap to edit up to 12 listings, colors and speed."
       }
     },
     "tlubowe/pixel-art": {
@@ -5376,6 +5408,14 @@
       "source": {
         "name": "ISS Live",
         "description": "Shows the ISS position on a world map in real time and visible pass schedule for a chosen city"
+      }
+    },
+    "sedekus/omaprojects": {
+      "name": "omaprojects",
+      "description": "Lokale Projekte, Git-Branches, Commits und Omalauncher-Agenten je Projekt verwalten.",
+      "source": {
+        "name": "omaprojects",
+        "description": "Manage local projects, Git branches, commits and project-specific Omalauncher agents."
       }
     },
     "serkonnet/full-screen-clock": {

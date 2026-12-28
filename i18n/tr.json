@@ -2224,6 +2224,14 @@
         "description": "Mechanical split-flap day board: time, date, weather, calendar events and quick tasks. Tap for the forecast and finishes. With no location set, it finds your city by IP (geojs.io)"
       }
     },
+    "lexashpik/bank-balance": {
+      "name": "banka bakiyesi",
+      "description": "Yandex Bank'ın son bildirimindeki bakiyen. Telefonda okunur, hiçbir yere gönderilmez; bildirim erişimi gerekir",
+      "source": {
+        "name": "bank balance",
+        "description": "Your balance from the latest Yandex Bank notification. It's read on the phone and sent nowhere; needs notification access"
+      }
+    },
     "lexashpik/middle-finger": {
       "name": "orta parmak",
       "description": "Orta parmağını gösteren bir el. Parmağı kaldırmak veya indirmek için çubuğu kaydır.",
@@ -3304,6 +3312,14 @@
         "description": "A themed app folder: pick a theme and Claude Code sorts your apps into it. Add or remove apps by hand."
       }
     },
+    "ratefag/prism-pocket": {
+      "name": "prism pocket",
+      "description": "Prism Pocket: dokunmatik kontrollü, çizilmiş bir konsolda renkli cep oyunları emülatörü",
+      "source": {
+        "name": "Prism Pocket",
+        "description": "Prism Pocket: an emulator of pocket color games in a drawn console with touch controls"
+      }
+    },
     "rcrohmana/breakout": {
       "name": "breakout",
       "description": "Temalı tuğlalar, sürükleyerek kontrol, çoklu top, geniş raket ve delici bonuslarla rahat Breakout. Servis için dokun, istediğin an duraklat, can derdi olmadan oyna.",
@@ -3534,6 +3550,14 @@
       "source": {
         "name": "appointments",
         "description": "Your next appointments from all of the phone's calendars, grouped by day, in calm colors."
+      }
+    },
+    "sedekus/omaprojects-widget": {
+      "name": "omaprojects",
+      "description": "Proje dosyalarını aç ve seçtiğin kodlama ajanını ana ekrandan başlat.",
+      "source": {
+        "name": "omaprojects",
+        "description": "Open project files and launch your selected coding agent from the home screen."
       }
     },
     "sergeylyadov93-collab/school": {
@@ -4302,6 +4326,14 @@
       "source": {
         "name": "spider",
         "description": "A pet jumping spider: it wanders a scrolling meadow, grooms, looks around, courts, blinks, and pounces on a fly you drop with a tap. Left alone, it falls asleep and wakes on a double tap."
+      }
+    },
+    "tlubowe/market-tape": {
+      "name": "borsa bandı",
+      "description": "Yahoo Finance'ten kayan hisse fiyatları ve yüzde değişimler. En fazla 12 hisseyi, renkleri ve hızı düzenlemek için dokun.",
+      "source": {
+        "name": "Market Tape",
+        "description": "Scroll through stock prices and percentage changes from Yahoo Finance. Tap to edit up to 12 listings, colors and speed."
       }
     },
     "tlubowe/pixel-art": {
@@ -5376,6 +5408,14 @@
       "source": {
         "name": "ISS Live",
         "description": "Shows the ISS position on a world map in real time and visible pass schedule for a chosen city"
+      }
+    },
+    "sedekus/omaprojects": {
+      "name": "omaprojects",
+      "description": "Yerel projeleri, Git dallarını, commit'leri ve projeye özel Omalauncher ajanlarını yönet.",
+      "source": {
+        "name": "omaprojects",
+        "description": "Manage local projects, Git branches, commits and project-specific Omalauncher agents."
       }
     },
     "serkonnet/full-screen-clock": {

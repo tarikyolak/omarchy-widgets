@@ -2224,6 +2224,14 @@
         "description": "Mechanical split-flap day board: time, date, weather, calendar events and quick tasks. Tap for the forecast and finishes. With no location set, it finds your city by IP (geojs.io)"
       }
     },
+    "lexashpik/bank-balance": {
+      "name": "saldo bancário",
+      "description": "Seu saldo na última notificação do Yandex Bank. É lido no celular e não é enviado a lugar nenhum; precisa de acesso às notificações",
+      "source": {
+        "name": "bank balance",
+        "description": "Your balance from the latest Yandex Bank notification. It's read on the phone and sent nowhere; needs notification access"
+      }
+    },
     "lexashpik/middle-finger": {
       "name": "dedo do meio",
       "description": "Uma mão que mostra o dedo do meio. Deslize a barra para levantar ou abaixar o dedo.",
@@ -3304,6 +3312,14 @@
         "description": "A themed app folder: pick a theme and Claude Code sorts your apps into it. Add or remove apps by hand."
       }
     },
+    "ratefag/prism-pocket": {
+      "name": "prism pocket",
+      "description": "Prism Pocket: um emulador de jogos portáteis em cores, em um console desenhado com controles de toque",
+      "source": {
+        "name": "Prism Pocket",
+        "description": "Prism Pocket: an emulator of pocket color games in a drawn console with touch controls"
+      }
+    },
     "rcrohmana/breakout": {
       "name": "breakout",
       "description": "Breakout tranquilo com tijolos temáticos, controle por arrasto, multibola e bônus de raquete larga e perfurante. Toque para sacar, pause quando quiser e jogue sem limite de vidas.",
@@ -3534,6 +3550,14 @@
       "source": {
         "name": "appointments",
         "description": "Your next appointments from all of the phone's calendars, grouped by day, in calm colors."
+      }
+    },
+    "sedekus/omaprojects-widget": {
+      "name": "omaprojects",
+      "description": "Abra os arquivos dos projetos e inicie o agente de programação escolhido na tela inicial.",
+      "source": {
+        "name": "omaprojects",
+        "description": "Open project files and launch your selected coding agent from the home screen."
       }
     },
     "sergeylyadov93-collab/school": {
@@ -4302,6 +4326,14 @@
       "source": {
         "name": "spider",
         "description": "A pet jumping spider: it wanders a scrolling meadow, grooms, looks around, courts, blinks, and pounces on a fly you drop with a tap. Left alone, it falls asleep and wakes on a double tap."
+      }
+    },
+    "tlubowe/market-tape": {
+      "name": "fita da bolsa",
+      "description": "Preços de ações e variações percentuais do Yahoo Finance em uma fita. Toque para editar até 12 papéis, as cores e a velocidade.",
+      "source": {
+        "name": "Market Tape",
+        "description": "Scroll through stock prices and percentage changes from Yahoo Finance. Tap to edit up to 12 listings, colors and speed."
       }
     },
     "tlubowe/pixel-art": {
@@ -5376,6 +5408,14 @@
       "source": {
         "name": "ISS Live",
         "description": "Shows the ISS position on a world map in real time and visible pass schedule for a chosen city"
+      }
+    },
+    "sedekus/omaprojects": {
+      "name": "omaprojects",
+      "description": "Gerencie projetos locais, branches do Git, commits e agentes do Omalauncher para cada projeto.",
+      "source": {
+        "name": "omaprojects",
+        "description": "Manage local projects, Git branches, commits and project-specific Omalauncher agents."
       }
     },
     "serkonnet/full-screen-clock": {

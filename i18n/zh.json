@@ -2224,6 +2224,14 @@
         "description": "Mechanical split-flap day board: time, date, weather, calendar events and quick tasks. Tap for the forecast and finishes. With no location set, it finds your city by IP (geojs.io)"
       }
     },
+    "lexashpik/bank-balance": {
+      "name": "银行余额",
+      "description": "从 Yandex Bank 的最新通知中读取余额。仅在手机上读取,不会发送到任何地方;需要通知访问权限",
+      "source": {
+        "name": "bank balance",
+        "description": "Your balance from the latest Yandex Bank notification. It's read on the phone and sent nowhere; needs notification access"
+      }
+    },
     "lexashpik/middle-finger": {
       "name": "竖中指",
       "description": "一只竖中指的手。滑动滑条来抬起或放下手指。",
@@ -3304,6 +3312,14 @@
         "description": "A themed app folder: pick a theme and Claude Code sorts your apps into it. Add or remove apps by hand."
       }
     },
+    "ratefag/prism-pocket": {
+      "name": "prism pocket",
+      "description": "Prism Pocket:带触控操作的手绘掌机,可运行彩色掌机游戏的模拟器",
+      "source": {
+        "name": "Prism Pocket",
+        "description": "Prism Pocket: an emulator of pocket color games in a drawn console with touch controls"
+      }
+    },
     "rcrohmana/breakout": {
       "name": "打砖块",
       "description": "轻松版打砖块，含主题砖块、拖动操控、多球、加宽挡板和穿透奖励。点按发球，随时暂停，没有生命数限制，可一直玩下去。",
@@ -3534,6 +3550,14 @@
       "source": {
         "name": "appointments",
         "description": "Your next appointments from all of the phone's calendars, grouped by day, in calm colors."
+      }
+    },
+    "sedekus/omaprojects-widget": {
+      "name": "omaprojects",
+      "description": "在主屏幕上打开项目文件,并启动你选择的编程智能体。",
+      "source": {
+        "name": "omaprojects",
+        "description": "Open project files and launch your selected coding agent from the home screen."
       }
     },
     "sergeylyadov93-collab/school": {
@@ -4302,6 +4326,14 @@
       "source": {
         "name": "spider",
         "description": "A pet jumping spider: it wanders a scrolling meadow, grooms, looks around, courts, blinks, and pounces on a fly you drop with a tap. Left alone, it falls asleep and wakes on a double tap."
+      }
+    },
+    "tlubowe/market-tape": {
+      "name": "股市行情带",
+      "description": "滚动显示 Yahoo Finance 的股价和涨跌幅。点按即可编辑最多 12 只股票、颜色和速度。",
+      "source": {
+        "name": "Market Tape",
+        "description": "Scroll through stock prices and percentage changes from Yahoo Finance. Tap to edit up to 12 listings, colors and speed."
       }
     },
     "tlubowe/pixel-art": {
@@ -5376,6 +5408,14 @@
       "source": {
         "name": "ISS Live",
         "description": "Shows the ISS position on a world map in real time and visible pass schedule for a chosen city"
+      }
+    },
+    "sedekus/omaprojects": {
+      "name": "omaprojects",
+      "description": "管理本地项目、Git 分支、提交,以及每个项目的 Omalauncher 智能体。",
+      "source": {
+        "name": "omaprojects",
+        "description": "Manage local projects, Git branches, commits and project-specific Omalauncher agents."
       }
     },
     "serkonnet/full-screen-clock": {
