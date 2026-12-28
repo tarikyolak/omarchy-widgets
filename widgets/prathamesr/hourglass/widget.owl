@@ -1,0 +1,335 @@
+widget "hourglass" {
+  // A pixel hourglass that keeps real time, with every grain of sand simulated. Tap the glass to turn it over and start,
+  // tap again to hold the sand, and once more to go on. − and + pick how long it runs; × lets the rest pour out.
+  // Tilt the phone and the sand leans, shake it and the grains jump. While no time runs, the sand below the neck falls
+  // whichever way the phone is held, upside down too; the neck stays shut, so none gets back through it.
+  //
+  // How it works: `g` is a grid of 42 x 82 cells, a letter each, kept as one long text. Each frame the grains in `awake`,
+  // lowest first, fall, slide down to a side, or come to rest; one that moves wakes those around the place it left, so
+  // sand at rest costs nothing. The neck is a gate that lets through as many grains as the time gone by allows.
+  meta { description: "A pixel hourglass timer with simulated sand: tap to turn it over, 1 to 60 minutes, tilt and shake it"; version: "3.0"; license: "MIT"; category: "time"; owl: 33 }
+  size: 2x4
+  minSize: 2x3
+  padding: 8
+  // Tilting the phone wakes the tile at once, so it can rest at 3 frames a second without being slow to notice.
+  fps: !saving && (tipped || len(awake) > (free ? 0 : 200)) ? 30 : flowing || flipEnd > 0 || len(awake) > 0 ? (saving ? 8 : 20) : saving ? 1 : 3
+  requires { pacman: [] }
+
+  source now = clock every 1s
+  // On battery saver the sand still runs, but doesn't follow the phone's tilt or shaking, and there's no dust.
+  source modes = android.modes
+  let saving = modes.saver == true
+  source motion = android.motion
+  source moved = android.acceleration
+  let tilt = saving ? {x: 0, y: 1, z: 0} : motion
+  let jolt = saving ? {force: 0} : moved
+  let jolted = !saving && jolt.force > 8
+
+  let minutes = [1, 2, 3, 5, 10, 15, 20, 25, 30, 45, 60]
+  state pick = 3 persist
+  state length = 300 persist        // seconds, of the turn that's running
+  state endsAt = 0 persist          // an absolute time, so a restart picks up where it was
+  state pausedLeft = 0 persist      // seconds left while paused
+  state done = false persist
+  state turned = 0                  // degrees, half a turn more for each start
+  state flipEnd = 0                 // while turning over, the glass is drawn smaller so it fits the narrow tile
+  state g = ""                      // the grid: a to d are grains, w anything solid, . empty
+  state awake = []                  // the cells whose grains may move
+  state fallen = 0                  // grains in the neck or below it
+  state leaned = 0                  // which way the sand last leaned; 9 wakes every grain
+  state slid = 0                    // which side of `pull` the phone leans to, 1 clockwise of it
+  state pull = 2                    // which way it falls while no time runs, one of `ways`
+
+  let running = endsAt > 0
+  let paused = pausedLeft > 0
+  let active = running || paused
+  let left = running ? clamp(endsAt - now, 0, length) : pausedLeft
+  let p = active ? 1 - left / length : 1        // the share of the sand that may have fallen
+  let flowing = running && flipEnd == 0 && left > 0
+
+  // The glass: how many cells there are on each side of the middle, by rows from the neck. Towards the neck it narrows
+  // by a cell a row at most, so sand slides.
+  let W = 42
+  let halves = [1, 1, 1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 14, 15, 15, 16, 16, 17, 17, 17, 18, 18, 18, 19, 19, 19, 19, 19, 19, 19, 19, 18, 17, 15, 0, 0]
+  let shape = range(82).map(y => halves[y < 41 ? 40 - y : y - 41])
+  let empty = join(shape.map(h => join(range(W).map(x => (x < 21 ? 21 - x : x - 20) <= h ? "." : "w"))))
+  let topRoom = reverse(flatten(range(2, 40).map(y => range(21 - shape[y], 21 + shape[y]).map(x => y * W + x))))
+  let lowRoom = reverse(flatten(range(42, 80).map(y => range(21 - shape[y], 21 + shape[y]).map(x => y * W + x))))
+  let neck = range(19, 23).map(x => 40 * W + x) + range(19, 23).map(x => 41 * W + x)
+  let total = 560
+  let allowed = floor(p * total)
+  // Right, and on clockwise by an eighth of a turn each.
+  let ways = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]]
+  let free = !active && fallen >= allowed       // no time runs and all the sand is down
+  // The way nearest to the phone's tilt. The last one stays while the phone lies flat, and until another is a little
+  // nearer, so the sand doesn't fidget between two.
+  let force = sqrt(tilt.x * tilt.x + tilt.y * tilt.y)
+  let toward = ways.map(v => (v[0] * tilt.x + v[1] * tilt.y) / sqrt(v[0] * v[0] + v[1] * v[1]))
+  let way = force > 0.12 && toward[pull] < max(toward) - 0.04 * force ? indexOf(toward, max(toward)) : pull
+  // Which side of that way the phone really leans to: grains with nowhere to fall slide along to there, so the sand levels.
+  let across = ways[(way + 2) % 8]
+  let aside = (across[0] * tilt.x + across[1] * tilt.y) / sqrt(across[0] * across[0] + across[1] * across[1]) / max(force, 0.01)
+  let side = force <= 0.12 ? slid : aside > (slid == 1 ? 0.04 : 0.1) ? 1 : aside < (slid == -1 ? -0.04 : -0.1) ? -1 : 0
+  // While time runs it leans from about 7 degrees, and back upright under 3.
+  let lean = saving ? 0 : tilt.x > (leaned == 1 ? 0.06 : 0.12) ? 1 : tilt.x < (leaned == -1 ? -0.06 : -0.12) ? -1 : 0
+  let tipped = flipEnd == 0 && (free ? way != pull || side != slid : lean != leaned)
+
+  at flipEnd { flipEnd = 0 }
+  at endsAt {
+    notify("hourglass", "${round(length / 60)} min are up")
+    endsAt = 0
+    done = true
+  }
+
+  every frame {
+    if len(g) != 82 * W || fallen > allowed + 4 {
+      // The first frame, or one after a restart or an older version: lay the sand out as the time says.
+      g = reduce(topRoom.take(total - allowed) + lowRoom.take(allowed), (a, i) => join([sub(a, 0, i), ["a", "b", "c", "d"][floor(hash(i) * 4)], sub(a, i + 1)]), empty)
+      fallen = allowed
+      leaned = 9
+    } else if free && flipEnd == 0 {
+      // Kept, as pull and slid are about to change and these are worked out from them.
+      let to = way
+      let by = side
+      let shaken = jolt.force > 8
+      let all = shaken || to != pull || by != slid || leaned != 10
+      pull = to
+      slid = by
+      if all || len(awake) > 0 {
+        let steps = ways.map(v => v[0] + v[1] * W)
+        // The grains furthest along go first; shaken ones jump the other way, so there the last go first.
+        let far = ways[to]
+        let off = ways[(to + 2) % 8]
+        let grains = (all ? neck + lowRoom : awake.unique()).filter(i => contains("abcd", sub(g, i, i + 1)))
+          .sortBy(i => (i % W * (far[0] + by * off[0] * 0.01) + floor(i / W) * (far[1] + by * off[1] * 0.01)) * (shaken ? 1 : -1))
+        // Straight on, two cells if it can, or else to either side of that, or rolling over the grain beside it, or else
+        // along to the side the phone leans to: so a slope steeper than about 27 degrees doesn't hold. A grain still in the neck only falls out of it.
+        let after = reduce(grains.filter(i => !shaken || random() < 0.5).map(i => {i: i, w: i < 42 * W ? 2 : shaken ? (to + 4) % 8 : to, s: by != 0 && !shaken ? by : random(2) * 2 - 1}), (a, q) =>
+          [[q.i + steps[q.w], q.i + 2 * steps[q.w], q.i + steps[(q.w + q.s + 8) % 8], q.i + steps[(q.w - q.s + 8) % 8]]
+            .map(j => j >= (q.i < 42 * W ? 41 : 42) * W && sub(a[0], j, j + 1) == ".")]
+            .map(o => o[0] ? (o[1] ? q.i + 2 * steps[q.w] : q.i + steps[q.w]) : shaken ? q.i
+              : o[2] ? q.i + steps[(q.w + q.s + 8) % 8] : o[3] ? q.i + steps[(q.w - q.s + 8) % 8]
+              : q.i < 42 * W ? q.i
+              : [[steps[(q.w + 2 * q.s + 8) % 8], steps[(q.w + q.s + 8) % 8]], [steps[(q.w - 2 * q.s + 8) % 8], steps[(q.w - q.s + 8) % 8]]]
+                .map(d => [q.i + d[0], q.i + d[0] + d[1], q.i + 2 * d[0]].map(j => j >= 42 * W && sub(a[0], j, j + 1) == ".") + [d[0], d[1]])
+                .map((e, n) => !e[0] ? 0 : e[1] ? e[3] + e[4] : by == 0 || n == 1 ? 0 : e[2] ? 2 * e[3] : e[3])
+                .filter(d => d != 0).take(1).map(d => q.i + d)[0] ?? q.i)
+            .map(j => j == q.i ? a : [join([sub(a[0], 0, min(q.i, j)), sub(a[0], max(q.i, j), max(q.i, j) + 1), sub(a[0], min(q.i, j) + 1, max(q.i, j)), sub(a[0], min(q.i, j), min(q.i, j) + 1), sub(a[0], max(q.i, j) + 1)]), a[1] + [[q.i, j]]])[0], [g, []])
+        g = after[0]
+        // While any moves, all are looked at again: a grain can roll from further off than those next to it.
+        awake = after[1].take(110).map(m => m[1])
+        leaned = shaken || len(after[1]) > 0 ? 9 : 10
+      }
+    } else if flipEnd == 0 && (len(awake) > 0 || fallen < allowed || jolted || lean != leaned) {
+      let shaken = jolted
+      let open = fallen < allowed
+      // What a grain moving can wake, or all of it when the phone leans another way or is shaken.
+      let near = shaken || lean != leaned ? topRoom.filter(i => sub(g, i, i + 1) != ".") + neck + lowRoom.filter(i => sub(g, i, i + 1) != ".")
+        : awake + (open ? [39 * W + 20, 39 * W + 21] : [])
+      let grains = near.unique().filter(i => contains("abcd", sub(g, i, i + 1))).sortBy(i => shaken ? i : -i)
+      // Each grain finds the cell it goes to (its own if it stays), then swaps places with the air there.
+      // A shaken one jumps, but not back up through the neck.
+      let after = shaken
+        ? reduce(grains.filter(i => random() < 0.5 && (i < 40 * W || i >= 41 * W)), (a, i) =>
+            [sub(a[0], i - W, i - W + 1) == "." ? i - W : i].map(j => j == i ? a : [join([sub(a[0], 0, min(i, j)), sub(a[0], max(i, j), max(i, j) + 1), sub(a[0], min(i, j) + 1, max(i, j)), sub(a[0], min(i, j), min(i, j) + 1), sub(a[0], max(i, j) + 1)]), a[1] + [[i, j]]])[0], [g, []])
+        : reduce(grains.map(i => {i: i, s: lean != 0 ? lean : random(2) * 2 - 1}), (a, q) =>
+            [q.i].map(i => [
+              sub(a[0], i + W, i + W + 1) == "." ? (i >= 39 * W && i < 40 * W && !open ? i : (i < 38 * W || i >= 40 * W) && sub(a[0], i + 2 * W, i + 2 * W + 1) == "." ? i + 2 * W : i + W)
+              : sub(a[0], i + q.s, i + q.s + 1) == "." && sub(a[0], i + W + q.s, i + W + q.s + 1) == "." ? i + W + q.s
+              // Leaning, it slides one way only, but in the upper bulb always to the neck too, or it would never run out.
+              : (lean == 0 || i < 40 * W) && sub(a[0], i - q.s, i - q.s + 1) == "." && sub(a[0], i + W - q.s, i + W - q.s + 1) == "." ? i + W - q.s
+              // Rolling over the grain beside it, away from the neck, so a slope steeper than about 27 degrees doesn't hold.
+              : (i < 38 * W || i >= 42 * W) && sub(a[0], i + q.s, i + q.s + 1) == "." && sub(a[0], i + 2 * q.s, i + 2 * q.s + 1) == "." && sub(a[0], i + W + 2 * q.s, i + W + 2 * q.s + 1) == "." ? i + W + 2 * q.s
+              : (lean == 0 || i < 38 * W) && (i < 38 * W || i >= 42 * W) && sub(a[0], i - q.s, i - q.s + 1) == "." && sub(a[0], i - 2 * q.s, i - 2 * q.s + 1) == "." && sub(a[0], i + W - 2 * q.s, i + W - 2 * q.s + 1) == "." ? i + W - 2 * q.s
+              : lean != 0 && sub(a[0], i + q.s, i + q.s + 1) == "." ? (sub(a[0], i + 2 * q.s, i + 2 * q.s + 1) == "." ? i + 2 * q.s : i + q.s) : i
+            ].map(j => j == i ? a : [join([sub(a[0], 0, min(i, j)), sub(a[0], max(i, j), max(i, j) + 1), sub(a[0], min(i, j) + 1, max(i, j)), sub(a[0], min(i, j), min(i, j) + 1), sub(a[0], max(i, j) + 1)]), a[1] + [[i, j]]])[0])[0], [g, []])
+      g = after[0]
+      fallen = fallen + count(after[1], m => m[0] < 40 * W && m[1] >= 40 * W)
+      awake = flatten(after[1].take(99).map(m => [m[1], m[0] - W - 2, m[0] - W - 1, m[0] - W, m[0] - W + 1, m[0] - W + 2, m[0] - 2, m[0] - 1, m[0] + 1, m[0] + 2])).unique()
+      // After a shake, or with more moving than that list holds, all of it is looked at again.
+      leaned = shaken || len(after[1]) > 99 ? 9 : lean
+    }
+  }
+
+  let picture = range(82).map(y => replace(sub(g, y * W, (y + 1) * W), "w", "."))
+  let lit = picture.map(r => replace(replace(replace(replace(r, "a", "s"), "b", "s"), "c", "s"), "d", "s"))
+  // The glass never changes: l and r are its lit and shaded walls, n the brass at the neck, h, g and d the inside.
+  let glass = shape.map((h, y) => h == 0 ? "." : join(range(W).map(x => [x < 21 ? 21 - x : x - 20].map(c =>
+    c > h + 2 ? "." : c > h ? (y > 34 && y < 47 ? "n" : x < 21 ? "l" : "r") : c > h - 2 && h > 4 ? (x < 21 ? "h" : "d") : "g")[0])))
+  // Where the stream lands: the top of the heap under the neck, in cells of the frame (two rows) from it. It's looked for
+  // from the bottom up, so grains still falling aren't taken for the heap: they have no sand beside them.
+  let heapTop = range(79, 42, -1).find(y => sub(g, y * W + 20, y * W + 21) == "." || sub(g, y * W + 19, y * W + 20) == "." && sub(g, y * W + 22, y * W + 23) == ".") ?? 42
+  let landing = (heapTop + 1) / 2 - 20
+
+  // A 3 x 5 pixel font.
+  let letters = "0123456789:m-+xdone"
+  let font = [
+    ["###", "#.#", "#.#", "#.#", "###"], [".#.", "##.", ".#.", ".#.", "###"], ["###", "..#", "###", "#..", "###"],
+    ["###", "..#", ".##", "..#", "###"], ["#.#", "#.#", "###", "..#", "..#"], ["###", "#..", "###", "..#", "###"],
+    ["###", "#..", "###", "#.#", "###"], ["###", "..#", ".#.", ".#.", ".#."], ["###", "#.#", "###", "#.#", "###"],
+    ["###", "#.#", "###", "..#", "###"], [".", "#", ".", "#", "."], [".....", ".....", "####.", "#.#.#", "#.#.#"],
+    ["...", "...", "###", "...", "..."], ["...", ".#.", "###", ".#.", "..."], ["...", "#.#", ".#.", "#.#", "..."],
+    ["..#", "..#", "###", "#.#", "###"], ["...", "...", "###", "#.#", "###"], ["...", "...", "##.", "#.#", "#.#"],
+    ["###", "#.#", "###", "#..", "###"]
+  ]
+  component Pixels(text, tint, dot = 2.5) {
+    let glyphs = range(len(text)).map(i => font[len(split(letters, sub(text, i, i + 1))[0])])
+    let rowsOf = range(5).map(j => join(glyphs.map(f => f[j]), "."))
+    Canvas {
+      width: len(rowsOf[0]) * dot
+      height: 5 * dot
+      sprite(rowsOf, 0, 0, dot, palette: {"#": tint})
+    }
+  }
+  component Key(text) {
+    Box {
+      width: 24
+      height: 32
+      align: center
+      border: 2.5
+      borderColor: alpha(foreground, 0.8)
+      radius: 0
+      Pixels { text: text; tint: foreground }
+    }
+  }
+
+  Box {
+  fill: true
+  Column {
+    gap: 8
+    align: center
+    Box {
+    weight: 1
+    fill: width
+    Box {
+      fill: true
+      rotation: turned
+      animate rotation: tween(900ms, "ease")
+      scale: flipEnd > 0 ? 0.62 : 1
+      animate scale: tween(350ms, "ease")
+      onTap: {
+        haptic()
+        if running {
+          pausedLeft = max(1, endsAt - now)
+          endsAt = 0
+        } else if paused {
+          endsAt = now + pausedLeft
+          pausedLeft = 0
+        } else {
+          length = minutes[pick] * 60
+          endsAt = now + length
+          done = false
+          // The grid turned by half a turn is the grid backwards; the picture then turns to it.
+          g = join(range(82).map(y => join(range(W).map(x => sub(g, 82 * W - 1 - y * W - x, 82 * W - y * W - x)))))
+          leaned = 9
+          // Counted, as sand that was held upside down may have been in the neck.
+          fallen = count(neck + lowRoom, i => contains("abcd", sub(g, i, i + 1)))
+          turned = turned + 180
+          flipEnd = now + 2
+        }
+      }
+      // The frame and the glass, 2 cells more on each side than the grid. After an odd number of turns the node is
+      // upside down, so what's in it is drawn upside down too.
+      Canvas {
+        fill: true
+        let px = min(width / 25, height / 46)
+        let x0 = (width - 21 * px) / 2
+        let y0 = (height - 41 * px) / 2
+        let wood = mix(brown, #6b3d1e, 0.7)
+        let lit = mix(wood, #ffc890, 0.4)
+        let dark = mix(wood, black, 0.4)
+        let brass = mix(yellow, #e8cf6a, 0.8)
+        rotate(turned % 360, width / 2, height / 2) {
+          translate(x0 - 2 * px, y0 - 2 * px) {
+            // The two posts, turned on a lathe, with brass rings.
+            for x in [0.5, 23] {
+              rect(x * px, 3 * px, 1.5 * px, 39 * px, fill: wood)
+              rect(x * px, 3 * px, 0.5 * px, 39 * px, fill: lit)
+              rect((x + 1) * px, 3 * px, 0.5 * px, 39 * px, fill: dark)
+              for y in [6, 13, 31, 38] {
+                rect(x * px, y * px, 1.5 * px, 0.5 * px, fill: dark)
+                rect(x * px, (y + 1) * px, 1.5 * px, 0.5 * px, fill: dark)
+              }
+              for y in [3, 21, 40.5] {
+                rect((x - 0.5) * px, y * px, 2.5 * px, 1.5 * px, fill: brass)
+                rect((x - 0.5) * px, y * px, 2.5 * px, 0.5 * px, fill: mix(brass, white, 0.5))
+                rect((x - 0.5) * px, (y + 1) * px, 2.5 * px, 0.5 * px, fill: mix(brass, black, 0.35))
+              }
+            }
+            // The plates: a wide board and a narrower one towards the glass, with the wood's grain.
+            for b in [{y: 0, inner: 2}, {y: 43, inner: 42}] {
+              rect(1 * px, b.inner * px, 23 * px, px, fill: dark)
+              rect(0, b.y * px, 25 * px, 2 * px, fill: wood)
+              rect(0, b.y * px, 25 * px, 0.5 * px, fill: lit)
+              rect(0, (b.y + 1.5) * px, 25 * px, 0.5 * px, fill: dark)
+              for i in range(7) {
+                rect((1 + i * 3.5 + floor(hash(i, b.y) * 3) / 2) * px, (b.y + (hash(i, b.y, 1) < 0.5 ? 0.5 : 1)) * px, (1 + floor(hash(i, b.y, 2) * 4) / 2) * px, 0.5 * px, fill: mix(wood, black, 0.2))
+              }
+            }
+          }
+          sprite(glass, x0, y0, px / 2, palette: {l: alpha(foreground, 0.9), r: alpha(foreground, 0.55), n: brass, h: alpha(white, 0.16), g: alpha(foreground, 0.08), d: alpha(black, 0.12)})
+        }
+      }
+      Canvas {
+        fill: true
+        let px = min(width / 25, height / 46)
+        let x0 = (width - 21 * px) / 2
+        let y0 = (height - 41 * px) / 2
+        rotate(turned % 360, width / 2, height / 2) {
+          // Drawn once in light a cell higher, so the top of the sand catches it, then the grains over that.
+          sprite(lit, x0, y0 - px / 2, px / 2, palette: {s: mix(accent, white, 0.55)})
+          sprite(picture, x0, y0, px / 2, palette: {a: accent, b: mix(accent, white, 0.22), c: mix(accent, black, 0.13), d: mix(accent, black, 0.26)})
+          // Reflections, over the sand: a window on the left of each bulb and a thin gleam low on its right.
+          for y in [3, 28] {
+            rect(x0 + 2.5 * px, y0 + y * px, px, 5 * px, fill: alpha(white, 0.45))
+            rect(x0 + 4 * px, y0 + y * px, 0.5 * px, 3.5 * px, fill: alpha(white, 0.3))
+            rect(x0 + 2.5 * px, y0 + (y + 5.5) * px, 0.5 * px, 0.5 * px, fill: alpha(white, 0.45))
+            rect(x0 + 18.5 * px, y0 + (y + 3) * px, 0.5 * px, 4 * px, fill: alpha(white, 0.25))
+          }
+        }
+      }
+      // The dust, the only part drawn anew every frame: finer than the grains, falling faster and bouncing off the heap.
+      if flowing && !saving {
+        Canvas {
+          fill: true
+          let px = min(width / 25, height / 46)
+          let x0 = (width - 21 * px) / 2
+          let y0 = (height - 41 * px) / 2
+          rotate(turned % 360, width / 2, height / 2) {
+            // Each speck takes a new path every time round, so the stream never repeats.
+            for n in range(16) {
+              let beat = time * 1.1 + n / 16 + hash(n) * 0.06
+              let t = beat % 1
+              let i = floor(beat) * 16 + n
+              let k = (t - 0.7) / 0.3
+              let dx = t < 0.7 ? floor(hash(i) * 4) / 4 : 0.5 + (hash(i, 1) < 0.5 ? -1 : 1) * floor(k * (4 + hash(i, 2) * 8)) / 4
+              let dy = t < 0.7 ? pow(t / 0.7, 2) * (landing - 0.25) : landing - 0.25 - sin(k * pi) * (1 + hash(i, 3) * 1.5)
+              rect(x0 + (10 + dx) * px, y0 + (20 + floor(dy * 4) / 4) * px, px / 4, px / 4, fill: mix(accent, white, hash(i, 4) * 0.5))
+            }
+          }
+        }
+      }
+    }
+    }
+
+    if active {
+      Row {
+        gap: 8
+        justify: center
+        align: center
+        Pixels { text: fmtTime(left, left >= 3600 ? "H:mm:ss" : "m:ss", "UTC", "en"); tint: paused ? alpha(foreground, 0.6) : foreground }
+        Box { onTap: { endsAt = 0; pausedLeft = 0; flipEnd = 0 }; Key { text: "x" } }
+      }
+    } else {
+      Row {
+        fill: width
+        justify: spaceBetween
+        align: center
+        Box { onTap: { pick = max(0, pick - 1); done = false }; Key { text: "-" } }
+        Pixels { text: done ? "done" : "${minutes[pick]}m"; tint: done ? accent : foreground }
+        Box { onTap: { pick = min(len(minutes) - 1, pick + 1); done = false }; Key { text: "+" } }
+      }
+    }
+  }
+  }
+}
