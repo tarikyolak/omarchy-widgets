@@ -1,5 +1,5 @@
-widget "google search" {
-  meta { owl: 15; description: "Google search bar with voice search"; version: "1.0"; license: "MIT"; category: "productivity" }
+widget "web search" {
+  meta { owl: 15; description: "A search bar for Google, with voice search"; version: "1.0.1"; license: "MIT"; category: "productivity" }
   size: 8x1
   minSize: 3x1
 
@@ -26,12 +26,10 @@ widget "google search" {
       background: alpha(accent, 0.16)
       align: center
       onTap: url("https://www.google.com")
-      Text {
-        text: "G"
-        fontSize: 16
-        bold: true
-        color: accent
-        align: center
+      Canvas {
+        size: 16
+        circle(6.5, 6.5, 4.5, stroke: accent, width: 2)
+        line(10, 10, 14, 14, stroke: accent, width: 2, cap: round)
       }
     }
 
