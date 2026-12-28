@@ -1,11 +1,11 @@
 widget "Market Tape" {
   size: 8x1
   minSize: 4x1
-  fps: 30
+  fps: modes.saver ? 10 : 20
   meta {
     owl: 29
     description: "Scroll through stock prices and percentage changes from Yahoo Finance. Tap to edit up to 12 listings, colors and speed."
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "finance"
   }
@@ -14,7 +14,7 @@ widget "Market Tape" {
     en {
       watchlist: "Watchlist"
       refreshQuotes: "Refresh"
-      notice: "Yahoo Finance · Every 30 sec · Quotes may be delayed. Times are local."
+      notice: "Yahoo Finance · Every 2 min · Quotes may be delayed. Times are local."
       loading: "Loading"
       unavailable: "Unavailable"
       missing: "No quote"
@@ -40,6 +40,7 @@ widget "Market Tape" {
       edit: listing => "Edit ${listing}"
     }
   }
+  source modes = android.modes
   state picks = ["NASDAQ:AAPL","NYSE:JPM","NASDAQ:NVDA","TSX:RY"] persist
   state inks = [0,1,2] persist
   state speed = 36 persist
@@ -76,7 +77,7 @@ widget "Market Tape" {
             return 0
         fi
         symbol=${symbol//./-}
-        curl -sSL --max-time 8 -A Mozilla/5.0 "https://query1.finance.yahoo.com/v8/finance/chart/$symbol$suffix?interval=1d&range=5d" |
+        curl -sSL --max-time 8 -A market-tape/1.0 "https://query1.finance.yahoo.com/v8/finance/chart/$symbol$suffix?interval=1d&range=5d" |
         jq -c --arg k "$key" --arg exchanges "$exchanges" '
           .chart.result[0].meta as $m |
           {($k): (if $m == null then {error:"missing"}
@@ -91,7 +92,7 @@ widget "Market Tape" {
     done
     wait
     jq -s 'add // {}' "$work"/*.json
-  """) every 30s json timeout 12s
+  """) every 2m json timeout 12s
   let errors = {missing: str.missing, exchange: str.exchange, price: str.noPrice}
   let tape = picks.map(k => {name: split(k,":")[1], market:split(k,":")[0], price:(quotes[k].price != null ? fixed(quotes[k].price,2) : errors[quotes[k].error] ?? (quotes == null ? str.loading : str.unavailable)), change:quotes[k].price == null ? "" : (quotes[k].pct == null ? "—" : (quotes[k].pct > 0 ? "▲" : quotes[k].pct < 0 ? "▼" : "") + fixed(abs(quotes[k].pct),2) + "%"), hue:(quotes[k].pct > 0 ? palette[inks[1]] : quotes[k].pct < 0 ? palette[inks[2]] : ink)})
   let lengths = tape.map(q => max(54,10*len(q.name)) + 10*len(q.price) + 10*len(q.change) + 36)
