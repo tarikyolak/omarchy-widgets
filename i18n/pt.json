@@ -2272,6 +2272,14 @@
         "description": "Recent local coding chats and token usage since midnight. Tap a chat to resume it in its working directory."
       }
     },
+    "luciy90/terminal-weather": {
+      "name": "clima no terminal",
+      "description": "Clima em ASCII animado, do Open-Meteo ou wttr.in. Escolha uma cidade ou use a localização aproximada. Toque para ver a previsão por hora e por dia.",
+      "source": {
+        "name": "terminal weather",
+        "description": "Animated ASCII weather from Open-Meteo or wttr.in. Pick a city or use approximate location. Tap for hourly and daily forecasts."
+      }
+    },
     "lucypyrefeet/hololive-streams": {
       "name": "Hololive Streams",
       "description": "Transmissões da Hololive ao vivo, recentes e futuras, via Holodex, com marcas de oshi das talentos.",
@@ -3126,6 +3134,38 @@
       "source": {
         "name": "upbank-balance",
         "description": "Your balance at Up Bank Australia (up.com.au) on a tile: spending, savers, joint 2up or all, split across accounts underneath. Tap ⚙ for the token, colour, interval and if all counts 2up"
+      }
+    },
+    "prathamesr/hourglass": {
+      "name": "ampulheta",
+      "description": "Um timer de ampulheta em pixels com areia simulada: toque para virar, de 1 a 60 minutos, incline e sacuda",
+      "source": {
+        "name": "hourglass",
+        "description": "A pixel hourglass timer with simulated sand: tap to turn it over, 1 to 60 minutes, tilt and shake it"
+      }
+    },
+    "prathamesr/koi-pond-clock": {
+      "name": "relógio lago de carpas",
+      "description": "Relógio e data num lago de carpas em pixel art nas cores do seu tema. Toque na água para alimentá-las, ou cinco vezes numa vitória-régia para uma surpresa. Baseado no koi pond de SimonSchubert.",
+      "source": {
+        "name": "koi pond clock",
+        "description": "A clock and the date in a pixel-art koi pond in your theme's colors. Tap the water to feed the koi, or a lily pad five times quickly for a surprise. Based on SimonSchubert's koi pond."
+      }
+    },
+    "prathamesr/racetrack": {
+      "name": "pista de corrida",
+      "description": "Uma corrida que você disputa caminhando, contra cinco rivais inventados, com o pódio depois da meia-noite",
+      "source": {
+        "name": "racetrack",
+        "description": "A running race you're in by walking, against five made-up rivals, with the podium after midnight"
+      }
+    },
+    "prathamesr/sky-tonight": {
+      "name": "o céu hoje à noite",
+      "description": "Estrelas, planetas, a Lua e constelações para onde você aponta o celular, e quando escurece. Toque para mover, ampliar, buscar ou ver em vermelho. Baixa uma vez um mapa de poluição luminosa de 13 MB.",
+      "source": {
+        "name": "sky tonight",
+        "description": "Stars, planets, the Moon and constellations where you point the phone, and when it gets dark. Tap to drag, pinch, find things or see it in red. Downloads a 13 MB light pollution map once."
       }
     },
     "punxhouse-lab/weather-art": {
@@ -4262,6 +4302,22 @@
       "source": {
         "name": "spider",
         "description": "A pet jumping spider: it wanders a scrolling meadow, grooms, looks around, courts, blinks, and pounces on a fly you drop with a tap. Left alone, it falls asleep and wakes on a double tap."
+      }
+    },
+    "tlubowe/pixel-art": {
+      "name": "pixel art",
+      "description": "Transforme qualquer foto em pixel art retrô com paletas personalizadas, dithering e enquadramento",
+      "source": {
+        "name": "pixel art",
+        "description": "Turn any photo into retro pixel art with custom palettes, dithering, and framing"
+      }
+    },
+    "tlubowe/web-search": {
+      "name": "busca na web",
+      "description": "Uma barra de busca para o Google, com busca por voz",
+      "source": {
+        "name": "web search",
+        "description": "A search bar for Google, with voice search"
       }
     },
     "toniavanza/agy-limits": {

@@ -2272,6 +2272,14 @@
         "description": "Recent local coding chats and token usage since midnight. Tap a chat to resume it in its working directory."
       }
     },
+    "luciy90/terminal-weather": {
+      "name": "clima de terminal",
+      "description": "El tiempo en ASCII animado, de Open-Meteo o wttr.in. Elige una ciudad o usa la ubicación aproximada. Toca para ver el pronóstico por horas y por días.",
+      "source": {
+        "name": "terminal weather",
+        "description": "Animated ASCII weather from Open-Meteo or wttr.in. Pick a city or use approximate location. Tap for hourly and daily forecasts."
+      }
+    },
     "lucypyrefeet/hololive-streams": {
       "name": "Hololive Streams",
       "description": "Directos de Hololive en vivo, recientes y próximos desde Holodex, con marcas oshi de los talentos.",
@@ -3126,6 +3134,38 @@
       "source": {
         "name": "upbank-balance",
         "description": "Your balance at Up Bank Australia (up.com.au) on a tile: spending, savers, joint 2up or all, split across accounts underneath. Tap ⚙ for the token, colour, interval and if all counts 2up"
+      }
+    },
+    "prathamesr/hourglass": {
+      "name": "reloj de arena",
+      "description": "Un temporizador de reloj de arena en píxeles con arena simulada: toca para darle la vuelta, de 1 a 60 minutos, inclínalo y agítalo",
+      "source": {
+        "name": "hourglass",
+        "description": "A pixel hourglass timer with simulated sand: tap to turn it over, 1 to 60 minutes, tilt and shake it"
+      }
+    },
+    "prathamesr/koi-pond-clock": {
+      "name": "reloj estanque koi",
+      "description": "Un reloj y la fecha en un estanque de kois en pixel art con los colores de tu tema. Toca el agua para darles de comer, o cinco veces un nenúfar para una sorpresa. Basado en koi pond de SimonSchubert.",
+      "source": {
+        "name": "koi pond clock",
+        "description": "A clock and the date in a pixel-art koi pond in your theme's colors. Tap the water to feed the koi, or a lily pad five times quickly for a surprise. Based on SimonSchubert's koi pond."
+      }
+    },
+    "prathamesr/racetrack": {
+      "name": "pista de carreras",
+      "description": "Una carrera que corres caminando, contra cinco rivales inventados, con el podio después de medianoche",
+      "source": {
+        "name": "racetrack",
+        "description": "A running race you're in by walking, against five made-up rivals, with the podium after midnight"
+      }
+    },
+    "prathamesr/sky-tonight": {
+      "name": "el cielo esta noche",
+      "description": "Estrellas, planetas, Luna y constelaciones hacia donde apunta el móvil y cuándo oscurece. Toca para mover, ampliar, buscar o ver en rojo. Descarga una vez un mapa de contaminación lumínica de 13 MB.",
+      "source": {
+        "name": "sky tonight",
+        "description": "Stars, planets, the Moon and constellations where you point the phone, and when it gets dark. Tap to drag, pinch, find things or see it in red. Downloads a 13 MB light pollution map once."
       }
     },
     "punxhouse-lab/weather-art": {
@@ -4262,6 +4302,22 @@
       "source": {
         "name": "spider",
         "description": "A pet jumping spider: it wanders a scrolling meadow, grooms, looks around, courts, blinks, and pounces on a fly you drop with a tap. Left alone, it falls asleep and wakes on a double tap."
+      }
+    },
+    "tlubowe/pixel-art": {
+      "name": "pixel art",
+      "description": "Convierte cualquier foto en pixel art retro con paletas a medida, tramado y encuadre",
+      "source": {
+        "name": "pixel art",
+        "description": "Turn any photo into retro pixel art with custom palettes, dithering, and framing"
+      }
+    },
+    "tlubowe/web-search": {
+      "name": "búsqueda web",
+      "description": "Una barra de búsqueda para Google, con búsqueda por voz",
+      "source": {
+        "name": "web search",
+        "description": "A search bar for Google, with voice search"
       }
     },
     "toniavanza/agy-limits": {
