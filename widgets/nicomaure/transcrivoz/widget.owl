@@ -4,26 +4,33 @@ widget "transcrivoz" {
   meta {
     owl: 7
     description: "One-tap controller for TranscriVoz AI transcription. Runs on 127.0.0.1:5050 in desktop mode without a password, so other apps on the phone could use the saved API key."
-    version: "3.1"
+    version: "3.2"
     license: "MIT"
     category: "productivity"
   }
-  requires { pacman: ["python", "jq", "git", "ffmpeg"] }
+  requires { pacman: ["python", "jq", "git", "ffmpeg", "quickjs-ng"] }
   source live = file("~/.cache/omalauncher-transcrivoz/state.json") json
   source probe = cmd("""f=~/.cache/omalauncher-transcrivoz/ctl.sh
-if ! grep -q "^# v3.0" "$f" 2>/dev/null; then
+if ! grep -q "^# v3.2" "$f" 2>/dev/null; then
 mkdir -p ~/.cache/omalauncher-transcrivoz
 cat > "$f.tmp" <<'SH'
 #!/bin/bash
-# v3.0
+# v3.2
 export PATH="/usr/local/bin:/usr/bin:/bin:$PATH"
 C="$HOME/.cache/omalauncher-transcrivoz"
 R="$HOME/TranscriVoz"
 V="$R/venv"
 SF="$C/state.json"
 LF="$C/busy.pid"
-SHA="f0d2119aebd49e7db92b06e52f919fe98f0d0111"
-DEPS="Flask==3.1.3 gunicorn==26.2.0 gevent==26.9.0 groq==1.7.0 openai==3.33.0 python-dotenv==1.2.4 yt-dlp==2026.8.19 gdown==5.2.2"
+SHA="4403404ff1ea3b416872e48ea76c9562e8fb0bf7"
+DEPS="Flask==3.1.3 gunicorn==26.2.0 gevent==26.9.0 groq==1.7.0 openai==3.33.0 python-dotenv==1.2.4 yt-dlp==2026.12.12 yt-dlp-ejs==0.9.0 gdown==5.2.2"
+
+refresh_owl() {
+  local w
+  for w in "$HOME"/.config/omalauncher/widgets/*transcrivoz*.owl; do
+    [ -f "$w" ] && owl-send "$w" refresh >/dev/null 2>&1 || true
+  done
+}
 
 emit() {
   local ph="${1:-idle}" pr="${2:-0}" msg="${3:-}" err="${4:-}"
@@ -58,8 +65,12 @@ emit() {
 }
 
 srv() {
-  pkill -f "TranscriVoz/app.py" 2>/dev/null || true; sleep 0.2
-  TRANSCRIVOZ_DESKTOP=1 PYTHONUNBUFFERED=1 nohup "$V/bin/python3" -u "$R/app.py" </dev/null >"$C/server.log" 2>&1 &
+  pkill -f "python3 -u .*/TranscriVoz/app\.py" 2>/dev/null || true; sleep 0.2
+  if command -v setsid >/dev/null; then
+    setsid -f env TRANSCRIVOZ_DESKTOP=1 PYTHONUNBUFFERED=1 "$V/bin/python3" -u "$R/app.py" </dev/null >"$C/server.log" 2>&1
+  else
+    TRANSCRIVOZ_DESKTOP=1 PYTHONUNBUFFERED=1 nohup "$V/bin/python3" -u "$R/app.py" </dev/null >"$C/server.log" 2>&1 &
+  fi
   for _ in $(seq 1 40); do (exec 3<>/dev/tcp/127.0.0.1/5050) 2>/dev/null && return 0; sleep 0.2; done
   return 1
 }
@@ -86,7 +97,7 @@ inst() {
   emit starting 95 "Starting TranscriVoz server on port 5050…" "" >/dev/null
   rm -f "$LF"
   srv && emit idle 100 "" "" >/dev/null || emit idle 0 "" "Server failed to start on port 5050." >/dev/null
-  owl-send ~/.config/omalauncher/widgets/transcrivoz.owl refresh >/dev/null 2>&1 || true
+  refresh_owl
 }
 
 case "${1:-status}" in
@@ -94,10 +105,10 @@ case "${1:-status}" in
   _s) [ -x "$V/bin/flask" ] && command -v ffmpeg >/dev/null || { inst; exit 0; }
       echo $$ > "$LF"; emit starting 50 "Activating venv & starting server…" "" >/dev/null; rm -f "$LF"
       srv && emit idle 100 "" "" >/dev/null || emit idle 0 "" "Server failed to start." >/dev/null
-      owl-send ~/.config/omalauncher/widgets/transcrivoz.owl refresh >/dev/null 2>&1 || true ;;
+      refresh_owl ;;
   install) nohup "$0" _i </dev/null >/dev/null 2>&1 & emit installing 6 "Step 1/4 · Preparing installation…" "" ;;
   start|restart) nohup "$0" _s </dev/null >/dev/null 2>&1 & emit starting 40 "Activating venv & starting server…" "" ;;
-  stop) pkill -f "TranscriVoz/app.py" 2>/dev/null || true; sleep 0.2; emit idle 100 "" "" ;;
+  stop) pkill -f "python3 -u .*/TranscriVoz/app\.py" 2>/dev/null || true; sleep 0.2; emit idle 100 "" "" ;;
   clean) rm -rf /tmp/transcriptor-* 2>/dev/null || true; emit idle 100 "" "" ;;
   link) python3 -c 'import zlib,base64,pathlib;w= sorted(pathlib.Path.home().glob(".config/omalauncher/widgets/*transcrivoz*.owl"))[0];print("https://simonschubert.github.io/omarchy-widgets/w#owl1."+base64.urlsafe_b64encode(zlib.compress(w.read_bytes(),9)[2:-4]).decode().rstrip("="))' ;;
   reset) rm -f "$LF"; emit idle 100 "" "" ;;
@@ -167,13 +178,13 @@ fi""") every 5s json timeout 15s
         }
       }
     } else {
-    Row {
-      gap: 6
-      CheckBadge { label: "FFmpeg"; ok: hasFfmpeg }
-      CheckBadge { label: "Repo"; ok: hasRepo }
-      CheckBadge { label: "Venv"; ok: hasVenv }
-      CheckBadge { label: hasKey ? "API Key" : "Web Key"; ok: hasKey; warn: isInstalled && !hasKey }
-    }
+      Row {
+        gap: 6
+        CheckBadge { label: "FFmpeg"; ok: hasFfmpeg }
+        CheckBadge { label: "Repo"; ok: hasRepo }
+        CheckBadge { label: "Venv"; ok: hasVenv }
+        CheckBadge { label: hasKey ? "API Key" : "Web Key"; ok: hasKey; warn: isInstalled && !hasKey }
+      }
     }
   }
 
@@ -276,7 +287,7 @@ fi""") every 5s json timeout 15s
         gap: 6
         Text { text: "HOW IT WORKS (FOR BEGINNERS)"; style: label; color: muted }
         Text {
-          text: "1. Install (First Time): Clones TranscriVoz at pinned commit f0d2119, creates the Python venv, and installs pinned packages.\n2. Activate / Deactivate: Starts or stops the local Python server on 127.0.0.1:5050 in Desktop Mode (no password, so other local apps on the phone could use the saved API key while running).\n3. Open Browser & Set API Key: Opens http://127.0.0.1:5050. Tap the ⚙️ icon in the web app to paste your free Groq or OpenAI API key."
+          text: "1. Install (First Time): Clones TranscriVoz at pinned commit 4403404, creates the Python venv, and installs pinned packages.\n2. Activate / Deactivate: Starts or stops the local Python server on 127.0.0.1:5050 in Desktop Mode (no password, so other local apps on the phone could use the saved API key while running).\n3. Open Browser & Set API Key: Opens http://127.0.0.1:5050. Tap the ⚙️ icon in the web app to paste your free Groq or OpenAI API key."
           style: small; color: muted
         }
         Button { text: "Get a Free Groq API Key (console.groq.com) ↗"; fill: width; onTap: url("https://console.groq.com/keys") }
