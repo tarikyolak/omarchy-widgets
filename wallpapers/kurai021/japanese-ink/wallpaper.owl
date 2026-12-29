@@ -1,7 +1,7 @@
 wallpaper "japanese-ink" {
   // Washi paper with living sumi-e ink: mountains painted with a loaded
   // brush, a black and a vermilion koi in the water, bamboo, sakura and birds.
-  meta { owl: 32; description: "Sepia washi paper with living sumi-e ink: brush-painted mountains, black and vermilion koi, bamboo, sakura and birds"; version: "7.0.0"; license: "MIT"; category: "world" }
+  meta { owl: 32; description: "Sepia washi paper with living sumi-e ink: brush-painted mountains, black and vermilion koi, bamboo, sakura and birds"; version: "7.0.1"; license: "MIT"; category: "world" }
 
   source modes = android.modes
 
@@ -18,7 +18,7 @@ wallpaper "japanese-ink" {
   let leafInk = mix(ink, paper, 0.08)
   let leafSakura = mix(#5a6544, paper, 0.12)
 
-  // Ink-koi geometry, taken from the reference SVG, turned to swim left with its middle at 0, 0.
+  // Ink-koi geometry, from an SVG the author generated with Gemini, turned to swim left with its middle at 0, 0.
   let Koi = {
     rearPec: [[-169.0, -88.9], [-170.2, -102.7], [-169.7, -113.6], [-169.9, -125.6], [-170.6, -137.7], [-169.8, -149.3], [-168.1, -160.8], [-165.0, -172.1], [-161.6, -182.3], [-158.0, -191.5], [-153.8, -200.6], [-148.7, -211.1], [-143.6, -220.9], [-137.4, -228.7], [-129.5, -235.3], [-126.7, -232.0], [-124.3, -227.6], [-121.6, -223.2], [-119.1, -218.1], [-117.4, -211.4], [-117.1, -204.0], [-117.4, -196.4], [-117.5, -188.5], [-117.8, -180.3], [-118.5, -171.2], [-118.4, -162.1], [-119.9, -153.4], [-121.9, -145.1], [-126.5, -135.1]],
     rearPecRay0: [[-166.0, -107.4], [-164.3, -115.9], [-162.2, -126.9], [-161.2, -137.5], [-159.4, -147.6], [-158.2, -156.4], [-155.4, -165.7], [-152.5, -174.8], [-149.5, -181.5], [-145.5, -188.1], [-142.2, -195.8], [-138.3, -205.0], [-134.3, -213.3], [-130.8, -220.1], [-127.6, -225.6]],
