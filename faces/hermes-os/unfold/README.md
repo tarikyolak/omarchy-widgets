@@ -51,3 +51,6 @@ need Android 13; on older phones the sheets stand on a plain ground.
 
 All drawings are original, cut by a small script written for this face. Claude helped write it. Fonts, both under the SIL Open
 Font License and cut down to European letters: Fraunces (Undercase Type) and Bricolage Grotesque (Mathieu Triay).
+
+- Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
+- Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
