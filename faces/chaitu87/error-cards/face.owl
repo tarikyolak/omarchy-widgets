@@ -1,4 +1,4 @@
-face "sentry" {
+face "error cards" {
   // Sentry on sentry.io, as a full-screen page to the left of the other home pages.
   // The organization's projects, each a bordered card with the last 24 hours of stats.
   // A tap lists that project's issues from those 24 hours on this page.
@@ -6,7 +6,7 @@ face "sentry" {
   // The phone asks for a user auth token and keeps it encrypted. It needs org:read and event:read.
   // Reads go out from Android over HTTPS, so this file runs no commands and needs no packages.
   page: -1
-  meta { owl: 17; description: "Sentry projects in an organization as bordered cards, with 24 hour stats from sentry.io, and each project's issues"; version: "1.5"; license: "MIT"; category: "dev" }
+  meta { owl: 17; description: "Your sentry.io projects as cards with the last 24 hours of errors, and each project's issues. Needs an auth token from sentry.io."; version: "1.5.1"; license: "MIT"; category: "dev" }
 
   // No shell commands, so no Arch packages. Reads are HTTPS from Android.
   requires { pacman: [] }
@@ -189,7 +189,7 @@ face "sentry" {
         justify: center
         align: center
         gap: 12
-        Text { text: "sentry"; font: mono; fontSize: size; color: muted; align: center }
+        Text { text: "error cards"; font: mono; fontSize: size; color: muted; align: center }
         Text { text: "user auth token"; font: mono; fontSize: size; fontWeight: 600; align: center }
         Text { text: "org:read and event:read. It stays on this phone. Stats come from sentry.io."; font: mono; fontSize: size; color: muted; align: center }
         Text { text: "auth tokens"; font: mono; fontSize: size; color: accent; align: center; onTap: url("https://sentry.io/settings/account/api/auth-tokens/") }
