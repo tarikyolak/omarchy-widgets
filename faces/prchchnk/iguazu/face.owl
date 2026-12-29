@@ -1,0 +1,1395 @@
+face "Iguazu" {
+  // Iguazu: a short list of favorites, a thin header, and a letter rail down the right edge.
+  // A star above A returns to the favorites. In favorites the letters stay tucked away; dragging
+  // down the edge slides them out, and they lean into a wave around the finger. The names for the
+  // letter take their place. Iguazu settings is the last row under the last letter. A long press
+  // still pins, unpins or steps a favorite.
+
+  meta { owl: 29; description: "Iguazu: favorites, a letter rail and a corner button, weather from where you are, the next event, and an optional Duolingo streak"; version: "1.5"; license: "MIT"; category: "productivity" }
+  page: 0
+  statusBar: false
+  edge: true
+
+  strings {
+    en {
+      pin: "pin"
+      unpin: "remove"
+      up: "move up"
+      down: "move down"
+      info: "settings"
+      settings: "Iguazu settings"
+      done: "done"
+      sectionLayout: "layout"
+      sectionDuo: "Duolingo"
+      reorder: "reorder favorites"
+      reorderHint: "drag rows to reorder"
+      duoShow: "Duolingo widget"
+      duoShowHint: "show streak and today's status"
+      duoUnset: "not set"
+      duoChange: "edit"
+      listHeight: "list height"
+      cornerSize: "button size"
+      cornerPad: "button margin"
+      empty: "hold a letter, then hold an app to pin it"
+      none: "nothing under this letter"
+      alarm: "alarm"
+      pick: "tap an app for the corner button"
+      duoAsk: "Duolingo username"
+      duoSend: "Send it from the keyboard"
+      duoClose: "close"
+      duoLook: "Checking the streak"
+      duoFail: "Duolingo did not answer. Tap to try again."
+      duoMiss: "No such name. Tap to fix it."
+      duoNone: "No streak is visible. Open a lesson."
+      duoToday: "You already practiced today"
+      duoAngry: "No lesson today. I am angry."
+      duoBurn: "The streak is gone. I am angry."
+      duoQuiet: "The streak is there. Today is unknown."
+      duoName: "name"
+      duoNoApp: "The app is not installed"
+    }
+    ru {
+      pin: "закрепить"
+      unpin: "убрать"
+      up: "выше"
+      down: "ниже"
+      info: "настройки"
+      settings: "Настройки Iguazu"
+      done: "готово"
+      sectionLayout: "раскладка"
+      sectionDuo: "Duolingo"
+      reorder: "порядок избранного"
+      reorderHint: "тяните строки, меняя порядок"
+      duoShow: "Виджет Duolingo"
+      duoShowHint: "серия и статус на сегодня"
+      duoUnset: "не задано"
+      duoChange: "изменить"
+      listHeight: "высота списка"
+      cornerSize: "размер кнопки"
+      cornerPad: "отступ кнопки"
+      empty: "удержите букву, затем приложение, чтобы закрепить"
+      none: "на эту букву ничего нет"
+      alarm: "будильник"
+      pick: "нажмите приложение для кнопки"
+      duoAsk: "Имя в Duolingo"
+      duoSend: "Отправьте имя с клавиатуры"
+      duoClose: "закрыть"
+      duoLook: "Смотрю серию"
+      duoFail: "Duolingo не ответил. Нажмите, чтобы повторить."
+      duoMiss: "Такого имени нет. Нажмите, чтобы исправить."
+      duoNone: "Серию не видно. Откройте урок."
+      duoToday: "Сегодня уже есть"
+      duoAngry: "Сегодня урока нет. Я злюсь."
+      duoBurn: "Серия сгорела. Я злюсь."
+      duoQuiet: "Серия есть. Про сегодня не сказано."
+      duoName: "имя"
+      duoNoApp: "Приложение не стоит"
+    }
+  }
+
+  source now = clock every 1m
+  source pulse = clock every 1s
+  source bat = android.battery
+  source alarm = android.alarm
+  source d = android.drawer
+  source m = android.media
+  source cal = android.calendar
+  source loc = android.location
+  // Coordinates once location is allowed; until then wttr.in guesses by IP.
+  source wx = http(loc != null && loc.available && loc.lat != null ? "https://wttr.in/${enc(fixed(loc.lat, 4))},${enc(fixed(loc.lon, 4))}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 10s json
+  source apps = android.apps
+  source modes = android.modes
+
+  state pins = [] persist
+  state custom = false persist
+  state letter = ""
+  state reveal = 0
+  state wave = -999
+  state settle = 0
+  state dragged = false
+  state menu = ""
+  state corner = "" persist
+  state duoName = "" persist
+  state duoShow = true persist
+  state duoEdit = false
+  state duoSet = false
+  state picking = false
+  state dragKey = ""
+  state dragFrom = -1
+  state dragY = 0
+  state dragSlot = -1
+  state rowMoved = false
+  state held = false
+  state eaten = false
+  state arranging = false
+  state listShare = 50 persist
+  state cornerSize = 52 persist
+  state cornerPad = 2 persist
+  // Launch: the icon flies out, becomes a black dot, and the dot covers the screen.
+  // "wait" holds that cover. open() from a trigger is ignored on a home face, so the
+  // frame that finishes the flight opens this face's screen for that one call and closes it again.
+  state fly = ""
+  state flyT = 0
+  state flyKey = ""
+  state flyRow = 0
+  state flyAt = 0
+  state flySeen = 0
+  // Frames while the rail slides, a finger scrubs it, or a launch is on screen, including the cover.
+  fps: (fly != "" || abs((letter == "" ? 0 : 1) - reveal) > 0.002 || abs((wave > -900 ? 1 : 0) - settle) > 0.01 || wave > -900) ? (modes.saver ? 24 : 60) : 1
+  // Public profile only: streak length and the last day it was extended. A hidden card or an empty name pauses it.
+  source duo = http(!duoShow || duoName == "" ? null : "https://www.duolingo.com/2017-06-30/users?username=${enc(trim(duoName))}", {Accept: "application/json"}) every 5m timeout 15s json status
+
+  let outfit = "https://raw.githubusercontent.com/google/fonts/main/ofl/outfit/Outfit%5Bwght%5D.ttf"
+  let ink = white
+  let dim = alpha(white, 0.66)
+  let faint = alpha(white, 0.4)
+  let cur = wx.current_condition[0]
+  let hour = num(fmtTime(now, "H"))
+  let pool = (d.apps ?? []).filter(a => a.paused != true).map(a => merge(a, { letter: upper(sub(trim(a.name ?? "#"), 0, 1)) }))
+  let letters = unique(pool.map(a => a.letter)).filter(ch => ch != "").sort()
+  let ranked = pool.sortBy(a => -(a.score ?? 0))
+  let used = ranked.filter(a => (a.score ?? 0) > 0)
+  let rest = pool.filter(a => (a.score ?? 0) <= 0).sortBy(a => lower(a.name))
+  // The list and the letters share the lower half, where a thumb rests. The corner button sits under the letters.
+  let screenH = tileHeight ?? 800
+  // The rail is wide enough for the wave to swing letters well away from the edge.
+  let railW = 84
+  // 50 is the lower half, the same place the list sat before the setting existed.
+  // The cap leaves the clock and the streak row on screen.
+  let wanted = max(screenH * listShare / 100 - (screenInset ?? 0) - 8, 240)
+  let room = max(screenH - (screenTop ?? 0) - 190, 240)
+  let lower = min(wanted, room)
+  // The star above A is its own 44 dp target. Letters share the height under it.
+  let starH = 44
+  let railH = max(lower - cornerSize - cornerPad - 8, starH + 48)
+  let slots = clamp(round(lower / 56), 6, 8)
+  let auto = flatten([used, rest]).take(slots)
+  let pinned = pins.map(k => pool.find(a => a.key == k)).filter(a => a != null)
+  let cornerApp = pool.find(a => a.key == corner)
+  let favs = custom ? pinned : auto
+  let shown = letter == "" ? favs : pool.filter(a => a.letter == letter).sortBy(a => lower(a.name))
+  let soon = first((cal.events ?? []).filter(e => e.end == null || e.end >= now))
+  let track = m != null && m.title != null
+  let short = (tileHeight ?? 800) < 680
+  // The settings sheet keeps clear of the screen edges, and scrolls on short screens.
+  let setW = clamp((tileWidth ?? 400) - 84, 264, 356)
+  let setBodyH = clamp((tileHeight ?? 800) - 360, 220, 484)
+  let setEditH = clamp((tileHeight ?? 800) - 312, 220, 532)
+  // Rows stay at least 48 dp. Extra pins scroll instead of shrinking under a thumb.
+  let natural = short ? 48 : 52
+  let favCount = max(len(favs), 1)
+  let rowH = clamp(floor((lower - 8) / favCount), 48, natural)
+  // Settings is the last row of the last letter, not of the favorites.
+  let lastLetter = len(letters) == 0 ? "" : letters[len(letters) - 1]
+  let showSettings = letter != "" && letter == lastLetter && !picking
+  // Reorder is a mode. While it is off, a fitted favorites list still eats a vertical
+  // drag so the drawer does not open, but the rows do not move.
+  let fits = letter == "" && !picking && favCount * rowH <= lower - 4
+  let canDrag = arranging && fits
+  let orderKeys = favs.map(a => a.key)
+  let orderN = len(orderKeys)
+  let dragTo = dragKey == "" || !rowMoved ? -1 : clamp(dragFrom + round(dragY / rowH), 0, max(orderN - 1, 0))
+  let restStatus = join([
+    bat == null ? null : "${bat.level}%${bat.charging ? "+" : ""}",
+    alarm.set ? "${str.alarm} ${fmtTime(alarm.time, "HH:mm")}" : null
+  ].filter(s => s != null), "    ·    ")
+  // The weather app opened by tapping the temperature: Android's own first, then Yandex or any installed.
+  let wxApp = (apps ?? []).find(a => a.package == "com.google.android.apps.weather") ?? (apps ?? []).find(a => a.package == "ru.yandex.weatherplugin") ?? (apps ?? []).find(a => contains(lower(a.name ?? ""), "weather") || contains(lower(a.name ?? ""), "погод"))
+
+  // Duolingo's public profile. endDate is the last day the streak was extended, as yyyy-MM-dd.
+  // Today means the lesson is done. Yesterday means the streak is still alive and the lesson is waiting.
+  let duoUser = duo != null && duo.ok == true ? first(duo.out.users ?? []) : null
+  let duoCur = duoUser == null || duoUser.streakData == null ? null : duoUser.streakData.currentStreak
+  let duoEnd = duoCur == null || duoCur.endDate == null ? "" : sub("${duoCur.endDate}", 0, 10)
+  let duoToday = fmtTime(now, "yyyy-MM-dd")
+  let duoYday = fmtTime(now - 86400, "yyyy-MM-dd")
+  let duoKnown = len(duoEnd) == 10
+  let duoDid = duoKnown && duoEnd == duoToday
+  let duoAlive = duoKnown && (duoEnd == duoToday || duoEnd == duoYday)
+  let duoRaw = duoUser == null ? 0 : (duoUser.streak ?? 0)
+  let duoDays = duoUser == null ? 0 : (!duoKnown ? duoRaw : (duoAlive ? (duoCur.length ?? duoRaw) : 0))
+  let duo10 = duoDays % 10
+  let duo100 = duoDays % 100
+  let duoRu = sub(lang() ?? "en", 0, 2) == "ru"
+  let duoWord = duoRu ? (duo10 == 1 && duo100 != 11 ? "день" : (duo10 >= 2 && duo10 <= 4 && (duo100 < 12 || duo100 > 14) ? "дня" : "дней")) : (duoDays == 1 ? "day" : "days")
+  let duoCount = "${duoDays} ${duoWord}"
+  let duoApp = (apps ?? []).find(a => a.package == "com.duolingo" && a.profile == null) ?? (apps ?? []).find(a => a.package == "com.duolingo")
+  let duoMood = duoName == "" || duoEdit ? "edit" : (duo == null ? "wait" : (duo.ok != true ? "fail" : (duoUser == null ? "miss" : (!duoKnown ? (duoRaw == 0 ? "none" : "quiet") : (duoDid ? "done" : (duoAlive ? "angry" : "burn"))))))
+
+  background: linear(0, 0, 1, 0.15, [alpha(#05070d, 0.86), alpha(#05070d, 0.62), alpha(#05070d, 0.4)])
+  padding: 0
+
+  component AppBody(app, at, base) {
+    Row {
+      fill: width
+      gap: 14
+      align: center
+    Box {
+      size: 26
+      align: center
+      opacity: flyKey == app.key && (fly == "out" || fly == "back") && flyT < 0.5 ? 0 : 1
+      if app.hasIcon {
+        Image { src: app.icon; size: 26; label: app.label ?? app.name }
+      } else {
+        Text { text: app.initials ?? ""; font: outfit; fontSize: 13; fontWeight: 600; color: ink }
+      }
+    }
+    Text { text: app.name; font: outfit; fontSize: rowH < 48 ? 16 : (short ? 16 : 18); fontWeight: 430; color: ink; maxLines: 1 }
+    if app.profile != null {
+      Text { text: app.profile; font: outfit; fontSize: 11; color: faint; maxLines: 1 }
+    }
+    if app.dot {
+      Box { size: 6; radius: 3; background: ink }
+    }
+    Spacer { weight: 1 }
+    if arranging && letter == "" && at >= 0 {
+      Canvas {
+        width: 18
+        height: 18
+        line(1, 4, 17, 4, stroke: alpha(white, 0.75), width: 1.5)
+        line(1, 9, 17, 9, stroke: alpha(white, 0.75), width: 1.5)
+        line(1, 14, 17, 14, stroke: alpha(white, 0.75), width: 1.5)
+      }
+    }
+    if menu == app.key {
+      Popup {
+        visible: true
+        onDismiss: menu = ""
+        position: below
+        width: 200
+        padding: 6
+        radius: 16
+        border: 0
+        background: alpha(#0c0e14, 0.94)
+        Column {
+          gap: 0
+          if letter != "" && at < 0 {
+            Text {
+              text: str.pin
+              font: outfit
+              fontSize: 16
+              color: ink
+              fill: width
+              padding: [16, 16]
+              onTap: {
+                if len(base) < 16 {
+                  pins = flatten([base, [app.key]])
+                  custom = true
+                  letter = ""
+                }
+                menu = ""
+              }
+            }
+          }
+          if at >= 0 {
+            Text {
+              text: str.unpin
+              font: outfit
+              fontSize: 16
+              color: ink
+              fill: width
+              padding: [16, 16]
+              onTap: { pins = base.filter(k => k != app.key); custom = true; menu = "" }
+            }
+          }
+          if letter == "" && at > 0 {
+            Text {
+              text: str.up
+              font: outfit
+              fontSize: 16
+              color: ink
+              fill: width
+              padding: [16, 16]
+              onTap: {
+                pins = flatten([take(base, at - 1), [base[at]], [base[at - 1]], drop(base, at + 1)])
+                custom = true
+                menu = ""
+              }
+            }
+          }
+          if letter == "" && at >= 0 && at < len(base) - 1 {
+            Text {
+              text: str.down
+              font: outfit
+              fontSize: 16
+              color: ink
+              fill: width
+              padding: [16, 16]
+              onTap: {
+                pins = flatten([take(base, at), [base[at + 1]], [base[at]], drop(base, at + 2)])
+                custom = true
+                menu = ""
+              }
+            }
+          }
+          if contains(app.actions ?? [], "info") {
+            Text {
+              text: str.info
+              font: outfit
+              fontSize: 16
+              color: ink
+              fill: width
+              padding: [16, 16]
+              onTap: { menu = ""; appAction("info", app.key) }
+            }
+          }
+        }
+      }
+    }
+    }
+  }
+
+  component AppLine(app, row) {
+    let base = orderKeys
+    let at = indexOf(base, app.key) ?? -1
+    let sorting = canDrag && at >= 0
+    let mine = dragKey == app.key && rowMoved
+    // Neighbors slide by a whole row to open a hole. The dragged row stays put and fades:
+    // a copy follows the finger. No spring on these offsets: on release the list reorders
+    // and the offset returns to 0 in the same moment, which already lands on the new slot.
+    let shift = dragTo < 0 || mine || at < 0 ? 0 : (dragFrom < dragTo && at > dragFrom && at <= dragTo ? -rowH : (dragTo < dragFrom && at >= dragTo && at < dragFrom ? rowH : 0))
+    Box {
+      fill: width
+      height: rowH
+      if sorting {
+        Row {
+          fill: true
+          gap: 14
+          align: center
+          padding: [0, 0]
+          radius: 16
+          offset: [0, shift]
+          opacity: mine ? 0 : (dragTo >= 0 ? 0.72 : 1)
+          // onTouch keeps every move, so the launcher's swipe-up cannot open over the row.
+          // onTap is what a keyboard uses to open the app. eaten stops a finger tap from opening twice.
+          onTouch: {
+            if len(touches) > 0 {
+              let t = first(touches)
+              if dragKey == "" {
+                dragKey = app.key
+                dragFrom = at
+                dragY = 0
+                held = false
+                eaten = false
+              }
+              if dragKey == app.key && t != null {
+                dragY = t.y - t.startY
+                let next = clamp(dragFrom + round(dragY / rowH), 0, max(orderN - 1, 0))
+                if !rowMoved {
+                  if abs(dragY) > 8 {
+                    rowMoved = true
+                    dragSlot = dragFrom
+                    menu = ""
+                    haptic("medium")
+                    if !custom { pins = base }
+                    custom = true
+                  }
+                } else if next != dragSlot {
+                  dragSlot = next
+                  haptic("light")
+                }
+              }
+            } else if dragKey == app.key {
+              if rowMoved && dragFrom >= 0 {
+                let dest = clamp(dragFrom + round(dragY / rowH), 0, max(len(base) - 1, 0))
+                if dest != dragFrom {
+                  let moving = base[dragFrom]
+                  let without = flatten([take(base, dragFrom), drop(base, dragFrom + 1)])
+                  pins = flatten([take(without, dest), [moving], drop(without, dest)])
+                  custom = true
+                }
+              } else if !held {
+                eaten = true
+                if picking {
+                  corner = app.key
+                  picking = false
+                  letter = ""
+                  menu = ""
+                } else if fly == "" {
+                  fly = "out"
+                  flyKey = app.key
+                  flyRow = row
+                  flyT = 0
+                  menu = ""
+                }
+              }
+              dragKey = ""
+              dragY = 0
+              dragFrom = -1
+              dragSlot = -1
+              rowMoved = false
+              held = false
+            }
+          }
+          onTap: {
+            if eaten {
+              eaten = false
+            } else if picking {
+              corner = app.key
+              picking = false
+              letter = ""
+              menu = ""
+            } else if fly == "" {
+              fly = "out"
+              flyKey = app.key
+              flyRow = row
+              flyT = 0
+              menu = ""
+            }
+          }
+          onLongPress: { held = true; menu = menu == app.key ? "" : app.key }
+          AppBody { app: app; at: at; base: base }
+        }
+      } else if fits && at >= 0 {
+        Row {
+          fill: true
+          gap: 14
+          align: center
+          padding: [0, 0]
+          onTap: {
+            if picking {
+              corner = app.key
+              picking = false
+              letter = ""
+              menu = ""
+            } else if fly == "" {
+              fly = "out"
+              flyKey = app.key
+              flyRow = row
+              flyT = 0
+              menu = ""
+            }
+          }
+          onLongPress: menu = menu == app.key ? "" : app.key
+          // Eat a vertical drag so the drawer stays closed. The row does not reorder.
+          drag: vertical
+          onDrag: if menu != "" { menu = "" }
+          onDragEnd: if menu != "" { menu = "" }
+          AppBody { app: app; at: at; base: base }
+        }
+      } else {
+        Row {
+          fill: true
+          gap: 14
+          align: center
+          padding: [0, 0]
+          onTap: {
+            if picking {
+              corner = app.key
+              picking = false
+              letter = ""
+              menu = ""
+            } else if fly == "" {
+              fly = "out"
+              flyKey = app.key
+              flyRow = row
+              flyT = 0
+              menu = ""
+            }
+          }
+          onLongPress: menu = menu == app.key ? "" : app.key
+          AppBody { app: app; at: at; base: base }
+        }
+      }
+    }
+  }
+
+  component Head() {
+    Column {
+      gap: 0
+      fill: width
+      padding: [0, 2, 0, 8]
+      Text {
+        text: fmtTime(now, "H:mm")
+        font: outfit
+        fontSize: short ? 52 : 64
+        fontWeight: 500
+        letterSpacing: -1.4
+        color: ink
+        maxLines: 1
+        onTap: { letter = ""; menu = ""; picking = false }
+      }
+      Text {
+        text: lower(fmtTime(now, "EEEE, d MMMM"))
+        font: outfit
+        fontSize: 14
+        fontWeight: 400
+        color: dim
+        maxLines: 1
+        padding: [1, 1, 0, 0]
+        onTap: { letter = ""; menu = ""; picking = false }
+      }
+      if cur != null || restStatus != "" {
+        Row {
+          gap: 7
+          align: center
+          padding: [0, 7, 0, 0]
+          if cur {
+            Row {
+              gap: 7
+              align: center
+              padding: [0, 12]
+              onTap: {
+                haptic("light")
+                if loc != null && loc.granted {
+                  if wxApp != null { androidApp(wxApp.key) } else { url("https://wttr.in") }
+                } else {
+                  location("request")
+                }
+              }
+              Text { text: weatherIcon(cur.weatherCode, hour < 6 || hour >= 20); font: icon; fontSize: 16; color: ink }
+              Text { text: "${cur.temp_C}°"; font: outfit; fontSize: 13; fontWeight: 400; color: dim; maxLines: 1 }
+            }
+          }
+          if cur != null && restStatus != "" {
+            Text { text: "·"; font: outfit; fontSize: 13; fontWeight: 400; color: dim; maxLines: 1 }
+          }
+          if restStatus != "" {
+            Text { text: restStatus; font: outfit; fontSize: 13; fontWeight: 400; color: dim; maxLines: 1; weight: 1 }
+          }
+        }
+      }
+      if soon != null && soon.title != "" {
+        Text {
+          text: soon.allDay ? soon.title : "${fmtTime(soon.start, "HH:mm")}   ${soon.title}"
+          font: outfit
+          fontSize: 14
+          fontWeight: 450
+          color: ink
+          maxLines: 1
+          padding: [0, 7, 0, 0]
+          onTap: calendar("open", soon)
+        }
+      }
+      if track {
+        Row {
+          gap: 10
+          align: center
+          fill: width
+          padding: [0, 12, 0, 2]
+          onTap: media("open")
+          Box {
+            size: 36
+            radius: 8
+            clip: true
+            background: alpha(white, 0.14)
+            if m.art != null {
+              Image { src: m.art; fill: true; fit: cover; label: m.title }
+            }
+          }
+          Column {
+            gap: 0
+            weight: 1
+            Text { text: m.title; font: outfit; fontSize: 14; fontWeight: 550; color: ink; maxLines: 1 }
+            Text { text: m.artist ?? ""; font: outfit; fontSize: 12; color: dim; maxLines: 1 }
+          }
+          Box {
+            size: 48
+            align: center
+            onTap: media("toggle")
+            Text {
+              text: m.playing == true ? "❚❚" : "▶"
+              font: outfit
+              fontSize: 16
+              color: ink
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // A switch for a settings row: the knob's side and the track colour show the state.
+  component Switch(on) {
+    Box {
+      width: 48
+      height: 28
+      radius: 14
+      background: on ? alpha(white, 0.94) : alpha(white, 0.2)
+      animate background: tween(160ms, "out")
+      Box {
+        size: 22
+        radius: 11
+        offset: [on ? 23 : 3, 3]
+        background: on ? #0b0d13 : white
+        animate offset: tween(180ms, "out")
+        animate background: tween(160ms, "out")
+      }
+    }
+  }
+
+  // A hairline between rows inside a settings card, inset from its edges.
+  component Divider() {
+    Box {
+      fill: width
+      padding: [14, 0]
+      Box { fill: width; height: 1; background: alpha(white, 0.1) }
+    }
+  }
+
+  // Last row under the last letter. A tap opens the widget's own settings.
+  component SettingsLine() {
+    Box {
+      fill: width
+      height: rowH
+      Row {
+        fill: true
+        gap: 14
+        align: center
+        onTap: {
+          haptic("light")
+          if menu == "settings" { duoSet = false; menu = "" } else { menu = "settings" }
+        }
+        onLongPress: menu = ""
+        Box {
+          size: 26
+          align: center
+          Canvas {
+            width: 26
+            height: 26
+            let ink2 = alpha(white, 0.86)
+            let dim2 = alpha(white, 0.42)
+            line(4, 8, 8.2, 8, stroke: dim2, width: 1.5, cap: round)
+            line(11.8, 8, 22, 8, stroke: dim2, width: 1.5, cap: round)
+            circle(10, 8, 2.1, fill: ink2)
+            line(4, 13, 14.2, 13, stroke: dim2, width: 1.5, cap: round)
+            line(17.8, 13, 22, 13, stroke: dim2, width: 1.5, cap: round)
+            circle(16, 13, 2.1, fill: ink2)
+            line(4, 18, 6.2, 18, stroke: dim2, width: 1.5, cap: round)
+            line(9.8, 18, 22, 18, stroke: dim2, width: 1.5, cap: round)
+            circle(8, 18, 2.1, fill: ink2)
+          }
+        }
+        Text { text: str.settings; font: outfit; fontSize: 16; fontWeight: 430; color: ink; maxLines: 2; weight: 1 }
+      }
+      if menu == "settings" {
+        Popup {
+          visible: true
+          onDismiss: { menu = ""; duoSet = false }
+          position: above
+          width: setW
+          padding: 0
+          radius: 20
+          border: 1
+          borderColor: alpha(white, 0.12)
+          background: #0b0d13
+          Column {
+            fill: width
+            gap: 0
+            // Header: title on the left, a 48 dp Done target on the right.
+            Row {
+              fill: width
+              align: center
+              gap: 8
+              padding: [16, 2, 8, 2]
+              Text { text: str.settings; font: outfit; fontSize: 16; fontWeight: 600; color: ink; maxLines: 1; weight: 1 }
+              Text {
+                text: str.done
+                font: outfit
+                fontSize: 14
+                fontWeight: 500
+                color: dim
+                padding: [16, 15]
+                radius: 12
+                onTap: { haptic("light"); menu = ""; duoSet = false }
+              }
+            }
+            Box { fill: width; height: 1; background: alpha(white, 0.09) }
+            Column {
+              height: duoSet ? setEditH : setBodyH
+              fill: width
+              scroll: true
+              gap: 12
+              padding: [12, 10, 12, 12]
+
+              // Layout section: reorder and the three geometry sliders.
+              Column {
+                fill: width
+                gap: 4
+                Text {
+                  text: upper(str.sectionLayout)
+                  font: outfit
+                  fontSize: 12
+                  fontWeight: 600
+                  letterSpacing: 1.2
+                  color: dim
+                  padding: [2, 0, 0, 0]
+                  maxLines: 1
+                }
+                Column {
+                  fill: width
+                  clip: true
+                  gap: 0
+                  radius: 16
+                  background: alpha(white, 0.06)
+                  Row {
+                    fill: width
+                    align: center
+                    gap: 14
+                    padding: [14, 10]
+                    onTap: {
+                      haptic("light")
+                      arranging = !arranging
+                      dragKey = ""
+                      dragY = 0
+                      dragFrom = -1
+                      dragSlot = -1
+                      rowMoved = false
+                      held = false
+                    }
+                    Column {
+                      gap: 2
+                      weight: 1
+                      Text { text: str.reorder; font: outfit; fontSize: 15; fontWeight: 500; color: ink; maxLines: 1 }
+                      Text { text: str.reorderHint; font: outfit; fontSize: 13; fontWeight: 400; color: dim; maxLines: 2 }
+                    }
+                    Switch { on: arranging }
+                  }
+                  Divider { }
+                  Column {
+                    fill: width
+                    gap: 0
+                    padding: [14, 8, 14, 2]
+                    Row {
+                      fill: width
+                      align: center
+                      gap: 8
+                      Text { text: str.listHeight; font: outfit; fontSize: 15; fontWeight: 500; color: ink; maxLines: 1; weight: 1 }
+                      Text { text: "${listShare}%"; font: outfit; fontSize: 13; fontWeight: 500; color: dim; maxLines: 1 }
+                    }
+                    Slider {
+                      value: listShare
+                      min: 34
+                      max: 68
+                      step: 2
+                      live: true
+                      color: white
+                      track: alpha(white, 0.22)
+                      height: 48
+                      fill: width
+                      onChange: listShare = value
+                    }
+                  }
+                  Divider { }
+                  Column {
+                    fill: width
+                    gap: 0
+                    padding: [14, 8, 14, 2]
+                    Row {
+                      fill: width
+                      align: center
+                      gap: 8
+                      Text { text: str.cornerSize; font: outfit; fontSize: 15; fontWeight: 500; color: ink; maxLines: 1; weight: 1 }
+                      Text { text: "${cornerSize} dp"; font: outfit; fontSize: 13; fontWeight: 500; color: dim; maxLines: 1 }
+                    }
+                    Slider {
+                      value: cornerSize
+                      min: 48
+                      max: 96
+                      step: 4
+                      live: true
+                      color: white
+                      track: alpha(white, 0.22)
+                      height: 48
+                      fill: width
+                      onChange: cornerSize = value
+                    }
+                  }
+                  Divider { }
+                  Column {
+                    fill: width
+                    gap: 0
+                    padding: [14, 8, 14, 2]
+                    Row {
+                      fill: width
+                      align: center
+                      gap: 8
+                      Text { text: str.cornerPad; font: outfit; fontSize: 15; fontWeight: 500; color: ink; maxLines: 1; weight: 1 }
+                      Text { text: "${cornerPad} dp"; font: outfit; fontSize: 13; fontWeight: 500; color: dim; maxLines: 1 }
+                    }
+                    Slider {
+                      value: cornerPad
+                      min: 0
+                      max: 40
+                      step: 2
+                      live: true
+                      color: white
+                      track: alpha(white, 0.22)
+                      height: 48
+                      fill: width
+                      onChange: cornerPad = value
+                    }
+                  }
+                }
+              }
+
+              // Duolingo section: show or hide the streak card, and change the username.
+              Column {
+                fill: width
+                gap: 4
+                Text {
+                  text: upper(str.sectionDuo)
+                  font: outfit
+                  fontSize: 12
+                  fontWeight: 600
+                  letterSpacing: 1.2
+                  color: dim
+                  padding: [2, 0, 0, 0]
+                  maxLines: 1
+                }
+                Column {
+                  fill: width
+                  clip: true
+                  gap: 0
+                  radius: 16
+                  background: alpha(white, 0.06)
+                  Row {
+                    fill: width
+                    align: center
+                    gap: 14
+                    padding: [14, 10]
+                    onTap: { haptic("light"); duoShow = !duoShow }
+                    Column {
+                      gap: 2
+                      weight: 1
+                      Text { text: str.duoShow; font: outfit; fontSize: 15; fontWeight: 500; color: ink; maxLines: 1 }
+                      Text { text: str.duoShowHint; font: outfit; fontSize: 13; fontWeight: 400; color: dim; maxLines: 2 }
+                    }
+                    Switch { on: duoShow }
+                  }
+                  Divider { }
+                  Row {
+                    fill: width
+                    align: center
+                    gap: 12
+                    padding: [14, 10]
+                    onTap: { if !duoSet { haptic("light"); duoSet = true } }
+                    Column {
+                      gap: 2
+                      weight: 1
+                      Text { text: str.duoAsk; font: outfit; fontSize: 15; fontWeight: 500; color: ink; maxLines: 1 }
+                      if duoSet {
+                        Input {
+                          text: duoName
+                          placeholder: str.duoName
+                          color: ink
+                          font: outfit
+                          fontSize: 15
+                          onSubmit: {
+                            duoName = trim(value)
+                            duoSet = false
+                            haptic("light")
+                          }
+                        }
+                        Text { text: str.duoSend; font: outfit; fontSize: 12; fontWeight: 400; color: dim; maxLines: 2 }
+                      } else {
+                        Text { text: duoName == "" ? str.duoUnset : duoName; font: outfit; fontSize: 13; fontWeight: 400; color: dim; maxLines: 1 }
+                      }
+                    }
+                    Text {
+                      text: duoSet ? str.duoClose : str.duoChange
+                      font: outfit
+                      fontSize: 13
+                      fontWeight: 500
+                      color: ink
+                      padding: [12, 8]
+                      radius: 10
+                      background: alpha(white, 0.09)
+                      maxLines: 1
+                      onTap: { haptic("light"); duoSet = !duoSet }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  component Names() {
+    Box {
+      weight: 1
+      fill: width
+      align: topStart
+      padding: [0, 6, 0, 0]
+      Column {
+        fill: true
+        // A favorite row takes the vertical gesture, so this list scrolls only for a letter
+        // or when the pins no longer fit. Favorites that fit stay still under the finger.
+        scroll: letter != "" || !fits
+        gap: 0
+        onTap: { letter = ""; menu = "" }
+        // A long press on the list's own empty space would otherwise open the home menu.
+        onLongPress: menu = ""
+        if picking {
+          Text { text: str.pick; font: outfit; fontSize: 13; color: ink; maxLines: 2; padding: [0, 2, 0, 8] }
+        }
+        if len(shown) == 0 {
+          Text { text: letter == "" ? str.empty : str.none; font: outfit; fontSize: 14; color: faint; padding: [0, 14, 0, 0] }
+        }
+        for item, i in shown key item.key {
+          AppLine { app: item; row: i }
+        }
+        if showSettings { SettingsLine { } }
+        // Favorites that fit leave empty room under the last row. Take it, or a
+        // vertical drag there opens the drawer. A sideways swipe still turns the page.
+        if fits {
+          Spacer {
+            weight: 1
+            ripple: false
+            onLongPress: menu = ""
+            drag: vertical
+            onDrag: if menu != "" { menu = "" }
+            onDragEnd: if menu != "" { menu = "" }
+          }
+        }
+      }
+      if rowMoved && dragKey != "" {
+        let ghost = favs.find(a => a.key == dragKey)
+        if ghost != null {
+          Row {
+            fill: width
+            height: rowH
+            gap: 14
+            align: center
+            padding: [0, 0]
+            radius: 16
+            background: alpha(#141820, 0.96)
+            border: 1
+            borderColor: alpha(white, 0.28)
+            scale: 1.04
+            offset: [0, dragFrom * rowH + dragY]
+            AppBody { app: ghost; at: -1; base: orderKeys }
+          }
+        }
+      }
+    }
+  }
+
+  component Rail() {
+    Canvas {
+      width: railW
+      height: railH
+      ripple: false
+      onPress: dragged = false
+      onDrag: {
+        dragged = true
+        menu = ""
+        let n = len(letters)
+        if y < starH {
+          if letter != "" { haptic("light") }
+          letter = ""
+          wave = -999
+        } else if n > 0 {
+          let t = clamp((y - starH) / (railH - starH), 0, 0.9999)
+          let i = min(floor(t * n), n - 1)
+          let next = letters[i]
+          if next != letter { haptic("light") }
+          wave = t * n - 0.5
+          letter = next
+        }
+      }
+      onDragEnd: wave = -999
+      onTap: {
+        if !dragged {
+          menu = ""
+          if y < starH {
+            letter = ""
+          } else if letter != "" || reveal > 0.6 {
+            let n = len(letters)
+            if n > 0 {
+              let t = clamp((y - starH) / (railH - starH), 0, 0.9999)
+              let i = min(floor(t * n), n - 1)
+              letter = letter == letters[i] ? "" : letters[i]
+            }
+          }
+        }
+      }
+      let n = len(letters)
+      let atLetter = indexOf(letters, letter) ?? -1
+      let hot = wave > -900 ? wave : atLetter
+      let cx = width - 20
+      let cy = starH / 2
+      let vis = clamp(reveal, 0, 1)
+      // The whole rail, favorites mark included, stays hidden in favorites and eases in
+      // together. While a letter is chosen the mark is an outlined star back to favorites.
+      let star = range(10).map(k => [cx + cos(rad(-90 + k * 36)) * (k % 2 == 0 ? 8 : 3.3), cy + sin(rad(-90 + k * 36)) * (k % 2 == 0 ? 8 : 3.3)])
+      if vis > 0.01 {
+        if letter == "" {
+          circle(cx, cy, 15, fill: alpha(white, 0.16 * vis))
+          path(star, closed: true, fill: alpha(white, vis))
+        } else {
+          path(star, closed: true, stroke: alpha(white, 0.78 * vis), width: 1.3)
+        }
+      }
+      if n > 0 && vis > 0.004 {
+        let top = starH + 6
+        let band = height - top - 4
+        let dragging = wave > -900
+        // A dense rail is about one glyph per slot. While the finger moves, neighbours
+        // step apart just enough to stop overlapping. The chosen letter is drawn by Loupe.
+        let pitch = band / n
+        let tight = dragging ? clamp((18 - pitch) / 8, 0, 1) : 0
+        let focus = atLetter < 0 ? hot : atLetter
+        let slide = (1 - vis) * 18
+        for ch, i in letters {
+          let dist = focus < 0 ? 9 : abs(i - focus)
+          let pop = dragging ? max(0, 1 - dist / 0.85) : (dist < 0.5 ? 1 : 0)
+          if pop < 0.5 {
+            // Neighbours around the finger lean away from the right edge in a wide
+            // bell-shaped wave: it reaches as far as the finger is tall, throws the
+            // nearest letters far out, and fades smoothly back into the edge.
+            // The wave swells in as the drag starts and settles when it lifts.
+            let delta = i - hot
+            let ad = abs(delta)
+            let span = clamp(48 / pitch, 5, 7)
+            let fall = hot >= 0 ? clamp(ad / span, 0, 1) : 1
+            let swell = (0.5 + 0.5 * cos(pi * fall)) * settle
+            let lean = -48 * swell
+            let y = clamp(top + (i + 0.5) / n * band, top + 8, top + band - 8)
+            let rest = match(ch, "[A-Za-zА-Яа-яЁё]") != null ? 13 : 10
+            text(ch, cx + lean + slide, y, size: (rest + (dragging ? 0 : pop * 8)) * (1 + 0.36 * swell), align: center, color: alpha(white, (dragging ? 0.55 + 0.45 * swell : 0.5 + pop * 0.5 + 0.15 * swell) * vis), font: outfit, fontWeight: round(500 + 280 * swell))
+          }
+        }
+        if !dragging {
+          for ch, i in letters {
+            let dist = focus < 0 ? 9 : abs(i - focus)
+            if dist < 0.5 {
+              let rest = match(ch, "[A-Za-zА-Яа-яЁё]") != null ? 13 : 10
+              text(ch, cx - 6 + slide, top + (i + 0.5) / n * band, size: rest + 8, align: center, color: alpha(white, vis), font: outfit, fontWeight: 650)
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // The letter under the finger, drawn over the row so it can leave the 56 dp rail.
+  // No handlers: the rail underneath keeps the drag.
+  component Loupe() {
+    Canvas {
+      fill: width
+      height: railH
+      let n = len(letters)
+      let atLetter = indexOf(letters, letter) ?? -1
+      let vis = clamp(reveal, 0, 1)
+      if n > 0 && atLetter >= 0 && vis > 0.004 {
+        let top = starH + 6
+        let band = height - top - 4
+        let pitch = band / n
+        let tight = clamp((18 - pitch) / 8, 0, 1)
+        let delta = atLetter - wave
+        let ad = abs(delta)
+        let open = max(0, 1 - ad / 3.2)
+        let push = tight * 12 * sign(delta) * open * min(ad, 1.2)
+        let y = clamp(top + (atLetter + 0.5) / n * band + push, top + 8, top + band - 8)
+        let ch = letters[atLetter]
+        let rest = match(ch, "[A-Za-zА-Яа-яЁё]") != null ? 13 : 10
+        let x = width - 20 - 96 + (1 - vis) * 24
+        circle(x, y, 26, fill: alpha(#05070d, 0.94 * vis))
+        text(ch, x, y, size: rest + 22, align: center, color: alpha(white, vis), font: outfit, fontWeight: 650)
+      }
+    }
+  }
+
+  // A circle in the thumb's corner. Tap opens its app. Hold it, then tap an app, to assign one.
+  component Corner() {
+    Box {
+      size: cornerSize
+      radius: cornerSize / 2
+      clip: true
+      align: center
+      background: alpha(white, picking ? 0.28 : 0.16)
+      border: picking ? 2 : 0
+      borderColor: white
+      onTap: {
+        haptic("light")
+        if picking { picking = false }
+        else if cornerApp != null { open(cornerApp.key) }
+        else { picking = true; arranging = false; dragKey = ""; rowMoved = false }
+      }
+      onLongPress: { picking = true; arranging = false; menu = ""; letter = ""; dragKey = ""; rowMoved = false }
+      if cornerApp != null && cornerApp.hasIcon {
+        Image { src: cornerApp.icon; size: max(cornerSize - 22, 16); label: cornerApp.label ?? cornerApp.name }
+      } else if cornerApp != null {
+        Text { text: cornerApp.initials ?? "+"; font: outfit; fontSize: 16; fontWeight: 600; color: ink; align: center; fill: width }
+      } else {
+        // A Text in this circle takes the full width and leaves "+" on the left. Draw it from the middle.
+        Canvas {
+          fill: true
+          text("+", width / 2, height / 2, size: max(floor(cornerSize * 0.42), 16), align: center, color: ink, font: outfit, fontWeight: 500)
+        }
+      }
+    }
+  }
+
+  // The streak sits in the gap like a list row: no frame. A long press edits the username.
+  // The owl is the installed app icon, clipped to a circle.
+  component Duo() {
+    Column {
+      fill: width
+      padding: [0, 0, 58, 12]
+      if duoMood == "edit" {
+        Column {
+          fill: width
+          gap: 6
+          Text { text: str.duoAsk; font: outfit; fontSize: 16; fontWeight: 500; color: ink; maxLines: 1 }
+          Input {
+            text: duoName
+            placeholder: str.duoName
+            color: ink
+            font: outfit
+            fontSize: 16
+            onSubmit: {
+              duoName = trim(value)
+              duoEdit = false
+            }
+          }
+          Text { text: str.duoSend; font: outfit; fontSize: 16; fontWeight: 400; color: dim; maxLines: 2 }
+          if duoName != "" {
+            Text {
+              text: str.duoClose
+              font: outfit
+              fontSize: 16
+              fontWeight: 500
+              color: ink
+              padding: [0, 16]
+              onTap: duoEdit = false
+            }
+          }
+        }
+      } else {
+        Row {
+          fill: width
+          gap: 14
+          align: center
+          padding: [0, 8]
+          onTap: {
+            if duoMood == "fail" { refresh() }
+            else if duoMood == "miss" { duoEdit = true }
+            else if duoApp != null { haptic("light"); androidApp(duoApp.key) }
+            else { url("https://www.duolingo.com/") }
+          }
+          onLongPress: { duoEdit = true; menu = "" }
+          if duoApp != null && duoApp.icon != null {
+            Box {
+              size: 36
+              radius: 18
+              clip: true
+              Image { src: duoApp.icon; size: 36; fit: cover; label: duoApp.name ?? "Duolingo" }
+            }
+          }
+          Column {
+            gap: 2
+            weight: 1
+            if duoMood == "wait" {
+              Text { text: "—"; font: outfit; fontSize: 18; fontWeight: 500; color: ink; maxLines: 1 }
+              Text { text: str.duoLook; font: outfit; fontSize: 14; fontWeight: 450; color: ink; maxLines: 2 }
+            } else if duoMood == "fail" || duoMood == "miss" {
+              Text {
+                text: duoMood == "fail" ? str.duoFail : str.duoMiss
+                font: outfit
+                fontSize: 16
+                fontWeight: 500
+                color: ink
+                maxLines: 3
+              }
+            } else {
+              Text { text: duoCount; font: outfit; fontSize: 18; fontWeight: 500; color: ink; maxLines: 1 }
+              Text {
+                text: duoMood == "done" ? str.duoToday : (duoMood == "angry" ? str.duoAngry : (duoMood == "burn" ? str.duoBurn : (duoMood == "none" ? str.duoNone : str.duoQuiet)))
+                font: outfit
+                fontSize: 14
+                fontWeight: 450
+                color: ink
+                maxLines: 3
+              }
+              if duoApp == null {
+                Text { text: str.duoNoApp; font: outfit; fontSize: 16; fontWeight: 400; color: dim; maxLines: 2 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // The alphabet slides out for a letter and eases back once favorites return.
+  // The wave around the finger swells in and settles out.
+  every frame {
+    let aim = letter != "" ? 1 : 0
+    if reveal != aim {
+      let next = reveal + (aim - reveal) * min(1, dt * 12)
+      reveal = abs(aim - next) < 0.004 ? aim : next
+    }
+    let lift = wave > -900 ? 1 : 0
+    if settle != lift {
+      let next = settle + (lift - settle) * min(1, dt * 18)
+      settle = abs(lift - next) < 0.01 ? lift : next
+    }
+    // Out runs until the dot covers the screen, then the app opens. open() in a trigger
+    // runs only while an owl screen is open, so this frame opens one and closes it in the same breath.
+    if fly == "out" {
+      let next = min(1, flyT + dt / 0.55)
+      flyT = next
+      if next >= 1 && flyKey != "" {
+        let key = flyKey
+        fly = "wait"
+        flyAt = pulse ?? 0
+        flySeen = 0
+        screen()
+        open(key)
+        close()
+      }
+    } else if fly == "wait" {
+      // Still drawing, so the app never covered the face. Collapse instead of leaving the cover up.
+      let seen = flySeen + dt
+      flySeen = seen
+      if seen > 0.9 { fly = "back" }
+    } else if fly == "back" {
+      let next = max(0, flyT - dt / 0.5)
+      flyT = next
+      if next <= 0 {
+        fly = ""
+        flyKey = ""
+        flySeen = 0
+      }
+    }
+  }
+
+  // The clock does not tick while the face is hidden, then jumps. A jump means the app had the screen.
+  // A tick one second later, while the cover is still up, is not a return.
+  on pulse {
+    if fly == "wait" && flyAt > 0 && value - flyAt >= 2 { fly = "back" }
+  }
+
+  // The icon leaves its row, turns into a black dot, and that dot grows to the screen.
+  component Launch() {
+    let sw = tileWidth ?? 400
+    let sh = tileHeight ?? 800
+    let app = pool.find(a => a.key == flyKey)
+    let p = fly == "wait" ? 1 : flyT
+    let flyP = clamp(p / 0.34, 0, 1)
+    // Ease-in: the icon leaves slowly and arrives at the center fast. The return plays the same curve backward.
+    let flyA = flyP * flyP * flyP
+    let morph = clamp((p - 0.26) / 0.2, 0, 1)
+    let grow = clamp((p - 0.42) / 0.58, 0, 1)
+    let growE = grow * grow
+    let bottom = (screenInset ?? 0) + 4
+    let listTop = sh - bottom - lower + 6
+    let vis = max(floor(lower / rowH), 1)
+    let shownRow = clamp(flyRow, 0, vis - 1)
+    let ox = 24 + 13
+    let oy = listTop + shownRow * rowH + rowH / 2
+    let cx = sw / 2
+    let cy = sh / 2
+    // A quadratic curve bowed off the straight line to the center. The bow scales with that
+    // distance and lifts, so a low row swings up and a high one still clears the straight path.
+    let dx = cx - ox
+    let dy = cy - oy
+    let dist = max(sqrt(dx * dx + dy * dy), 1)
+    let lift = dx / dist > 0 ? -1 : 1
+    let bow = dist * 0.34
+    let qx = (ox + cx) / 2 + (-dy / dist) * bow * lift
+    let qy = (oy + cy) / 2 + (dx / dist) * bow * lift
+    let u = 1 - flyA
+    let ix = u * u * ox + 2 * u * flyA * qx + flyA * flyA * cx
+    let iy = u * u * oy + 2 * u * flyA * qy + flyA * flyA * cy
+    let cover = sqrt(sw * sw + sh * sh) / 2 + 8
+    let dotR = lerp(0, 7, morph) + max(cover - 7, 0) * growE
+    let iconS = lerp(26, 8, morph)
+    Box {
+      fill: true
+      visible: fly != ""
+      ripple: false
+      onTap: if fly == "wait" && flyKey != "" { open(flyKey) }
+      Canvas {
+        fill: true
+        if dotR > 0.5 {
+          circle(ix, iy, fly == "wait" ? cover : dotR, fill: black)
+        }
+        if app != null && morph < 0.98 {
+          layer(1 - morph) {
+            if app.hasIcon {
+              image(app.icon, ix - iconS / 2, iy - iconS / 2, iconS, iconS)
+            } else {
+              text(app.initials ?? "", ix, iy, size: iconS * 0.5, align: center, color: ink, font: outfit, fontWeight: 600)
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // The catcher sits behind the page. It only hears touches that miss the clock,
+  // the rows and the rail, so a drag on empty wallpaper does not open the drawer
+  // or the home menu. drag: vertical leaves a sideways swipe free to turn the page.
+  Box {
+    fill: true
+    Box {
+      fill: true
+      ripple: false
+      onLongPress: menu = ""
+      drag: vertical
+      onDrag: if menu != "" { menu = "" }
+      onDragEnd: if menu != "" { menu = "" }
+    }
+    Column {
+      fill: true
+      gap: 0
+      padding: [24, screenTop + 10, (screenRight ?? 0) + 4, screenInset + 4]
+      Head { }
+      Column {
+        weight: 1
+        fill: width
+        Spacer {
+          weight: 1
+          ripple: false
+          onLongPress: menu = ""
+          drag: vertical
+          onDrag: if menu != "" { menu = "" }
+          onDragEnd: if menu != "" { menu = "" }
+        }
+        if duoShow { Duo { } }
+      }
+      Box {
+        height: lower
+        fill: width
+        Row {
+          height: lower
+          fill: width
+          gap: 2
+          Names { }
+        Column {
+          width: max(railW, cornerSize + cornerPad)
+          fill: height
+          align: end
+          Rail { }
+          Spacer {
+            weight: 1
+            ripple: false
+            onLongPress: menu = ""
+            drag: vertical
+            onDrag: if menu != "" { menu = "" }
+            onDragEnd: if menu != "" { menu = "" }
+          }
+          Box {
+            padding: [0, 0, cornerPad, cornerPad]
+            Corner { }
+          }
+        }
+        }
+        if wave > -900 { Loupe { } }
+      }
+    }
+    if fly != "" { Launch { } }
+  }
+
+  // Opened for the one frame that calls open(), then closed again, so it never stays on screen.
+  screen {
+    title: ""
+    Box { fill: true; background: black }
+  }
+}

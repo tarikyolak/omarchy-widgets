@@ -1,0 +1,3369 @@
+face "Habits" {
+  // Трекер привычек: цели и лимиты на день, неделю, месяц, квартал и год,
+  // круглые отметки, серии и календарь истории. Всё хранится только на телефоне.
+
+  meta { owl: 29; description: "Habit tracker: goals and limits for day, week, month, quarter and year, with streaks and a calendar. History stays on the phone."; version: "1.0"; license: "MIT"; category: "productivity" }
+  page: 0
+  statusBar: false
+  edge: true
+
+  source now = clock every 1m
+  source apps = android.apps
+  source modes = android.modes
+
+  state view = "home"
+  state habits = [] persist
+  state archive = [] persist
+  state log = {} persist
+  state seq = 1 persist
+  state editId = ""
+  state editFrom = "manage"
+  state fName = ""
+  state fKind = "goal"
+  state fPeriod = "day"
+  state fCount = "1"
+  state fIcon = "target"
+  state fApp = ""
+  state fUnit = ""
+  state fPraise = ""
+  state fPraiseIcon = "star"
+  // "habit" writes the goal icon. "praise" writes the praise icon. Same picker, including SVG Repo.
+  state iconFor = "habit"
+  state fError = ""
+  state delId = ""
+  state statsId = ""
+  state calOffset = 0
+  state iconInput = ""
+  state iconTerm = ""
+  state appQuery = ""
+  state pressKey = ""
+  // Order on screen, rows still sliding, the row being celebrated, and its shards.
+  // pinAge < 0.5 holds the old order so the glare and confetti play before the row moves.
+  state shownKey = ""
+  state pinAge = 1
+  state flight = []
+  state burstKey = ""
+  state burstAge = 1
+  state burstWarn = false
+  state bits = []
+  // Hero notice: "last" and "fail" for a limit, "praise" when a goal is met. Clears after 3.2s.
+  state warnAge = 9
+  state warnPeriod = "day"
+  state warnKind = "last"
+  state praiseLine = ""
+  state praiseMark = "star"
+  // Height of the percent-and-week card. The strip under it drags this; the list takes the rest.
+  state heroH = 220 persist
+  // Empty homeDay is today. A past yyyy-MM-dd opens that day read-only.
+  state homeDay = ""
+
+  state dayWatch = ""
+  state splitDrag = false
+  state splitFrom = 220
+  // Glide the reversed list. -1 leaves the finger where it is.
+  // A check only reorders rows. listCount catches a real insert or removal,
+  // which is the case that scrolls a reversed list back to its first row.
+  state listAt = -1
+  state listAim = ""
+  state listPhase = 0
+  state listCount = -1
+  state stickKey = ""
+  state stickArm = false
+  state stickMode = "anchor"
+
+  // Shards, the glare and the slide need frames. Idle stays at 1.
+  fps: (len(bits) > 0 || len(flight) > 0 || burstAge < 0.9 || pinAge < 0.65 || warnAge < 3.85) ? (modes.saver ? 24 : 30) : 1
+
+  // SVG Repo search results for the online icon picker; paused while iconTerm is empty.
+  source iconHtml = http(iconTerm == "" || view != "icon" ? null : "https://www.svgrepo.com/vectors/${enc(iconTerm)}/", {}) every 10m timeout 15s status
+
+  strings {
+    en {
+      title: "Habits"
+      manageTitle: "Manage habits"
+      addTitle: "New habit"
+      editTitle: "Edit habit"
+      deleteTitle: "Delete habit?"
+      deleteArchiveTitle: "Delete forever?"
+      statsTitle: "Statistics"
+      heroLabel: "current period"
+      todayList: "Today"
+      slot: "Mark"
+      unitLabel: "Mark name"
+      unitPlaceholder: "e.g. cigarette, rep, set…"
+      unitHint: "Used for each row: cigarette 1, cigarette 2…"
+      closedNow: "done"
+      myHabits: "My habits"
+      ruleLabel: "Rule"
+      manageShort: "Manage"
+      editAction: "Edit"
+      iconTitle: "Icon"
+      appTitle: "App"
+      emptyTitle: "No habits yet"
+      emptyHint: "Add a habit and start tracking"
+      addHabit: "Add a habit"
+      addShort: "Add"
+      save: "Save"
+      create: "Create"
+      cancel: "Cancel"
+      nameLabel: "Name"
+      namePlaceholder: "For example, workout"
+      typeLabel: "Type"
+      kindGoal: "Goal"
+      kindLimit: "Limit"
+      goalHint: "Reach the amount each period"
+      limitHint: "Stay under the amount each period"
+      periodLabel: "Period"
+      periodDay: "Day"
+      periodWeek: "Week"
+      periodMonth: "Month"
+      periodQuarter: "Quarter"
+      periodYear: "Year"
+      perDay: "every day"
+      perWeek: "every week"
+      perMonth: "every month"
+      perQuarter: "every quarter"
+      perYear: "every year"
+      limDay: k => "under ${k} a day"
+      limWeek: k => "under ${k} a week"
+      limMonth: k => "under ${k} a month"
+      limQuarter: k => "under ${k} a quarter"
+      limYear: k => "under ${k} a year"
+      countLabel: "Amount"
+      countHint: "Whole number from 1 to 99"
+      praiseLabel: "Praise"
+      praisePlaceholder: "Nice work"
+      praiseHint: "One phrase per line. The icon you pick shows with a random line, in green, when the goal is met."
+      praiseChoose: "Choose praise icon"
+      praiseIconTitle: "Praise icon"
+      progress: (n, t) => "${n} of ${t}"
+      left: n => "${n} left"
+      limitDone: "limit reached"
+      lastDay: "This is the last time today. One more mark, and the day won't count."
+      lastWeek: "This is the last time this week. One more mark, and the week won't count."
+      lastMonth: "This is the last time this month. One more mark, and the month won't count."
+      lastQuarter: "This is the last time this quarter. One more mark, and the quarter won't count."
+      lastYear: "This is the last time this year. One more mark, and the year won't count."
+      failDay: "Today's mission failed. That's all right — next time you'll get it."
+      failWeek: "This week's mission failed. That's all right — next time you'll get it."
+      failMonth: "This month's mission failed. That's all right — next time you'll get it."
+      failQuarter: "This quarter's mission failed. That's all right — next time you'll get it."
+      failYear: "This year's mission failed. That's all right — next time you'll get it."
+      done: "done"
+      doneOn: d => "done ${d}"
+      iconLabel: "Icon"
+      chooseIcon: "Choose icon"
+      appLabel: "App on tap"
+      noApp: "Not linked"
+      noAppOption: "No app"
+      appSearch: "Search apps"
+      noApps: "No apps found"
+      work: "work profile"
+      clone: "clone"
+      iconSearch: "Search icons online"
+      iconsLoading: "Loading icons…"
+      iconsFail: "Could not load icons. Tap to retry."
+      iconsNone: "No icons found"
+      iconsBy: "Icons: SVG Repo"
+      builtinTitle: "Built-in icons"
+      searchIcons: "Search icons online"
+      searchIconsPlaceholder: "run, sleep, water…"
+      searchIconsHint: "Type a word and press Enter or the arrow to search SVG Repo."
+      results: "Results"
+      editLocked: "Type, period and amount cannot be changed. Create a new habit instead."
+      badName: "Enter a name"
+      badCount: "Enter a whole number from 1 to 99"
+      appMissing: "App not installed"
+      deleteWithHistory: "Delete with history"
+      deleteWithHistoryHint: "The habit and all its statistics will be deleted permanently."
+      keepHistory: "Keep history"
+      keepHistoryHint: "The habit leaves the list but stays in statistics."
+      deleteForever: "Delete forever"
+      deleteForeverHint: "The archived habit and all its history will be deleted permanently."
+      archiveTitle: "Archive"
+      archived: "archived"
+      manageEmpty: "No habits yet. Tap + to add one."
+      statsEmpty: "No habits to show"
+      streak: "Streak"
+      legendDone: "done"
+      legendMissed: "missed"
+      legendToday: "today"
+      times: n => "${n}×"
+      noneToday: "nothing due today"
+      noneDay: "nothing due"
+      backToday: "Today"
+      pickTitle: "Calendar"
+      pickHint: "The fill is the share of habits done. Today stays outlined."
+      laterWeek: "Still possible this week"
+      laterMonth: "Still possible this month"
+      laterQuarter: "Still possible this quarter"
+      laterYear: "Still possible this year"
+      wd0: "Mo"
+      wd1: "Tu"
+      wd2: "We"
+      wd3: "Th"
+      wd4: "Fr"
+      wd5: "Sa"
+      wd6: "Su"
+      ic_target: "Target"
+      ic_check: "Check"
+      ic_flame: "Streak"
+      ic_run: "Run"
+      ic_dumbbell: "Workout"
+      ic_drop: "Water"
+      ic_heart: "Heart"
+      ic_meditation: "Calm"
+      ic_book: "Book"
+      ic_pen: "Write"
+      ic_code: "Code"
+      ic_language: "Language"
+      ic_music: "Music"
+      ic_coffee: "Coffee"
+      ic_no_smoking: "No smoking"
+      ic_sun: "Sun"
+      ic_moon: "Sleep"
+    }
+    ru {
+      title: "Привычки"
+      manageTitle: "Управление привычками"
+      addTitle: "Новая привычка"
+      editTitle: "Изменить привычку"
+      deleteTitle: "Удалить привычку?"
+      deleteArchiveTitle: "Удалить навсегда?"
+      statsTitle: "Статистика"
+      heroLabel: "текущий период"
+      todayList: "Сегодня"
+      slot: "Отметка"
+      unitLabel: "Название отметки"
+      unitPlaceholder: "например, сигарета"
+      unitHint: "Так будут называться строки: сигарета 1, сигарета 2…"
+      closedNow: "выполнено"
+      myHabits: "Мои привычки"
+      ruleLabel: "Правило"
+      manageShort: "Управление"
+      editAction: "Изменить"
+      iconTitle: "Иконка"
+      appTitle: "Приложение"
+      emptyTitle: "Пока нет привычек"
+      emptyHint: "Добавьте привычку и отмечайте прогресс"
+      addHabit: "Добавить привычку"
+      addShort: "Добавить"
+      save: "Сохранить"
+      create: "Создать"
+      cancel: "Отмена"
+      nameLabel: "Название"
+      namePlaceholder: "Например, тренировка"
+      typeLabel: "Тип"
+      kindGoal: "Цель"
+      kindLimit: "Лимит"
+      goalHint: "Выполнить нужное количество раз за период"
+      limitHint: "Меньше заданного числа за период"
+      periodLabel: "Период"
+      periodDay: "День"
+      periodWeek: "Неделя"
+      periodMonth: "Месяц"
+      periodQuarter: "Квартал"
+      periodYear: "Год"
+      perDay: "каждый день"
+      perWeek: "каждую неделю"
+      perMonth: "каждый месяц"
+      perQuarter: "каждый квартал"
+      perYear: "каждый год"
+      limDay: k => "меньше ${k} в день"
+      limWeek: k => "меньше ${k} в неделю"
+      limMonth: k => "меньше ${k} в месяц"
+      limQuarter: k => "меньше ${k} в квартал"
+      limYear: k => "меньше ${k} в год"
+      countLabel: "Количество"
+      countHint: "Целое число от 1 до 99"
+      praiseLabel: "Похвала"
+      praisePlaceholder: "Красава"
+      praiseHint: "Каждая фраза с новой строки. Выбранная иконка появится со случайной фразой, зелёным, когда цель выполнена."
+      praiseChoose: "Выбрать иконку похвалы"
+      praiseIconTitle: "Иконка похвалы"
+      progress: (n, t) => "${n} из ${t}"
+      left: n => "осталось ${n}"
+      limitDone: "лимит исчерпан"
+      lastDay: "Это последний раз на сегодня. Ещё одна отметка — и день не зачтётся."
+      lastWeek: "Это последний раз на этой неделе. Ещё одна отметка — и неделя не зачтётся."
+      lastMonth: "Это последний раз в этом месяце. Ещё одна отметка — и месяц не зачтётся."
+      lastQuarter: "Это последний раз в этом квартале. Ещё одна отметка — и квартал не зачтётся."
+      lastYear: "Это последний раз в этом году. Ещё одна отметка — и год не зачтётся."
+      failDay: "Миссия на сегодня провалена. Ничего страшного — в другой раз обязательно получится."
+      failWeek: "Миссия на эту неделю провалена. Ничего страшного — в другой раз обязательно получится."
+      failMonth: "Миссия в этом месяце провалена. Ничего страшного — в другой раз обязательно получится."
+      failQuarter: "Миссия в этом квартале провалена. Ничего страшного — в другой раз обязательно получится."
+      failYear: "Миссия в этом году провалена. Ничего страшного — в другой раз обязательно получится."
+      done: "выполнено"
+      doneOn: d => "выполнено ${d}"
+      iconLabel: "Иконка"
+      chooseIcon: "Выбрать иконку"
+      appLabel: "Приложение по нажатию"
+      noApp: "Не выбрано"
+      noAppOption: "Без приложения"
+      appSearch: "Поиск приложений"
+      noApps: "Приложения не найдены"
+      work: "рабочий профиль"
+      clone: "клон"
+      iconSearch: "Поиск иконок онлайн"
+      iconsLoading: "Загружаю иконки…"
+      iconsFail: "Не удалось загрузить иконки. Нажмите, чтобы повторить."
+      iconsNone: "Иконки не найдены"
+      iconsBy: "Иконки: SVG Repo"
+      builtinTitle: "Встроенные иконки"
+      searchIcons: "Поиск иконок онлайн"
+      searchIconsPlaceholder: "бег, сон, вода…"
+      searchIconsHint: "Введите слово и нажмите Enter или стрелку, чтобы искать на SVG Repo."
+      results: "Найдено"
+      editLocked: "Тип, период и количество изменить нельзя. Создайте новую привычку."
+      badName: "Введите название"
+      badCount: "Введите целое число от 1 до 99"
+      appMissing: "Приложение не установлено"
+      deleteWithHistory: "Удалить с историей"
+      deleteWithHistoryHint: "Привычка и вся её статистика будут удалены навсегда."
+      keepHistory: "Оставить историю"
+      keepHistoryHint: "Привычка исчезнет из списка, но останется в статистике."
+      deleteForever: "Удалить навсегда"
+      deleteForeverHint: "Архивная привычка и вся её история будут удалены навсегда."
+      archiveTitle: "Архив"
+      archived: "в архиве"
+      manageEmpty: "Привычек нет. Нажмите +, чтобы добавить."
+      statsEmpty: "Нет привычек для статистики"
+      streak: "Серия"
+      legendDone: "выполнено"
+      legendMissed: "пропущено"
+      legendToday: "сегодня"
+      times: n => "${n}×"
+      noneToday: "на сегодня нет"
+      noneDay: "в этот день пусто"
+      backToday: "Сегодня"
+      pickTitle: "Календарь"
+      pickHint: "Заливка — доля выполненных привычек. Сегодня обведено."
+      laterWeek: "Ещё можно сделать на этой неделе"
+      laterMonth: "Ещё можно сделать в этом месяце"
+      laterQuarter: "Ещё можно сделать в этом квартале"
+      laterYear: "Ещё можно сделать в этом году"
+      wd0: "Пн"
+      wd1: "Вт"
+      wd2: "Ср"
+      wd3: "Чт"
+      wd4: "Пт"
+      wd5: "Сб"
+      wd6: "Вс"
+      ic_target: "Цель"
+      ic_check: "Галочка"
+      ic_flame: "Огонь"
+      ic_run: "Бег"
+      ic_dumbbell: "Спорт"
+      ic_drop: "Вода"
+      ic_heart: "Сердце"
+      ic_meditation: "Спокойствие"
+      ic_book: "Книга"
+      ic_pen: "Запись"
+      ic_code: "Код"
+      ic_language: "Язык"
+      ic_music: "Музыка"
+      ic_coffee: "Кофе"
+      ic_no_smoking: "Без курения"
+      ic_sun: "Солнце"
+      ic_moon: "Сон"
+    }
+  }
+
+  // Built-in icons: Lucide Icons (https://lucide.dev, ISC License), tinted as monochrome silhouettes.
+  // Gear: Material Icons (Apache 2.0), from drawer.owl. Custom icons searched online come from SVG Repo.
+
+  let outfit = "https://raw.githubusercontent.com/google/fonts/main/ofl/outfit/Outfit%5Bwght%5D.ttf"
+  let acid = accent
+  let lime = green
+  let danger = red
+  let warn = orange
+  let ink = foreground
+  let onAcid = background
+  let sheet = surface
+  let panel = lighter_background
+  let panelHi = mix(lighter_background, foreground, 0.08)
+  let hairline = alpha(foreground, 0.12)
+  let dim = muted
+  let faint = alpha(muted, 0.72)
+  let pagePad = [20, (screenTop ?? 0) + 14, 20, (screenInset ?? 0) + 16]
+  // Room under the title row for the percent card, the drag strip and the list.
+  let splitRoom = max((tileHeight ?? 760) - (screenTop ?? 0) - (screenInset ?? 0) - 94, 320)
+  let heroMin = 196
+  let heroMax = max(heroMin + 48, splitRoom - 160)
+  let heroShown = clamp(heroH, heroMin, heroMax)
+  // 172 leaves room under the percent for the "2/4 · done" line, so it does not sit on the weekday letters.
+  let pctSize = clamp(heroShown - 172, 32, 88)
+
+  // Dates and period keys use the phone's local time. Weeks run Monday to Sunday.
+  let today = fmtTime(now, "yyyy-MM-dd")
+  let yNow = num(fmtTime(now, "yyyy"))
+  let mNow = num(fmtTime(now, "M"))
+  let qNow = floor((mNow - 1) / 3) + 1
+  let dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+  let dowNow = indexOf(dayNames, fmtTime(now, "EEE", null, "en"))
+  let todayNoon = parseTime(today) + 43200
+  let todayMonday = fmtTime(todayNoon - dowNow * 86400, "yyyy-MM-dd")
+  let mondayNoon = parseTime(todayMonday) + 43200
+  let pkToday = {
+    day: today,
+    week: todayMonday,
+    month: fmtTime(now, "yyyy-MM"),
+    quarter: "${fmtTime(now, "yyyy")}-Q${qNow}",
+    year: fmtTime(now, "yyyy")
+  }
+  // A week ends Sunday, a month on its last date, a quarter in Mar/Jun/Sep/Dec, a year on 31 Dec.
+  let isLastMonth = fmtTime(todayNoon + 86400, "yyyy-MM") != pkToday.month
+  let isLastQuarter = isLastMonth && (mNow == 3 || mNow == 6 || mNow == 9 || mNow == 12)
+  let isLastYear = isLastMonth && mNow == 12
+
+  let iconNames = ["target", "check", "flame", "run", "dumbbell", "drop", "heart", "meditation", "book", "pen", "code", "language", "music", "coffee", "no_smoking", "sun", "moon"]
+  let iconChoices = iconNames.map(n => { key: n, label: get(str, "ic_" + n, n) })
+  let periodChoices = [
+    { key: "day", label: str.periodDay },
+    { key: "week", label: str.periodWeek },
+    { key: "month", label: str.periodMonth },
+    { key: "quarter", label: str.periodQuarter },
+    { key: "year", label: str.periodYear }
+  ]
+  let weekdayLabels = [str.wd0, str.wd1, str.wd2, str.wd3, str.wd4, str.wd5, str.wd6]
+
+  let allHabits = flatten([habits, archive])
+  // Only a daily habit, or a longer one on the last day of its period, counts toward today.
+  let todayPool = habits.filter(h => h.period == "day" || (h.period == "week" && dowNow == 6) || (h.period == "month" && isLastMonth) || (h.period == "quarter" && isLastQuarter) || (h.period == "year" && isLastYear))
+  let todayTotal = len(todayPool)
+  // A limit counts toward today's percent while it is still under the ceiling, so the day can reach 100%.
+  // Marking the ceiling takes that habit back out and the percent falls.
+  let homeFin = count(todayPool, h => h.kind == "limit" ? (get(log, h.id + "|" + get(pkToday, h.period), null).n ?? 0) < h.target : (get(log, h.id + "|" + get(pkToday, h.period), null).n ?? 0) >= h.target)
+  let homePct = todayTotal == 0 ? (len(habits) == 0 ? 0 : 100) : round(homeFin * 100 / todayTotal)
+  let scoreLine = todayTotal == 0 ? str.noneToday : "${homeFin} / ${todayTotal} · ${str.closedNow}"
+  // A past day uses the same due pool as today: dailies, plus a longer habit only on its last day.
+  // Closed-period rules match DayCell. The open day is never painted as a closed result.
+  let viewKey = homeDay != "" && homeDay < today ? homeDay : ""
+  let viewingPast = viewKey != ""
+  let viewNoon = viewingPast ? parseTime(viewKey) + 43200 : todayNoon
+  let viewDowRaw = viewingPast ? indexOf(dayNames, fmtTime(viewNoon, "EEE", null, "en")) : dowNow
+  let viewDow = viewDowRaw == null ? dowNow : viewDowRaw
+  let viewMonday = viewingPast ? fmtTime(viewNoon - viewDow * 86400, "yyyy-MM-dd") : todayMonday
+  let viewY = viewingPast ? num(fmtTime(viewNoon, "yyyy")) : yNow
+  let viewM = viewingPast ? num(fmtTime(viewNoon, "M")) : mNow
+  let viewMonth = viewingPast ? fmtTime(viewNoon, "yyyy-MM") : pkToday.month
+  let viewQ = floor((viewM - 1) / 3) + 1
+  let pkView = {
+    day: viewingPast ? viewKey : today,
+    week: viewMonday,
+    month: viewMonth,
+    quarter: "${viewY}-Q${viewQ}",
+    year: "${viewY}"
+  }
+  let viewLastMonth = viewingPast ? (fmtTime(viewNoon + 86400, "yyyy-MM") != viewMonth) : isLastMonth
+  let viewLastQuarter = viewingPast ? (viewLastMonth && (viewM == 3 || viewM == 6 || viewM == 9 || viewM == 12)) : isLastQuarter
+  let viewLastYear = viewingPast ? (viewLastMonth && viewM == 12) : isLastYear
+  let dayDue = viewingPast != true ? [] : allHabits.filter(h => (h.created ?? "0000-00-00") <= viewKey && !(h.archivedAt != null && viewKey > h.archivedAt) && (h.period == "day" || (h.period == "week" && viewDow == 6) || (h.period == "month" && viewLastMonth) || (h.period == "quarter" && viewLastQuarter) || (h.period == "year" && viewLastYear)))
+  let dayPool = dayDue.filter(h => (h.archivedAt ?? "") != viewKey || (h.kind == "limit" ? (get(log, h.id + "|" + get(pkView, h.period), null).n ?? 0) < h.target : (get(log, h.id + "|" + get(pkView, h.period), null).n ?? 0) >= h.target))
+  let daySorted = dayPool.map((h, i) => {
+    h: h,
+    i: i,
+    fin: h.kind != "limit" && (get(log, h.id + "|" + get(pkView, h.period), null).n ?? 0) >= h.target,
+    pk: get(pkView, h.period)
+  })
+  let dayRaw = flatten(range(daySorted.reduce((m, x) => max(m, x.h.target), 1)).map(k =>
+    daySorted
+      .filter(x => k == 0 || (x.h.target > 1 && (x.h.kind == "limit" || !x.fin) && k < x.h.target))
+      .map(x => ({
+        key: "d" + x.h.id + "_" + k,
+        h: x.h,
+        i: k,
+        fin: x.fin,
+        pk: x.pk,
+        single: x.h.target == 1 || (x.h.kind != "limit" && x.fin),
+        marked: x.h.target > 1 && !(x.h.kind != "limit" && x.fin) && contains(
+          get(log, x.h.id + "|" + x.pk, null) == null ? [] : (get(log, x.h.id + "|" + x.pk, null).s ?? []),
+          k
+        )
+      }))
+  ))
+  let dayUndone = dayRaw.filter(e => !e.fin && !e.marked)
+  let dayHit = dayRaw.filter(e => e.fin || e.marked)
+  let dayIds = unique(dayHit.map(e => e.h.id)).sortBy(id => dayHit.find(e => e.h.id == id).h.kind == "limit" ? 1 : 0)
+  let dayGroups = groupBy(dayHit, e => e.h.id)
+  let dayAnchors = dayIds.map(id => get(dayGroups, id, [])[0])
+  let dayExtraMax = dayIds.reduce((m, id) => max(m, len(get(dayGroups, id, [])) - 1), 0)
+  let dayExtras = flatten(range(dayExtraMax).map(k => dayIds.map(id => (k + 1) < len(get(dayGroups, id, [])) ? get(dayGroups, id, [])[k + 1] : null).filter(e => e != null)))
+  let dayNA = len(dayAnchors)
+  let dayNE = len(dayExtras)
+  let dayDone = (dayNA + dayNE) == 0 ? [] : reduce(range(dayNA + dayNE), (st, _) => st.ai < dayNA && (st.ei >= dayNE || st.ai * dayNE <= st.ei * dayNA) ? {ai: st.ai + 1, ei: st.ei, rows: flatten([st.rows, [dayAnchors[st.ai]]])} : {ai: st.ai, ei: st.ei + 1, rows: flatten([st.rows, [dayExtras[st.ei]]])}, {ai: 0, ei: 0, rows: []}).rows
+  let dayEntries = flatten([dayUndone, dayDone])
+  let dayTotal = len(dayPool)
+  let dayFin = count(dayPool, h => h.kind == "limit" ? (get(log, h.id + "|" + get(pkView, h.period), null).n ?? 0) < h.target : (get(log, h.id + "|" + get(pkView, h.period), null).n ?? 0) >= h.target)
+  let dayPct = dayTotal == 0 ? 0 : round(dayFin * 100 / dayTotal)
+  let dayLine = dayTotal == 0 ? str.noneDay : "${dayFin} / ${dayTotal} · ${dayFin == dayTotal ? str.closedNow : str.legendMissed}"
+  let showNotice = viewingPast != true && warnAge < 3.2
+  let heroPct = viewingPast ? dayPct : homePct
+  let heroLine = viewingPast ? dayLine : scoreLine
+  // The mark is the move: a thin ! or three crosses stamp up. Sentences follow, quieter. Saver shows them settled.
+  let warnStill = modes.saver == true
+  let markT = warnStill ? 1 : clamp(warnAge / 0.4, 0, 1)
+  let markEase = 1 - pow(1 - markT, 3)
+  let sideT = warnStill ? 1 : clamp((warnAge - 0.08) / 0.38, 0, 1)
+  let sideEase = 1 - pow(1 - sideT, 3)
+  let wordT = warnStill ? 1 : clamp((warnAge - 0.1) / 0.4, 0, 1)
+  let wordEase = 1 - pow(1 - wordT, 3)
+  let wordT2 = warnStill ? 1 : clamp((warnAge - 0.18) / 0.4, 0, 1)
+  let wordEase2 = 1 - pow(1 - wordT2, 3)
+  let warnLeave = warnStill ? 0 : (warnAge < 2.9 ? 0 : clamp((warnAge - 2.9) / 0.22, 0, 1))
+  let warnLeaveE = warnLeave * warnLeave
+  let markOp = warnStill ? 1 : clamp(warnAge / 0.14, 0, 1)
+  let sideOp = warnStill ? 1 : clamp((warnAge - 0.08) / 0.14, 0, 1)
+  let wordOp = warnStill ? 1 : clamp((warnAge - 0.1) / 0.14, 0, 1)
+  let wordOp2 = warnStill ? 1 : clamp((warnAge - 0.18) / 0.14, 0, 1)
+  let markFade = markOp * (1 - warnLeaveE)
+  let sideFade = sideOp * (1 - warnLeaveE)
+  let warnFade = wordOp * (1 - warnLeaveE)
+  let warnFade2 = wordOp2 * (1 - warnLeaveE)
+  let markScale = warnStill ? 1 : lerp(0.62, 1, markEase)
+  let sideScale = warnStill ? 1 : lerp(0.62, 1, sideEase)
+  let markDy = warnStill ? 0 : (1 - markEase) * 18 - warnLeaveE * 8
+  let sideDy = warnStill ? 0 : (1 - sideEase) * 16 - warnLeaveE * 8
+  let wordDy = warnStill ? 0 : (1 - wordEase) * 12 - warnLeaveE * 6
+  let wordDy2 = warnStill ? 0 : (1 - wordEase2) * 12 - warnLeaveE * 6
+  let warnLine = warnKind == "fail" ? (warnPeriod == "week" ? str.failWeek : warnPeriod == "month" ? str.failMonth : warnPeriod == "quarter" ? str.failQuarter : warnPeriod == "year" ? str.failYear : str.failDay) : (warnPeriod == "week" ? str.lastWeek : warnPeriod == "month" ? str.lastMonth : warnPeriod == "quarter" ? str.lastQuarter : warnPeriod == "year" ? str.lastYear : str.lastDay)
+  let warnParts = split(warnLine, ". ")
+  let warnHead = "${warnParts[0]}."
+  let warnTail = len(warnParts) > 1 ? warnParts[1] : ""
+  let backIn = warnStill || warnAge < 3.2 || warnAge >= 3.72 ? 1 : clamp((warnAge - 3.2) / 0.36, 0, 1)
+  let backEase = backIn * backIn * (3 - 2 * backIn)
+  let backIn2 = warnStill || warnAge < 3.2 || warnAge >= 3.8 ? 1 : clamp((warnAge - 3.3) / 0.36, 0, 1)
+  let backEase2 = backIn2 * backIn2 * (3 - 2 * backIn2)
+  let sortedHabits = habits.map((h, i) => {
+    h: h,
+    i: i,
+    fin: h.kind != "limit" && (get(log, h.id + "|" + get(pkToday, h.period), null).n ?? 0) >= h.target,
+    lane: h.period == "day" || (h.period == "week" && dowNow == 6) || (h.period == "month" && isLastMonth) || (h.period == "quarter" && isLastQuarter) || (h.period == "year" && isLastYear) ? "today" : h.period
+  }).sortBy(x => (x.fin ? 100000 : 0) + x.i)
+  // Multi-mark habits deal their marks out one by one, round-robin with the
+  // other habits, so the top of the list is a varied mix, not a long block.
+  // Checked marks, goal or limit, move up and fade like a finished task.
+  // The done pile is dealt again by habit, so one habit's slots do not form a block.
+  let slotRaw = flatten(range(sortedHabits.reduce((m, x) => max(m, x.h.target), 1)).map(k =>
+    sortedHabits
+      .filter(x => k == 0 || (x.h.target > 1 && (x.h.kind == "limit" || !x.fin) && k < x.h.target))
+      .map(x => ({
+        key: x.h.id + "_" + k,
+        h: x.h,
+        i: k,
+        fin: x.fin,
+        lane: x.lane,
+        single: x.h.target == 1 || (x.h.kind != "limit" && x.fin),
+        marked: x.h.target > 1 && !(x.h.kind != "limit" && x.fin) && contains(
+          get(log, x.h.id + "|" + get(pkToday, x.h.period), null) == null ? [] : (get(log, x.h.id + "|" + get(pkToday, x.h.period), null).s ?? []),
+          k
+        )
+      }))
+  ))
+  let todayRaw = slotRaw.filter(e => e.lane == "today")
+  let todayUndone = todayRaw.filter(e => !e.fin && !e.marked)
+  let todayHit = todayRaw.filter(e => e.fin || e.marked)
+  let todayIds = unique(todayHit.map(e => e.h.id)).sortBy(id => todayHit.find(e => e.h.id == id).h.kind == "limit" ? 1 : 0)
+  let todayGroups = groupBy(todayHit, e => e.h.id)
+  let todayAnchors = todayIds.map(id => get(todayGroups, id, [])[0])
+  let todayExtraMax = todayIds.reduce((m, id) => max(m, len(get(todayGroups, id, [])) - 1), 0)
+  let todayExtras = flatten(range(todayExtraMax).map(k => todayIds.map(id => (k + 1) < len(get(todayGroups, id, [])) ? get(todayGroups, id, [])[k + 1] : null).filter(e => e != null)))
+  let todayNA = len(todayAnchors)
+  let todayNE = len(todayExtras)
+  let todayDone = (todayNA + todayNE) == 0 ? [] : reduce(range(todayNA + todayNE), (st, _) => st.ai < todayNA && (st.ei >= todayNE || st.ai * todayNE <= st.ei * todayNA) ? {ai: st.ai + 1, ei: st.ei, rows: flatten([st.rows, [todayAnchors[st.ai]]])} : {ai: st.ai, ei: st.ei + 1, rows: flatten([st.rows, [todayExtras[st.ei]]])}, {ai: 0, ei: 0, rows: []}).rows
+  let weekRaw = slotRaw.filter(e => e.lane == "week")
+  let weekOpen = weekRaw.filter(e => !e.fin && !e.marked)
+  let weekHit = weekRaw.filter(e => e.fin || e.marked)
+  let weekIds = unique(weekHit.map(e => e.h.id)).sortBy(id => weekHit.find(e => e.h.id == id).h.kind == "limit" ? 1 : 0)
+  let weekGroups = groupBy(weekHit, e => e.h.id)
+  let weekAnchors = weekIds.map(id => get(weekGroups, id, [])[0])
+  let weekExtraMax = weekIds.reduce((m, id) => max(m, len(get(weekGroups, id, [])) - 1), 0)
+  let weekExtras = flatten(range(weekExtraMax).map(k => weekIds.map(id => (k + 1) < len(get(weekGroups, id, [])) ? get(weekGroups, id, [])[k + 1] : null).filter(e => e != null)))
+  let weekNA = len(weekAnchors)
+  let weekNE = len(weekExtras)
+  let weekShut = (weekNA + weekNE) == 0 ? [] : reduce(range(weekNA + weekNE), (st, _) => st.ai < weekNA && (st.ei >= weekNE || st.ai * weekNE <= st.ei * weekNA) ? {ai: st.ai + 1, ei: st.ei, rows: flatten([st.rows, [weekAnchors[st.ai]]])} : {ai: st.ai, ei: st.ei + 1, rows: flatten([st.rows, [weekExtras[st.ei]]])}, {ai: 0, ei: 0, rows: []}).rows
+  let monthRaw = slotRaw.filter(e => e.lane == "month")
+  let monthOpen = monthRaw.filter(e => !e.fin && !e.marked)
+  let monthHit = monthRaw.filter(e => e.fin || e.marked)
+  let monthIds = unique(monthHit.map(e => e.h.id)).sortBy(id => monthHit.find(e => e.h.id == id).h.kind == "limit" ? 1 : 0)
+  let monthGroups = groupBy(monthHit, e => e.h.id)
+  let monthAnchors = monthIds.map(id => get(monthGroups, id, [])[0])
+  let monthExtraMax = monthIds.reduce((m, id) => max(m, len(get(monthGroups, id, [])) - 1), 0)
+  let monthExtras = flatten(range(monthExtraMax).map(k => monthIds.map(id => (k + 1) < len(get(monthGroups, id, [])) ? get(monthGroups, id, [])[k + 1] : null).filter(e => e != null)))
+  let monthNA = len(monthAnchors)
+  let monthNE = len(monthExtras)
+  let monthShut = (monthNA + monthNE) == 0 ? [] : reduce(range(monthNA + monthNE), (st, _) => st.ai < monthNA && (st.ei >= monthNE || st.ai * monthNE <= st.ei * monthNA) ? {ai: st.ai + 1, ei: st.ei, rows: flatten([st.rows, [monthAnchors[st.ai]]])} : {ai: st.ai, ei: st.ei + 1, rows: flatten([st.rows, [monthExtras[st.ei]]])}, {ai: 0, ei: 0, rows: []}).rows
+  let quarterRaw = slotRaw.filter(e => e.lane == "quarter")
+  let quarterOpen = quarterRaw.filter(e => !e.fin && !e.marked)
+  let quarterHit = quarterRaw.filter(e => e.fin || e.marked)
+  let quarterIds = unique(quarterHit.map(e => e.h.id)).sortBy(id => quarterHit.find(e => e.h.id == id).h.kind == "limit" ? 1 : 0)
+  let quarterGroups = groupBy(quarterHit, e => e.h.id)
+  let quarterAnchors = quarterIds.map(id => get(quarterGroups, id, [])[0])
+  let quarterExtraMax = quarterIds.reduce((m, id) => max(m, len(get(quarterGroups, id, [])) - 1), 0)
+  let quarterExtras = flatten(range(quarterExtraMax).map(k => quarterIds.map(id => (k + 1) < len(get(quarterGroups, id, [])) ? get(quarterGroups, id, [])[k + 1] : null).filter(e => e != null)))
+  let quarterNA = len(quarterAnchors)
+  let quarterNE = len(quarterExtras)
+  let quarterShut = (quarterNA + quarterNE) == 0 ? [] : reduce(range(quarterNA + quarterNE), (st, _) => st.ai < quarterNA && (st.ei >= quarterNE || st.ai * quarterNE <= st.ei * quarterNA) ? {ai: st.ai + 1, ei: st.ei, rows: flatten([st.rows, [quarterAnchors[st.ai]]])} : {ai: st.ai, ei: st.ei + 1, rows: flatten([st.rows, [quarterExtras[st.ei]]])}, {ai: 0, ei: 0, rows: []}).rows
+  let yearRaw = slotRaw.filter(e => e.lane == "year")
+  let yearOpen = yearRaw.filter(e => !e.fin && !e.marked)
+  let yearHit = yearRaw.filter(e => e.fin || e.marked)
+  let yearIds = unique(yearHit.map(e => e.h.id)).sortBy(id => yearHit.find(e => e.h.id == id).h.kind == "limit" ? 1 : 0)
+  let yearGroups = groupBy(yearHit, e => e.h.id)
+  let yearAnchors = yearIds.map(id => get(yearGroups, id, [])[0])
+  let yearExtraMax = yearIds.reduce((m, id) => max(m, len(get(yearGroups, id, [])) - 1), 0)
+  let yearExtras = flatten(range(yearExtraMax).map(k => yearIds.map(id => (k + 1) < len(get(yearGroups, id, [])) ? get(yearGroups, id, [])[k + 1] : null).filter(e => e != null)))
+  let yearNA = len(yearAnchors)
+  let yearNE = len(yearExtras)
+  let yearShut = (yearNA + yearNE) == 0 ? [] : reduce(range(yearNA + yearNE), (st, _) => st.ai < yearNA && (st.ei >= yearNE || st.ai * yearNE <= st.ei * yearNA) ? {ai: st.ai + 1, ei: st.ei, rows: flatten([st.rows, [yearAnchors[st.ai]]])} : {ai: st.ai, ei: st.ei + 1, rows: flatten([st.rows, [yearExtras[st.ei]]])}, {ai: 0, ei: 0, rows: []}).rows
+  // Index 0 is the bottom of the reversed list. Longer periods sit below today,
+  // nearest period closest to today's rows. Inside a period, open marks sit
+  // just under its rule, finished marks further down.
+  let yearPart = len(yearRaw) == 0 ? [] : flatten([yearShut, yearOpen, [{ key: "head-year", banner: true, label: str.laterYear }]])
+  let quarterPart = len(quarterRaw) == 0 ? [] : flatten([quarterShut, quarterOpen, [{ key: "head-quarter", banner: true, label: str.laterQuarter }]])
+  let monthPart = len(monthRaw) == 0 ? [] : flatten([monthShut, monthOpen, [{ key: "head-month", banner: true, label: str.laterMonth }]])
+  let weekPart = len(weekRaw) == 0 ? [] : flatten([weekShut, weekOpen, [{ key: "head-week", banner: true, label: str.laterWeek }]])
+  let listEntries = flatten([yearPart, quarterPart, monthPart, weekPart, todayUndone, todayDone])
+  let laterLen = len(yearPart) + len(quarterPart) + len(monthPart) + len(weekPart)
+  let anchor = viewingPast ? 0 : (len(todayUndone) > 0 ? laterLen : (len(weekPart) > 0 ? len(yearPart) + len(quarterPart) + len(monthPart) + (len(weekOpen) > 0 ? len(weekShut) : 0) : (len(monthPart) > 0 ? len(yearPart) + len(quarterPart) + (len(monthOpen) > 0 ? len(monthShut) : 0) : (len(quarterPart) > 0 ? len(yearPart) + (len(quarterOpen) > 0 ? len(quarterShut) : 0) : (len(yearPart) > 0 && len(yearOpen) > 0 ? len(yearShut) : 0)))))
+  // One row plus the 20dp gap. The reversed list packs the first item at the bottom,
+  // so a higher index is higher on the screen. Offset starts at the old slot and eases to 0.
+  let rowStride = 80
+  let orderKey = join(listEntries.map(e => e.key), "~")
+  // While a new mark is celebrating, keep the previous order on screen.
+  let pinning = viewingPast != true && shownKey != "" && shownKey != orderKey && pinAge < 0.5 && modes.saver != true && view == "home"
+  let shownEntries = viewingPast ? dayEntries : (pinning
+    ? split(shownKey, "~").map(k => listEntries.find(e => e.key == k)).filter(e => e != null)
+    : listEntries)
+  let shownSig = join(shownEntries.map(e => e.key), "~")
+  let dateLine = lower(fmtTime(viewingPast ? viewNoon : now, "EEEE, d MMMM"))
+
+  when orderKey != shownKey {
+    if viewingPast {
+      flight = []
+      shownKey = orderKey
+    } else if shownKey != "" && pinAge < 0.5 && view == "home" && modes.saver != true {
+      // The tap already armed the hold. Leave the old order in place.
+    } else {
+      if shownKey != "" && view == "home" && modes.saver != true {
+        let oldKeys = split(shownKey, "~")
+        let newKeys = listEntries.map(e => e.key)
+        let placed = newKeys.map((k, i) => { key: k, i: i, was: indexOf(oldKeys, k) })
+        flight = placed.filter(p => p.was != null && p.was >= 0 && p.was != p.i).map(p => {
+          key: p.key,
+          start: (p.i - p.was) * rowStride,
+          age: 0,
+          dur: clamp(0.24 + abs(p.i - p.was) * 0.04, 0.24, 0.5)
+        })
+      } else {
+        flight = []
+      }
+      shownKey = orderKey
+    }
+  }
+
+  // Row keys in the list are positions, so a reorder does not change them and
+  // the reversed list does not jump to its first row. A first show, a day
+  // change, or a changed row count still glides. A pass through -1 lets the
+  // same index glide again. The finger is left alone between those.
+  let rowKeys = shownEntries.map(e => e.key)
+  let exactAt = stickKey == "" ? -1 : indexOf(rowKeys, stickKey)
+  let stickParts = split(stickKey == "" ? "_" : stickKey, "_")
+  let stickHabit = join(take(stickParts, max(len(stickParts) - 1, 1)), "_")
+  let habitAt = stickKey == "" ? -1 : indexOf(rowKeys, stickHabit + "_0")
+  let keptAt = exactAt != null && exactAt >= 0 ? exactAt : (habitAt != null && habitAt >= 0 ? habitAt : anchor)
+  let scrollTarget = stickMode == "stick" ? keptAt : anchor
+  when listAim != shownSig {
+    let fresh = listAim == ""
+    let n = len(shownEntries)
+    let countChanged = listCount >= 0 && listCount != n
+    listAim = shownSig
+    listCount = n
+    if fresh || countChanged {
+      stickMode = fresh || stickArm != true || stickKey == "" ? "anchor" : "stick"
+      stickArm = false
+      listPhase = 1
+    } else {
+      stickArm = false
+    }
+  }
+  when dayWatch != (viewingPast ? viewKey : "") {
+    dayWatch = viewingPast ? viewKey : ""
+    flight = []
+    pinAge = 1
+    stickMode = "anchor"
+    listPhase = 1
+  }
+  when listPhase == 1 {
+    listAt = -1
+    listPhase = 2
+  }
+  when listPhase == 2 {
+    listAt = scrollTarget
+    listPhase = 0
+  }
+
+  // A new mark is a higher count. Shards start at the checkbox and fly in local dp.
+  on log {
+    if view == "home" && old != null && viewingPast != true {
+      let grown = keys(value).filter(k => (get(value, k, null).n ?? 0) > (get(old, k, null).n ?? 0))
+      if len(grown) > 0 {
+        let lk = grown[0]
+        let neu = get(value, lk, null)
+        let was = get(old, lk, null)
+        let added = (neu.s ?? []).filter(x => !contains(was == null ? [] : (was.s ?? []), x))
+        if len(added) > 0 {
+          let hid = split(lk, "|")[0]
+          let hb = habits.find(x => x.id == hid)
+          let penult = hb != null && hb.kind == "limit" && hb.target > 1 && (neu.n ?? 0) == hb.target - 1
+          let failed = hb != null && hb.kind == "limit" && (neu.n ?? 0) >= hb.target
+          let wasN = was == null ? 0 : (was.n ?? 0)
+          let nowN = neu.n ?? 0
+          let praisePick = lines(hb == null ? "" : (hb.praise ?? "")).map(s => trim(s)).filter(s => s != "")
+          let praised = hb != null && hb.kind != "limit" && wasN < hb.target && nowN >= hb.target && len(praisePick) > 0
+          let rowKey = hid + "_" + added[0]
+          burstKey = rowKey
+          burstAge = 0
+          burstWarn = penult || failed
+          if penult || failed {
+            warnAge = 0
+            warnPeriod = hb.period
+            warnKind = failed ? "fail" : "last"
+          }
+          if praised {
+            let markName = hb.praiseIcon ?? "star"
+            praiseMark = markName == "" ? "star" : markName
+            praiseLine = praisePick[random(len(praisePick))]
+            warnAge = 0
+            warnKind = "praise"
+          }
+          if modes.saver != true {
+            pinAge = 0
+            let angs = range(18).map(i => rad(i * 20 + random(-7, 7)))
+            let speeds = range(18).map(i => random(220, 560))
+            bits = range(18).map(i => {
+              id: i,
+              key: rowKey,
+              x: 0,
+              y: 0,
+              vx: cos(angs[i]) * speeds[i],
+              vy: sin(angs[i]) * speeds[i],
+              w: i % 3 == 0 ? 13 : 7,
+              h: i % 3 == 0 ? 5 : 7,
+              rot: random(0, 180),
+              vr: random(-360, 360),
+              life: random(0.62, 0.9),
+              tone: i % 3,
+              cross: penult || failed ? 1 : 0
+            })
+          } else {
+            bits = []
+          }
+        }
+      }
+    }
+  }
+
+  every frame {
+    if warnAge < 3.9 { warnAge = warnAge + dt }
+    if burstAge < 0.95 { burstAge = burstAge + dt }
+    if pinAge < 0.65 { pinAge = pinAge + dt }
+    if len(bits) > 0 {
+      bits = bits.map(p => merge(p, {
+        x: p.x + p.vx * dt,
+        y: p.y + p.vy * dt,
+        vx: p.vx * pow(0.22, dt),
+        vy: p.vy * pow(0.22, dt) + 520 * dt,
+        rot: p.rot + p.vr * dt,
+        life: p.life - dt
+      })).filter(p => p.life > 0)
+    }
+    if len(flight) > 0 {
+      flight = flight.map(f => merge(f, { age: f.age + dt })).filter(f => f.age < f.dur + 0.04)
+    }
+    // The hold is over: slide from the old slots into the done list.
+    if pinAge >= 0.5 && shownKey != "" && shownKey != orderKey {
+      let oldKeys = split(shownKey, "~")
+      let newKeys = listEntries.map(e => e.key)
+      let placed = newKeys.map((k, i) => { key: k, i: i, was: indexOf(oldKeys, k) })
+      flight = placed.filter(p => p.was != null && p.was >= 0 && p.was != p.i).map(p => {
+        key: p.key,
+        start: (p.i - p.was) * rowStride,
+        age: 0,
+        dur: clamp(0.24 + abs(p.i - p.was) * 0.04, 0.24, 0.5)
+      })
+      shownKey = orderKey
+      pinAge = 3
+    }
+  }
+
+  let iconResults = iconHtml != null && iconHtml.ok == true
+    ? unique(matchAll(iconHtml.out, '/show/[0-9]+/[a-zA-Z0-9_-]+\.svg')).take(24).map(p => "https://www.svgrepo.com" + p)
+    : []
+  let appResults = (appQuery == "" ? (apps ?? []).sortBy(a => -(a.score ?? 0)) : rank(apps ?? [], appQuery)).take(60)
+  // Duolingo rotates its launcher activity (PreStreakSaverN, themed aliases).
+  // A stored key then misses android.apps, so the icon goes and androidApp does nothing.
+  // Match the package and open the activity that launches now.
+  let storedApps = unique(allHabits.map(h => h.app ?? "").filter(s => s != ""))
+  let appLinks = storedApps.map(s => {
+    stored: s,
+    hit: (apps ?? []).find(a => a.key == s) ?? (apps ?? []).filter(a => a.package == first(split(s, "/"))).find(a => a.profile == null) ?? first((apps ?? []).filter(a => a.package == first(split(s, "/"))))
+  })
+  let fPkg = fApp == "" ? "" : first(split(fApp, "/"))
+  let fSame = fPkg == "" ? [] : (apps ?? []).filter(a => a.package == fPkg)
+  let fLinked = fApp == "" ? null : ((apps ?? []).find(a => a.key == fApp) ?? fSame.find(a => a.profile == null) ?? first(fSame))
+  when (view == "edit" || view == "app") && fLinked != null && fLinked.key != fApp {
+    fApp = fLinked.key
+  }
+  let delHabit = delId == "" ? null : allHabits.find(h => h.id == delId)
+  let delActive = delHabit != null && habits.find(h => h.id == delId) != null
+  let statsHabit = statsId == "" ? null : allHabits.find(h => h.id == statsId)
+
+  // Calendar month shown in the stats detail: calOffset months from the current one.
+  let calTotal = yNow * 12 + (mNow - 1) + calOffset
+  let calY = floor(calTotal / 12)
+  let calM = calTotal % 12 + 1
+  let calBase = "${pad(calY, 4, "0")}-${pad(calM, 2, "0")}"
+  let calFirst = parseTime(calBase + "-01")
+  let calNextM = calY * 12 + calM
+  let calNextBase = "${pad(floor(calNextM / 12), 4, "0")}-${pad(calNextM % 12 + 1, 2, "0")}"
+  let calDays = round((parseTime(calNextBase + "-01") - calFirst) / 86400)
+  let calPad = indexOf(dayNames, fmtTime(calFirst + 43200, "EEE", null, "en"))
+  let calMonthLabel = fmtTime(calFirst + 43200, "LLLL yyyy")
+  // Scrolling calendar. Index 0 is the current month and sits at the bottom; higher indexes are older.
+  let pickNowAbs = yNow * 12 + (mNow - 1)
+  let pickSpan = 240
+  let pickMonths = range(pickSpan)
+
+  // Embedded monochrome icon artwork (Lucide Icons, ISC License)
+  asset ic_gear = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTkuMTQsMTIuOTRjMC4wNCwtMC4zIDAuMDYsLTAuNjEgMC4wNiwtMC45NGMwLC0wLjMyIC0wLjAyLC0wLjY0IC0wLjA3LC0wLjk0bDIuMDMsLTEuNThjMC4xOCwtMC4xNCAwLjIzLC0wLjQxIDAuMTIsLTAuNjFsLTEuOTIsLTMuMzJjLTAuMTIsLTAuMjIgLTAuMzcsLTAuMjkgLTAuNTksLTAuMjJsLTIuMzksMC45NmMtMC41LC0wLjM4IC0xLjAzLC0wLjcgLTEuNjIsLTAuOTRMMTQuNCwyLjgxYy0wLjA0LC0wLjI0IC0wLjI0LC0wLjQxIC0wLjQ4LC0wLjQxaC0zLjg0Yy0wLjI0LDAgLTAuNDMsMC4xNyAtMC40NywwLjQxTDkuMjUsNS4zNUM4LjY2LDUuNTkgOC4xMiw1LjkyIDcuNjMsNi4yOUw1LjI0LDUuMzNjLTAuMjIsLTAuMDggLTAuNDcsMCAtMC41OSwwLjIyTDIuNzQsOC44N0MyLjYyLDkuMDggMi42Niw5LjM0IDIuODYsOS40OGwyLjAzLDEuNThDNC44NCwxMS4zNiA0LjgsMTEuNjkgNC44LDEyczAuMDIsMC42NCAwLjA3LDAuOTRsLTIuMDMsMS41OGMtMC4xOCwwLjE0IC0wLjIzLDAuNDEgLTAuMTIsMC42MWwxLjkyLDMuMzJjMC4xMiwwLjIyIDAuMzcsMC4yOSAwLjU5LDAuMjJsMi4zOSwtMC45NmMwLjUsMC4zOCAxLjAzLDAuNyAxLjYyLDAuOTRsMC4zNiwyLjU0YzAuMDUsMC4yNCAwLjI0LDAuNDEgMC40OCwwLjQxaDMuODRjMC4yNCwwIDAuNDQsLTAuMTcgMC40NywtMC40MWwwLjM2LC0yLjU0YzAuNTksLTAuMjQgMS4xMywtMC41NiAxLjYyLC0wLjk0bDIuMzksMC45NmMwLjIyLDAuMDggMC40NywwIDAuNTksLTAuMjJsMS45MiwtMy4zMmMwLjEyLC0wLjIyIDAuMDcsLTAuNDcgLTAuMTIsLTAuNjFMMTkuMTQsMTIuOTR6TTEyLDE1LjZjLTEuOTgsMCAtMy42LC0xLjYyIC0zLjYsLTMuNnMxLjYyLC0zLjYgMy42LC0zLjZzMy42LDEuNjIgMy42LDMuNlMxMy45OCwxNS42IDEyLDE1LjZ6Ii8+PC9zdmc+"
+  asset ic_chart = base64"PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYwLjQ2OC4wIC0gSVNDIC0tPgo8c3ZnCiAgY2xhc3M9Imx1Y2lkZSBsdWNpZGUtY2hhcnQtcGllIgogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJNMjEgMTJjLjU1MiAwIDEuMDA1LS40NDkuOTUtLjk5OGExMCAxMCAwIDAgMC04Ljk1My04Ljk1MWMtLjU1LS4wNTUtLjk5OC4zOTgtLjk5OC45NXY4YTEgMSAwIDAgMCAxIDF6IiAvPgogIDxwYXRoIGQ9Ik0yMS4yMSAxNS44OUExMCAxMCAwIDEgMSA4IDIuODMiIC8+Cjwvc3ZnPgo="
+  asset ic_book = base64"PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJNMTIgNXYxNiIgLz4KICA8cGF0aCBkPSJNMjAuMDAxIDE5QTIgMiAwIDAgMCAyMiAxN1Y1YTIgMiAwIDAgMC0xLjk5OS0yTDE2IDMuMDAyQTUgNSAwIDAgMCAxMiA1YTUgNSAwIDAgMC00LTJINGEyIDIgMCAwIDAtMiAydjEyYTIgMiAwIDAgMCAxLjk5OSAySDhhNSA1IDAgMCAxIDQgMiA1IDUgMCAwIDEgNC0yeiIgLz4KPC9zdmc+Cg=="
+  asset ic_check = base64"PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJNMjAgNiA5IDE3bC01LTUiIC8+Cjwvc3ZnPgo="
+  asset ic_code = base64"PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJtMTggMTYgNC00LTQtNCIgLz4KICA8cGF0aCBkPSJtNiA4LTQgNCA0IDQiIC8+CiAgPHBhdGggZD0ibTE0LjUgNC01IDE2IiAvPgo8L3N2Zz4K"
+  asset ic_coffee = base64"PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJNMTAgMnYyIiAvPgogIDxwYXRoIGQ9Ik0xNCAydjIiIC8+CiAgPHBhdGggZD0iTTE2IDhhMSAxIDAgMCAxIDEgMXY4YTQgNCAwIDAgMS00IDRIN2E0IDQgMCAwIDEtNC00VjlhMSAxIDAgMCAxIDEtMWgxNGE0IDQgMCAxIDEgMCA4aC0xIiAvPgogIDxwYXRoIGQ9Ik02IDJ2MiIgLz4KPC9zdmc+Cg=="
+  asset ic_drop = base64"PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJNMTIgMjJhNyA3IDAgMCAwIDctN2MwLTItMS0zLjktMy01LjVzLTMuNS00LTQtNi41Yy0uNSAyLjUtMiA0LjktNCA2LjVTNSAxMyA1IDE1YTcgNyAwIDAgMCA3IDciIC8+Cjwvc3ZnPgo="
+  asset ic_dumbbell = base64"PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJNMTcuNTk2IDEyLjc2OGEyIDIgMCAxIDAgMi44MjktMi44MjlsLTEuNzY4LTEuNzY3YTIgMiAwIDAgMCAyLjgyOC0yLjgyOWwtMi44MjgtMi44MjhhMiAyIDAgMCAwLTIuODI5IDIuODI4bC0xLjc2Ny0xLjc2OGEyIDIgMCAxIDAtMi44MjkgMi44Mjl6IiAvPgogIDxwYXRoIGQ9Im0yLjUgMjEuNSAxLjQtMS40IiAvPgogIDxwYXRoIGQ9Im0yMC4xIDMuOSAxLjQtMS40IiAvPgogIDxwYXRoIGQ9Ik01LjM0MyAyMS40ODVhMiAyIDAgMSAwIDIuODI5LTIuODI4bDEuNzY3IDEuNzY4YTIgMiAwIDEgMCAyLjgyOS0yLjgyOWwtNi4zNjQtNi4zNjRhMiAyIDAgMSAwLTIuODI5IDIuODI5bDEuNzY4IDEuNzY3YTIgMiAwIDAgMC0yLjgyOCAyLjgyOXoiIC8+CiAgPHBhdGggZD0ibTkuNiAxNC40IDQuOC00LjgiIC8+Cjwvc3ZnPgo="
+  asset ic_flame = base64"PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJNMTIgM3ExIDQgNCA2LjV0MyA1LjVhMSAxIDAgMCAxLTE0IDAgNSA1IDAgMCAxIDEtMyAxIDEgMCAwIDAgNSAwYzAtMi0xLjUtMy0xLjUtNXEwLTIgMi41LTQiIC8+Cjwvc3ZnPgo="
+  asset ic_heart = base64"PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJNMiA5LjVhNS41IDUuNSAwIDAgMSA5LjU5MS0zLjY3Ni41Ni41NiAwIDAgMCAuODE4IDBBNS40OSA1LjQ5IDAgMCAxIDIyIDkuNWMwIDIuMjktMS41IDQtMyA1LjVsLTUuNDkyIDUuMzEzYTIgMiAwIDAgMS0zIC4wMTlMNSAxNWMtMS41LTEuNS0zLTMuMi0zLTUuNSIgLz4KPC9zdmc+Cg=="
+  asset ic_language = base64"PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJtNSA4IDYgNiIgLz4KICA8cGF0aCBkPSJtNCAxNCA2LTYgMi0zIiAvPgogIDxwYXRoIGQ9Ik0yIDVoMTIiIC8+CiAgPHBhdGggZD0iTTcgMmgxIiAvPgogIDxwYXRoIGQ9Im0yMiAyMi01LTEwLTUgMTAiIC8+CiAgPHBhdGggZD0iTTE0IDE4aDYiIC8+Cjwvc3ZnPgo="
+  asset ic_meditation = base64"PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJNMTIgNWEzIDMgMCAxIDEgMyAzbS0zLTNhMyAzIDAgMSAwLTMgM20zLTN2MU05IDhhMyAzIDAgMSAwIDMgM005IDhoMW01IDBhMyAzIDAgMSAxLTMgM20zLTNoLTFtLTIgM3YtMSIgLz4KICA8Y2lyY2xlIGN4PSIxMiIgY3k9IjgiIHI9IjIiIC8+CiAgPHBhdGggZD0iTTEyIDEwdjEyIiAvPgogIDxwYXRoIGQ9Ik0xMiAyMmM0LjIgMCA3LTEuNjY3IDctNS00LjIgMC03IDEuNjY3LTcgNSIgLz4KICA8cGF0aCBkPSJNMTIgMjJjLTQuMiAwLTctMS42NjctNy01IDQuMiAwIDcgMS42NjcgNyA1IiAvPgo8L3N2Zz4K"
+  asset ic_moon = base64"PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJNMjAuOTg1IDEyLjQ4NmE5IDkgMCAxIDEtOS40NzMtOS40NzJjLjQwNS0uMDIyLjYxNy40Ni40MDIuODAzYTYgNiAwIDAgMCA4LjI2OCA4LjI2OGMuMzQ0LS4yMTUuODI1LS4wMDQuODAzLjQwMSIgLz4KPC9zdmc+Cg=="
+  asset ic_music = base64"PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYwLjQ2OC4wIC0gSVNDIC0tPgo8c3ZnCiAgY2xhc3M9Imx1Y2lkZSBsdWNpZGUtbXVzaWMiCiAgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIgogIHdpZHRoPSIyNCIKICBoZWlnaHQ9IjI0IgogIHZpZXdCb3g9IjAgMCAyNCAyNCIKICBmaWxsPSJub25lIgogIHN0cm9rZT0iY3VycmVudENvbG9yIgogIHN0cm9rZS13aWR0aD0iMiIKICBzdHJva2UtbGluZWNhcD0icm91bmQiCiAgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIKPgogIDxwYXRoIGQ9Ik05IDE4VjVsMTItMnYxMyIgLz4KICA8Y2lyY2xlIGN4PSI2IiBjeT0iMTgiIHI9IjMiIC8+CiAgPGNpcmNsZSBjeD0iMTgiIGN5PSIxNiIgcj0iMyIgLz4KPC9zdmc+Cg=="
+  asset ic_no_smoking = base64"PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJNMTIgMTJIM2ExIDEgMCAwIDAtMSAxdjJhMSAxIDAgMCAwIDEgMWgxMyIgLz4KICA8cGF0aCBkPSJNMTggOGMwLTIuNS0yLTIuNS0yLTUiIC8+CiAgPHBhdGggZD0ibTIgMiAyMCAyMCIgLz4KICA8cGF0aCBkPSJNMjEgMTJhMSAxIDAgMCAxIDEgMXYyYTEgMSAwIDAgMS0uNS44NjYiIC8+CiAgPHBhdGggZD0iTTIyIDhjMC0yLjUtMi0yLjUtMi01IiAvPgogIDxwYXRoIGQ9Ik03IDEydjQiIC8+Cjwvc3ZnPgo="
+  asset ic_pen = base64"PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJNMTMgMjFoOCIgLz4KICA8cGF0aCBkPSJNMjEuMTc0IDYuODEyYTEgMSAwIDAgMC0zLjk4Ni0zLjk4N0wzLjg0MiAxNi4xNzRhMiAyIDAgMCAwLS41LjgzbC0xLjMyMSA0LjM1MmEuNS41IDAgMCAwIC42MjMuNjIybDQuMzUzLTEuMzJhMiAyIDAgMCAwIC44My0uNDk3eiIgLz4KPC9zdmc+Cg=="
+  asset ic_run = base64"PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJNNCAxNnYtMi4zOEM0IDExLjUgMi45NyAxMC41IDMgOGMuMDMtMi43MiAxLjQ5LTYgNC41LTZDOS4zNyAyIDEwIDMuOCAxMCA1LjVjMCAzLjExLTIgNS42Ni0yIDguNjhWMTZhMiAyIDAgMSAxLTQgMCIgLz4KICA8cGF0aCBkPSJNMjAgMjB2LTIuMzhjMC0yLjEyIDEuMDMtMy4xMiAxLTUuNjItLjAzLTIuNzItMS40OS02LTQuNS02QzE0LjYzIDYgMTQgNy44IDE0IDkuNWMwIDMuMTEgMiA1LjY2IDIgOC42OFYyMGEyIDIgMCAxIDAgNCAwIiAvPgogIDxwYXRoIGQ9Ik0xNiAxN2g0IiAvPgogIDxwYXRoIGQ9Ik00IDEzaDQiIC8+Cjwvc3ZnPgo="
+  asset ic_sun = base64"PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSI0IiAvPgogIDxwYXRoIGQ9Ik0xMiAydjIiIC8+CiAgPHBhdGggZD0iTTEyIDIwdjIiIC8+CiAgPHBhdGggZD0ibTQuOTMgNC45MyAxLjQxIDEuNDEiIC8+CiAgPHBhdGggZD0ibTE3LjY2IDE3LjY2IDEuNDEgMS40MSIgLz4KICA8cGF0aCBkPSJNMiAxMmgyIiAvPgogIDxwYXRoIGQ9Ik0yMCAxMmgyIiAvPgogIDxwYXRoIGQ9Im02LjM0IDE3LjY2LTEuNDEgMS40MSIgLz4KICA8cGF0aCBkPSJtMTkuMDcgNC45My0xLjQxIDEuNDEiIC8+Cjwvc3ZnPgo="
+  asset ic_target = base64"PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIxMCIgLz4KICA8Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSI2IiAvPgogIDxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjIiIC8+Cjwvc3ZnPgo="
+
+
+  component IcoBack(tint = foreground) {
+    Canvas {
+      width: 24
+      height: 24
+      line(14.5, 5, 7.5, 12, stroke: tint, width: 2, cap: round)
+      line(7.5, 12, 14.5, 19, stroke: tint, width: 2, cap: round)
+    }
+  }
+
+  component IcoRight(tint = foreground) {
+    Canvas {
+      width: 24
+      height: 24
+      line(9.5, 5, 16.5, 12, stroke: tint, width: 2, cap: round)
+      line(16.5, 12, 9.5, 19, stroke: tint, width: 2, cap: round)
+    }
+  }
+
+  component IcoUp(tint = foreground) {
+    Canvas {
+      width: 24
+      height: 24
+      line(5, 15, 12, 8, stroke: tint, width: 2, cap: round)
+      line(12, 8, 19, 15, stroke: tint, width: 2, cap: round)
+    }
+  }
+
+  component IcoDown(tint = foreground) {
+    Canvas {
+      width: 24
+      height: 24
+      line(5, 9, 12, 16, stroke: tint, width: 2, cap: round)
+      line(12, 16, 19, 9, stroke: tint, width: 2, cap: round)
+    }
+  }
+
+  component IcoPlus(tint = foreground) {
+    Canvas {
+      width: 24
+      height: 24
+      line(12, 5, 12, 19, stroke: tint, width: 2.2, cap: round)
+      line(5, 12, 19, 12, stroke: tint, width: 2.2, cap: round)
+    }
+  }
+
+  component IcoMinus(tint = foreground) {
+    Canvas {
+      width: 24
+      height: 24
+      line(5, 12, 19, 12, stroke: tint, width: 2.2, cap: round)
+    }
+  }
+
+  component IcoEdit(tint = foreground) {
+    Canvas {
+      width: 24
+      height: 24
+      path([[5, 19], [7, 13.5], [15.5, 5], [19, 8.5], [10.5, 17]], closed: true, stroke: tint, width: 1.7)
+      line(13.2, 7.3, 16.7, 10.8, stroke: tint, width: 1.5, cap: round)
+    }
+  }
+
+  component IcoTrash(tint = foreground) {
+    Canvas {
+      width: 24
+      height: 24
+      line(4.5, 7, 19.5, 7, stroke: tint, width: 1.8, cap: round)
+      line(9, 7, 9.5, 4.5, stroke: tint, width: 1.8, cap: round)
+      line(9.5, 4.5, 14.5, 4.5, stroke: tint, width: 1.8, cap: round)
+      line(14.5, 4.5, 15, 7, stroke: tint, width: 1.8, cap: round)
+      path([[6.5, 7], [7.5, 19.5], [16.5, 19.5], [17.5, 7]], stroke: tint, width: 1.8, cap: round)
+      line(10.2, 10.5, 10.6, 16.5, stroke: tint, width: 1.5, cap: round)
+      line(13.8, 10.5, 13.4, 16.5, stroke: tint, width: 1.5, cap: round)
+    }
+  }
+
+  component IcoStats(s = 24, tint = foreground) {
+    Canvas {
+      width: s
+      height: s
+      image(ic_chart, 0, 0, width, height, color: tint)
+    }
+  }
+
+  component IcoCalendar(s = 22, tint = foreground) {
+    Canvas {
+      width: s
+      height: s
+      let u = width / 24
+      path([[3.5 * u, 5 * u], [20.5 * u, 5 * u], [20.5 * u, 20.5 * u], [3.5 * u, 20.5 * u]], closed: true, stroke: tint, width: 1.8)
+      line(3.5 * u, 10 * u, 20.5 * u, 10 * u, stroke: tint, width: 1.8)
+      line(8 * u, 3 * u, 8 * u, 7 * u, stroke: tint, width: 1.8, cap: round)
+      line(16 * u, 3 * u, 16 * u, 7 * u, stroke: tint, width: 1.8, cap: round)
+    }
+  }
+
+  component IcoGear(tint = foreground) {
+    Canvas {
+      width: 24
+      height: 24
+      image(ic_gear, 0, 0, width, height, color: tint)
+    }
+  }
+
+  component IcoTick(tint = foreground) {
+    Canvas {
+      width: 24
+      height: 24
+      path([[5, 12.5], [10, 17.5], [19, 7]], stroke: tint, width: 2.2, cap: round)
+    }
+  }
+
+  component IcoLink(s = 14, tint = dim) {
+    Canvas {
+      width: s
+      height: s
+      let u = width / 24
+      line(6 * u, 18 * u, 18 * u, 6 * u, stroke: tint, width: 1.7, cap: round)
+      line(10 * u, 6 * u, 18 * u, 6 * u, stroke: tint, width: 1.7, cap: round)
+      line(18 * u, 6 * u, 18 * u, 14 * u, stroke: tint, width: 1.7, cap: round)
+    }
+  }
+
+  asset ic_star = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMS41MjUgMi4yOTVhLjUzLjUzIDAgMCAxIC45NSAwbDIuMzEgNC42NzlhMi4xMjMgMi4xMjMgMCAwIDAgMS41OTUgMS4xNmw1LjE2Ni43NTZhLjUzLjUzIDAgMCAxIC4yOTQuOTA0bC0zLjczNiAzLjYzOGEyLjEyMyAyLjEyMyAwIDAgMC0uNjExIDEuODc4bC44ODIgNS4xNGEuNTMuNTMgMCAwIDEtLjc3MS41NmwtNC42MTgtMi40MjhhMi4xMjIgMi4xMjIgMCAwIDAtMS45NzMgMEw2LjM5NiAyMS4wMWEuNTMuNTMgMCAwIDEtLjc3LS41NmwuODgxLTUuMTM5YTIuMTIyIDIuMTIyIDAgMCAwLS42MTEtMS44NzlMMi4xNiA5Ljc5NWEuNTMuNTMgMCAwIDEgLjI5NC0uOTA2bDUuMTY1LS43NTVhMi4xMjIgMi4xMjIgMCAwIDAgMS41OTctMS4xNnoiLz48L3N2Zz4="
+  asset ic_spark = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik05LjkzNyAxNS41QTIgMiAwIDAgMCA4LjUgMTQuMDYzbC02LjEzNS0xLjU4MmEuNS41IDAgMCAxIDAtLjk2Mkw4LjUgOS45MzZBMiAyIDAgMCAwIDkuOTM3IDguNWwxLjU4Mi02LjEzNWEuNS41IDAgMCAxIC45NjMgMEwxNC4wNjMgOC41QTIgMiAwIDAgMCAxNS41IDkuOTM3bDYuMTM1IDEuNTgxYS41LjUgMCAwIDEgMCAuOTY0TDE1LjUgMTQuMDYzYTIgMiAwIDAgMC0xLjQzNyAxLjQzN2wtMS41ODIgNi4xMzVhLjUuNSAwIDAgMS0uOTYzIDB6Ii8+PHBhdGggZD0iTTIwIDN2NCIvPjxwYXRoIGQ9Ik0yMiA1aC00Ii8+PHBhdGggZD0iTTQgMTd2MiIvPjxwYXRoIGQ9Ik01IDE4SDMiLz48L3N2Zz4="
+
+  component HabitIcon(name, s = 26, tint = foreground) {
+    Canvas {
+      width: s
+      height: s
+      if name == "target" { image(ic_target, 0, 0, width, height, color: tint) }
+      else if name == "check" { image(ic_check, 0, 0, width, height, color: tint) }
+      else if name == "star" { image(ic_star, 0, 0, width, height, color: tint) }
+      else if name == "spark" { image(ic_spark, 0, 0, width, height, color: tint) }
+      else if name == "flame" { image(ic_flame, 0, 0, width, height, color: tint) }
+      else if name == "run" { image(ic_run, 0, 0, width, height, color: tint) }
+      else if name == "dumbbell" { image(ic_dumbbell, 0, 0, width, height, color: tint) }
+      else if name == "drop" { image(ic_drop, 0, 0, width, height, color: tint) }
+      else if name == "heart" { image(ic_heart, 0, 0, width, height, color: tint) }
+      else if name == "meditation" { image(ic_meditation, 0, 0, width, height, color: tint) }
+      else if name == "book" { image(ic_book, 0, 0, width, height, color: tint) }
+      else if name == "pen" { image(ic_pen, 0, 0, width, height, color: tint) }
+      else if name == "code" { image(ic_code, 0, 0, width, height, color: tint) }
+      else if name == "language" { image(ic_language, 0, 0, width, height, color: tint) }
+      else if name == "music" { image(ic_music, 0, 0, width, height, color: tint) }
+      else if name == "coffee" { image(ic_coffee, 0, 0, width, height, color: tint) }
+      else if name == "no_smoking" { image(ic_no_smoking, 0, 0, width, height, color: tint) }
+      else if name == "sun" { image(ic_sun, 0, 0, width, height, color: tint) }
+      else if name == "moon" { image(ic_moon, 0, 0, width, height, color: tint) }
+      else if startsWith(name ?? "", "https://") { image(name, 0, 0, width, height, color: tint) }
+      else { image(ic_target, 0, 0, width, height, color: tint) }
+    }
+  }
+
+  component TickCircle(marked, tint) {
+    Box {
+      width: 44
+      height: 44
+      align: center
+      Box {
+        size: 30
+        radius: 15
+        background: tint
+        opacity: marked ? 1 : 0
+        animate opacity: tween(150ms, "out")
+      }
+      Box {
+        size: 30
+        radius: 15
+        border: 2
+        borderColor: alpha(foreground, 0.44)
+        opacity: marked ? 0 : 1
+        animate opacity: tween(150ms, "out")
+      }
+      Canvas {
+        width: 44
+        height: 44
+        opacity: marked ? 1 : 0
+        scale: marked ? 1 : 0.35
+        animate opacity: tween(120ms, "out")
+        animate scale: spring(0.62, 500)
+        let cx = width / 2
+        let cy = height / 2
+        path([[cx - 6.0, cy + 0.5], [cx - 2.0, cy + 4.7], [cx + 6.6, cy - 4.6]], stroke: onAcid, width: 2.6, cap: round)
+      }
+    }
+  }
+
+  component Checkbox(h, pk, i, marked, tint, locked = false) {
+    Box {
+      size: 44
+      radius: 22
+      align: center
+      scale: locked != true && pressKey == "chk:${h.id}:${i}" ? 0.86 : 1
+      animate scale: spring(0.72, 480)
+      onPress: { if locked != true { pressKey = "chk:${h.id}:${i}" } }
+      onRelease: { pressKey = "" }
+      onTap: {
+        if locked != true {
+        haptic("light")
+        stickKey = h.id + "_" + i
+        stickArm = true
+        let key = h.id + "|" + pk
+        let entry = get(log, key, null)
+        let oldS = entry == null ? [] : (entry.s ?? [])
+        let goal = h.kind != "limit"
+        if contains(oldS, i) {
+          let ns = oldS.filter(x => x != i)
+          let reached = goal && len(ns) >= h.target
+          log = set(log, key, {n: len(ns), s: ns, d: reached ? (entry.d ?? today) : ""})
+        } else {
+          if len(oldS) < h.target {
+            let ns = flatten([oldS, [i]])
+            let reached = goal && len(ns) >= h.target
+            let keptDate = entry != null && (entry.d ?? "") != "" ? entry.d : today
+            if modes.saver != true { pinAge = 0 }
+            if goal && modes.saver != true { burstKey = h.id + "_" + i; burstAge = 0 }
+            log = set(log, key, {n: len(ns), s: ns, d: reached ? keptDate : ""})
+            if reached { haptic("medium") }
+          }
+        }
+        }
+      }
+      TickCircle { marked: marked; tint: tint }
+    }
+  }
+
+  component Label(text, tint) {
+    Text { text: upper(text); font: outfit; fontSize: 11; fontWeight: 620; letterSpacing: 1.4; color: tint; maxLines: 1 }
+  }
+
+  component HabitLabel(h, sub, subColor, linked) {
+    if h.app != "" {
+      Column {
+        weight: 1
+        gap: 2
+        onTap: { haptic("light"); androidApp(linked != null ? linked.key : first(split(h.app, "/"))) }
+        Row {
+          fill: width
+          gap: 6
+          align: center
+          Text { text: h.name; font: outfit; fontSize: 17; fontWeight: 500; letterSpacing: -0.1; color: ink; maxLines: 2; weight: 1 }
+          if linked != null {
+            Image { src: linked.icon; size: 18; label: linked.name ?? "" }
+          } else {
+            IcoLink { s: 16; tint: dim }
+          }
+        }
+        Text { text: sub; font: outfit; fontSize: 13; fontWeight: 420; color: subColor; maxLines: 2 }
+      }
+    } else {
+      Column {
+        weight: 1
+        gap: 2
+        Text { text: h.name; font: outfit; fontSize: 17; fontWeight: 500; letterSpacing: -0.1; color: ink; maxLines: 2 }
+        Text { text: sub; font: outfit; fontSize: 13; fontWeight: 420; color: subColor; maxLines: 2 }
+      }
+    }
+  }
+
+  component AddIcon(from) {
+    Box {
+      size: 48
+      radius: 24
+      align: center
+      background: acid
+      scale: pressKey == "add:${from}" ? 0.9 : 1
+      animate scale: spring(0.72, 480)
+      onPress: { pressKey = "add:${from}" }
+      onRelease: { pressKey = "" }
+      onTap: {
+        haptic("light")
+        editId = ""
+        editFrom = from
+        fName = ""
+        fKind = "goal"
+        fPeriod = "day"
+        fCount = "1"
+        fIcon = "target"
+        fApp = ""
+        fUnit = ""
+        fPraise = ""
+        fPraiseIcon = "star"
+        fError = ""
+        view = "edit"
+      }
+      IcoPlus { tint: onAcid }
+    }
+  }
+
+  component AddCta(from) {
+    Row {
+      height: 56
+      gap: 8
+      align: center
+      padding: [30, 0]
+      radius: 28
+      background: acid
+      scale: pressKey == "addcta:${from}" ? 0.97 : 1
+      animate scale: spring(0.78, 460)
+      onPress: { pressKey = "addcta:${from}" }
+      onRelease: { pressKey = "" }
+      onTap: {
+        haptic("light")
+        editId = ""
+        editFrom = from
+        fName = ""
+        fKind = "goal"
+        fPeriod = "day"
+        fCount = "1"
+        fIcon = "target"
+        fApp = ""
+        fUnit = ""
+        fPraise = ""
+        fPraiseIcon = "star"
+        fError = ""
+        view = "edit"
+      }
+      Text { text: str.addHabit; font: outfit; fontSize: 17; fontWeight: 620; color: onAcid; maxLines: 1 }
+    }
+  }
+
+  component DoneBadge(h, pk, locked = false) {
+    let key = h.id + "|" + pk
+    Box {
+      size: 44
+      radius: 22
+      align: center
+      scale: locked != true && pressKey == "done:${h.id}" ? 0.86 : 1
+      animate scale: spring(0.72, 480)
+      onPress: { if locked != true { pressKey = "done:${h.id}" } }
+      onRelease: { pressKey = "" }
+      onTap: {
+        if locked != true {
+        haptic("light")
+        stickKey = h.id + "_0"
+        stickArm = true
+        let old = get(log, key, null)
+        let oldS = old == null ? [] : (old.s ?? [])
+        let ns = take(oldS, max(len(oldS) - 1, 0))
+        log = set(log, key, {n: len(ns), s: ns, d: ""})
+        }
+      }
+      TickCircle { marked: true; tint: acid }
+    }
+  }
+
+  // A white band swept across the card. The parent clips it to the rounded rectangle.
+  component Sheen(alarm = false) {
+    let t = clamp(burstAge / 0.42, 0, 1)
+    let travel = max((tileWidth ?? 360) - 70, 140)
+    let band = alarm ? bright_red : bright_foreground
+    let bandSoft = alarm ? alpha(bright_red, 0.82) : alpha(bright_foreground, 0.82)
+    Box {
+      width: 1
+      height: 1
+      Box {
+        width: 34
+        height: 46
+        radius: 16
+        background: bandSoft
+        rotation: 24
+        opacity: sin(t * 3.14159)
+        offset: [-42 + t * travel, 6]
+      }
+      Box {
+        width: 12
+        height: 46
+        radius: 8
+        background: band
+        rotation: 24
+        opacity: sin(t * 3.14159)
+        offset: [-32 + t * travel, 6]
+      }
+      Box {
+        size: 9
+        radius: 5
+        background: band
+        opacity: t < 0.28 ? sin(t / 0.28 * 3.14159) : 0
+        offset: [travel - 78, 16]
+      }
+    }
+  }
+
+  // Two bars, the same cross as the red shards. turn is the resting fan, not a spin.
+  component WarnCross(arm = 24, thick = 2.6, turn = 0, sc = 1, fade = 1, dy = 0) {
+    Box {
+      width: arm
+      height: arm
+      align: center
+      scale: sc
+      rotation: turn
+      opacity: fade
+      offset: [0, dy]
+      Box { width: arm * 0.92; height: thick; radius: thick / 2; background: bright_red; rotation: 45 }
+      Box { width: arm * 0.92; height: thick; radius: thick / 2; background: bright_red; rotation: -45 }
+    }
+  }
+
+  // Shards are anchored on the checkbox and fly by offset, so the row keeps its height.
+  component Confetti(rowKey) {
+    Box {
+      width: 1
+      height: 1
+      for p in bits.filter(b => b.key == rowKey) key p.id {
+        if (p.cross ?? 0) == 1 {
+          Box {
+            width: 1
+            height: 1
+            offset: [p.x, p.y]
+            rotation: p.rot
+            opacity: clamp(p.life / 0.22, 0, 1)
+            Box { width: 13; height: 2.6; radius: 1; background: bright_red; rotation: 45 }
+            Box { width: 13; height: 2.6; radius: 1; background: bright_red; rotation: -45 }
+          }
+        } else {
+          Box {
+            width: p.w
+            height: p.h
+            radius: p.w == p.h ? 4 : 1
+            background: p.tone == 0 ? acid : (p.tone == 1 ? bright_foreground : lime)
+            rotation: p.rot
+            opacity: clamp(p.life / 0.22, 0, 1)
+            offset: [p.x, p.y]
+          }
+        }
+      }
+    }
+  }
+
+  component SlotCard(h, i, dimmed, rowKey, markPk = "", locked = false) {
+    let pk = markPk == "" ? get(pkToday, h.period) : markPk
+    let key = h.id + "|" + pk
+    let entry = get(log, key, null)
+    let oldS = entry == null ? [] : (entry.s ?? [])
+    let n = entry == null ? 0 : (entry.n ?? 0)
+    let goal = h.kind != "limit"
+    let tint = acid
+    let marked = contains(oldS, i)
+    let linked = (h.app ?? "") == "" ? null : appLinks.find(x => x.stored == h.app).hit
+    let unitName = (h.unit ?? "") == "" ? str.slot : h.unit
+    let fly = flight.find(f => f.key == rowKey)
+    let flyT = fly == null ? 1 : clamp(fly.age / fly.dur, 0, 1)
+    let flyY = fly == null ? 0 : fly.start * pow(1 - flyT, 3)
+    let hot = burstKey == rowKey && burstAge < (modes.saver == true ? 0.16 : 0.48)
+    let flash = burstWarn && hot ? danger : tint
+    let pulse = 1 + 0.08 * sin(min(burstAge, 0.42) / 0.42 * 3.14159)
+    Box {
+      fill: width
+      align: topStart
+      offset: [0, flyY]
+      scale: locked != true && pressKey == "slot:${h.id}:${i}" ? 0.975 : (hot && modes.saver != true ? pulse : 1)
+      animate scale: spring(0.62, 520)
+      Box {
+      fill: width
+      clip: true
+      radius: 24
+      opacity: hot ? 1 : (dimmed ? 0.6 : 1)
+      animate opacity: tween(180ms, "out")
+      background: hot ? mix(panel, flash, 0.42) : (marked ? alpha(tint, 0.12) : panel)
+      animate background: tween(160ms, "out")
+      border: 1
+      borderColor: hot ? flash : (marked ? alpha(tint, 0.4) : hairline)
+      Row {
+      fill: width
+      gap: 12
+      align: center
+      padding: [12, 10]
+      onPress: { if locked != true { pressKey = "slot:${h.id}:${i}" } }
+      onRelease: { pressKey = "" }
+      onTap: {
+        if locked != true {
+        haptic("light")
+        stickKey = h.id + "_" + i
+        stickArm = true
+        let e = get(log, key, null)
+        let s0 = e == null ? [] : (e.s ?? [])
+        if contains(s0, i) {
+          let ns = s0.filter(x => x != i)
+          let reached = goal && len(ns) >= h.target
+          log = set(log, key, {n: len(ns), s: ns, d: reached ? (e.d ?? today) : ""})
+        } else {
+          if len(s0) < h.target {
+            let ns = flatten([s0, [i]])
+            let reached = goal && len(ns) >= h.target
+            let keptDate = e != null && (e.d ?? "") != "" ? e.d : today
+            if modes.saver != true { pinAge = 0 }
+            if goal && modes.saver != true { burstKey = h.id + "_" + i; burstAge = 0 }
+            log = set(log, key, {n: len(ns), s: ns, d: reached ? keptDate : ""})
+            if reached { haptic("medium") }
+          }
+        }
+        }
+      }
+      Box {
+        size: 40
+        radius: 20
+        align: center
+        background: marked ? alpha(tint, 0.2) : alpha(acid, 0.1)
+        HabitIcon { name: h.icon; s: 21; tint: marked ? tint : alpha(acid, 0.9) }
+      }
+      Column {
+        weight: 1
+        gap: 2
+        Text {
+          text: "${unitName} ${i + 1}"
+          font: outfit
+          fontSize: 16.5
+          fontWeight: marked ? 540 : 480
+          letterSpacing: -0.1
+          color: ink
+          maxLines: 1
+        }
+        Row {
+          fill: width
+          gap: 5
+          align: center
+          onTap: {
+            if h.app != "" {
+              haptic("light")
+              androidApp(linked != null ? linked.key : first(split(h.app, "/")))
+            }
+          }
+          Text {
+            text: h.name
+            font: outfit
+            fontSize: 13
+            fontWeight: 420
+            color: dim
+            maxLines: 1
+            weight: 1
+          }
+          if h.app != "" {
+            if linked != null {
+              Image { src: linked.icon; size: 16; label: linked.name ?? "" }
+            } else {
+              IcoLink { s: 14; tint: dim }
+            }
+          }
+        }
+      }
+      Box {
+        size: 44
+        align: center
+        TickCircle { marked: marked; tint: tint }
+      }
+      }
+      if hot && modes.saver != true { Sheen { alarm: burstWarn } }
+      }
+      Box {
+        width: 1
+        height: 1
+        offset: [max((tileWidth ?? 360) - 106, 48), 28]
+        Confetti { rowKey: rowKey }
+      }
+    }
+  }
+
+  component HabitRow(h, dimmed, rowKey, markPk = "", locked = false) {
+    let pk = markPk == "" ? get(pkToday, h.period) : markPk
+    let key = h.id + "|" + pk
+    let e = get(log, key, null)
+    let n = e == null ? 0 : (e.n ?? 0)
+    let goal = h.kind != "limit"
+    let done = goal && n >= h.target
+    let limDone = !goal && n >= h.target
+    let tint = acid
+    let linked = (h.app ?? "") == "" ? null : appLinks.find(x => x.stored == h.app).hit
+    let per = h.period == "day" ? str.perDay : h.period == "week" ? str.perWeek : h.period == "month" ? str.perMonth : h.period == "quarter" ? str.perQuarter : str.perYear
+    let limPer = h.period == "day" ? str.limDay(h.target) : h.period == "week" ? str.limWeek(h.target) : h.period == "month" ? str.limMonth(h.target) : h.period == "quarter" ? str.limQuarter(h.target) : str.limYear(h.target)
+    let sub = goal
+      ? (done ? per : "${per} · ${str.progress(n, h.target)}")
+      : (limDone ? "${limPer} · ${str.limitDone}" : "${limPer} · ${str.progress(n, h.target)} · ${str.left(max(h.target - n, 0))}")
+    let subColor = done || limDone ? alpha(acid, 0.92) : dim
+    let fly = flight.find(f => f.key == rowKey)
+    let flyT = fly == null ? 1 : clamp(fly.age / fly.dur, 0, 1)
+    let flyY = fly == null ? 0 : fly.start * pow(1 - flyT, 3)
+    let hot = burstKey == rowKey && burstAge < (modes.saver == true ? 0.16 : 0.48)
+    let flash = burstWarn && hot ? danger : tint
+    let pulse = 1 + 0.08 * sin(min(burstAge, 0.42) / 0.42 * 3.14159)
+    Box {
+      fill: width
+      align: topStart
+      offset: [0, flyY]
+      scale: hot && modes.saver != true ? pulse : 1
+      animate scale: spring(0.62, 520)
+      Box {
+      fill: width
+      clip: true
+      radius: 24
+      opacity: hot ? 1 : (dimmed ? 0.6 : 1)
+      animate opacity: tween(180ms, "out")
+      background: hot ? mix(panel, flash, 0.42) : (done || limDone ? mix(panel, acid, 0.08) : panel)
+      animate background: tween(160ms, "out")
+      border: 1
+      borderColor: hot ? flash : (done || limDone ? alpha(acid, 0.34) : hairline)
+      Row {
+      fill: width
+      gap: 12
+      align: center
+      padding: [12, 10]
+      Box {
+        size: 40
+        radius: 20
+        align: center
+        background: alpha(acid, 0.12)
+        HabitIcon { name: h.icon; s: 21; tint: tint }
+      }
+      HabitLabel { h: h; sub: sub; subColor: subColor; linked: linked }
+      if done {
+        DoneBadge { h: h; pk: pk; locked: locked }
+      } else {
+        Checkbox { h: h; pk: pk; i: 0; marked: contains(e == null ? [] : (e.s ?? []), 0); tint: tint; locked: locked }
+      }
+      }
+      if hot && modes.saver != true { Sheen { alarm: burstWarn } }
+      }
+      Box {
+        width: 1
+        height: 1
+        offset: [max((tileWidth ?? 360) - 106, 48), 28]
+        Confetti { rowKey: rowKey }
+      }
+    }
+  }
+
+  // Pie from 12 o'clock, clockwise. The date is drawn twice: the base color covers the
+  // larger side, and the other color is clipped to the smaller wedge, so the digits invert
+  // along the ray and stay readable.
+  component DayDial(pct, label, s = 34, dimmed = false, ring = 0, ringColor = acid) {
+    Canvas {
+      width: s
+      height: s
+      opacity: dimmed ? 0.34 : 1
+      let cx = width / 2
+      let cy = height / 2
+      let r = min(width, height) / 2
+      let sweep = pct >= 100 ? 360 : (pct <= 0 ? 0 : pct * 3.6)
+      let fs = s >= 36 ? 14 : 13
+      circle(cx, cy, r, fill: alpha(foreground, 0.08))
+      arc(cx, cy, r, 0, sweep, fill: lime)
+      circle(cx, cy, r - 0.6, stroke: ring > 0 ? ringColor : hairline, width: ring > 0 ? ring : 1)
+      let small = min(sweep, 360 - sweep)
+      let start = sweep <= 180 ? 0 : sweep
+      text(label, cx, cy, size: fs, font: outfit, fontWeight: 640, align: center, color: sweep > 180 ? onAcid : ink)
+      rotate(start, cx, cy) {
+        clip(cx, -400, 800, 800) {
+          rotate(small, cx, cy) {
+            clip(-400, -400, cx + 400, 800) {
+              rotate(-(start + small), cx, cy) {
+                text(label, cx, cy, size: fs, font: outfit, fontWeight: 640, align: center, color: sweep > 180 ? ink : onAcid)
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  component WeekStrip() {
+    Row {
+      fill: width
+      gap: 0
+      align: center
+      padding: [4, 0]
+      for i in range(7) {
+        let wNoon = todayNoon + (i - dowNow) * 86400
+        let wKey = fmtTime(wNoon, "yyyy-MM-dd")
+        let future = wKey > today
+        let isTd = wKey == today
+        let picked = viewingPast && wKey == viewKey
+        let wY = num(fmtTime(wNoon, "yyyy"))
+        let wM = num(fmtTime(wNoon, "M"))
+        let wMonth = fmtTime(wNoon, "yyyy-MM")
+        let wLastM = fmtTime(wNoon + 86400, "yyyy-MM") != wMonth
+        let wLastQ = wLastM && (wM == 3 || wM == 6 || wM == 9 || wM == 12)
+        let wLastY = wLastM && wM == 12
+        let pkD = wKey
+        let pkW = todayMonday
+        let pkM = wMonth
+        let pkQ = "${wY}-Q${floor((wM - 1) / 3) + 1}"
+        let pkY = "${wY}"
+        let due = future || isTd ? [] : allHabits.filter(h => (h.created ?? "0000-00-00") <= wKey && !(h.archivedAt != null && wKey > h.archivedAt) && (h.period == "day" || (h.period == "week" && i == 6) || (h.period == "month" && wLastM) || (h.period == "quarter" && wLastQ) || (h.period == "year" && wLastY)))
+        let pool = due.filter(h => (h.archivedAt ?? "") != wKey || (h.kind == "limit" ? (get(log, h.id + "|" + (h.period == "day" ? pkD : h.period == "week" ? pkW : h.period == "month" ? pkM : h.period == "quarter" ? pkQ : pkY), null).n ?? 0) < h.target : (get(log, h.id + "|" + (h.period == "day" ? pkD : h.period == "week" ? pkW : h.period == "month" ? pkM : h.period == "quarter" ? pkQ : pkY), null).n ?? 0) >= h.target))
+        let fin = count(pool, h => h.kind == "limit" ? (get(log, h.id + "|" + (h.period == "day" ? pkD : h.period == "week" ? pkW : h.period == "month" ? pkM : h.period == "quarter" ? pkQ : pkY), null).n ?? 0) < h.target : (get(log, h.id + "|" + (h.period == "day" ? pkD : h.period == "week" ? pkW : h.period == "month" ? pkM : h.period == "quarter" ? pkQ : pkY), null).n ?? 0) >= h.target)
+        let pct = isTd ? homePct : (len(pool) == 0 ? 0 : round(fin * 100 / len(pool)))
+        Column {
+          weight: 1
+          gap: 4
+          align: center
+          opacity: future ? 0.34 : 1
+          padding: [0, 2]
+          onTap: {
+            if future != true {
+              haptic("light")
+              homeDay = isTd ? "" : wKey
+            }
+          }
+          Text { text: weekdayLabels[i]; font: outfit; fontSize: 11; fontWeight: 560; letterSpacing: 0.3; color: isTd ? acid : (picked ? ink : alpha(ink, 0.5)); align: center; maxLines: 1 }
+          DayDial { pct: pct; label: fmtTime(wNoon, "d"); s: 34; dimmed: future; ring: isTd || picked ? 2 : 0; ringColor: isTd ? acid : ink }
+        }
+      }
+    }
+  }
+
+  component SectionRule(label) {
+    Column {
+      fill: width
+      gap: 8
+      padding: [2, 6, 2, 2]
+      Box {
+        fill: width
+        height: 1
+        background: hairline
+      }
+      Text { text: label; font: outfit; fontSize: 13; fontWeight: 560; letterSpacing: 0.1; color: dim; maxLines: 2 }
+    }
+  }
+
+  component Home() {
+    Column {
+      fill: true
+      gap: 0
+      padding: pagePad
+      Row {
+        fill: width
+        gap: 8
+        align: center
+        Column {
+          weight: 1
+          gap: 2
+          Text { text: str.title; font: outfit; fontSize: 28; fontWeight: 520; letterSpacing: -0.5; color: ink; maxLines: 1 }
+          Text { text: dateLine; font: outfit; fontSize: 13; fontWeight: 420; color: dim; maxLines: 1 }
+        }
+        Box {
+          size: 48
+          radius: 24
+          align: center
+          background: alpha(foreground, 0.06)
+          border: 1
+          borderColor: hairline
+          onTap: { haptic("light"); view = "manage" }
+          IcoGear { tint: ink }
+        }
+        AddIcon { from: "home" }
+      }
+      Spacer { height: 16 }
+      if len(habits) == 0 {
+        Column {
+          weight: 1
+          fill: width
+          gap: 0
+          align: center
+          justify: center
+          Box {
+            size: 104
+            radius: 52
+            align: center
+            background: alpha(acid, 0.1)
+            border: 1
+            borderColor: alpha(acid, 0.24)
+            HabitIcon { name: "target"; s: 46; tint: acid }
+          }
+          Spacer { height: 20 }
+          Text { text: str.emptyTitle; font: outfit; fontSize: 24; fontWeight: 500; letterSpacing: -0.3; color: ink; align: center; maxLines: 1 }
+          Spacer { height: 8 }
+          Text { text: str.emptyHint; font: outfit; fontSize: 15; fontWeight: 420; color: dim; align: center; maxLines: 2; padding: [16, 0] }
+          Spacer { height: 24 }
+          AddCta { from: "home" }
+        }
+      } else {
+        Column {
+          weight: 1
+          fill: width
+          gap: 0
+          Column {
+            fill: width
+            height: heroShown
+            clip: true
+            align: center
+            gap: 0
+            padding: [12, 8, 12, 18]
+            radius: 30
+            background: showNotice ? (warnKind == "praise" ? radial(0.5, 0.42, 0.8, [alpha(green, 0.5), alpha(green, 0.16), transparent]) : radial(0.5, 0.42, 0.8, [alpha(danger, 0.42), alpha(danger, 0.12), transparent])) : radial(0.5, 0.36, 0.72, [alpha(acid, 0.22), alpha(acid, 0.06), transparent])
+            animate background: tween(420ms, "out")
+            border: 1
+            borderColor: showNotice ? (warnKind == "praise" ? alpha(bright_green, 0.55) : alpha(danger, 0.5)) : alpha(acid, 0.12)
+            if showNotice != true {
+            Row {
+              fill: width
+              align: center
+              Box {
+                size: 44
+                radius: 22
+                align: center
+                background: alpha(background, 0.55)
+                border: 1
+                borderColor: hairline
+                scale: pressKey == "cal" ? 0.92 : 1
+                animate scale: spring(0.72, 480)
+                onPress: { pressKey = "cal" }
+                onRelease: { pressKey = "" }
+                onTap: {
+                  haptic("light")
+                  view = "pick"
+                }
+                IcoCalendar { s: 22; tint: ink }
+              }
+              Spacer { weight: 1 }
+              Box {
+                size: 44
+                radius: 22
+                align: center
+                background: alpha(background, 0.55)
+                border: 1
+                borderColor: hairline
+                scale: pressKey == "hero-stats" ? 0.92 : 1
+                animate scale: spring(0.72, 480)
+                onPress: { pressKey = "hero-stats" }
+                onRelease: { pressKey = "" }
+                onTap: { haptic("light"); view = "stats" }
+                IcoStats { s: 22; tint: ink }
+              }
+            }
+            }
+            if showNotice {
+              Column {
+                weight: 1
+                fill: width
+                align: center
+                justify: center
+                gap: 4
+                padding: [4, 0, 4, 2]
+                if warnKind == "praise" {
+                  Box {
+                    width: 56
+                    height: 56
+                    align: center
+                    scale: markScale
+                    opacity: markFade
+                    offset: [0, markDy]
+                    HabitIcon { name: praiseMark; s: 46; tint: bright_green }
+                  }
+                  Text {
+                    text: praiseLine
+                    font: outfit
+                    fontSize: clamp(pctSize * 0.34, 18, 26)
+                    fontWeight: 560
+                    letterSpacing: -0.35
+                    color: bright_green
+                    align: center
+                    maxLines: 4
+                    opacity: warnFade
+                    offset: [0, wordDy]
+                  }
+                } else {
+                  if warnKind == "fail" {
+                    Row {
+                      align: center
+                      gap: 14
+                      padding: [0, 2, 0, 6]
+                      WarnCross { arm: 40; thick: 3.4; turn: -14; sc: sideScale; fade: sideFade; dy: sideDy }
+                      WarnCross { arm: 64; thick: 4.4; turn: 0; sc: markScale; fade: markFade; dy: markDy }
+                      WarnCross { arm: 40; thick: 3.4; turn: 14; sc: sideScale; fade: sideFade; dy: sideDy }
+                    }
+                  } else {
+                    Text {
+                      text: "!"
+                      font: outfit
+                      fontSize: clamp(pctSize * 1.05, 60, 96)
+                      fontWeight: 240
+                      color: bright_red
+                      align: center
+                      maxLines: 1
+                      scale: markScale
+                      opacity: markFade
+                      offset: [0, markDy]
+                    }
+                  }
+                  Text {
+                    text: warnHead
+                    font: outfit
+                    fontSize: clamp(pctSize * 0.3, 16, 21)
+                    fontWeight: 600
+                    letterSpacing: -0.3
+                    color: bright_red
+                    align: center
+                    maxLines: 2
+                    opacity: warnFade
+                    offset: [0, wordDy]
+                  }
+                  Text {
+                    text: warnTail
+                    font: outfit
+                    fontSize: clamp(pctSize * 0.22, 14, 17)
+                    fontWeight: 480
+                    letterSpacing: -0.15
+                    color: alpha(bright_red, 0.92)
+                    align: center
+                    maxLines: 3
+                    opacity: warnFade2
+                    offset: [0, wordDy2]
+                  }
+                }
+              }
+            } else {
+              Column {
+                weight: 1
+                fill: width
+                gap: 0
+                opacity: backEase
+                offset: [0, (1 - backEase) * 12]
+                Column {
+                  weight: 1
+                  fill: width
+                  clip: true
+                  align: center
+                  justify: center
+                  gap: 2
+                  Text { text: viewingPast && dayTotal == 0 ? "—" : "${heroPct}%"; font: outfit; fontSize: pctSize; fontWeight: 240; letterSpacing: -3.5; color: ink; align: center; maxLines: 1 }
+                  Text { text: heroLine; font: outfit; fontSize: 13; fontWeight: 440; color: dim; align: center; maxLines: 1 }
+                }
+                Box {
+                  fill: width
+                  opacity: backEase2
+                  offset: [0, (1 - backEase2) * 10]
+                  WeekStrip { }
+                }
+              }
+            }
+          }
+          Box {
+            fill: width
+            height: 32
+            align: center
+            // onTouch keeps the finger, so the drawer swipe does not take the drag.
+            onTouch: {
+              if len(touches) > 0 {
+                let t = first(touches)
+                if t != null {
+                  if splitDrag != true {
+                    splitFrom = heroShown
+                    splitDrag = true
+                  }
+                  heroH = clamp(splitFrom + t.y - t.startY, heroMin, heroMax)
+                }
+              } else {
+                splitDrag = false
+              }
+            }
+            Box {
+              width: 44
+              height: 4
+              radius: 2
+              background: splitDrag ? alpha(foreground, 0.5) : alpha(foreground, 0.22)
+            }
+          }
+          Column {
+            weight: 1
+            fill: width
+            gap: 0
+            padding: [16, 10]
+            radius: 30
+            background: sheet
+            border: 1
+            borderColor: alpha(foreground, 0.07)
+            Row {
+            fill: width
+            align: center
+            Label { text: viewingPast ? fmtTime(viewNoon, "d MMMM") : str.todayList; tint: alpha(acid, 0.94) }
+            Spacer { weight: 1 }
+            if viewingPast {
+              Row {
+                height: 36
+                radius: 18
+                align: center
+                padding: [12, 0]
+                background: acid
+                scale: pressKey == "back-today" ? 0.96 : 1
+                animate scale: spring(0.72, 480)
+                onPress: { pressKey = "back-today" }
+                onRelease: { pressKey = "" }
+                onTap: { haptic("light"); homeDay = "" }
+                Text { text: str.backToday; font: outfit; fontSize: 13; fontWeight: 640; color: onAcid; maxLines: 1 }
+              }
+            } else {
+              Text { text: todayTotal == 0 ? str.noneToday : str.progress(homeFin, todayTotal); font: outfit; fontSize: 13; fontWeight: 480; color: dim; maxLines: 1 }
+            }
+          }
+          Spacer { height: 8 }
+          Box {
+            weight: 1
+            fill: width
+            Column {
+              fill: true
+              gap: 20
+              lazy: true
+              reverse: true
+              scroll: listAt
+              padding: [0, 4]
+              if viewingPast && len(dayEntries) == 0 {
+                Text { text: str.noneDay; font: outfit; fontSize: 15; fontWeight: 440; color: dim; align: center; padding: [8, 28]; maxLines: 2 }
+              }
+              for entry, i in shownEntries key "r" + i {
+                if entry.banner == true {
+                  SectionRule { label: entry.label }
+                } else if entry.single {
+                  HabitRow { h: entry.h; dimmed: entry.fin || entry.marked; rowKey: entry.key; markPk: entry.pk ?? ""; locked: viewingPast }
+                } else {
+                  SlotCard { h: entry.h; i: entry.i; dimmed: entry.fin || entry.marked; rowKey: entry.key; markPk: entry.pk ?? ""; locked: viewingPast }
+                }
+              }
+            }
+            // Cards scrolling off the top dissolve into the sheet instead of ending on a hard edge.
+            Box {
+              fill: width
+              height: 56
+              align: top
+              background: linear(0, 0, 0, 1, [sheet, alpha(sheet, 0.72), alpha(sheet, 0.28), alpha(sheet, 0)])
+            }
+          }
+        }
+      }
+    }
+    }
+  }
+
+  component Manage() {
+    Column {
+      fill: true
+      gap: 0
+      padding: pagePad
+      Row {
+        fill: width
+        gap: 8
+        align: center
+        Box {
+          size: 48
+          radius: 24
+          align: center
+          background: alpha(foreground, 0.06)
+          border: 1
+          borderColor: hairline
+          onTap: { haptic("light"); view = "home" }
+          IcoBack { tint: ink }
+        }
+        Text { text: str.manageTitle; font: outfit; fontSize: 28; fontWeight: 520; letterSpacing: -0.5; color: ink; weight: 1; maxLines: 1 }
+        AddIcon { from: "manage" }
+      }
+      Spacer { height: 16 }
+      if len(habits) == 0 && len(archive) == 0 {
+        Column {
+          weight: 1
+          fill: width
+          align: center
+          justify: center
+          Text { text: str.manageEmpty; font: outfit; fontSize: 16; fontWeight: 420; color: dim; align: center; maxLines: 3; padding: [24, 0] }
+        }
+      } else {
+        Column {
+          weight: 1
+          fill: width
+          gap: 12
+          scroll: true
+          for h, i in habits key h.id {
+            let per = h.period == "day" ? str.perDay : h.period == "week" ? str.perWeek : h.period == "month" ? str.perMonth : h.period == "quarter" ? str.perQuarter : str.perYear
+            let limPer = h.period == "day" ? str.limDay(h.target) : h.period == "week" ? str.limWeek(h.target) : h.period == "month" ? str.limMonth(h.target) : h.period == "quarter" ? str.limQuarter(h.target) : str.limYear(h.target)
+            let summary = h.kind == "limit" ? "${str.kindLimit} · ${limPer}" : "${str.kindGoal} · ${str.times(h.target)} · ${per}"
+            Column {
+              fill: width
+              gap: 12
+              padding: [14, 14]
+              radius: 26
+              background: panel
+              border: 1
+              borderColor: hairline
+              Row {
+                fill: width
+                gap: 12
+                align: center
+                Box {
+                  size: 44
+                  radius: 22
+                  align: center
+                  background: alpha(acid, 0.12)
+                  HabitIcon { name: h.icon; s: 23; tint: acid }
+                }
+                Column {
+                  weight: 1
+                  gap: 2
+                  onTap: {
+                    haptic("light")
+                    editId = h.id
+                    editFrom = "manage"
+                    fName = h.name
+                    fKind = h.kind
+                    fPeriod = h.period
+                    fCount = "${h.target}"
+                    fIcon = h.icon
+                    fApp = (h.app ?? "") == "" ? "" : (appLinks.find(x => x.stored == h.app).hit.key ?? h.app)
+                    fUnit = h.unit ?? ""
+                    fPraise = h.praise ?? ""
+                    fPraiseIcon = h.praiseIcon ?? "star"
+                    fError = ""
+                    view = "edit"
+                  }
+                  Text { text: h.name; font: outfit; fontSize: 17; fontWeight: 500; letterSpacing: -0.1; color: ink; maxLines: 2 }
+                  Text { text: summary; font: outfit; fontSize: 13; fontWeight: 420; color: dim; maxLines: 1 }
+                }
+              }
+              Row {
+                fill: width
+                gap: 8
+                align: center
+                Box {
+                  size: 44
+                  radius: 22
+                  align: center
+                  background: alpha(foreground, 0.05)
+                  border: 1
+                  borderColor: hairline
+                  opacity: i > 0 ? 1 : 0.24
+                  onTap: {
+                    if i > 0 {
+                      let prev = habits[i - 1]
+                      let cur = habits[i]
+                      habits = set(set(habits, i - 1, cur), i, prev)
+                      haptic("light")
+                    }
+                  }
+                  IcoUp { tint: ink }
+                }
+                Box {
+                  size: 44
+                  radius: 22
+                  align: center
+                  background: alpha(foreground, 0.05)
+                  border: 1
+                  borderColor: hairline
+                  opacity: i < len(habits) - 1 ? 1 : 0.24
+                  onTap: {
+                    if i < len(habits) - 1 {
+                      let next = habits[i + 1]
+                      let cur = habits[i]
+                      habits = set(set(habits, i, next), i + 1, cur)
+                      haptic("light")
+                    }
+                  }
+                  IcoDown { tint: ink }
+                }
+                Spacer { weight: 1 }
+                Row {
+                  height: 44
+                  gap: 6
+                  align: center
+                  padding: [14, 0]
+                  radius: 22
+                  background: alpha(foreground, 0.05)
+                  border: 1
+                  borderColor: hairline
+                  onTap: {
+                    haptic("light")
+                    editId = h.id
+                    editFrom = "manage"
+                    fName = h.name
+                    fKind = h.kind
+                    fPeriod = h.period
+                    fCount = "${h.target}"
+                    fIcon = h.icon
+                    fApp = (h.app ?? "") == "" ? "" : (appLinks.find(x => x.stored == h.app).hit.key ?? h.app)
+                    fUnit = h.unit ?? ""
+                    fPraise = h.praise ?? ""
+                    fPraiseIcon = h.praiseIcon ?? "star"
+                    fError = ""
+                    view = "edit"
+                  }
+                  IcoEdit { tint: ink }
+                  Text { text: str.editAction; font: outfit; fontSize: 14; fontWeight: 560; color: ink; maxLines: 1 }
+                }
+                Box {
+                  size: 44
+                  radius: 22
+                  align: center
+                  background: alpha(danger, 0.1)
+                  border: 1
+                  borderColor: alpha(danger, 0.24)
+                  onTap: { haptic("light"); delId = h.id; view = "delete" }
+                  IcoTrash { tint: danger }
+                }
+              }
+            }
+          }
+          if len(archive) > 0 {
+            Spacer { height: 4 }
+            Label { text: str.archiveTitle; tint: alpha(acid, 0.94) }
+            for h in archive key h.id {
+              Row {
+                fill: width
+                gap: 12
+                align: center
+                padding: [12, 12]
+                radius: 24
+                background: alpha(foreground, 0.03)
+                border: 1
+                borderColor: hairline
+                Box {
+                  size: 40
+                  radius: 20
+                  align: center
+                  background: alpha(foreground, 0.05)
+                  HabitIcon { name: h.icon; s: 21; tint: faint }
+                }
+                Column {
+                  weight: 1
+                  gap: 2
+                  Text { text: h.name; font: outfit; fontSize: 17; fontWeight: 480; color: alpha(ink, 0.84); maxLines: 2 }
+                  Text {
+                    text: h.archivedAt == null ? str.archived : "${str.archived} · ${fmtTime(parseTime(h.archivedAt) + 43200, "d MMM")}"
+                    font: outfit
+                    fontSize: 13
+                    fontWeight: 420
+                    color: dim
+                    maxLines: 1
+                  }
+                }
+                Box {
+                  size: 44
+                  radius: 22
+                  align: center
+                  background: alpha(danger, 0.1)
+                  border: 1
+                  borderColor: alpha(danger, 0.24)
+                  onTap: { haptic("light"); delId = h.id; view = "delete" }
+                  IcoTrash { tint: danger }
+                }
+              }
+            }
+          }
+          Spacer { height: 8 }
+        }
+      }
+    }
+  }
+
+  component DeleteView() {
+    Column {
+      fill: true
+      gap: 0
+      padding: pagePad
+      Row {
+        fill: width
+        gap: 12
+        align: center
+        Box {
+          size: 48
+          radius: 24
+          align: center
+          background: alpha(foreground, 0.06)
+          border: 1
+          borderColor: hairline
+          onTap: { haptic("light"); delId = ""; view = "manage" }
+          IcoBack { tint: ink }
+        }
+        Text { text: delActive ? str.deleteTitle : str.deleteArchiveTitle; font: outfit; fontSize: 28; fontWeight: 520; letterSpacing: -0.5; color: ink; weight: 1; maxLines: 1 }
+      }
+      Spacer { height: 16 }
+      if delHabit == null {
+        Column {
+          weight: 1
+          fill: width
+          align: center
+          justify: center
+          Text { text: str.manageEmpty; font: outfit; fontSize: 16; fontWeight: 420; color: dim; align: center; maxLines: 3; padding: [24, 0] }
+        }
+      } else {
+        Column {
+          weight: 1
+          fill: width
+          gap: 12
+          scroll: true
+          Row {
+            fill: width
+            gap: 14
+            align: center
+            padding: [14, 14]
+            radius: 26
+            background: panel
+            border: 1
+            borderColor: hairline
+            Box {
+              size: 48
+              radius: 24
+              align: center
+              background: alpha(acid, 0.12)
+              HabitIcon { name: delHabit.icon; s: 25; tint: acid }
+            }
+            Column {
+              weight: 1
+              gap: 2
+              Text { text: delHabit.name; font: outfit; fontSize: 19; fontWeight: 500; letterSpacing: -0.2; color: ink; maxLines: 2 }
+              Text {
+                text: delHabit.kind == "limit" ? "${str.kindLimit} · ${delHabit.period == "day" ? str.limDay(delHabit.target) : delHabit.period == "week" ? str.limWeek(delHabit.target) : delHabit.period == "month" ? str.limMonth(delHabit.target) : delHabit.period == "quarter" ? str.limQuarter(delHabit.target) : str.limYear(delHabit.target)}" : "${str.kindGoal} · ${str.times(delHabit.target)} · ${delHabit.period == "day" ? str.perDay : delHabit.period == "week" ? str.perWeek : delHabit.period == "month" ? str.perMonth : delHabit.period == "quarter" ? str.perQuarter : str.perYear}"
+                font: outfit
+                fontSize: 13
+                fontWeight: 420
+                color: dim
+                maxLines: 2
+              }
+            }
+          }
+          if delActive {
+            Box {
+              fill: width
+              padding: [14, 14]
+              radius: 24
+              background: alpha(danger, 0.12)
+              border: 1
+              borderColor: alpha(danger, 0.34)
+              onTap: {
+                haptic("strong")
+                let ks = keys(log).filter(k => !startsWith(k, delId + "|"))
+                log = ks.reduce((acc, k) => set(acc, k, get(log, k, null)), {})
+                habits = habits.filter(h => h.id != delId)
+                archive = archive.filter(h => h.id != delId)
+                delId = ""
+                view = "manage"
+              }
+              Row {
+                gap: 14
+                align: center
+                Box { size: 44; radius: 22; align: center; background: alpha(danger, 0.18); IcoTrash { tint: danger } }
+                Column {
+                  weight: 1
+                  gap: 4
+                  Text { text: str.deleteWithHistory; font: outfit; fontSize: 17; fontWeight: 520; color: danger; maxLines: 2 }
+                  Text { text: str.deleteWithHistoryHint; font: outfit; fontSize: 13; fontWeight: 420; color: dim; maxLines: 3 }
+                }
+              }
+            }
+            Box {
+              fill: width
+              padding: [14, 14]
+              radius: 24
+              background: panel
+              border: 1
+              borderColor: hairline
+              onTap: {
+                haptic("medium")
+                let hh = habits.find(h => h.id == delId)
+                if hh != null {
+                  archive = flatten([archive, [merge(hh, {archivedAt: today})]])
+                  habits = habits.filter(h => h.id != delId)
+                }
+                delId = ""
+                view = "manage"
+              }
+              Row {
+                gap: 14
+                align: center
+                Box { size: 44; radius: 22; align: center; background: alpha(acid, 0.12); IcoStats { tint: acid } }
+                Column {
+                  weight: 1
+                  gap: 4
+                  Text { text: str.keepHistory; font: outfit; fontSize: 17; fontWeight: 520; color: ink; maxLines: 2 }
+                  Text { text: str.keepHistoryHint; font: outfit; fontSize: 13; fontWeight: 420; color: dim; maxLines: 3 }
+                }
+              }
+            }
+          } else {
+            Box {
+              fill: width
+              padding: [14, 14]
+              radius: 24
+              background: alpha(danger, 0.12)
+              border: 1
+              borderColor: alpha(danger, 0.34)
+              onTap: {
+                haptic("strong")
+                let ks = keys(log).filter(k => !startsWith(k, delId + "|"))
+                log = ks.reduce((acc, k) => set(acc, k, get(log, k, null)), {})
+                archive = archive.filter(h => h.id != delId)
+                habits = habits.filter(h => h.id != delId)
+                delId = ""
+                view = "manage"
+              }
+              Row {
+                gap: 14
+                align: center
+                Box { size: 44; radius: 22; align: center; background: alpha(danger, 0.18); IcoTrash { tint: danger } }
+                Column {
+                  weight: 1
+                  gap: 4
+                  Text { text: str.deleteForever; font: outfit; fontSize: 17; fontWeight: 520; color: danger; maxLines: 2 }
+                  Text { text: str.deleteForeverHint; font: outfit; fontSize: 13; fontWeight: 420; color: dim; maxLines: 3 }
+                }
+              }
+            }
+          }
+          Spacer { height: 8 }
+        }
+      }
+    }
+  }
+
+  component IconField() {
+    Column {
+      fill: width
+      gap: 8
+      Label { text: str.iconLabel; tint: faint }
+      Row {
+        fill: width
+        gap: 12
+        align: center
+        padding: [10, 10]
+        radius: 24
+        background: panel
+        border: 1
+        borderColor: hairline
+        onTap: { haptic("light"); iconInput = ""; iconTerm = ""; iconFor = "habit"; view = "icon" }
+        Box {
+          size: 36
+          radius: 18
+          align: center
+          background: alpha(acid, 0.12)
+          HabitIcon { name: fIcon; s: 20; tint: acid }
+        }
+        Text { text: str.chooseIcon; font: outfit; fontSize: 16; fontWeight: 480; color: ink; weight: 1; maxLines: 1 }
+        IcoRight { tint: faint }
+      }
+    }
+  }
+
+  component AppField() {
+    Column {
+      fill: width
+      gap: 8
+      Label { text: str.appLabel; tint: faint }
+      Row {
+        fill: width
+        gap: 12
+        align: center
+        padding: [10, 10]
+        radius: 24
+        background: panel
+        border: 1
+        borderColor: hairline
+        onTap: { haptic("light"); appQuery = ""; view = "app" }
+        if fLinked != null {
+          Image { src: fLinked.icon; size: 30; label: fLinked.name }
+          Text { text: fLinked.name; font: outfit; fontSize: 16; fontWeight: 480; color: ink; weight: 1; maxLines: 1 }
+        } else {
+          Box {
+            size: 36
+            radius: 18
+            align: center
+            background: alpha(foreground, 0.06)
+            IcoLink { s: 16; tint: dim }
+          }
+          Text { text: str.noApp; font: outfit; fontSize: 16; fontWeight: 450; color: dim; weight: 1; maxLines: 1 }
+        }
+        IcoRight { tint: faint }
+      }
+    }
+  }
+
+  component EditView() {
+    let isNew = editId == ""
+    Column {
+      fill: true
+      gap: 0
+      padding: pagePad
+      Row {
+        fill: width
+        gap: 12
+        align: center
+        Box {
+          size: 48
+          radius: 24
+          align: center
+          background: alpha(foreground, 0.06)
+          border: 1
+          borderColor: hairline
+          onTap: { haptic("light"); fError = ""; view = editFrom }
+          IcoBack { tint: ink }
+        }
+        Text { text: isNew ? str.addTitle : str.editTitle; font: outfit; fontSize: 28; fontWeight: 520; letterSpacing: -0.5; color: ink; weight: 1; maxLines: 1 }
+      }
+      Spacer { height: 16 }
+      Column {
+        weight: 1
+        fill: width
+        gap: 18
+        scroll: true
+        Column {
+          fill: width
+          gap: 8
+          Label { text: str.nameLabel; tint: faint }
+          Input {
+            text: fName
+            placeholder: str.namePlaceholder
+            color: ink
+            font: outfit
+            fontSize: 17
+            underline: false
+            fill: width
+            padding: [16, 16]
+            radius: 24
+            background: panel
+            border: 1
+            borderColor: hairline
+            onChange: { fName = value; fError = "" }
+            onSubmit: { fError = "" }
+          }
+        }
+        Column {
+          fill: width
+          gap: 8
+          Label { text: str.unitLabel; tint: faint }
+          Input {
+            text: fUnit
+            placeholder: str.unitPlaceholder
+            color: ink
+            font: outfit
+            fontSize: 17
+            underline: false
+            fill: width
+            padding: [16, 16]
+            radius: 24
+            background: panel
+            border: 1
+            borderColor: hairline
+            onChange: { fUnit = value }
+          }
+          Text { text: str.unitHint; font: outfit; fontSize: 13; fontWeight: 420; color: dim; maxLines: 2; padding: [4, 0] }
+        }
+        if isNew {
+          Column {
+            fill: width
+            gap: 8
+            Label { text: str.typeLabel; tint: faint }
+            Row {
+              fill: width
+              gap: 8
+              Box {
+                weight: 1
+                height: 56
+                radius: 28
+                align: center
+                background: fKind == "goal" ? acid : panel
+                border: 1
+                borderColor: fKind == "goal" ? acid : hairline
+                onTap: { haptic("light"); fKind = "goal" }
+                Text { text: str.kindGoal; font: outfit; fontSize: 15.5; fontWeight: 570; color: fKind == "goal" ? onAcid : ink; align: center; fill: width; maxLines: 1 }
+              }
+              Box {
+                weight: 1
+                height: 56
+                radius: 28
+                align: center
+                background: fKind == "limit" ? acid : panel
+                border: 1
+                borderColor: fKind == "limit" ? acid : hairline
+                onTap: { haptic("light"); fKind = "limit" }
+                Text { text: str.kindLimit; font: outfit; fontSize: 15.5; fontWeight: 570; color: fKind == "limit" ? onAcid : ink; align: center; fill: width; maxLines: 1 }
+              }
+            }
+            Text { text: fKind == "limit" ? str.limitHint : str.goalHint; font: outfit; fontSize: 13; fontWeight: 420; color: dim; maxLines: 2; padding: [4, 0] }
+          }
+          Column {
+            fill: width
+            gap: 8
+            Label { text: str.periodLabel; tint: faint }
+            Flow {
+              fill: width
+              gap: 8
+              for p in periodChoices key p.key {
+                Text {
+                  text: p.label
+                  font: outfit
+                  fontSize: 15
+                  fontWeight: 540
+                  color: fPeriod == p.key ? onAcid : ink
+                  padding: [16, 15]
+                  radius: 24
+                  background: fPeriod == p.key ? acid : panel
+                  border: 1
+                  borderColor: fPeriod == p.key ? acid : hairline
+                  onTap: { haptic("light"); fPeriod = p.key }
+                  maxLines: 1
+                }
+              }
+            }
+          }
+          Column {
+            fill: width
+            gap: 8
+            Label { text: str.countLabel; tint: faint }
+            Row {
+              fill: width
+              gap: 8
+              align: center
+              Box {
+                size: 56
+                radius: 28
+                align: center
+                background: panel
+                border: 1
+                borderColor: hairline
+                onTap: {
+                  haptic("light")
+                  fCount = "${clamp(round(num(trim(fCount), 1)) - 1, 1, 99)}"
+                  fError = ""
+                }
+                IcoMinus { tint: ink }
+              }
+              Input {
+                text: fCount
+                placeholder: "1"
+                color: ink
+                font: outfit
+                fontSize: 17
+                underline: false
+                weight: 1
+                padding: [16, 16]
+                radius: 28
+                background: panel
+                border: 1
+                borderColor: hairline
+                onChange: { fCount = value; fError = "" }
+              }
+              Box {
+                size: 56
+                radius: 28
+                align: center
+                background: panel
+                border: 1
+                borderColor: hairline
+                onTap: {
+                  haptic("light")
+                  fCount = "${clamp(round(num(trim(fCount), 1)) + 1, 1, 99)}"
+                  fError = ""
+                }
+                IcoPlus { tint: ink }
+              }
+            }
+            Text { text: str.countHint; font: outfit; fontSize: 13; fontWeight: 420; color: dim; maxLines: 2; padding: [4, 0] }
+          }
+        } else {
+          Box {
+            fill: width
+            radius: 22
+            padding: [14, 14]
+            background: alpha(acid, 0.08)
+            border: 1
+            borderColor: alpha(acid, 0.24)
+            Text { text: str.editLocked; font: outfit; fontSize: 13; fontWeight: 430; color: alpha(acid, 0.94); maxLines: 4 }
+          }
+        }
+        IconField { }
+        AppField { }
+        if fKind == "goal" {
+          Column {
+            fill: width
+            gap: 8
+            Label { text: str.praiseLabel; tint: faint }
+            Row {
+              fill: width
+              gap: 12
+              align: center
+              padding: [10, 10]
+              radius: 24
+              background: panel
+              border: 1
+              borderColor: hairline
+              onTap: { haptic("light"); iconInput = ""; iconTerm = ""; iconFor = "praise"; view = "icon" }
+              Box {
+                size: 36
+                radius: 18
+                align: center
+                background: alpha(acid, 0.12)
+                HabitIcon { name: fPraiseIcon; s: 20; tint: acid }
+              }
+              Text { text: str.praiseChoose; font: outfit; fontSize: 16; fontWeight: 480; color: ink; weight: 1; maxLines: 1 }
+              IcoRight { tint: faint }
+            }
+            Input {
+              text: fPraise
+              placeholder: str.praisePlaceholder
+              color: ink
+              font: outfit
+              fontSize: 17
+              lines: 6
+              underline: false
+              fill: width
+              padding: [16, 16]
+              radius: 24
+              background: panel
+              border: 1
+              borderColor: hairline
+              onChange: { fPraise = value }
+            }
+            Text { text: str.praiseHint; font: outfit; fontSize: 13; fontWeight: 420; color: dim; maxLines: 3; padding: [4, 0] }
+          }
+        }
+        if fError != "" {
+          Box {
+            fill: width
+            radius: 20
+            padding: [14, 14]
+            background: alpha(danger, 0.14)
+            border: 1
+            borderColor: alpha(danger, 0.36)
+            Text { text: fError; font: outfit; fontSize: 14; fontWeight: 500; color: alpha(danger, 0.98); maxLines: 3 }
+          }
+        }
+        Spacer { height: 4 }
+      }
+      Spacer { height: 12 }
+      Row {
+        fill: width
+        height: 56
+        radius: 28
+        align: center
+        justify: center
+        background: acid
+        onTap: {
+          let nm = trim(fName)
+          let raw = trim(fCount)
+          let praiseKept = join(lines(fPraise).map(s => trim(s)).filter(s => s != "").take(24), "\n")
+          let praiseIconKept = trim(fPraiseIcon) == "" ? "star" : fPraiseIcon
+          let okCount = match(raw, "^[0-9]+$") != null && num(raw, 0) >= 1 && num(raw, 0) <= 99
+          if nm == "" {
+            fError = str.badName
+            haptic("strong")
+          } else if isNew && !okCount {
+            fError = str.badCount
+            haptic("strong")
+          } else {
+            haptic("medium")
+            if isNew {
+              let id = "h${now}_${seq}"
+              habits = flatten([habits, [{
+                id: id,
+                name: nm,
+                icon: fIcon,
+                app: fApp,
+                unit: trim(fUnit),
+                kind: fKind,
+                period: fPeriod,
+                target: round(num(raw, 1)),
+                praise: fKind == "goal" ? praiseKept : "",
+                praiseIcon: fKind == "goal" ? praiseIconKept : "",
+                created: today
+              }]])
+              seq = seq + 1
+            } else {
+              habits = habits.map(h => h.id == editId ? merge(h, {name: nm, icon: fIcon, app: fApp, unit: trim(fUnit), praise: h.kind == "goal" ? praiseKept : (h.praise ?? ""), praiseIcon: h.kind == "goal" ? praiseIconKept : (h.praiseIcon ?? "")}) : h)
+            }
+            fError = ""
+            view = editFrom
+          }
+        }
+        Text { text: isNew ? str.create : str.save; font: outfit; fontSize: 17; fontWeight: 620; color: onAcid; align: center; maxLines: 1 }
+      }
+    }
+  }
+
+  component IconPicker() {
+    let picked = iconFor == "praise" ? fPraiseIcon : fIcon
+    Column {
+      fill: true
+      gap: 0
+      padding: pagePad
+      Row {
+        fill: width
+        gap: 12
+        align: center
+        Box {
+          size: 48
+          radius: 24
+          align: center
+          background: alpha(foreground, 0.06)
+          border: 1
+          borderColor: hairline
+          onTap: { haptic("light"); view = "edit" }
+          IcoBack { tint: ink }
+        }
+        Text { text: iconFor == "praise" ? str.praiseIconTitle : str.iconTitle; font: outfit; fontSize: 28; fontWeight: 520; letterSpacing: -0.5; color: ink; weight: 1; maxLines: 1 }
+      }
+      Spacer { height: 16 }
+      Column {
+        weight: 1
+        fill: width
+        gap: 12
+        scroll: true
+        Label { text: str.builtinTitle; tint: faint }
+        Grid {
+          columns: 5
+          gap: 8
+          fill: width
+          for ic in iconChoices key ic.key {
+            Column {
+              height: 86
+              gap: 4
+              align: center
+              justify: center
+              padding: [4, 6]
+              radius: 22
+              background: picked == ic.key ? alpha(acid, 0.15) : panel
+              border: 1
+              borderColor: picked == ic.key ? alpha(acid, 0.55) : hairline
+              onTap: { haptic("light"); if iconFor == "praise" { fPraiseIcon = ic.key } else { fIcon = ic.key }; view = "edit" }
+              HabitIcon { name: ic.key; s: 28; tint: picked == ic.key ? acid : ink }
+              Text { text: ic.label; font: outfit; fontSize: 11; fontWeight: 470; color: picked == ic.key ? acid : dim; align: center; maxLines: 1 }
+            }
+          }
+        }
+        Spacer { height: 4 }
+        Label { text: str.iconSearch; tint: faint }
+        Row {
+          fill: width
+          gap: 8
+          align: center
+          Input {
+            text: iconInput
+            placeholder: str.searchIconsPlaceholder
+            color: ink
+            font: outfit
+            fontSize: 16
+            underline: false
+            weight: 1
+            padding: [16, 12]
+            radius: 24
+            background: panel
+            border: 1
+            borderColor: hairline
+            onChange: iconInput = value
+            onSubmit: { haptic("light"); iconTerm = trim(value) }
+          }
+          Box {
+            size: 48
+            radius: 24
+            align: center
+            background: acid
+            onTap: { haptic("light"); iconTerm = trim(iconInput) }
+            IcoRight { tint: onAcid }
+          }
+        }
+        Text { text: str.searchIconsHint; font: outfit; fontSize: 13; fontWeight: 420; color: dim; maxLines: 2; padding: [4, 0] }
+        if iconTerm != "" {
+          Text { text: "${str.results}: ${iconTerm}"; font: outfit; fontSize: 13; fontWeight: 560; color: alpha(acid, 0.95); padding: [6, 0] }
+          if iconHtml == null {
+            Text { text: str.iconsLoading; font: outfit; fontSize: 14; color: dim; padding: [8, 4] }
+          } else if iconHtml.ok != true {
+            Text { text: str.iconsFail; font: outfit; fontSize: 14; color: alpha(danger, 0.95); padding: [8, 4]; onTap: refresh() }
+          } else if len(iconResults) == 0 {
+            Text { text: str.iconsNone; font: outfit; fontSize: 14; color: dim; padding: [8, 4] }
+          } else {
+            Grid {
+              columns: 4
+              gap: 8
+              fill: width
+              for u in iconResults key u {
+                Column {
+                  height: 94
+                  gap: 4
+                  align: center
+                  justify: center
+                  padding: [4, 6]
+                  radius: 22
+                  background: picked == u ? alpha(acid, 0.15) : panel
+                  border: 1
+                  borderColor: picked == u ? alpha(acid, 0.55) : hairline
+                  onTap: { haptic("light"); if iconFor == "praise" { fPraiseIcon = u } else { fIcon = u }; view = "edit" }
+                  HabitIcon { name: u; s: 30; tint: picked == u ? acid : ink }
+                  Text {
+                    text: replace(last(split(u, "/")), ".svg", "")
+                    font: outfit
+                    fontSize: 10.5
+                    fontWeight: 440
+                    color: picked == u ? acid : dim
+                    align: center
+                    maxLines: 2
+                  }
+                }
+              }
+            }
+          }
+        }
+        Text { text: str.iconsBy; font: outfit; fontSize: 11; fontWeight: 420; color: faint; padding: [4, 0] }
+        Spacer { height: 8 }
+      }
+    }
+  }
+
+  component AppPicker() {
+    Column {
+      fill: true
+      gap: 0
+      padding: pagePad
+      Row {
+        fill: width
+        gap: 12
+        align: center
+        Box {
+          size: 48
+          radius: 24
+          align: center
+          background: alpha(foreground, 0.06)
+          border: 1
+          borderColor: hairline
+          onTap: { haptic("light"); view = "edit" }
+          IcoBack { tint: ink }
+        }
+        Text { text: str.appTitle; font: outfit; fontSize: 28; fontWeight: 520; letterSpacing: -0.5; color: ink; weight: 1; maxLines: 1 }
+      }
+      Spacer { height: 16 }
+      Row {
+        fill: width
+        gap: 4
+        align: center
+        padding: [4, 4]
+        radius: 26
+        background: panel
+        border: 1
+        borderColor: hairline
+        Input {
+          text: appQuery
+          placeholder: str.appSearch
+          color: ink
+          font: outfit
+          fontSize: 16
+          underline: false
+          weight: 1
+          padding: [14, 12]
+          onChange: appQuery = value
+        }
+        if appQuery != "" {
+          Box {
+            size: 40
+            radius: 20
+            align: center
+            onTap: { appQuery = "" }
+            Text { text: "×"; font: outfit; fontSize: 22; color: dim; align: center }
+          }
+        }
+      }
+      Spacer { height: 12 }
+      Column {
+        weight: 1
+        fill: width
+        gap: 8
+        scroll: true
+        Row {
+          fill: width
+          gap: 12
+          align: center
+          padding: [10, 10]
+          radius: 22
+          background: fApp == "" ? alpha(acid, 0.12) : panel
+          border: 1
+          borderColor: fApp == "" ? alpha(acid, 0.45) : hairline
+          onTap: { haptic("light"); fApp = ""; view = "edit" }
+          Box { size: 36; radius: 18; align: center; background: alpha(foreground, 0.06); IcoLink { s: 16; tint: dim } }
+          Text { text: str.noAppOption; font: outfit; fontSize: 16; fontWeight: 480; color: ink; weight: 1; maxLines: 1 }
+          if fApp == "" { IcoTick { tint: acid } }
+        }
+        if len(appResults) == 0 && appQuery != "" {
+          Text { text: str.noApps; font: outfit; fontSize: 14; color: dim; align: center; padding: [16, 12] }
+        }
+        for a in appResults key a.key {
+          Row {
+            fill: width
+            gap: 12
+            align: center
+            padding: [10, 10]
+            radius: 22
+            background: fApp == a.key ? alpha(acid, 0.12) : panel
+            border: 1
+            borderColor: fApp == a.key ? alpha(acid, 0.45) : hairline
+            onTap: { haptic("light"); fApp = a.key; view = "edit" }
+            Image { src: a.icon; size: 36; label: a.name }
+            Column {
+              weight: 1
+              gap: 1
+              Text { text: a.name; font: outfit; fontSize: 16; fontWeight: 480; color: ink; maxLines: 1 }
+              if a.profile != null {
+                Text { text: a.profile == "work" ? str.work : str.clone; font: outfit; fontSize: 12; fontWeight: 420; color: dim; maxLines: 1 }
+              }
+            }
+            if fApp == a.key { IcoTick { tint: acid } }
+          }
+        }
+        Spacer { height: 8 }
+      }
+    }
+  }
+
+  component Streak(h, big = false) {
+    let isLimit = h.kind == "limit"
+    // Archived habits keep the streak they had when they were archived.
+    let ref = h.archivedAt != null ? h.archivedAt : today
+    let refNoon = parseTime(ref) + 43200
+    let refDowRaw = indexOf(dayNames, fmtTime(refNoon, "EEE", null, "en"))
+    let refDow = refDowRaw == null ? 0 : refDowRaw
+    let refMonday = fmtTime(refNoon - refDow * 86400, "yyyy-MM-dd")
+    let refMondayNoon = parseTime(refMonday) + 43200
+    let refY = num(fmtTime(refNoon, "yyyy"))
+    let refM = num(fmtTime(refNoon, "M"))
+    let keys = h.period == "day"
+      ? range(400).map(k => fmtTime(refNoon - k * 86400, "yyyy-MM-dd"))
+      : h.period == "week"
+        ? range(400).map(k => fmtTime(refMondayNoon - k * 7 * 86400, "yyyy-MM-dd"))
+        : h.period == "month"
+          ? range(400).map(k => "${pad(floor((refY * 12 + refM - 1 - k) / 12), 4, "0")}-${pad((refY * 12 + refM - 1 - k) % 12 + 1, 2, "0")}")
+          : h.period == "quarter"
+            ? range(400).map(k => "${pad(floor((refY * 12 + refM - 1 - k * 3) / 12), 4, "0")}-Q${floor(((refY * 12 + refM - 1 - k * 3) % 12) / 3) + 1}")
+            : range(400).map(k => pad(refY - k, 4, "0"))
+    let starts = h.period == "day" || h.period == "week"
+      ? keys
+      : h.period == "month"
+        ? keys.map(x => x + "-01")
+        : h.period == "quarter"
+          ? keys.map(x => sub(x, 0, 4) + "-" + pad((num(sub(x, 6, 8)) - 1) * 3 + 1, 2, "0") + "-01")
+          : keys.map(x => x + "-01-01")
+    let counts = keys.map(key => (get(log, h.id + "|" + key, null).n ?? 0))
+    // A closed limit counts only while strictly under the ceiling. The open period holds the run until the ceiling is hit.
+    let successes = counts.map((n, k) => isLimit ? (k > 0 && n < h.target) : n >= h.target)
+    let graces = counts.map((n, k) => k == 0 && n < h.target)
+    let goods = range(400).map(k => (k == 0 || starts[k] >= h.created) && (successes[k] || graces[k]))
+    let run = range(400).reduce((r, k) => !r.on ? r : (!goods[k] ? {on: false, n: r.n} : {on: true, n: r.n + (successes[k] ? 1 : 0)}), {on: true, n: 0})
+    let n = run.n
+    Column {
+      gap: 0
+      align: end
+      Text {
+        text: "${n}"
+        font: outfit
+        fontSize: big ? 48 : 28
+        fontWeight: big ? 280 : 300
+        letterSpacing: big ? -0.8 : -0.5
+        color: n > 0 ? acid : alpha(ink, 0.5)
+        align: end
+        maxLines: 1
+      }
+      Text {
+        text: upper(str.streak)
+        font: outfit
+        fontSize: big ? 11 : 10.5
+        fontWeight: 620
+        letterSpacing: 1
+        color: faint
+        align: end
+        maxLines: 1
+      }
+    }
+  }
+
+  component DayCell(h, d) {
+    let date = "${calBase}-${pad(d, 2, "0")}"
+    let dayNoon = parseTime(date) + 43200
+    let dowRaw = indexOf(dayNames, fmtTime(dayNoon, "EEE", null, "en"))
+    let dow = dowRaw == null ? 0 : dowRaw
+    let wkStart = fmtTime(dayNoon - dow * 86400, "yyyy-MM-dd")
+    let monIdx = calM - 1
+    let key = h.period == "day"
+      ? date
+      : h.period == "week"
+        ? wkStart
+        : h.period == "month"
+          ? calBase
+          : h.period == "quarter"
+            ? "${calY}-Q${floor(monIdx / 3) + 1}"
+            : "${calY}"
+    let curKey = get(pkToday, h.period)
+    let e = get(log, h.id + "|" + key, null)
+    let n = e == null ? 0 : (e.n ?? 0)
+    let isLimit = h.kind == "limit"
+    let past = key < curKey
+    let success = isLimit ? (past && n < h.target) : (n >= h.target)
+    let before = date < h.created
+    let afterArchive = h.archivedAt != null && date > h.archivedAt
+    let archiveIdle = h.archivedAt != null && date == h.archivedAt && !success
+    let inactive = before || afterArchive || archiveIdle
+    let isToday = date == today && !afterArchive && !archiveIdle
+    let pct = inactive ? 0 : (isLimit ? (n >= h.target ? 0 : 100) : round(min(n, h.target) * 100 / max(h.target, 1)))
+    Column {
+      height: 46
+      align: center
+      justify: center
+      DayDial { pct: pct; label: "${d}"; s: 36; dimmed: inactive; ring: isToday ? 2 : 0; ringColor: acid }
+    }
+  }
+
+  component Stats() {
+    Column {
+      fill: true
+      gap: 0
+      padding: pagePad
+      Row {
+        fill: width
+        gap: 12
+        align: center
+        Box {
+          size: 48
+          radius: 24
+          align: center
+          background: alpha(foreground, 0.06)
+          border: 1
+          borderColor: hairline
+          onTap: { haptic("light"); view = "home" }
+          IcoBack { tint: ink }
+        }
+        Text { text: str.statsTitle; font: outfit; fontSize: 28; fontWeight: 520; letterSpacing: -0.5; color: ink; weight: 1; maxLines: 1 }
+      }
+      Spacer { height: 16 }
+      if len(allHabits) == 0 {
+        Column {
+          weight: 1
+          fill: width
+          gap: 16
+          align: center
+          justify: center
+          Box {
+            size: 104
+            radius: 52
+            align: center
+            background: alpha(acid, 0.08)
+            border: 1
+            borderColor: alpha(acid, 0.2)
+            IcoStats { s: 46; tint: acid }
+          }
+          Text { text: str.statsEmpty; font: outfit; fontSize: 15; fontWeight: 420; color: dim; align: center; maxLines: 2; padding: [24, 0] }
+        }
+      } else {
+        Column {
+          weight: 1
+          fill: width
+          gap: 10
+          scroll: true
+          for h in allHabits key h.id {
+            Row {
+              fill: width
+              gap: 12
+              align: center
+              padding: [12, 12]
+              radius: 24
+              background: panel
+              border: 1
+              borderColor: hairline
+              onTap: { haptic("light"); statsId = h.id; calOffset = 0; view = "detail" }
+              Box {
+                size: 44
+                radius: 22
+                align: center
+                background: h.archivedAt != null ? alpha(foreground, 0.06) : alpha(acid, 0.12)
+                HabitIcon { name: h.icon; s: 22; tint: h.archivedAt != null ? dim : acid }
+              }
+              Column {
+                weight: 1
+                gap: 2
+                Text { text: h.name; font: outfit; fontSize: 17; fontWeight: 500; letterSpacing: -0.1; color: ink; maxLines: 2 }
+                Row {
+                  gap: 4
+                  align: center
+                  Text {
+                    text: h.kind == "limit" ? str.kindLimit : str.kindGoal
+                    font: outfit
+                    fontSize: 13
+                    fontWeight: 420
+                    color: dim
+                    maxLines: 1
+                  }
+                  if h.archivedAt != null {
+                    Text { text: "· ${str.archived}"; font: outfit; fontSize: 13; fontWeight: 430; color: alpha(acid, 0.92); maxLines: 1 }
+                  }
+                }
+              }
+              Streak { h: h; big: false }
+              IcoRight { tint: faint }
+            }
+          }
+          Spacer { height: 8 }
+        }
+      }
+    }
+  }
+
+  component Detail() {
+    let h = statsHabit
+    Column {
+      fill: true
+      gap: 0
+      padding: pagePad
+      Row {
+        fill: width
+        gap: 12
+        align: center
+        Box {
+          size: 48
+          radius: 24
+          align: center
+          background: alpha(foreground, 0.06)
+          border: 1
+          borderColor: hairline
+          onTap: { haptic("light"); view = "stats" }
+          IcoBack { tint: ink }
+        }
+        Text { text: h == null ? str.statsTitle : h.name; font: outfit; fontSize: 28; fontWeight: 520; letterSpacing: -0.5; color: ink; weight: 1; maxLines: 1 }
+      }
+      if h == null {
+        Column {
+          weight: 1
+          fill: width
+          align: center
+          justify: center
+          Text { text: str.statsEmpty; font: outfit; fontSize: 15; fontWeight: 420; color: dim; align: center; maxLines: 2; padding: [24, 0] }
+        }
+      } else {
+        Spacer { height: 16 }
+        let isLimit = h.kind == "limit"
+        let per = h.period == "day" ? str.perDay : h.period == "week" ? str.perWeek : h.period == "month" ? str.perMonth : h.period == "quarter" ? str.perQuarter : str.perYear
+        let limPer = h.period == "day" ? str.limDay(h.target) : h.period == "week" ? str.limWeek(h.target) : h.period == "month" ? str.limMonth(h.target) : h.period == "quarter" ? str.limQuarter(h.target) : str.limYear(h.target)
+        let summary = isLimit ? "${str.kindLimit} · ${limPer}" : "${str.kindGoal} · ${str.times(h.target)} · ${per}"
+        Column {
+          weight: 1
+          fill: width
+          gap: 12
+          scroll: true
+          Row {
+            fill: width
+            gap: 12
+            align: center
+            padding: [14, 14]
+            radius: 26
+            background: panel
+            border: 1
+            borderColor: hairline
+            Box {
+              size: 52
+              radius: 26
+              align: center
+              background: alpha(acid, 0.12)
+              HabitIcon { name: h.icon; s: 27; tint: acid }
+            }
+            Column {
+              weight: 1
+              gap: 3
+              Text {
+                text: h.archivedAt != null ? "${upper(str.archived)} · ${fmtTime(parseTime(h.archivedAt) + 43200, "d MMM yyyy")}" : "${upper(str.periodLabel)} · ${per}"
+                font: outfit
+                fontSize: 11
+                fontWeight: 620
+                letterSpacing: 1.3
+                color: alpha(acid, 0.94)
+                maxLines: 1
+              }
+              Text { text: h.name; font: outfit; fontSize: 20; fontWeight: 500; letterSpacing: -0.2; color: ink; maxLines: 2 }
+              Text { text: summary; font: outfit; fontSize: 13; fontWeight: 420; color: dim; maxLines: 2 }
+            }
+            Streak { h: h; big: true }
+          }
+          Box {
+            fill: width
+            radius: 26
+            padding: [14, 14]
+            background: panel
+            border: 1
+            borderColor: hairline
+            Column {
+              fill: width
+              gap: 10
+              Row {
+                fill: width
+                gap: 4
+                align: center
+                Box {
+                  size: 44
+                  radius: 22
+                  align: center
+                  background: alpha(foreground, 0.05)
+                  border: 1
+                  borderColor: hairline
+                  onTap: { haptic("light"); calOffset = calOffset - 1 }
+                  IcoBack { tint: ink }
+                }
+                Text { text: calMonthLabel; font: outfit; fontSize: 16; fontWeight: 520; letterSpacing: -0.2; color: ink; weight: 1; align: center; maxLines: 1 }
+                Box {
+                  size: 44
+                  radius: 22
+                  align: center
+                  background: alpha(foreground, 0.05)
+                  border: 1
+                  borderColor: hairline
+                  opacity: calOffset < 0 ? 1 : 0.24
+                  onTap: { calOffset = min(calOffset + 1, 0); haptic("light") }
+                  IcoRight { tint: ink }
+                }
+              }
+              Grid {
+                columns: 7
+                gap: 4
+                fill: width
+                for w in weekdayLabels {
+                  Text { text: upper(w); font: outfit; fontSize: 11; fontWeight: 580; letterSpacing: 0.6; color: faint; align: center; maxLines: 1 }
+                }
+              }
+              Grid {
+                columns: 7
+                gap: 4
+                fill: width
+                for i in range(calPad) {
+                  Box { height: 46 }
+                }
+                for d in range(1, calDays + 1) {
+                  DayCell { h: h; d: d }
+                }
+              }
+              Row {
+                fill: width
+                gap: 14
+                wrap: true
+                Row {
+                  gap: 6
+                  align: center
+                  Box { size: 10; radius: 5; background: lime }
+                  Text { text: str.legendDone; font: outfit; fontSize: 12.5; fontWeight: 430; color: dim; maxLines: 1 }
+                }
+                Row {
+                  gap: 6
+                  align: center
+                  Box { size: 10; radius: 5; background: alpha(foreground, 0.1); border: 1; borderColor: hairline }
+                  Text { text: str.legendMissed; font: outfit; fontSize: 12.5; fontWeight: 430; color: dim; maxLines: 1 }
+                }
+                Row {
+                  gap: 6
+                  align: center
+                  Box { size: 10; radius: 3; border: 1.5; borderColor: acid }
+                  Text { text: str.legendToday; font: outfit; fontSize: 12.5; fontWeight: 430; color: dim; maxLines: 1 }
+                }
+              }
+            }
+          }
+          Box {
+            fill: width
+            radius: 24
+            padding: [14, 14]
+            background: alpha(foreground, 0.035)
+            border: 1
+            borderColor: hairline
+            Column {
+              fill: width
+              gap: 4
+              Label { text: str.ruleLabel; tint: faint }
+              Text { text: isLimit ? str.limitHint : str.goalHint; font: outfit; fontSize: 15; fontWeight: 470; color: ink; maxLines: 3 }
+              Text {
+                text: isLimit ? limPer : "${str.times(h.target)} · ${per}"
+                font: outfit
+                fontSize: 13
+                fontWeight: 420
+                color: dim
+                maxLines: 2
+              }
+            }
+          }
+          Spacer { height: 8 }
+        }
+      }
+    }
+  }
+
+  component PickDay(date, d) {
+    let noon = parseTime(date) + 43200
+    let dowRaw = indexOf(dayNames, fmtTime(noon, "EEE", null, "en"))
+    let dow = dowRaw == null ? 0 : dowRaw
+    let monday = fmtTime(noon - dow * 86400, "yyyy-MM-dd")
+    let yy = num(fmtTime(noon, "yyyy"))
+    let mm = num(fmtTime(noon, "M"))
+    let month = fmtTime(noon, "yyyy-MM")
+    let lastM = fmtTime(noon + 86400, "yyyy-MM") != month
+    let lastQ = lastM && (mm == 3 || mm == 6 || mm == 9 || mm == 12)
+    let lastY = lastM && mm == 12
+    let pkD = date
+    let pkW = monday
+    let pkMth = month
+    let pkQ = "${yy}-Q${floor((mm - 1) / 3) + 1}"
+    let pkY = "${yy}"
+    let future = date > today
+    let isTd = date == today
+    let picked = viewingPast && viewKey == date
+    let due = future || isTd ? [] : allHabits.filter(h => (h.created ?? "0000-00-00") <= date && !(h.archivedAt != null && date > h.archivedAt) && (h.period == "day" || (h.period == "week" && dow == 6) || (h.period == "month" && lastM) || (h.period == "quarter" && lastQ) || (h.period == "year" && lastY)))
+    let pool = due.filter(h => (h.archivedAt ?? "") != date || (h.kind == "limit" ? (get(log, h.id + "|" + (h.period == "day" ? pkD : h.period == "week" ? pkW : h.period == "month" ? pkMth : h.period == "quarter" ? pkQ : pkY), null).n ?? 0) < h.target : (get(log, h.id + "|" + (h.period == "day" ? pkD : h.period == "week" ? pkW : h.period == "month" ? pkMth : h.period == "quarter" ? pkQ : pkY), null).n ?? 0) >= h.target))
+    let fin = count(pool, h => h.kind == "limit" ? (get(log, h.id + "|" + (h.period == "day" ? pkD : h.period == "week" ? pkW : h.period == "month" ? pkMth : h.period == "quarter" ? pkQ : pkY), null).n ?? 0) < h.target : (get(log, h.id + "|" + (h.period == "day" ? pkD : h.period == "week" ? pkW : h.period == "month" ? pkMth : h.period == "quarter" ? pkQ : pkY), null).n ?? 0) >= h.target)
+    let pct = isTd ? homePct : (len(pool) == 0 ? 0 : round(fin * 100 / len(pool)))
+    Column {
+      height: 44
+      align: center
+      justify: center
+      onTap: {
+        if future != true {
+          haptic("light")
+          homeDay = isTd ? "" : date
+          view = "home"
+        }
+      }
+      DayDial { pct: pct; label: "${d}"; s: 36; dimmed: future; ring: isTd || picked ? 2 : 0; ringColor: isTd ? acid : ink }
+    }
+  }
+
+  component PickMonth(monthAbs) {
+    let yy = floor(monthAbs / 12)
+    let mm = monthAbs % 12 + 1
+    let base = "${pad(yy, 4, "0")}-${pad(mm, 2, "0")}"
+    let first = parseTime(base + "-01")
+    let nextAbs = monthAbs + 1
+    let nextBase = "${pad(floor(nextAbs / 12), 4, "0")}-${pad(nextAbs % 12 + 1, 2, "0")}"
+    let days = round((parseTime(nextBase + "-01") - first) / 86400)
+    let padRaw = indexOf(dayNames, fmtTime(first + 43200, "EEE", null, "en"))
+    let padN = padRaw == null ? 0 : padRaw
+    let label = fmtTime(first + 43200, "LLLL yyyy")
+    Column {
+      fill: width
+      gap: 8
+      Text { text: label; font: outfit; fontSize: 18; fontWeight: 560; letterSpacing: -0.2; color: ink; align: center; maxLines: 1 }
+      Grid {
+        columns: 7
+        gap: 4
+        fill: width
+        for i in range(padN) {
+          Box { height: 44 }
+        }
+        for d in range(1, days + 1) {
+          PickDay { date: "${base}-${pad(d, 2, "0")}"; d: d }
+        }
+      }
+    }
+  }
+
+  component DayPick() {
+    Column {
+      fill: true
+      gap: 0
+      padding: pagePad
+      Row {
+        fill: width
+        gap: 12
+        align: center
+        Box {
+          size: 48
+          radius: 24
+          align: center
+          background: alpha(foreground, 0.06)
+          border: 1
+          borderColor: hairline
+          onTap: { haptic("light"); view = "home" }
+          IcoBack { tint: ink }
+        }
+        Text { text: str.pickTitle; font: outfit; fontSize: 28; fontWeight: 520; letterSpacing: -0.5; color: ink; weight: 1; maxLines: 1 }
+      }
+      Spacer { height: 12 }
+      Text { text: str.pickHint; font: outfit; fontSize: 13; fontWeight: 420; color: dim; align: center; maxLines: 2 }
+      Spacer { height: 10 }
+      Grid {
+        columns: 7
+        gap: 4
+        fill: width
+        for w in weekdayLabels {
+          Text { text: upper(w); font: outfit; fontSize: 11; fontWeight: 580; color: faint; align: center; maxLines: 1 }
+        }
+      }
+      Spacer { height: 8 }
+      Column {
+        weight: 1
+        fill: width
+        gap: 22
+        lazy: true
+        reverse: true
+        padding: [0, 2, 0, 8]
+        for k in pickMonths key k {
+          PickMonth { monthAbs: pickNowAbs - k }
+        }
+      }
+    }
+  }
+
+  background: radial(0.5, 0.02, 1.15, [mix(background, accent, 0.2), background, dark_background, dark_background])
+  padding: 0
+
+  if view == "home" {
+    Home { }
+  } else if view == "manage" {
+    Manage { }
+  } else if view == "delete" {
+    DeleteView { }
+  } else if view == "edit" {
+    EditView { }
+  } else if view == "icon" {
+    IconPicker { }
+  } else if view == "app" {
+    AppPicker { }
+  } else if view == "stats" {
+    Stats { }
+  } else if view == "detail" {
+    Detail { }
+  } else if view == "pick" {
+    DayPick { }
+  } else {
+    Home { }
+  }
+}

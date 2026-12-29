@@ -6500,6 +6500,22 @@
         "description": "Your GitHub as a terminal session: contributions, latest commits and repositories, from the gh CLI"
       }
     },
+    "prchchnk/habits": {
+      "name": "Привычки",
+      "description": "Отмечайте цели и лимиты на день, неделю, месяц, квартал и год. Серии и календарь рядом, история остаётся на телефоне.",
+      "source": {
+        "name": "Habits",
+        "description": "Habit tracker: goals and limits for day, week, month, quarter and year, with streaks and a calendar. History stays on the phone."
+      }
+    },
+    "prchchnk/iguazu": {
+      "name": "Iguazu",
+      "description": "Избранное, алфавит справа и кнопка в углу. Погода по местоположению, ближайшее событие и серия Duolingo, если указать имя.",
+      "source": {
+        "name": "Iguazu",
+        "description": "Iguazu: favorites, a letter rail and a corner button, weather from where you are, the next event, and an optional Duolingo streak"
+      }
+    },
     "rat0sh1/tty0": {
       "name": "tty0",
       "description": "Панель Arch Linux в стиле сессии tmux: панели и строка состояния",
