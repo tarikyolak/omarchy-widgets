@@ -2,13 +2,13 @@ widget "model availability" {
   meta {
     owl: 19
     description: "Monitor availability and TTFT of models on up to three OpenAI-compatible API providers; each slot has its own Base URL, key and threads"
-    version: "1.2.1"
+    version: "1.3"
     license: "MIT"
     category: "dev"
   }
   size: 6x5
   background: evaTheme == 1 ? #f2ece0 : evaTheme == 2 ? #060405 : transparent
-  fps: modes.saver ? 6 : 24
+  fps: modes.saver ? 6 : anyActive || anyTesting || tipCopied != "" || copiedModel != "" || notice != "" ? 24 : 8
   requires { pacman: ["python", "openssl", "ca-certificates"] }
 
   strings {
@@ -20,16 +20,18 @@ widget "model availability" {
       std: "STD"
       paper: "PAPER"
       amber: "AMBER"
+      plural: (n, one, few, many) => n == 1 ? one : many
       statusOff: "NOT SET UP"
       statusIdle: "NO CHECKS"
       statusStarting: "STARTING"
       statusList: "LOADING CATALOG"
+      statusCatalog: "CATALOG READY"
       statusProbe: "CHECKING"
       statusStopping: "STOPPING"
       statusStopped: "STOPPED"
       statusTimeout: "TIMED OUT"
       statusError: "ERROR"
-      statusDone: "READY"
+      statusDone: "CHECK COMPLETE"
       statusSetup: "KEY NEEDS SETUP"
       answered: "Answered"
       failed: "Failed"
@@ -38,8 +40,7 @@ widget "model availability" {
       lastFull: whenText => "Last full check: ${whenText}"
       catalogAge: whenText => "Catalog: ${whenText}"
       never: "—"
-      justNow: "just now"
-      ago: t => "${t} ago"
+      ago: s => s == null ? "—" : s < 60 ? "just now" : s < 3600 ? "${floor(s / 60)}m ago" : s < 86400 ? "${floor(s / 3600)}h ago" : s < 604800 ? "${floor(s / 86400)}d ago" : s < 2592000 ? "${floor(s / 604800)}w ago" : s < 31536000 ? "${floor(s / 2592000)}mo ago" : "${floor(s / 31536000)}y ago"
       stale: "Older than 1 h"
       partial: "Partial / mixed results"
       catalogEmpty: "The catalog contains no models."
@@ -54,21 +55,39 @@ widget "model availability" {
       list: "LIST"
       listAll: "LIST ALL"
       settings: "SETTINGS"
+      openSettings: "OPEN SETTINGS"
+      setup: "SET UP"
+      retry: "RETRY"
+      loadCatalog: "LOAD CATALOG"
+      reloadCatalog: "RELOAD CATALOG"
+      review: "VIEW PROBLEMS"
       settingsTitle: "Provider settings"
       name: "Display name"
       url: "Base URL"
       threads: "Parallel requests (1–16)"
       key: "API key"
       keySet: "Saved for this URL"
-      keyNotSet: "Optional"
-      keyEnter: "Enter a new key and press Done on the keyboard to save it for this URL."
-      keyRequiresUrl: "Save an HTTPS Base URL before adding a key."
-      keySaved: "API key saved for this URL."
-      keyRemove: "Remove saved key"
-      keyRemoveUndo: "Keep saved key"
+      keySaved: "API key saved."
+      keyRemoveUndo: "KEEP SAVED KEY"
+      keyPlaceholderSaved: "Saved — type to replace"
+      keyPlaceholderNew: "Enter API key"
+      keyEnter: "Enter a new key; use SAVE to apply it."
+      keyRequiresUrl: "Enter an https:// Base URL to add a key."
+      keyRequiresHttps: "An API key requires an https:// Base URL."
+      keyWillSave: "New key will be saved with SAVE."
+      keyBindingBroken: "Saved key does not match this URL; enter a new key or remove it."
+      keyRemoved: "Saved key removed."
+      keyRemove: "REMOVE SAVED KEY"
+      keyRemovePending: "Saved key will be removed with SAVE."
+      testingButton: "TESTING…"
       formInvalid: "Enter an http:// or https:// Base URL without a query or fragment."
-
       formKeyInvalid: "Use a nonempty API key with no whitespace."
+      test: "TEST CONNECTION"
+      testNote: "Tests Base URL, TLS and key with GET /models; no chat credits are used."
+      testing: "Testing connection via GET /models…"
+      testOk: n => n == 0 ? "Connection works, but the catalog is empty." : "Connected · ${n} ${str.plural(n, "model", "model", "models")} loaded."
+      testFail: reason => "Connection test failed: ${reason}"
+      saveActive: "Wait for the current check to finish, or stop it first."
       save: "SAVE"
       cancel: "CANCEL"
       back: "BACK"
@@ -84,13 +103,17 @@ widget "model availability" {
       clear: "CLEAR"
       checkSelected: "CHECK SELECTED"
       confirmCheck: "Confirm chat check"
-      planRequests: (n, upTo) => "${n} chat requests; up to ${upTo} if a provider explicitly rejects streaming."
-      planSlot: (n, threads) => "${n} models · ${threads} in parallel"
-      planCost: "Requests may use API credits. A rate limit, auth or quota error stops new requests for that slot."
+      planRequests: (n, upTo) => "Requests: ${n}; up to ${upTo} if a provider explicitly rejects streaming."
+      planSlot: (n, threads) => "${n} ${str.plural(n, "model", "model", "models")} · ${threads} parallel"
+      planCost: "Requests may use API credits. A rate limit is retried per model; auth or quota errors stop new requests for that slot."
       planChanged: "The catalog or provider changed. Open a new check to confirm again."
-      globalNeedsLists: "Load all enabled catalogs before CHECK ALL."
+      globalNeedsLists: "CHECK ALL needs a loaded catalog on every enabled slot."
       start: "START"
       copy: "COPY"
+      copied: "COPIED ✓"
+      sortAttention: "PROBLEMS"
+      sortFastest: "FASTEST"
+      sortName: "A–Z"
       head: "Headers"
       ttft: "TTFT"
       fullReply: "Full reply"
@@ -100,12 +123,11 @@ widget "model availability" {
       status: "Status"
       lastCheck: "Last full check"
       noData: "No data"
-      ttftNote: "First non-blank text in a streamed answer. Full JSON replies are excluded."
+      ttftNote: "TTFT is time to first token: first non-empty text in a streamed reply. Keep-alives and non-streamed JSON replies don't count."
       noTtft: "No streamed text timings yet."
       minTtft: t => "MIN ${t}"
       avgTtft: t => "AVG ${t}"
       maxTtft: t => "MAX ${t}"
-      trendShort: "HISTORY"
       trendTitle: "Full check history"
       trendNote: "Share that answered out of the catalog · last 48 full checks."
       noHistory: "No full checks for this configuration."
@@ -115,10 +137,6 @@ widget "model availability" {
       bucket3: "3–6s"
       bucket4: "6–10s"
       bucket5: "≥10s"
-      slots: "PROVIDER MAP"
-      hub: "CHECK"
-      hubActive: "ACTIVE"
-      hubIdle: "IDLE"
       auth: "API key rejected"
       quota: "Quota or credit exhausted"
       access: "No access with this key"
@@ -154,26 +172,27 @@ widget "model availability" {
       std: "СТД"
       paper: "БУМАГА"
       amber: "ЯНТАРЬ"
+      plural: (n, one, few, many) => (n % 10 == 1 && n % 100 != 11) ? one : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? few : many
       statusOff: "НЕ НАСТРОЕН"
       statusIdle: "НЕ ПРОВЕРЕНО"
       statusStarting: "ЗАПУСК"
       statusList: "ЗАГРУЗКА КАТАЛОГА"
+      statusCatalog: "КАТАЛОГ ГОТОВ"
       statusProbe: "ПРОВЕРКА"
       statusStopping: "ОСТАНОВКА"
       statusStopped: "ОСТАНОВЛЕНО"
       statusTimeout: "ТАЙМ-АУТ"
       statusError: "ОШИБКА"
-      statusDone: "ГОТОВО"
+      statusDone: "ПРОВЕРКА ЗАВЕРШЕНА"
       statusSetup: "НУЖНО НАСТРОИТЬ КЛЮЧ"
       answered: "Ответили"
       failed: "Ошибки"
-      unknown: "Неясно"
-      unchecked: "Не проверены"
+      unknown: "Неопределённо"
+      unchecked: "Не проверялись"
       lastFull: whenText => "Полная проверка: ${whenText}"
       catalogAge: whenText => "Каталог: ${whenText}"
       never: "—"
-      justNow: "только что"
-      ago: t => "${t} назад"
+      ago: s => s == null ? "—" : s < 60 ? "только что" : s < 3600 ? "${floor(s / 60)} ${str.plural(floor(s / 60), "минуту", "минуты", "минут")} назад" : s < 86400 ? "${floor(s / 3600)} ${str.plural(floor(s / 3600), "час", "часа", "часов")} назад" : s < 604800 ? "${floor(s / 86400)} ${str.plural(floor(s / 86400), "день", "дня", "дней")} назад" : s < 2592000 ? "${floor(s / 604800)} ${str.plural(floor(s / 604800), "неделю", "недели", "недель")} назад" : s < 31536000 ? "${floor(s / 2592000)} ${str.plural(floor(s / 2592000), "месяц", "месяца", "месяцев")} назад" : "${floor(s / 31536000)} ${str.plural(floor(s / 31536000), "год", "года", "лет")} назад"
       stale: "Старше 1 ч"
       partial: "Частичные / смешанные данные"
       catalogEmpty: "В каталоге нет моделей."
@@ -188,21 +207,39 @@ widget "model availability" {
       list: "КАТАЛОГ"
       listAll: "ВСЕ КАТАЛОГИ"
       settings: "НАСТРОЙКИ"
+      openSettings: "ОТКРЫТЬ НАСТРОЙКИ"
+      setup: "НАСТРОИТЬ"
+      retry: "ПОВТОРИТЬ"
+      loadCatalog: "ЗАГРУЗИТЬ КАТАЛОГ"
+      reloadCatalog: "ОБНОВИТЬ КАТАЛОГ"
+      review: "ПОКАЗАТЬ ПРОБЛЕМЫ"
       settingsTitle: "Настройки провайдера"
       name: "Имя слота"
       url: "Base URL"
       threads: "Параллельные запросы (1–16)"
       key: "API-ключ"
       keySet: "Сохранён для этого URL"
-      keyNotSet: "Необязательно"
-      keyEnter: "Введите новый ключ и нажмите «Готово» на клавиатуре, чтобы сохранить ключ для этого URL."
-      keyRequiresUrl: "Сначала сохраните Base URL с HTTPS."
-      keySaved: "Ключ для этого URL сохранён."
-      keyRemove: "Удалить сохранённый ключ"
-      keyRemoveUndo: "Оставить сохранённый ключ"
+      keySaved: "API-ключ сохранён."
+      keyRemoveUndo: "ОСТАВИТЬ КЛЮЧ"
+      keyPlaceholderSaved: "Сохранён — введите новый, чтобы заменить"
+      keyPlaceholderNew: "Введите API-ключ"
+      keyEnter: "Введите новый ключ и сохраните кнопкой «Сохранить»."
+      keyRequiresUrl: "Введите Base URL с https://, чтобы добавить ключ."
+      keyRequiresHttps: "Для API-ключа нужен Base URL с https://."
+      keyWillSave: "Новый ключ сохранится кнопкой «Сохранить»."
+      keyBindingBroken: "Сохранённый ключ не подходит к этому URL — введите новый или удалите старый."
+      keyRemoved: "Сохранённый ключ удалён."
+      keyRemove: "УДАЛИТЬ СОХРАНЁННЫЙ КЛЮЧ"
+      keyRemovePending: "Сохранённый ключ будет удалён кнопкой «Сохранить»."
+      testingButton: "ПРОВЕРКА…"
       formInvalid: "Введите Base URL с http:// или https://, без параметров и фрагмента."
-
       formKeyInvalid: "Введите непустой ключ без пробелов."
+      test: "ПРОВЕРИТЬ СВЯЗЬ"
+      testNote: "Проверяет Base URL, TLS и ключ через GET /models; чат-кредиты не расходуются."
+      testing: "Проверка связи через GET /models…"
+      testOk: n => n == 0 ? "Связь работает, но каталог пуст." : "Связь работает · загружено ${n} ${str.plural(n, "модель", "модели", "моделей")}"
+      testFail: reason => "Проверка связи не удалась: ${reason}"
+      saveActive: "Дождитесь окончания текущей проверки или остановите её."
       save: "СОХРАНИТЬ"
       cancel: "ОТМЕНА"
       back: "НАЗАД"
@@ -218,13 +255,17 @@ widget "model availability" {
       clear: "СБРОС"
       checkSelected: "ПРОВЕРИТЬ ВЫБРАННОЕ"
       confirmCheck: "Подтверждение проверки чата"
-      planRequests: (n, upTo) => "${n} чат-запросов; до ${upTo}, если провайдер явно отклоняет стриминг."
-      planSlot: (n, threads) => "Моделей: ${n} · параллельно: ${threads}"
-      planCost: "Запросы могут расходовать квоту. При лимите, ошибке ключа или исчерпанной квоте запуск новых запросов в этом слоте прекращается."
+      planRequests: (n, upTo) => "Запросов: ${n}; до ${upTo}, если провайдер явно отклоняет стриминг."
+      planSlot: (n, threads) => "${n} ${str.plural(n, "модель", "модели", "моделей")} · параллельно: ${threads}"
+      planCost: "Запросы могут расходовать квоту. Лимит запросов повторяется для модели; ошибка ключа или исчерпанная квота прекращает новые запросы в этом слоте."
       planChanged: "Каталог или провайдер изменился. Откройте проверку заново."
-      globalNeedsLists: "Перед общей проверкой загрузите все включённые каталоги."
+      globalNeedsLists: "Для «Проверить все» загрузите каталог во всех включённых слотах."
       start: "ЗАПУСТИТЬ"
-      copy: "КОПИЯ"
+      copy: "КОПИР."
+      copied: "ГОТОВО ✓"
+      sortAttention: "ПРОБЛЕМЫ"
+      sortFastest: "БЫСТРЫЕ"
+      sortName: "А–Я"
       head: "Заголовки"
       ttft: "TTFT"
       fullReply: "Весь ответ"
@@ -234,12 +275,11 @@ widget "model availability" {
       status: "Статус"
       lastCheck: "Полная проверка"
       noData: "Нет данных"
-      ttftNote: "Первый непустой текст в потоке. Полные JSON-ответы не учитываются."
+      ttftNote: "TTFT — время до первого токена: первый непустой текст в потоковом ответе. Keep-alive и нестриминговые JSON-ответы не учитываются."
       noTtft: "Пока нет замеров первого текста."
       minTtft: t => "МИН ${t}"
       avgTtft: t => "СРЕД ${t}"
       maxTtft: t => "МАКС ${t}"
-      trendShort: "ИСТОРИЯ"
       trendTitle: "История полных проверок"
       trendNote: "Доля ответивших от всего каталога · последние 48 полных проверок."
       noHistory: "Для этой конфигурации полных проверок ещё нет."
@@ -249,10 +289,6 @@ widget "model availability" {
       bucket3: "3–6с"
       bucket4: "6–10с"
       bucket5: "≥10с"
-      slots: "КАРТА ПРОВАЙДЕРОВ"
-      hub: "ПРОВЕРКА"
-      hubActive: "АКТИВНА"
-      hubIdle: "ОЖИДАНИЕ"
       auth: "Провайдер отклонил ключ"
       quota: "Квота или баланс исчерпаны"
       access: "Нет доступа с этим ключом"
@@ -282,9 +318,13 @@ widget "model availability" {
     }
   }
 
-  // The sealed value includes its own URL and revision. The local helper checks
-  // both even if the launcher's public and secret state files got out of sync.
+  // Each secret holds a sealed value with its own URL and revision. The local
+  // helper checks both even if public and secret state files got out of sync.
+  // Two states per slot let the form keep an inactive draft until SAVE, while
+  // keyVer picks which secret is currently live; the draft never reaches the helper.
   state key1 = null secret
+  state key1b = null secret
+  state keyVer1 = 0 persist
   state keyBase1 = "" persist
   state base1 = "" persist
   state label1 = "" persist
@@ -292,6 +332,8 @@ widget "model availability" {
   state revision1 = 0 persist
 
   state key2 = null secret
+  state key2b = null secret
+  state keyVer2 = 0 persist
   state keyBase2 = "" persist
   state base2 = "" persist
   state label2 = "" persist
@@ -299,6 +341,8 @@ widget "model availability" {
   state revision2 = 0 persist
 
   state key3 = null secret
+  state key3b = null secret
+  state keyVer3 = 0 persist
   state keyBase3 = "" persist
   state base3 = "" persist
   state label3 = "" persist
@@ -314,16 +358,28 @@ widget "model availability" {
   state receipts = [null, null, null]
   state sent = [0, 0, 0]
 
-  state view = "charts"
+  state view = "models"
+  state lastTab = "models" persist
   state searchText = ""
   state modelFilter = "all"
+  state sortMode = "attention" persist
   state selected = {}
   state plan = []
   state fLabel = ""
   state fUrl = ""
   state fThreads = ""
-  state fKeyNote = ""
+  state fKeyDirty = false
+  state fKeyValid = true
   state fRemoveKey = false
+  state testResults = [null, null, null]
+  state copiedModel = ""
+  state copiedAt = 0
+  state notice = ""
+  state noticeAt = 0
+  state tipCopied = ""
+  state tipAt = 0
+  state spinTron = 0
+  state spinEth = 0
 
   let cacheDir = "~/.cache/omalauncher-model-status/v2/${cacheId}"
 
@@ -355,16 +411,19 @@ HOST = "127.0.0.1"
 PORTS = {"p1": 18766, "p2": 18767, "p3": 18768}
 ROOT = os.path.expanduser("~/.cache/omalauncher-model-status/v2")
 ACTIVE = ("starting", "list", "probe")
-HALT_REASONS = ("auth", "quota", "rate")
+HALT_REASONS = ("auth", "quota")
 RUN_LIMIT = 285  # Leave time to publish before OWL's 5-minute command limit.
 LIST_TIMEOUT = 45
 MODEL_TIMEOUT = 45
+RATE_ATTEMPTS = 3
+RATE_PAUSE = 10
+RATE_PAUSE_MAX = 15
 GATE_TIMEOUT = 8
 MAX_MODELS = 1000
 MAX_ID_BYTES = 160  # With a bounded catalog and compact results, state stays below OWL's 1 MB.
 CATALOG_BYTES = 2_000_000
 REPLY_BYTES = 65_536
-USER_AGENT = "omalauncher-model-status/1.2"
+USER_AGENT = "omalauncher-model-status/1.3"
 
 
 class EndRun(Exception):
@@ -511,6 +570,32 @@ def stream_error_reason(obj):
     return error_reason(status, obj)
 
 
+class RateGate:
+    '''One pause shared by every probe of a run: after a 429 the provider is
+    left alone for Retry-After seconds, and the model that hit the limit is
+    retried instead of aborting the whole slot.'''
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.until = 0.0
+
+    def wait(self, stopped):
+        while not stopped.is_set():
+            with self.lock:
+                delay = self.until - time.monotonic()
+            if delay <= 0:
+                return
+            stopped.wait(min(delay, 0.25))
+
+    def pause(self, seconds):
+        try:
+            pause = float(seconds)
+        except (TypeError, ValueError):
+            pause = RATE_PAUSE
+        with self.lock:
+            self.until = max(self.until, time.monotonic() + min(max(pause, 1), RATE_PAUSE_MAX))
+
+
 def chat_request(cfg, headers, model, stream):
     start = time.monotonic()
     resp = None
@@ -522,6 +607,12 @@ def chat_request(cfg, headers, model, stream):
         resp = conn.getresponse()
         head_ms = elapsed_ms(start)
         status = resp.status
+        retry = None
+        if status == 429:
+            try:
+                retry = int(str(resp.getheader("Retry-After")).strip())
+            except (TypeError, ValueError):
+                retry = None
         mime = (resp.getheader("Content-Type") or "").partition(";")[0].strip().lower()
         ttft_ms = None
         response_ms = None
@@ -541,24 +632,42 @@ def chat_request(cfg, headers, model, stream):
                         response_ms = elapsed_ms(start)
             else:
                 kind = error_reason(status, obj)
-        return kind, status, head_ms, ttft_ms, response_ms
+        return kind, status, head_ms, ttft_ms, response_ms, retry
     finally:
         if resp is not None:
             resp.close()
         conn.close()
 
 
-def probe(cfg, headers, model, stopped):
+def probe(cfg, headers, model, stopped, gate):
     code = 0
     head_ms = ttft_ms = response_ms = None
-    try:
-        reason, code, head_ms, ttft_ms, response_ms = chat_request(cfg, headers, model, True)
-        if reason == "no_stream" and not stopped.is_set():
-            reason, code, head_ms, ttft_ms, response_ms = chat_request(cfg, headers, model, False)
-    except (socket.timeout, TimeoutError):
-        reason = "timeout"
-    except (OSError, http.client.HTTPException, ValueError):
-        reason = "connection"
+    reason = "connection"
+    stream = True
+    for attempt in range(1, RATE_ATTEMPTS + 1):
+        gate.wait(stopped)
+        if stopped.is_set():
+            break
+        retry = None
+        try:
+            reason, code, head_ms, ttft_ms, response_ms, retry = chat_request(
+                cfg, headers, model, stream
+            )
+            if reason == "no_stream" and stream and not stopped.is_set():
+                stream = False
+                gate.wait(stopped)
+                if stopped.is_set():
+                    break
+                reason, code, head_ms, ttft_ms, response_ms, retry = chat_request(
+                    cfg, headers, model, False
+                )
+        except (socket.timeout, TimeoutError):
+            reason = "timeout"
+        except (OSError, http.client.HTTPException, ValueError):
+            reason = "connection"
+        if reason != "rate" or attempt == RATE_ATTEMPTS or stopped.is_set():
+            break
+        gate.pause(retry if retry is not None else RATE_PAUSE)
     if reason != "answer":
         ttft_ms = response_ms = None
     status = ("ok" if reason == "answer" else "fail"
@@ -569,25 +678,36 @@ def probe(cfg, headers, model, stopped):
 
 def catalog(cfg, auth):
     headers = request_headers(cfg, auth, "application/json")
-    conn = connect(cfg, LIST_TIMEOUT)
-    try:
-        conn.request("GET", cfg[3] + "/models", headers=headers)
-        with conn.getresponse() as resp:
-            raw = resp.read(CATALOG_BYTES + 1)
-            if len(raw) > CATALOG_BYTES:
-                raise EndRun("error", "catalog_size")
-            obj = object_json(raw)
-            if not 200 <= resp.status < 300:
-                reason = error_reason(resp.status, obj)
-                raise EndRun("error", reason if reason in ("auth", "quota", "access", "rate", "server") else "catalog_http")
-            if isinstance(obj, dict) and obj.get("error") is not None:
-                raise EndRun("error", stream_error_reason(obj))
-    except (socket.timeout, TimeoutError):
-        raise EndRun("timeout", "timeout") from None
-    except (OSError, http.client.HTTPException, ValueError):
-        raise EndRun("error", "connection") from None
-    finally:
-        conn.close()
+    for attempt in (1, 2):
+        conn = connect(cfg, LIST_TIMEOUT)
+        retry = None
+        try:
+            conn.request("GET", cfg[3] + "/models", headers=headers)
+            with conn.getresponse() as resp:
+                raw = resp.read(CATALOG_BYTES + 1)
+                if resp.status == 429:
+                    try:
+                        retry = int(str(resp.getheader("Retry-After")).strip())
+                    except (TypeError, ValueError):
+                        retry = None
+                if len(raw) > CATALOG_BYTES:
+                    raise EndRun("error", "catalog_size")
+                obj = object_json(raw)
+                if not 200 <= resp.status < 300:
+                    reason = error_reason(resp.status, obj)
+                    if reason == "rate" and attempt == 1:
+                        time.sleep(min(max(retry if retry is not None else RATE_PAUSE, 1), RATE_PAUSE_MAX))
+                        continue
+                    raise EndRun("error", reason if reason in ("auth", "quota", "access", "rate", "server") else "catalog_http")
+                if isinstance(obj, dict) and obj.get("error") is not None:
+                    raise EndRun("error", stream_error_reason(obj))
+        except (socket.timeout, TimeoutError):
+            raise EndRun("timeout", "timeout") from None
+        except (OSError, http.client.HTTPException, ValueError):
+            raise EndRun("error", "connection") from None
+        finally:
+            conn.close()
+        break
     if isinstance(obj, dict):
         obj = next((obj[field] for field in ("data", "models", "items") if isinstance(obj.get(field), list)), None)
     if not isinstance(obj, list):
@@ -876,6 +996,7 @@ def probe_catalog(slot, state, cfg, auth, ids, workers, check):
     pending = queue.Queue()
     inbox = queue.Queue()
     stopped = threading.Event()
+    gate = RateGate()
 
     def worker():
         while True:
@@ -883,7 +1004,7 @@ def probe_catalog(slot, state, cfg, auth, ids, workers, check):
             if model is None or stopped.is_set():
                 return
             try:
-                result = probe(cfg, headers, model, stopped)
+                result = probe(cfg, headers, model, stopped, gate)
             except Exception:
                 result = {"state": "unknown", "reason": "helper", "at": int(time.time())}
             if result["reason"] in HALT_REASONS:
@@ -981,6 +1102,35 @@ def run_check(slot, state, previous, check):
         state["history"] = state["history"][-47:] + [percent]
 
 
+def test_run(slot, ticket, base, revision):
+    state = {"ticket": ticket, "base_url": base, "revision": revision,
+             "state": "error", "reason": "helper", "models": 0}
+    until = time.monotonic() + RUN_LIMIT
+
+    def check():
+        if time.monotonic() >= until:
+            raise EndRun("timeout", "timeout")
+
+    try:
+        cfg = base_config(base)
+    except ValueError:
+        state["reason"] = "base_url"
+        return state
+    try:
+        body = handshake(slot, state, check)
+        auth = job_auth(body, cfg, state)
+        models, excluded = load_catalog(cfg, auth, check)
+    except EndRun as exc:
+        state.update(state=exc.state, reason=exc.reason)
+    except (OSError, ValueError):
+        state.update(state="error", reason="connection")
+    except Exception:
+        state.update(state="error", reason="helper")
+    else:
+        state.update(state="done", reason="", models=len(models))
+    return state
+
+
 def start(slot, ticket, base, revision):
     with lock(slot):
         old = read_json(state_path(slot))
@@ -1014,7 +1164,7 @@ def main():
     global ROOT
     op, slot, namespace, text, base, rev = sys.argv[1:]
     parts = namespace.split("-")
-    if (slot not in PORTS or op not in ("start", "stopped", "timeout") or len(parts) != 3
+    if (slot not in PORTS or op not in ("start", "test", "stopped", "timeout") or len(parts) != 3
             or not all(1 <= len(p) <= 6 and p.isascii() and p.isdigit() for p in parts)):
         return 2
     ROOT = os.path.join(ROOT, namespace)
@@ -1026,28 +1176,37 @@ def main():
         if ticket <= 0:
             recover(slot)
             return 0
-        if op != "start":
+        if op == "test":
+            state = test_run(slot, ticket, base, revision)
+        elif op != "start":
             expire_or_stop(slot, ticket, base, revision, op)
             return 0
-        state = start(slot, ticket, base, revision)
+        else:
+            state = start(slot, ticket, base, revision)
     except (OSError, ValueError):
-        if ticket <= 0 or op != "start":
+        if op == "test":
+            state = {"state": "error", "reason": "helper"}
+        elif ticket <= 0 or op != "start":
             raise
-        state = {"state": "error", "reason": "helper"}
-    print(json.dumps({"ticket": ticket, "state": state["state"], "reason": state["reason"]}), flush=True)
+        else:
+            state = {"state": "error", "reason": "helper"}
+    out = {"ticket": ticket, "state": state["state"], "reason": state["reason"]}
+    if op == "test":
+        out["models"] = state.get("models", 0)
+    print(json.dumps(out), flush=True)
     return 0
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
 """
-  source result1 = cmd("python -I -c ${sh(probeScript)} start p1 ${sh(cacheId)} ${sh(jobs[0].ticket ?? 0)} ${sh(jobs[0].base ?? "")} ${sh(jobs[0].revision ?? 0)}") every 12h json timeout 5m status
+  source result1 = cmd("python -I -c ${sh(probeScript)} ${sh(jobs[0].mode == "test" ? "test" : "start")} p1 ${sh(cacheId)} ${sh(jobs[0].ticket ?? 0)} ${sh(jobs[0].base ?? "")} ${sh(jobs[0].revision ?? 0)}") every 12h json timeout 5m status
   source offer1 = file("${cacheDir}/offer-p1/offer.json") json
   source disk1 = file("${cacheDir}/state-p1/state.json") json
-  source result2 = cmd("python -I -c ${sh(probeScript)} start p2 ${sh(cacheId)} ${sh(jobs[1].ticket ?? 0)} ${sh(jobs[1].base ?? "")} ${sh(jobs[1].revision ?? 0)}") every 12h json timeout 5m status
+  source result2 = cmd("python -I -c ${sh(probeScript)} ${sh(jobs[1].mode == "test" ? "test" : "start")} p2 ${sh(cacheId)} ${sh(jobs[1].ticket ?? 0)} ${sh(jobs[1].base ?? "")} ${sh(jobs[1].revision ?? 0)}") every 12h json timeout 5m status
   source offer2 = file("${cacheDir}/offer-p2/offer.json") json
   source disk2 = file("${cacheDir}/state-p2/state.json") json
-  source result3 = cmd("python -I -c ${sh(probeScript)} start p3 ${sh(cacheId)} ${sh(jobs[2].ticket ?? 0)} ${sh(jobs[2].base ?? "")} ${sh(jobs[2].revision ?? 0)}") every 12h json timeout 5m status
+  source result3 = cmd("python -I -c ${sh(probeScript)} ${sh(jobs[2].mode == "test" ? "test" : "start")} p3 ${sh(cacheId)} ${sh(jobs[2].ticket ?? 0)} ${sh(jobs[2].base ?? "")} ${sh(jobs[2].revision ?? 0)}") every 12h json timeout 5m status
   source offer3 = file("${cacheDir}/offer-p3/offer.json") json
   source disk3 = file("${cacheDir}/state-p3/state.json") json
   source now = clock every 1s
@@ -1067,20 +1226,25 @@ if __name__ == "__main__":
   let uiMaybe = amber ? #f0b23a : paper ? #8b5a00 : yellow
   let themeLabel = amber ? str.amber : paper ? str.paper : str.std
 
+  let activeKey1 = keyVer1 == 0 ? key1 != null : key1b != null
+  let activeKey2 = keyVer2 == 0 ? key2 != null : key2b != null
+  let activeKey3 = keyVer3 == 0 ? key3 != null : key3b != null
   let configs = [
-    {i: 0, base: trim(base1), name: trim(label1) == "" ? str.slot(1) : trim(label1), threads: threads1, revision: revision1, hasKey: key1 != null, keyBase: keyBase1},
-    {i: 1, base: trim(base2), name: trim(label2) == "" ? str.slot(2) : trim(label2), threads: threads2, revision: revision2, hasKey: key2 != null, keyBase: keyBase2},
-    {i: 2, base: trim(base3), name: trim(label3) == "" ? str.slot(3) : trim(label3), threads: threads3, revision: revision3, hasKey: key3 != null, keyBase: keyBase3}
+    {i: 0, base: trim(base1), name: trim(label1) == "" ? str.slot(1) : trim(label1), threads: threads1, revision: revision1, hasKey: activeKey1, keyBase: keyBase1},
+    {i: 1, base: trim(base2), name: trim(label2) == "" ? str.slot(2) : trim(label2), threads: threads2, revision: revision2, hasKey: activeKey2, keyBase: keyBase2},
+    {i: 2, base: trim(base3), name: trim(label3) == "" ? str.slot(3) : trim(label3), threads: threads3, revision: revision3, hasKey: activeKey3, keyBase: keyBase3}
   ]
-  let labels = {starting: str.statusStarting, list: str.statusList, probe: str.statusProbe, stopping: str.statusStopping,
-    stopped: str.statusStopped, timeout: str.statusTimeout, error: str.statusError, done: str.statusDone, idle: str.statusIdle}
+  let labels = {starting: str.statusStarting, list: str.statusList, catalog: str.statusCatalog, probe: str.statusProbe,
+    stopping: str.statusStopping, stopped: str.statusStopped, timeout: str.statusTimeout, error: str.statusError,
+    done: str.statusDone, idle: str.statusIdle}
   let activePhases = ["starting", "list", "probe"]
   let snapshots = [disk1, disk2, disk3]
   let keyReady = configs.map(c => c.hasKey && c.keyBase == c.base && startsWith(lower(c.base), "https://"))
   let blocked = configs.map(c => (c.hasKey || c.keyBase != "") && !keyReady[c.i])
   let data = configs.map(c => !blocked[c.i] && snapshots[c.i].base_url == c.base && snapshots[c.i].revision == c.revision ? snapshots[c.i] : {})
   let latest = configs.map(c => receipts[c.i].base_url == c.base && receipts[c.i].revision == c.revision && receipts[c.i].ticket >= (data[c.i].ticket ?? 0) ? receipts[c.i] : data[c.i])
-  let activeTickets = range(3).map(i => jobs[i].ticket ?? (contains(activePhases, latest[i].state) ? latest[i].ticket : 0))
+  let activeTickets = range(3).map(i => jobs[i] != null && jobs[i].mode != "test" ? jobs[i].ticket ?? 0 :
+    jobs[i] == null && contains(activePhases, latest[i].state) ? latest[i].ticket : 0)
   let activeStates = range(3).map(i => activeTickets[i] == 0 ? (latest[i].state ?? "idle") :
     stops[i].ticket == activeTickets[i] ? "stopping" :
     data[i].ticket == activeTickets[i] ? data[i].state : "starting")
@@ -1093,13 +1257,19 @@ if __name__ == "__main__":
     len(keys(exclusions[i])) + count(catalogs[i], m => results[i][m].state == "unknown"),
     len(catalogs[i]) - len(keys(exclusions[i])) - len(keys(results[i]))
   ])
+  let slotProblems = range(3).map(i => activeTickets[i] > 0 || blocked[i] || configs[i].base == "" ||
+    data[i].catalog_at == null || len(catalogs[i]) == 0 || (latest[i].reason ?? "") != "" ||
+    len(keys(results[i])) == 0 || counts[i][1] > 0 ||
+    counts[i][2] > len(keys(exclusions[i])) || !(data[i].full_current ?? false))
   let slots = configs.map(c => merge(c, {
     enabled: c.base != "",
     keyBlocked: blocked[c.i],
     active: activeTickets[c.i] > 0,
     activeTicket: activeTickets[c.i],
+    testing: jobs[c.i] != null && jobs[c.i].mode == "test",
     stopping: activeStates[c.i] == "stopping",
-    status: blocked[c.i] ? str.statusSetup : c.base == "" ? str.statusOff : labels[activeStates[c.i]],
+    status: blocked[c.i] ? str.statusSetup : c.base == "" ? str.statusOff :
+      activeStates[c.i] == "done" && len(keys(results[c.i])) == 0 && len(catalogs[c.i]) > 0 ? str.statusCatalog : labels[activeStates[c.i]],
     tint: blocked[c.i] || activeTickets[c.i] > 0 || activeStates[c.i] == "stopped" ? uiMaybe :
       activeStates[c.i] == "error" || activeStates[c.i] == "timeout" ? uiNo :
       len(keys(results[c.i])) == 0 ? uiMuted : counts[c.i][0] == 0 ? uiNo :
@@ -1112,9 +1282,14 @@ if __name__ == "__main__":
     counts: counts[c.i],
     tested: len(keys(results[c.i])),
     size: len(catalogs[c.i]),
-    candidates: len(catalogs[c.i]) - len(keys(exclusions[c.i]))
+    candidates: len(catalogs[c.i]) - len(keys(exclusions[c.i])),
+    unknownOnly: counts[c.i][2] - len(keys(exclusions[c.i])),
+    problem: slotProblems[c.i]
   }))
   let p = slots[clamp(round(page), 0, 2)]
+  let pActionProblems = p.counts[1] + p.unknownOnly
+  let pProblemCount = p.counts[1] + p.counts[2]
+  let preferredView = p.problem ? "models" : lastTab
   let snap = data[p.i]
   let pOkMs = values(results[p.i]).filter(r => r.state == "ok" && r.ttft_ms != null).map(r => r.ttft_ms).sortBy(v => v)
   let pLatBuckets = [
@@ -1124,30 +1299,57 @@ if __name__ == "__main__":
   ]
   let pTrend = snap.history ?? []
   let anyActive = any(slots, s => s.active)
+  let anyTesting = any(slots, s => s.testing)
+  let activeCount = count(slots, s => s.active)
+  let multiEnabled = count(slots, s => s.enabled) > 1
   let canStopAll = any(slots, s => s.active && !s.stopping)
-  let canListAll = any(slots, s => s.enabled && !s.keyBlocked && !s.active)
-  let canCheckAll = !anyActive && any(slots, s => s.candidates > 0) && all(slots, s => !s.enabled || (!s.keyBlocked && s.catalogAt != null))
+  let canListAll = !anyTesting && any(slots, s => s.enabled && !s.keyBlocked && !s.active)
+  let canCheckAll = !anyActive && !anyTesting && any(slots, s => s.candidates > 0) && all(slots, s => !s.enabled || (!s.keyBlocked && s.catalogAt != null))
   let selectedIds = catalogs[p.i].filter(m => contains(selected, m) && !contains(exclusions[p.i], m))
   let nextTicket = max([sequence, disk1.ticket ?? 0, disk2.ticket ?? 0, disk3.ticket ?? 0]) + 1
   let planN = sum(plan, item => item.count)
-  let planValid = len(plan) > 0 && all(plan, item => !slots[item.i].active && !slots[item.i].keyBlocked && slots[item.i].base == item.base && slots[item.i].revision == item.revision && slots[item.i].ticket == item.basis)
+  let planValid = len(plan) > 0 && all(plan, item => !slots[item.i].active && !slots[item.i].testing && !slots[item.i].keyBlocked && slots[item.i].base == item.base && slots[item.i].revision == item.revision && slots[item.i].ticket == item.basis)
 
   let stopIntent1 = stops[0]
   let deadline1 = jobs[0].due ?? (activeTickets[0] > 0 && data[0].deadline != null ? data[0].deadline + 15 : 0)
 
-  when jobs[0] != null && !blocked[0] && jobs[0].base == configs[0].base && jobs[0].revision == configs[0].revision && stops[0].ticket != jobs[0].ticket && sent[0] != jobs[0].ticket && offer1.ticket == jobs[0].ticket && offer1.token != null && offer1.pin != null {
+  when jobs[0] != null && (jobs[0].mode == "test" || (!blocked[0] && jobs[0].base == configs[0].base && jobs[0].revision == configs[0].revision)) && stops[0].ticket != jobs[0].ticket && sent[0] != jobs[0].ticket && offer1.ticket == jobs[0].ticket && offer1.token != null && offer1.pin != null {
     let j = jobs[0]
     sent = set(sent, 0, j.ticket)
-    post("https://127.0.0.1:18766/g/${enc(offer1.token)}", merge(j, {credential: key1}), {}, pin: offer1.pin)
+    if j.mode == "test" {
+      if j.keyMode == "draft" {
+        if keyVer1 == 0 {
+          post("https://127.0.0.1:18766/g/${enc(offer1.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key1b}}), {}, pin: offer1.pin)
+        } else {
+          post("https://127.0.0.1:18766/g/${enc(offer1.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key1}}), {}, pin: offer1.pin)
+        }
+      } else if j.keyMode == "active" {
+        if keyVer1 == 0 {
+          post("https://127.0.0.1:18766/g/${enc(offer1.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key1}}), {}, pin: offer1.pin)
+        } else {
+          post("https://127.0.0.1:18766/g/${enc(offer1.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key1b}}), {}, pin: offer1.pin)
+        }
+      } else {
+        post("https://127.0.0.1:18766/g/${enc(offer1.token)}", j, {}, pin: offer1.pin)
+      }
+    } else if keyVer1 == 0 {
+      post("https://127.0.0.1:18766/g/${enc(offer1.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key1}}), {}, pin: offer1.pin)
+    } else {
+      post("https://127.0.0.1:18766/g/${enc(offer1.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key1b}}), {}, pin: offer1.pin)
+    }
   }
 
-  when jobs[0] != null && data[0].ticket == jobs[0].ticket && !contains(activePhases, data[0].state) {
+  when jobs[0] != null && jobs[0].mode != "test" && data[0].ticket == jobs[0].ticket && !contains(activePhases, data[0].state) {
     jobs = set(jobs, 0, null)
   }
   on result1 first {
     if jobs[0] != null && value.out.ticket == jobs[0].ticket {
       let j = jobs[0]
-      receipts = set(receipts, 0, {ticket: j.ticket, base_url: j.base, revision: j.revision, state: value.out.state, reason: value.out.reason})
+      if j.mode == "test" {
+        testResults = set(testResults, 0, {base: j.base, state: value.out.state, reason: value.out.reason, models: value.out.models ?? 0})
+      } else {
+        receipts = set(receipts, 0, {ticket: j.ticket, base_url: j.base, revision: j.revision, state: value.out.state, reason: value.out.reason})
+      }
       jobs = set(jobs, 0, null)
     }
   }
@@ -1155,6 +1357,9 @@ if __name__ == "__main__":
     let s = slots[0]
     if s.active && !s.stopping {
       stops = set(stops, 0, {ticket: s.activeTicket, base: s.base, revision: s.revision, kind: "timeout"})
+    } else if jobs[0] != null && jobs[0].mode == "test" && (now ?? 0) >= (jobs[0].due ?? 0) {
+      testResults = set(testResults, 0, {base: jobs[0].base, state: "timeout", reason: "timeout", models: 0})
+      jobs = set(jobs, 0, null)
     }
   }
   on stopIntent1 first {
@@ -1166,19 +1371,43 @@ if __name__ == "__main__":
   let stopIntent2 = stops[1]
   let deadline2 = jobs[1].due ?? (activeTickets[1] > 0 && data[1].deadline != null ? data[1].deadline + 15 : 0)
 
-  when jobs[1] != null && !blocked[1] && jobs[1].base == configs[1].base && jobs[1].revision == configs[1].revision && stops[1].ticket != jobs[1].ticket && sent[1] != jobs[1].ticket && offer2.ticket == jobs[1].ticket && offer2.token != null && offer2.pin != null {
+  when jobs[1] != null && (jobs[1].mode == "test" || (!blocked[1] && jobs[1].base == configs[1].base && jobs[1].revision == configs[1].revision)) && stops[1].ticket != jobs[1].ticket && sent[1] != jobs[1].ticket && offer2.ticket == jobs[1].ticket && offer2.token != null && offer2.pin != null {
     let j = jobs[1]
     sent = set(sent, 1, j.ticket)
-    post("https://127.0.0.1:18767/g/${enc(offer2.token)}", merge(j, {credential: key2}), {}, pin: offer2.pin)
+    if j.mode == "test" {
+      if j.keyMode == "draft" {
+        if keyVer2 == 0 {
+          post("https://127.0.0.1:18767/g/${enc(offer2.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key2b}}), {}, pin: offer2.pin)
+        } else {
+          post("https://127.0.0.1:18767/g/${enc(offer2.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key2}}), {}, pin: offer2.pin)
+        }
+      } else if j.keyMode == "active" {
+        if keyVer2 == 0 {
+          post("https://127.0.0.1:18767/g/${enc(offer2.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key2}}), {}, pin: offer2.pin)
+        } else {
+          post("https://127.0.0.1:18767/g/${enc(offer2.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key2b}}), {}, pin: offer2.pin)
+        }
+      } else {
+        post("https://127.0.0.1:18767/g/${enc(offer2.token)}", j, {}, pin: offer2.pin)
+      }
+    } else if keyVer2 == 0 {
+      post("https://127.0.0.1:18767/g/${enc(offer2.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key2}}), {}, pin: offer2.pin)
+    } else {
+      post("https://127.0.0.1:18767/g/${enc(offer2.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key2b}}), {}, pin: offer2.pin)
+    }
   }
 
-  when jobs[1] != null && data[1].ticket == jobs[1].ticket && !contains(activePhases, data[1].state) {
+  when jobs[1] != null && jobs[1].mode != "test" && data[1].ticket == jobs[1].ticket && !contains(activePhases, data[1].state) {
     jobs = set(jobs, 1, null)
   }
   on result2 first {
     if jobs[1] != null && value.out.ticket == jobs[1].ticket {
       let j = jobs[1]
-      receipts = set(receipts, 1, {ticket: j.ticket, base_url: j.base, revision: j.revision, state: value.out.state, reason: value.out.reason})
+      if j.mode == "test" {
+        testResults = set(testResults, 1, {base: j.base, state: value.out.state, reason: value.out.reason, models: value.out.models ?? 0})
+      } else {
+        receipts = set(receipts, 1, {ticket: j.ticket, base_url: j.base, revision: j.revision, state: value.out.state, reason: value.out.reason})
+      }
       jobs = set(jobs, 1, null)
     }
   }
@@ -1186,6 +1415,9 @@ if __name__ == "__main__":
     let s = slots[1]
     if s.active && !s.stopping {
       stops = set(stops, 1, {ticket: s.activeTicket, base: s.base, revision: s.revision, kind: "timeout"})
+    } else if jobs[1] != null && jobs[1].mode == "test" && (now ?? 0) >= (jobs[1].due ?? 0) {
+      testResults = set(testResults, 1, {base: jobs[1].base, state: "timeout", reason: "timeout", models: 0})
+      jobs = set(jobs, 1, null)
     }
   }
   on stopIntent2 first {
@@ -1197,19 +1429,43 @@ if __name__ == "__main__":
   let stopIntent3 = stops[2]
   let deadline3 = jobs[2].due ?? (activeTickets[2] > 0 && data[2].deadline != null ? data[2].deadline + 15 : 0)
 
-  when jobs[2] != null && !blocked[2] && jobs[2].base == configs[2].base && jobs[2].revision == configs[2].revision && stops[2].ticket != jobs[2].ticket && sent[2] != jobs[2].ticket && offer3.ticket == jobs[2].ticket && offer3.token != null && offer3.pin != null {
+  when jobs[2] != null && (jobs[2].mode == "test" || (!blocked[2] && jobs[2].base == configs[2].base && jobs[2].revision == configs[2].revision)) && stops[2].ticket != jobs[2].ticket && sent[2] != jobs[2].ticket && offer3.ticket == jobs[2].ticket && offer3.token != null && offer3.pin != null {
     let j = jobs[2]
     sent = set(sent, 2, j.ticket)
-    post("https://127.0.0.1:18768/g/${enc(offer3.token)}", merge(j, {credential: key3}), {}, pin: offer3.pin)
+    if j.mode == "test" {
+      if j.keyMode == "draft" {
+        if keyVer3 == 0 {
+          post("https://127.0.0.1:18768/g/${enc(offer3.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key3b}}), {}, pin: offer3.pin)
+        } else {
+          post("https://127.0.0.1:18768/g/${enc(offer3.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key3}}), {}, pin: offer3.pin)
+        }
+      } else if j.keyMode == "active" {
+        if keyVer3 == 0 {
+          post("https://127.0.0.1:18768/g/${enc(offer3.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key3}}), {}, pin: offer3.pin)
+        } else {
+          post("https://127.0.0.1:18768/g/${enc(offer3.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key3b}}), {}, pin: offer3.pin)
+        }
+      } else {
+        post("https://127.0.0.1:18768/g/${enc(offer3.token)}", j, {}, pin: offer3.pin)
+      }
+    } else if keyVer3 == 0 {
+      post("https://127.0.0.1:18768/g/${enc(offer3.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key3}}), {}, pin: offer3.pin)
+    } else {
+      post("https://127.0.0.1:18768/g/${enc(offer3.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key3b}}), {}, pin: offer3.pin)
+    }
   }
 
-  when jobs[2] != null && data[2].ticket == jobs[2].ticket && !contains(activePhases, data[2].state) {
+  when jobs[2] != null && jobs[2].mode != "test" && data[2].ticket == jobs[2].ticket && !contains(activePhases, data[2].state) {
     jobs = set(jobs, 2, null)
   }
   on result3 first {
     if jobs[2] != null && value.out.ticket == jobs[2].ticket {
       let j = jobs[2]
-      receipts = set(receipts, 2, {ticket: j.ticket, base_url: j.base, revision: j.revision, state: value.out.state, reason: value.out.reason})
+      if j.mode == "test" {
+        testResults = set(testResults, 2, {base: j.base, state: value.out.state, reason: value.out.reason, models: value.out.models ?? 0})
+      } else {
+        receipts = set(receipts, 2, {ticket: j.ticket, base_url: j.base, revision: j.revision, state: value.out.state, reason: value.out.reason})
+      }
       jobs = set(jobs, 2, null)
     }
   }
@@ -1217,12 +1473,28 @@ if __name__ == "__main__":
     let s = slots[2]
     if s.active && !s.stopping {
       stops = set(stops, 2, {ticket: s.activeTicket, base: s.base, revision: s.revision, kind: "timeout"})
+    } else if jobs[2] != null && jobs[2].mode == "test" && (now ?? 0) >= (jobs[2].due ?? 0) {
+      testResults = set(testResults, 2, {base: jobs[2].base, state: "timeout", reason: "timeout", models: 0})
+      jobs = set(jobs, 2, null)
     }
   }
   on stopIntent3 first {
     if value != null {
       run("python -I -c ${sh(probeScript)} ${sh(value.kind)} p3 ${sh(cacheId)} ${sh(value.ticket)} ${sh(value.base)} ${sh(value.revision)}")
     }
+  }
+
+  at tipAt {
+    tipCopied = ""
+    tipAt = 0
+  }
+  at copiedAt {
+    copiedModel = ""
+    copiedAt = 0
+  }
+  at noticeAt {
+    notice = ""
+    noticeAt = 0
   }
 
   let reasons = {auth: str.auth, quota: str.quota, access: str.access, rate: str.rate, timeout: str.timeout,
@@ -1235,28 +1507,204 @@ if __name__ == "__main__":
     interrupted: str.interrupted, superseded: str.superseded}
   let issue = !p.active ? (reasons[p.issue] ?? "") : ""
   let showProgress = p.active && snap.ticket == p.activeTicket && (snap.target ?? 0) > 0
-  let fullAge = p.fullAt == null ? str.never : clockMinute - p.fullAt < 60 ? str.justNow : str.ago(fmtAgo(p.fullAt, clockMinute))
-  let catalogAge = p.catalogAt == null ? str.never : clockMinute - p.catalogAt < 60 ? str.justNow : str.ago(fmtAgo(p.catalogAt, clockMinute))
+  let fullAge = p.fullAt == null ? str.never : str.ago(clockMinute - p.fullAt)
+  let catalogAge = p.catalogAt == null ? str.never : str.ago(clockMinute - p.catalogAt)
   let oldResults = p.fullAt != null && clockMinute - p.fullAt >= 3600
   let mixedResults = !p.current && (p.fullAt != null || p.tested > 0)
   let counterLabels = [str.answered, str.failed, str.unknown, str.unchecked]
   let counterColors = [uiYes, uiNo, uiMaybe, uiMuted]
   let countStarts = [0, p.counts[0], p.counts[0] + p.counts[1], p.size - p.counts[3]]
-  let setupHint = p.keyBlocked ? str.bindFirst : !p.enabled ? str.settingsFirst : p.catalogAt == null ? str.loadFirst : p.size == 0 ? str.catalogEmpty : ""
+  let setupHint = p.active || p.testing ? "" : p.keyBlocked ? str.bindFirst : !p.enabled ? str.settingsFirst : p.catalogAt == null ? str.loadFirst :
+    p.size == 0 ? str.catalogEmpty : p.candidates == 0 ? str.noChat : ""
+  let setupAction = p.keyBlocked || !p.enabled ? "setup" : "list"
+  let setupCta = p.keyBlocked ? str.openSettings : !p.enabled ? str.setup :
+    p.catalogAt == null ? str.loadCatalog : str.reloadCatalog
+  let configIssueReasons = ["auth", "quota", "access", "base_url", "key_https", "key_binding"]
+  let listIssueReasons = ["catalog_http", "catalog_invalid", "catalog_size", "selection_changed"]
+  let issueAction = issue == "" ? "" : contains(configIssueReasons, p.issue) ? "setup" :
+    contains(listIssueReasons, p.issue) || p.candidates == 0 ? "list" : "check"
+  let issueCta = issueAction == "setup" ? str.openSettings :
+    issueAction == "list" ? (p.catalogAt == null ? str.loadCatalog : p.size == 0 || p.candidates == 0 ? str.reloadCatalog : str.retry) : str.retry
+  let contextText = issue != "" ? issue : setupHint
+  let contextAction = issue != "" ? issueAction : setupHint != "" ? setupAction : ""
+  let contextCta = issue != "" ? issueCta : setupHint != "" ? setupCta : ""
+  let contextTint = issue != "" ? uiNo : p.keyBlocked || !p.enabled ? uiMaybe : uiMuted
+  let tileAction = p.testing ? {kind: "none", caption: str.testingButton} :
+    p.active ? (p.stopping ? {kind: "none", caption: str.statusStopping} : {kind: "stop", caption: str.stop}) :
+    issue != "" ? {kind: issueAction, caption: issueCta} :
+    setupHint != "" ? {kind: setupAction, caption: setupCta} :
+    pActionProblems > 0 ? {kind: "review", caption: str.review} :
+    {kind: "check", caption: str.check}
+  let actionPrimary = p.testing ? {kind: "none", caption: str.testingButton} :
+    p.active ? (p.stopping ? {kind: "none", caption: str.statusStopping} : {kind: "stop", caption: str.stop}) :
+    issue != "" ? {kind: issueAction, caption: issueCta} :
+    setupHint != "" ? {kind: setupAction, caption: setupCta} :
+    {kind: "check", caption: str.check}
+  let needsCatalog = any(slots, s => s.enabled && !s.keyBlocked && s.catalogAt == null)
+  let showListButton = !p.active && !p.testing && p.enabled && !p.keyBlocked && p.catalogAt != null && p.size > 0 && p.candidates > 0 && actionPrimary.kind != "list" && actionPrimary.kind != "setup"
+  let showStopAll = anyActive && canStopAll && (activeCount > 1 || !p.active)
+  let showCheckAll = !anyActive && !anyTesting && canCheckAll && multiEnabled
+  let showListAll = multiEnabled && canListAll && needsCatalog
+  let showAllHint = multiEnabled && !anyActive && !anyTesting && needsCatalog && !canCheckAll
 
-  component Chip(caption, tint = uiAccent, chosen = false, tall = 30) {
+  // Universal coffee tip plaque. Self-contained: copy this component into any
+  // widget; defaults hold the TRON and Ethereum wallets and the Fraunces display
+  // font (cached from Google Fonts; override typeface to change it). The caption
+  // takes the theme accent colour and the plaque carries a slow accent sheen,
+  // a gentle liquid tide and a breathing rim, all recoloured with the theme.
+  // Tapping a circle copies its full address and highlights it for 2 s.
+  // The feedback needs these top-level declarations in the host:
+  //   source now = clock every 1s
+  //   state tipCopied = ""
+  //   state tipAt = 0
+  //   state spinTron = 0
+  //   state spinEth = 0
+  //   at tipAt { tipCopied = ""; tipAt = 0 }
+  component TipPlaque(label = "Buy me a coffee", typeface = "https://raw.githubusercontent.com/google/fonts/main/ofl/fraunces/Fraunces%5BSOFT,WONK,opsz,wght%5D.ttf", tronWallet = "TQ7QuD4Lz2ywd7jPu9o27FKhtPMqjtyfjM", ethWallet = "0x496520f5Cb9A8B974BE944e5D392233cF7299e73", card = surface, frame = border, accentTint = accent, tronColor = #ef0027, ethColor = #627eea) {
+    Row {
+      fill: width
+      align: center
+      gap: 6
+      Box {
+        weight: 1
+        height: 40
+        align: center
+        radius: 20
+        clip: true
+        border: 1
+        borderColor: mix(frame, accentTint, 0.30 + 0.22 * (0.5 + 0.5 * sin(time * 1.4)))
+        background: linear(0, 0, 1, 0, [mix(card, accentTint, 0.10), card])
+        Canvas {
+          fill: true
+          let t = time
+          let steps = 18
+          let tide = range(steps + 1).map(i => [width * i / steps, height - 6.5 + sin(i / steps * 6.28318 + t * 1.7) * 1.4 + sin(i / steps * 3.14159 - t * 0.9) * 0.7])
+          path(tide + [[width, height], [0, height]], closed: true, fill: linear(0, height - 9, 0, height, [alpha(accentTint, 0.05), alpha(accentTint, 0.20)]))
+          path(tide, stroke: alpha(accentTint, 0.32), width: 0.8)
+          let band = 64
+          let sx = ((t * 26 + width * 0.35) % (width + band * 2)) - band
+          path([[sx, 0], [sx + band * 0.55, 0], [sx + band * 0.55 + 16, height], [sx + 16, height]], closed: true, fill: linear(sx, 0, sx + band, 0, [alpha(accentTint, 0), alpha(accentTint, 0.16), alpha(accentTint, 0)]))
+        }
+        Text {
+          text: upper(label)
+          fill: width
+          padding: [12, 0]
+          align: center
+          font: typeface
+          fontWeight: 800
+          fontSize: 21
+          letterSpacing: 2.2
+          color: accentTint
+          maxLines: 1
+        }
+      }
+      Box {
+        width: 40
+        height: 40
+        radius: 20
+        clip: true
+        align: center
+        background: mix(card, tronColor, tipCopied == "tron" ? 0.26 : 0.12)
+        border: 1
+        borderColor: alpha(tronColor, tipCopied == "tron" ? 0.95 : 0.55)
+        onTap: {
+          tipCopied = "tron"
+          tipAt = (now ?? 0) + 2
+          spinTron = spinTron + 1
+          copy(tronWallet)
+          haptic()
+        }
+        Canvas {
+          fill: true
+          let t = time
+          let cx = width / 2
+          let cy = height / 2
+          let rr = width / 2 - 1.6
+          let sweep = ((t * 14) % (width + 22)) - 11
+          path([[sweep, 0], [sweep + 7, 0], [sweep + 20, height], [sweep + 13, height]], closed: true, fill: linear(sweep, 0, sweep + 14, 0, [alpha(#ffffff, 0), alpha(#ffffff, 0.17), alpha(#ffffff, 0)]))
+          let glint = mix(tronColor, #ffffff, 0.58)
+          let a = (t * 86) % 360
+          arc(cx, cy, rr, a, 44, stroke: alpha(glint, tipCopied == "tron" ? 0.98 : 0.78), width: 1.5, cap: round)
+          arc(cx, cy, rr, (a + 182) % 360, 15, stroke: alpha(glint, 0.42), width: 1.1, cap: round)
+        }
+        Canvas {
+          width: 24
+          height: 24
+          rotation: spinTron * 360
+          animate rotation: tween(680ms, "out")
+          scale(0.75, 0.75, 0, 0) {
+            circle(16, 16, 15.7, fill: tronColor)
+            arc(16, 16, 13.2, 205, 68, stroke: alpha(#ffffff, 0.26), width: 2.2, cap: round)
+            path([[21.932, 9.913], [7.5, 7.257], [15.095, 26.369], [25.678, 13.475]], closed: true, fill: #ffffff)
+            path([[21.7, 11.083], [23.908, 13.182], [17.87, 14.275]], closed: true, fill: tronColor)
+            path([[16.558, 14.056], [10.194, 8.778], [20.596, 10.692]], closed: true, fill: tronColor)
+            path([[16.105, 14.99], [15.067, 23.57], [9.472, 9.487]], closed: true, fill: tronColor)
+            path([[17.065, 15.445], [23.752, 14.235], [16.082, 23.578]], closed: true, fill: tronColor)
+          }
+        }
+      }
+      Box {
+        width: 40
+        height: 40
+        radius: 20
+        clip: true
+        align: center
+        background: mix(card, ethColor, tipCopied == "eth" ? 0.26 : 0.12)
+        border: 1
+        borderColor: alpha(ethColor, tipCopied == "eth" ? 0.95 : 0.55)
+        onTap: {
+          tipCopied = "eth"
+          tipAt = (now ?? 0) + 2
+          spinEth = spinEth + 1
+          copy(ethWallet)
+          haptic()
+        }
+        Canvas {
+          fill: true
+          let t = time
+          let cx = width / 2
+          let cy = height / 2
+          let rr = width / 2 - 1.6
+          let sweep = ((t * 14 + 17) % (width + 22)) - 11
+          path([[sweep, 0], [sweep + 7, 0], [sweep + 20, height], [sweep + 13, height]], closed: true, fill: linear(sweep, 0, sweep + 14, 0, [alpha(#ffffff, 0), alpha(#ffffff, 0.17), alpha(#ffffff, 0)]))
+          let glint = mix(ethColor, #ffffff, 0.58)
+          let a = (t * 86 + 150) % 360
+          arc(cx, cy, rr, a, 44, stroke: alpha(glint, tipCopied == "eth" ? 0.98 : 0.78), width: 1.5, cap: round)
+          arc(cx, cy, rr, (a + 182) % 360, 15, stroke: alpha(glint, 0.42), width: 1.1, cap: round)
+        }
+        Canvas {
+          width: 24
+          height: 24
+          rotation: spinEth * 360
+          animate rotation: tween(680ms, "out")
+          scale(0.75, 0.75, 0, 0) {
+            circle(16, 16, 15.7, fill: ethColor)
+            arc(16, 16, 13.2, 205, 68, stroke: alpha(#ffffff, 0.26), width: 2.2, cap: round)
+            path([[16.498, 4], [16.498, 12.87], [23.995, 16.22]], closed: true, fill: alpha(#ffffff, 0.62))
+            path([[16.498, 4], [9, 16.22], [16.498, 12.87]], closed: true, fill: #ffffff)
+            path([[16.498, 21.968], [16.498, 27.995], [24, 17.616]], closed: true, fill: alpha(#ffffff, 0.62))
+            path([[16.498, 27.995], [16.498, 21.967], [9, 17.616]], closed: true, fill: #ffffff)
+            path([[16.498, 20.573], [23.995, 16.22], [16.498, 12.872]], closed: true, fill: alpha(#ffffff, 0.22))
+            path([[9, 16.22], [16.498, 20.573], [16.498, 12.872]], closed: true, fill: alpha(#ffffff, 0.62))
+          }
+        }
+      }
+    }
+  }
+
+  component Chip(caption, tint = uiAccent, chosen = false, tall = 32) {
     Text {
       text: caption
       height: tall
       fill: width
-      padding: [5, 4]
+      padding: [6, 5]
       align: center
-      radius: 5 * corners
+      radius: 6 * corners
       background: chosen ? alpha(tint, 0.16) : uiCard
       border: 1
       borderColor: alpha(tint, chosen ? 0.75 : 0.4)
       font: mono
-      fontSize: 10
+      fontSize: 11
       bold: chosen
       color: tint
       maxLines: 1
@@ -1280,10 +1728,10 @@ if __name__ == "__main__":
     Row {
       gap: 5
       align: center
-      Box { width: 2; height: 11; background: uiAccent }
-      Text { text: titleText; weight: 1; font: mono; fontSize: 10; bold: true; color: uiAccent; maxLines: 1 }
+      Box { width: 2; height: 13; background: uiAccent }
+      Text { text: titleText; weight: 1; font: mono; fontSize: 11; bold: true; color: uiAccent; maxLines: 1 }
       if detailText != "" {
-        Text { text: detailText; font: mono; fontSize: 9; color: uiMuted; maxLines: 1 }
+        Text { text: detailText; font: mono; fontSize: 10; color: uiMuted; maxLines: 1 }
       }
     }
   }
@@ -1291,14 +1739,14 @@ if __name__ == "__main__":
   component StatPlate(labelText, valueText, tint = uiFg, large = false) {
     Column {
       fill: width
-      gap: 1
-      padding: [5, 4]
+      gap: 2
+      padding: [6, 5]
       background: uiCard
       border: 1
       borderColor: alpha(tint, 0.48)
-      radius: 4 * corners
-      Text { text: labelText; font: mono; fontSize: 8; color: uiMuted; maxLines: 1 }
-      Text { text: valueText; font: mono; fontSize: large ? 15 : 9; bold: true; color: tint; maxLines: 1 }
+      radius: 5 * corners
+      Text { text: labelText; font: mono; fontSize: 9; color: uiMuted; maxLines: 1 }
+      Text { text: valueText; font: mono; fontSize: large ? 16 : 10; bold: true; color: tint; maxLines: 1 }
     }
   }
 
@@ -1412,10 +1860,8 @@ if __name__ == "__main__":
         text("${count}", x, y - 8, size: 9, color: count > 0 ? col : uiMuted, font: mono, bold: count > 0, align: center)
         text(labels[i], x, bottom + 11, size: 8, color: uiMuted, font: mono, align: center)
       }
-      if p.active {
-        let scanX = l + (time * 32) % plotW
-        line(scanX, top, scanX, bottom, stroke: alpha(uiAccent, 0.38), width: 1)
-      }
+      let scanX = l + (time * 32) % plotW
+      line(scanX, top, scanX, bottom, stroke: alpha(uiAccent, p.active ? 0.38 : 0.16), width: 1)
     }
   }
 
@@ -1431,7 +1877,7 @@ if __name__ == "__main__":
         let top = compact ? 5 : 12
         let bottom = height - (compact ? 5 : 12)
         let n = len(pTrend)
-        let t = p.active ? time : 0
+        let t = time
         for g in range(3) {
           let y = top + (bottom - top) * g / 2
           line(l, y, r, y, stroke: alpha(uiLine, g == 2 ? 0.75 : 0.32), width: 0.6)
@@ -1443,16 +1889,14 @@ if __name__ == "__main__":
           if !compact { path(pts, stroke: alpha(uiAccent, 0.25), width: 5, cap: round) }
           path(pts, stroke: uiAccent, width: compact ? 1.3 : 2, cap: round)
         }
-        if p.active {
-          let scanX = l + ((t * (compact ? 18 : 28)) % max(1, r - l))
-          line(scanX, top, scanX, bottom, stroke: alpha(uiAccent, compact ? 0.12 : 0.22), width: 1)
-        }
+        let scanX = l + ((t * (compact ? 18 : 28)) % max(1, r - l))
+        line(scanX, top, scanX, bottom, stroke: alpha(uiAccent, compact ? 0.12 : 0.22), width: 1)
         let last = pts[n - 1]
         let pulse = 0.5 + 0.5 * sin(t * 3)
         let ping = (t * 0.8) % 1
         circle(last[0], last[1], compact ? 3 + pulse : 6 + pulse * 1.8, stroke: alpha(uiAccent, compact ? 0.25 + pulse * 0.15 : 0.35 + pulse * 0.25), width: 1)
         if !compact {
-          if p.active { circle(last[0], last[1], 6.5 + ping * 16, stroke: alpha(uiAccent, 0.45 * (1 - ping)), width: 1) }
+          circle(last[0], last[1], 6.5 + ping * 16, stroke: alpha(uiAccent, 0.45 * (1 - ping)), width: 1)
           let labelY = last[1] < top + 18 ? last[1] + 13 : last[1] - 11
           rect(last[0] - 36, labelY - 7, 34, 14, radius: 3 * corners, fill: uiCard, stroke: alpha(uiAccent, 0.4), width: 0.7)
           text("${round(pTrend[n - 1])}%", last[0] - 6, labelY, size: 9, color: uiAccent, font: mono, bold: true, align: end)
@@ -1472,7 +1916,9 @@ if __name__ == "__main__":
             haptic()
             if page != s.i {
               page = s.i
-              if view != "charts" { view = "models" }
+              if view != "settings" && view != "confirm" {
+                view = slots[s.i].problem ? "models" : lastTab
+              }
               searchText = ""
               modelFilter = "all"
               selected = {}
@@ -1492,9 +1938,9 @@ if __name__ == "__main__":
 
   component ThemeButton() {
     Box {
-      width: 62
+      width: 58
       onTap: { haptic(); evaTheme = (evaTheme + 1) % 3 }
-      Chip { caption: themeLabel; tint: uiMuted; tall: 25 }
+      Chip { caption: themeLabel; tint: uiMuted; tall: 28 }
     }
   }
 
@@ -1551,51 +1997,98 @@ if __name__ == "__main__":
     }
   }
 
-  component Actions(tile = false) {
+  component DispatchChip(caption, kind = "none", tint = uiAccent, chosen = true, tall = 34, tile = false) {
+    Box {
+      fill: width
+      onTap: {
+        if kind != "none" && now != null {
+          haptic()
+          if kind == "stop" {
+            stops = set(stops, p.i, {ticket: p.activeTicket, base: p.base, revision: p.revision, kind: "stopped"})
+          } else if kind == "stopAll" {
+            stops = slots.map(s => s.active && !s.stopping ? {ticket: s.activeTicket, base: s.base, revision: s.revision, kind: "stopped"} : stops[s.i])
+          } else if kind == "setup" {
+            fLabel = p.name
+            fUrl = p.base
+            fThreads = "${p.threads}"
+            fKeyDirty = false
+            fKeyValid = true
+            fRemoveKey = false
+            if p.i == 0 {
+              if keyVer1 == 0 { key1b = null } else { key1 = null }
+            } else if p.i == 1 {
+              if keyVer2 == 0 { key2b = null } else { key2 = null }
+            } else {
+              if keyVer3 == 0 { key3b = null } else { key3 = null }
+            }
+            view = "settings"
+          } else if kind == "list" {
+            if !p.testing {
+              let ticket = nextTicket
+              sequence = ticket
+              jobs = set(jobs, p.i, {ticket: ticket, base: p.base, revision: p.revision, mode: "list", due: now + 300})
+            }
+          } else if kind == "listAll" {
+            if !anyTesting {
+              let ticket = nextTicket
+              sequence = ticket
+              jobs = slots.map(s => s.enabled && !s.keyBlocked && !s.active && !s.testing ?
+                {ticket: ticket, base: s.base, revision: s.revision, mode: "list", due: now + 300} : jobs[s.i])
+            }
+          } else if kind == "review" {
+            view = "models"
+            lastTab = "models"
+            if tile { screen() }
+          } else if kind == "check" {
+            if !p.testing && !p.keyBlocked && p.candidates > 0 {
+              plan = [{i: p.i, base: p.base, revision: p.revision, basis: p.ticket, threads: p.threads, mode: "full", count: p.candidates}]
+              view = "confirm"
+              if tile { screen() }
+            }
+          } else if kind == "checkAll" {
+            if !anyTesting && !anyActive {
+              plan = slots.filter(s => s.candidates > 0 && !s.keyBlocked && !s.active && !s.testing && s.catalogAt != null).map(s =>
+                {i: s.i, base: s.base, revision: s.revision, basis: s.ticket, threads: s.threads, mode: "full", count: s.candidates})
+              view = "confirm"
+              if tile { screen() }
+            }
+          }
+        }
+      }
+      Chip { caption: caption; tint: tint; chosen: chosen; tall: tall }
+    }
+  }
+
+  component ActionPanel(tile = false) {
     Column {
-      gap: 5
-      let controls = [
-        {id: "check", title: p.active ? str.stop : str.check, go: p.active ? !p.stopping : !p.keyBlocked && p.candidates > 0},
-        {id: "all", title: anyActive ? str.stopAll : str.checkAll, go: anyActive ? canStopAll : canCheckAll},
-        {id: "list", title: str.list, go: p.enabled && !p.keyBlocked && !p.active},
-        {id: "listAll", title: str.listAll, go: canListAll}
-      ]
-      for row in chunk(controls, 2) {
-        Row {
-          gap: 5
-          for ctl in row key ctl.id {
-            Box {
-              weight: 1
-              onTap: {
-                if ctl.go && now != null {
-                  haptic()
-                  if ctl.id == "check" && p.active {
-                    stops = set(stops, p.i, {ticket: p.activeTicket, base: p.base, revision: p.revision, kind: "stopped"})
-                  } else if ctl.id == "all" && anyActive {
-                    stops = slots.map(s => s.active && !s.stopping ? {ticket: s.activeTicket, base: s.base, revision: s.revision, kind: "stopped"} : stops[s.i])
-                  } else if ctl.id == "list" || ctl.id == "listAll" {
-                    let target = p.i
-                    let ticket = nextTicket
-                    sequence = ticket
-                    jobs = slots.map(s => s.enabled && !s.keyBlocked && !s.active && (ctl.id == "listAll" || target == s.i) ?
-                      {ticket: ticket, base: s.base, revision: s.revision, mode: "list", due: now + 300} : jobs[s.i])
-                  } else {
-                    let target = p.i
-                    plan = slots.filter(s => s.candidates > 0 && (ctl.id == "all" || s.i == target)).map(s =>
-                      {i: s.i, base: s.base, revision: s.revision, basis: s.ticket, threads: s.threads, mode: "full", count: s.candidates})
-                    view = "confirm"
-                    if tile { screen() }
-                  }
-                }
-              }
-              Chip {
-                caption: ctl.title
-                tint: !ctl.go ? uiMuted : (ctl.id == "check" && p.active) || (ctl.id == "all" && anyActive) ? uiNo : uiAccent
-                chosen: ctl.go
-                tall: tile ? 27 : 32
+      gap: 6
+      if tile {
+        DispatchChip { caption: tileAction.caption; kind: tileAction.kind; tint: tileAction.kind == "stop" || issue != "" ? uiNo : uiAccent; chosen: tileAction.kind != "none"; tall: 34; tile: true }
+      } else {
+        if p.testing {
+          DispatchChip { caption: str.testingButton; kind: "none"; tint: uiMaybe; chosen: false; tall: 38 }
+        } else if contextText == "" {
+          DispatchChip { caption: actionPrimary.caption; kind: actionPrimary.kind; tint: actionPrimary.kind == "stop" ? uiNo : uiAccent; chosen: actionPrimary.kind != "none"; tall: 38 }
+        }
+        let controls = [
+          {id: "stopAll", show: showStopAll, caption: str.stopAll, kind: "stopAll", tint: uiNo},
+          {id: "checkAll", show: showCheckAll, caption: str.checkAll, kind: "checkAll", tint: uiAccent},
+          {id: "list", show: showListButton, caption: str.list, kind: "list", tint: uiAccent},
+          {id: "listAll", show: showListAll, caption: str.listAll, kind: "listAll", tint: uiAccent}
+        ].filter(c => c.show)
+        for row in chunk(controls, 2) {
+          Row {
+            gap: 6
+            for ctl in row key ctl.id {
+              Box {
+                weight: 1
+                DispatchChip { caption: ctl.caption; kind: ctl.kind; tint: ctl.tint; tall: 34 }
               }
             }
           }
+        }
+        if showAllHint {
+          Text { text: str.globalNeedsLists; font: mono; fontSize: 10; color: uiMuted; maxLines: 2 }
         }
       }
     }
@@ -1617,48 +2110,62 @@ if __name__ == "__main__":
     let stamped = record.at == null ? "" : fmtTime(record.at, "dd.MM HH:mm")
     let code = (record.code ?? 0) >= 400 ? "HTTP ${record.code}" : ""
     let picked = contains(selected, model) && !excluded
+    let copied = copiedModel == model
     Column {
-      gap: 3
+      gap: 4
       fill: width
-      padding: [8, 5]
-      radius: 5 * corners
+      padding: [8, 6]
+      radius: 6 * corners
       background: picked ? alpha(uiAccent, 0.13) : uiCard
       border: 1
-      borderColor: alpha(picked ? uiAccent : tint, 0.4)
+      borderColor: alpha(picked ? uiAccent : copied ? uiYes : tint, 0.4)
       Row {
         gap: 6
         align: center
-        if !excluded {
-          Box {
-            width: 36
-            onTap: {
+        Box {
+          weight: 1
+          onTap: {
+            if !excluded {
               haptic()
               selected = contains(selected, model) ? remove(selected, model) : set(selected, model, true)
             }
-            Chip { caption: picked ? "✓" : "+"; tint: picked ? uiAccent : uiMuted; chosen: picked }
+          }
+          Row {
+            gap: 6
+            align: center
+            if !excluded {
+              Box {
+                width: 34
+                Chip { caption: picked ? "✓" : "+"; tint: picked ? uiAccent : uiMuted; chosen: picked; tall: 32 }
+              }
+            }
+            Column {
+              gap: 1
+              weight: 1
+              Text { text: model; font: mono; fontSize: 12; bold: true; color: uiFg; maxLines: 2 }
+              Text { text: join([badge, reason, code].filter(v => v != ""), " · "); font: mono; fontSize: 10; color: tint; maxLines: 2 }
+            }
           }
         }
-        Column {
-          gap: 1
-          weight: 1
-          Text { text: model; font: mono; fontSize: 11; bold: true; color: uiFg; maxLines: 2 }
-          Text { text: join([badge, reason, code].filter(v => v != ""), " · "); fontSize: 10; color: tint; maxLines: 2 }
-        }
-        Text {
-          text: str.copy
-          padding: [5, 8]
-          font: mono
-          fontSize: 9
-          color: uiAccent
-          maxLines: 1
+        Box {
+          width: 76
+          height: 44
+          align: center
+          radius: 6 * corners
+          background: copied ? alpha(uiYes, 0.18) : alpha(uiAccent, 0.08)
+          border: 1
+          borderColor: alpha(copied ? uiYes : uiAccent, 0.48)
           onTap: {
-            copy(join([model, badge, reason, code, metrics, stamped].filter(v => v != ""), " · "))
             haptic()
+            copy(join([model, badge, reason, code, metrics, stamped].filter(v => v != ""), " · "))
+            copiedModel = model
+            copiedAt = (now ?? 0) + 2
           }
+          Text { text: copied ? str.copied : str.copy; font: mono; fontSize: 10; bold: copied; color: copied ? uiYes : uiAccent; align: center; maxLines: 1 }
         }
       }
       if metrics != "" || stamped != "" {
-        Text { text: join([metrics, stamped].filter(v => v != ""), " · "); font: mono; fontSize: 9; color: uiMuted; maxLines: 2 }
+        Text { text: join([metrics, stamped].filter(v => v != ""), " · "); font: mono; fontSize: 10; color: uiMuted; maxLines: 2 }
       }
     }
   }
@@ -1666,27 +2173,41 @@ if __name__ == "__main__":
   component ModelTable() {
     Column {
       weight: 1
-      gap: 5
+      gap: 6
       let models = catalogs[p.i]
       let records = results[p.i]
       let excluded = exclusions[p.i]
       let n = len(selectedIds)
       let queryText = lower(trim(searchText))
-      let shown = models.filter(m => (queryText == "" || contains(lower(m), queryText)) &&
+      let filtered = models.filter(m => (queryText == "" || contains(lower(m), queryText)) &&
         (modelFilter == "all" ||
          (modelFilter == "ok" && records[m].state == "ok") ||
          (modelFilter == "problem" && (contains(excluded, m) || records[m].state == "fail" || records[m].state == "unknown")) ||
          (modelFilter == "untested" && records[m] == null && !contains(excluded, m))))
-        .sortBy(m => records[m].state == "fail" ? 0 : records[m].state == "unknown" || contains(excluded, m) ? 1 :
-          records[m].state == "ok" ? 100000 - clamp(records[m].ttft_ms ?? 0, 0, 90000) : 200000)
+      let byAttention = filtered.sortBy(m => records[m].state == "fail" ? 0 : records[m].state == "unknown" || contains(excluded, m) ? 1 :
+        records[m].state == "ok" ? 100000 - clamp(records[m].ttft_ms ?? 0, 0, 90000) : 200000)
+      let byFastest = filtered.sortBy(m => records[m].state == "ok" ? clamp(records[m].ttft_ms ?? 99999, 0, 99999) :
+        records[m].state == "fail" ? 300000 : 200000 + clamp(records[m].ttft_ms ?? 0, 0, 90000))
+      let byName = filtered.sortBy(m => lower(m))
+      let shown = sortMode == "name" ? byName : sortMode == "fastest" ? byFastest : byAttention
       Input { text: searchText; placeholder: str.search; onChange: { searchText = value } }
+      Row {
+        gap: 4
+        for item in [{id: "attention", title: str.sortAttention}, {id: "fastest", title: str.sortFastest}, {id: "name", title: str.sortName}] key item.id {
+          Box {
+            weight: 1
+            onTap: { haptic(); sortMode = item.id }
+            Chip { caption: item.title; chosen: sortMode == item.id; tint: sortMode == item.id ? uiAccent : uiMuted; tall: 30 }
+          }
+        }
+      }
       Row {
         gap: 4
         for item in [{id: "all", title: str.all}, {id: "ok", title: str.answered}, {id: "problem", title: str.problems}, {id: "untested", title: str.unchecked}] key item.id {
           Box {
             weight: 1
             onTap: { haptic(); modelFilter = item.id }
-            Chip { caption: item.title; chosen: modelFilter == item.id; tint: modelFilter == item.id ? uiAccent : uiMuted; tall: 28 }
+            Chip { caption: item.title; chosen: modelFilter == item.id; tint: modelFilter == item.id ? uiAccent : uiMuted; tall: 30 }
           }
         }
       }
@@ -1696,20 +2217,20 @@ if __name__ == "__main__":
           align: center
           Text { text: str.selected(n); font: mono; fontSize: 10; color: uiFg; weight: 1; maxLines: 1 }
           Box {
-            width: 66
+            width: 72
             onTap: { haptic(); selected = {} }
-            Chip { caption: str.clear; tint: uiMuted }
+            Chip { caption: str.clear; tint: uiMuted; tall: 34 }
           }
           Box {
             weight: 2
             onTap: {
-              if !p.active && !p.keyBlocked {
+              if !p.active && !p.testing && !p.keyBlocked {
                 haptic()
                 plan = [{i: p.i, base: p.base, revision: p.revision, basis: p.ticket, threads: p.threads, mode: "selected", ids: selectedIds, count: n}]
                 view = "confirm"
               }
             }
-            Chip { caption: str.checkSelected; tint: p.active || p.keyBlocked ? uiMuted : uiAccent; chosen: !p.active && !p.keyBlocked }
+            Chip { caption: str.checkSelected; tint: p.active || p.testing || p.keyBlocked ? uiMuted : uiAccent; chosen: !p.active && !p.testing && !p.keyBlocked; tall: 34 }
           }
         }
       }
@@ -1736,99 +2257,198 @@ if __name__ == "__main__":
       let formBase = trim(fUrl)
       let urlMatch = match(lower(formBase), '^https?://(?:\[[0-9a-f:.]+\]|[^/?#\s:]+)(?::([1-9][0-9]{0,4}))?(?:/[^?#\s]*)?$')
       let validBase = formBase == "" || (len(formBase) <= 2048 && urlMatch != null && num(urlMatch[0], 443) <= 65535)
-      let acceptKey = startsWith(lower(p.base), "https://") && formBase == p.base && !p.active
+      let httpsForm = formBase != "" && startsWith(lower(formBase), "https://")
       let hasSavedKey = p.hasKey || p.keyBase != ""
-      Text { text: str.settingsTitle + " · " + p.name; fontSize: 15; bold: true; color: uiFg }
-      Text { text: str.name; fontSize: 10; color: uiMuted }
+      let savedMatches = p.hasKey && p.keyBase == formBase
+      let staleSaved = hasSavedKey && !savedMatches
+      let canSave = validBase && !p.active && !p.testing && !(fKeyDirty && !fKeyValid) && !(fKeyDirty && !httpsForm)
+      let testKeyMode = fKeyDirty ? "draft" : p.hasKey && p.keyBase == formBase && !fRemoveKey ? "active" : "none"
+      let canTest = !p.active && !p.testing && formBase != "" && validBase &&
+        (!fKeyDirty || (fKeyValid && httpsForm)) && !(testKeyMode == "active" && !httpsForm)
+      let tested = testResults[p.i]
+      let testedHere = tested != null && tested.base == formBase
+      let keyNote = fKeyDirty && !fKeyValid ? str.formKeyInvalid :
+        fKeyDirty && !httpsForm ? str.keyRequiresHttps :
+        fKeyDirty ? str.keyWillSave :
+        fRemoveKey ? str.keyRemovePending :
+        formBase == "" ? str.keyRequiresUrl :
+        !httpsForm ? str.keyRequiresHttps :
+        staleSaved ? str.keyBindingBroken :
+        savedMatches ? str.keySet : str.keyEnter
+      let noteTint = fRemoveKey ? uiMaybe : (fKeyDirty && (!fKeyValid || !httpsForm)) || staleSaved ? uiNo :
+        fKeyDirty ? uiAccent : uiMuted
+      Text { text: str.settingsTitle + " · " + p.name; fontSize: 16; bold: true; color: uiFg }
+      Text { text: str.name; fontSize: 11; color: uiMuted }
       Input { text: fLabel; placeholder: str.slot(p.i + 1); onChange: { fLabel = value } }
-      Text { text: str.url; fontSize: 10; color: uiMuted }
-      Input { text: fUrl; placeholder: "https://api.example.com/v1"; onChange: { fUrl = value; fKeyNote = "" } }
-      Text { text: str.threads; fontSize: 10; color: uiMuted }
+      Text { text: str.url; fontSize: 11; color: uiMuted }
+      Input {
+        text: fUrl
+        placeholder: "https://api.example.com/v1"
+        onChange: { fUrl = value; fRemoveKey = false; testResults = set(testResults, p.i, null) }
+      }
+      Text { text: str.threads; fontSize: 11; color: uiMuted }
       Input { text: fThreads; placeholder: "8"; onChange: { fThreads = value } }
-      Text { text: str.key; fontSize: 10; color: uiMuted }
-      if acceptKey {
+      Text { text: str.key; fontSize: 11; color: uiMuted }
+      if httpsForm {
         Input {
-          placeholder: keyReady[p.i] && !fRemoveKey ? str.keySet : str.keyNotSet
+          placeholder: savedMatches && !fRemoveKey ? str.keyPlaceholderSaved : str.keyPlaceholderNew
           password: true
           clear: true
-          onSubmit: {
-            let token = trim(value)
-            if acceptKey && match(token, "^[!-~]+$") != null {
-              let binding = {base: p.base, revision: p.revision + 1, token: token}
-              if p.i == 0 {
-                key1 = binding
-                keyBase1 = binding.base
-                revision1 = binding.revision
-              } else if p.i == 1 {
-                key2 = binding
-                keyBase2 = binding.base
-                revision2 = binding.revision
-              } else {
-                key3 = binding
-                keyBase3 = binding.base
-                revision3 = binding.revision
-              }
-              selected = {}
-              fRemoveKey = false
-              fKeyNote = "saved"
-              haptic()
+          onChange: {
+            fRemoveKey = false
+            if p.i == 0 {
+              if keyVer1 == 0 { key1b = value } else { key1 = value }
+            } else if p.i == 1 {
+              if keyVer2 == 0 { key2b = value } else { key2 = value }
             } else {
-              fKeyNote = "invalid"
+              if keyVer3 == 0 { key3b = value } else { key3 = value }
             }
+            fKeyDirty = value != ""
+            fKeyValid = match(value, "^[!-~]+$") != null
           }
         }
       }
-      Text {
-        text: fKeyNote == "saved" ? str.keySaved : fKeyNote == "invalid" ? str.formKeyInvalid : acceptKey ? str.keyEnter : str.keyRequiresUrl
-        fontSize: 10
-        color: fKeyNote == "invalid" ? uiNo : uiMuted
-      }
-      if hasSavedKey && p.base == formBase {
+      Text { text: keyNote; fontSize: 11; color: noteTint; maxLines: 3 }
+      if hasSavedKey {
         Box {
-          onTap: { haptic(); fRemoveKey = !fRemoveKey; fKeyNote = "" }
-          Chip { caption: fRemoveKey ? str.keyRemoveUndo : str.keyRemove; tint: uiMaybe; chosen: fRemoveKey; tall: 34 }
+          onTap: {
+            haptic()
+            fRemoveKey = !fRemoveKey
+            if fRemoveKey {
+              fKeyDirty = false
+              fKeyValid = true
+              if p.i == 0 {
+                if keyVer1 == 0 { key1b = null } else { key1 = null }
+              } else if p.i == 1 {
+                if keyVer2 == 0 { key2b = null } else { key2 = null }
+              } else {
+                if keyVer3 == 0 { key3b = null } else { key3 = null }
+              }
+            }
+          }
+          Chip { caption: fRemoveKey ? str.keyRemoveUndo : str.keyRemove; tint: fRemoveKey ? uiMaybe : uiNo; chosen: fRemoveKey; tall: 36 }
         }
       }
-      if !validBase || p.active {
-        Text { text: p.active ? p.status : str.formInvalid; fontSize: 11; color: uiMaybe }
+      if !validBase {
+        Text { text: str.formInvalid; fontSize: 11; color: uiNo; maxLines: 2 }
+      }
+      if p.active {
+        Text { text: str.saveActive; fontSize: 11; color: uiMaybe; maxLines: 2 }
+      }
+      if p.testing {
+        Text { text: str.testing; fontSize: 11; color: uiMaybe; maxLines: 2 }
+      } else if testedHere {
+        if tested.state == "done" && tested.reason == "" {
+          Text { text: str.testOk(tested.models ?? 0); fontSize: 11; color: uiYes; maxLines: 2 }
+        } else {
+          Text { text: str.testFail(reasons[tested.reason ?? ""] ?? (tested.reason ?? "")); fontSize: 11; color: uiNo; maxLines: 3 }
+        }
+      }
+      Text { text: str.testNote; fontSize: 10; color: uiMuted; maxLines: 3 }
+      Box {
+        onTap: {
+          if canTest && now != null {
+            haptic()
+            let ticket = nextTicket
+            sequence = ticket
+            testResults = set(testResults, p.i, null)
+            jobs = set(jobs, p.i, {ticket: ticket, base: formBase, revision: p.revision, mode: "test", keyMode: testKeyMode, due: now + 300})
+          }
+        }
+        Chip { caption: p.testing ? str.testingButton : str.test; tint: canTest || p.testing ? (p.testing ? uiMaybe : uiAccent) : uiMuted; chosen: canTest; tall: 38 }
       }
       Row {
         gap: 6
         Box {
           weight: 1
           onTap: {
-            if validBase && !p.active {
+            if canSave && now != null {
               haptic()
               let i = p.i
               let name = trim(fLabel)
               let workers = clamp(round(num(trim(fThreads), p.threads)), 1, 16)
-              let changed = p.base != formBase || (fRemoveKey && hasSavedKey)
+              let changedUrl = formBase != p.base
+              let useDraft = fKeyDirty && fKeyValid && httpsForm
+              let needClear = fRemoveKey || (!useDraft && ((changedUrl && (p.hasKey || p.keyBase != "")) || (p.hasKey && p.keyBase != formBase)))
+              let changedConfig = changedUrl || useDraft || needClear
+              let nextRev = changedConfig ? p.revision + 1 : p.revision
               if i == 0 {
-                if changed { key1 = null; keyBase1 = ""; revision1 = revision1 + 1 }
+                if keyVer1 == 0 {
+                  if useDraft { key1 = null; keyVer1 = 1; keyBase1 = formBase }
+                  else if needClear { key1 = null; key1b = null; keyBase1 = "" }
+                } else {
+                  if useDraft { key1b = null; keyVer1 = 0; keyBase1 = formBase }
+                  else if needClear { key1 = null; key1b = null; keyBase1 = "" }
+                }
+                revision1 = nextRev
                 base1 = formBase
                 label1 = name
                 threads1 = workers
               } else if i == 1 {
-                if changed { key2 = null; keyBase2 = ""; revision2 = revision2 + 1 }
+                if keyVer2 == 0 {
+                  if useDraft { key2 = null; keyVer2 = 1; keyBase2 = formBase }
+                  else if needClear { key2 = null; key2b = null; keyBase2 = "" }
+                } else {
+                  if useDraft { key2b = null; keyVer2 = 0; keyBase2 = formBase }
+                  else if needClear { key2 = null; key2b = null; keyBase2 = "" }
+                }
+                revision2 = nextRev
                 base2 = formBase
                 label2 = name
                 threads2 = workers
               } else {
-                if changed { key3 = null; keyBase3 = ""; revision3 = revision3 + 1 }
+                if keyVer3 == 0 {
+                  if useDraft { key3 = null; keyVer3 = 1; keyBase3 = formBase }
+                  else if needClear { key3 = null; key3b = null; keyBase3 = "" }
+                } else {
+                  if useDraft { key3b = null; keyVer3 = 0; keyBase3 = formBase }
+                  else if needClear { key3 = null; key3b = null; keyBase3 = "" }
+                }
+                revision3 = nextRev
                 base3 = formBase
                 label3 = name
                 threads3 = workers
               }
               selected = {}
-              view = "models"
+              testResults = set(testResults, i, null)
+              fKeyDirty = false
+              fKeyValid = true
+              fRemoveKey = false
+              if useDraft {
+                notice = str.keySaved
+                noticeAt = now + 3
+              } else if needClear && (p.hasKey || p.keyBase != "") {
+                notice = str.keyRemoved
+                noticeAt = now + 3
+              } else {
+                notice = ""
+                noticeAt = 0
+              }
+              view = preferredView
             }
           }
-          Chip { caption: str.save; tint: validBase && !p.active ? uiAccent : uiMuted; chosen: validBase && !p.active; tall: 36 }
+          Chip { caption: str.save; tint: canSave ? uiAccent : uiMuted; chosen: canSave; tall: 38 }
         }
         Box {
           weight: 1
-          onTap: { haptic(); view = "models" }
-          Chip { caption: str.cancel; tint: uiMuted; tall: 36 }
+          onTap: {
+            haptic()
+            if !p.testing {
+              if p.i == 0 {
+                if keyVer1 == 0 { key1b = null } else { key1 = null }
+              } else if p.i == 1 {
+                if keyVer2 == 0 { key2b = null } else { key2 = null }
+              } else {
+                if keyVer3 == 0 { key3b = null } else { key3 = null }
+              }
+              testResults = set(testResults, p.i, null)
+              fKeyDirty = false
+              fKeyValid = true
+              fRemoveKey = false
+            }
+            view = preferredView
+          }
+          Chip { caption: p.testing ? str.back : str.cancel; tint: uiMuted; tall: 38 }
         }
       }
     }
@@ -1865,89 +2485,16 @@ if __name__ == "__main__":
               jobs = slots.map(s => contains(plan.map(item => item.i), s.i) ?
                 merge(plan.find(item => item.i == s.i), {ticket: ticket, due: due}) : jobs[s.i])
               plan = []
+              lastTab = "models"
               view = "models"
             }
           }
-          Chip { caption: str.start; tint: planValid ? uiAccent : uiMuted; chosen: planValid; tall: 36 }
+          Chip { caption: str.start; tint: planValid ? uiAccent : uiMuted; chosen: planValid; tall: 38 }
         }
         Box {
           weight: 1
-          onTap: { haptic(); plan = []; view = "models" }
-          Chip { caption: str.cancel; tint: uiMuted; tall: 36 }
-        }
-      }
-    }
-  }
-
-  component ProviderMap() {
-    Box {
-      fill: width
-      height: 163
-      Canvas {
-        fill: width
-        height: 163
-        let gap = 6
-        let cardW = (width - gap * 2) / 3
-        let mid = width / 2
-        let cy = 117
-        let r = 31
-        let hubTint = anyActive ? uiAccent : uiMuted
-        for i in range(1, 12) {
-          let x = width * i / 12
-          line(x, 0, x, height, stroke: alpha(uiLine, 0.25), width: 0.6)
-        }
-        for i in range(1, 6) {
-          let y = height * i / 6
-          line(0, y, width, y, stroke: alpha(uiLine, 0.25), width: 0.6)
-        }
-        for s in slots {
-          let x = cardW * (s.i + 0.5) + gap * s.i
-          let junctionY = cy - r
-          line(x, 54, mid, junctionY, stroke: alpha(s.tint, 0.8), width: 1.5)
-          if s.active {
-            let t = (time * 0.62 + s.i / 3) % 1
-            let px = x + (mid - x) * t
-            let py = 54 + (junctionY - 54) * t
-            circle(px, py, 2.4, fill: s.tint)
-            circle(px, py, 3 + t * 4, stroke: alpha(s.tint, 0.6 * (1 - t)), width: 0.8)
-          } else {
-            circle((x + mid) / 2, (54 + junctionY) / 2, 1.8, fill: alpha(s.tint, 0.5))
-          }
-        }
-        for i in range(12) {
-          let a = rad(i * 30)
-          line(mid + sin(a) * (r + 2), cy - cos(a) * (r + 2), mid + sin(a) * (r + 8), cy - cos(a) * (r + 8), stroke: alpha(hubTint, i % 3 == 0 ? 0.82 : 0.44), width: 0.8)
-        }
-        circle(mid, cy, r, stroke: alpha(hubTint, 0.55), width: 1)
-        let sweep = anyActive ? (time * 72) % 360 : 40
-        let a = rad(sweep)
-        arc(mid, cy, r - 2, sweep - 48, 48, stroke: alpha(hubTint, anyActive ? 0.5 : 0.22), width: anyActive ? 3 : 1.4, cap: round)
-        line(mid, cy, mid + sin(a) * r, cy - cos(a) * r, stroke: alpha(hubTint, anyActive ? 1 : 0.4), width: anyActive ? 1 : 0.6)
-        if anyActive {
-          let scanY = (time * 30) % height
-          line(0, scanY, width, scanY, stroke: alpha(hubTint, 0.14), width: 1)
-        }
-        circle(mid, cy, 23, fill: mix(uiCard, hubTint, 0.12), stroke: hubTint, width: 1.3)
-        text(str.hub, mid, cy - 6, size: 8, color: hubTint, font: mono, bold: true, align: center)
-        text(anyActive ? str.hubActive : str.hubIdle, mid, cy + 6, size: 7, color: uiMuted, font: mono, align: center)
-      }
-      Row {
-        fill: width
-        gap: 6
-        for s in slots key s.i {
-          Column {
-            weight: 1
-            height: 54
-            padding: [5, 3]
-            gap: 1
-            background: mix(uiCard, s.tint, 0.09)
-            border: 1
-            borderColor: alpha(s.tint, 0.62)
-            radius: 5 * corners
-            Text { text: s.name; font: mono; fontSize: 9; color: uiFg; bold: true; align: center; maxLines: 1 }
-            Text { text: s.size > 0 ? "${s.counts[0]}/${s.size}" : "—"; font: mono; fontSize: 13; bold: true; color: s.tint; align: center; maxLines: 1 }
-            Text { text: s.status; font: mono; fontSize: 7; color: s.tint; align: center; maxLines: 1 }
-          }
+          onTap: { haptic(); plan = []; view = preferredView }
+          Chip { caption: str.cancel; tint: uiMuted; tall: 38 }
         }
       }
     }
@@ -1970,7 +2517,7 @@ if __name__ == "__main__":
         Row {
           gap: 9
           align: center
-          Donut { diam: 90; live: p.active }
+          Donut { diam: 90; live: p.size > 0 }
           if p.size == 0 {
             Text { text: setupHint == "" ? str.noData : setupHint; weight: 1; fontSize: 10; color: uiMuted; maxLines: 3 }
           } else {
@@ -2026,160 +2573,175 @@ if __name__ == "__main__":
         TrendChart {}
         Text { text: str.trendNote; fontSize: 9; color: uiMuted; maxLines: 2 }
       }
-      Column {
-        fill: width
-        gap: 4
-        padding: [8, 6]
-        background: uiCard
-        border: 1
-        borderColor: uiLine
-        radius: 6 * corners
-        SectionHead { titleText: str.slots }
-        ProviderMap {}
-      }
     }
   }
 
   Column {
     padding: 8
-    gap: 4
+    gap: 5
     Row {
       align: center
       gap: 5
-      Box { width: 3; height: 16; background: uiAccent }
-      Text { text: str.tile; font: mono; fontSize: 10; bold: true; color: uiFg; weight: 1; maxLines: 1 }
-      ThemeButton {}
+      Box { width: 3; height: 18; background: uiAccent }
+      Text { text: str.tile; font: mono; fontSize: 11; bold: true; color: uiFg; weight: 1; maxLines: 1 }
       Box {
-        width: 89
-        onTap: { haptic(); view = "charts"; plan = []; screen() }
-        Chip { caption: str.details; tall: 25 }
+        width: 80
+        onTap: { haptic(); view = preferredView; plan = []; screen() }
+        Chip { caption: str.details; tall: 27 }
       }
     }
-    Tabs { tall: 26 }
+    Tabs { tall: 28 }
     Row {
       gap: 6
       align: center
-      StatusDot { tint: p.tint; live: p.active }
-      Text { text: p.status; font: mono; fontSize: 10; bold: true; color: p.tint; weight: 1; maxLines: 1 }
+      StatusDot { tint: p.tint; live: p.active || p.testing }
+      Text { text: p.status; font: mono; fontSize: 11; bold: true; color: p.tint; weight: 1; maxLines: 1 }
     }
-    Row {
-      gap: 6
-      align: center
-      Box { weight: 1; Availability {} }
-      Donut { diam: 54; live: p.active }
-    }
-    Row {
-      gap: 5
-      Box { weight: 1; TileLatency {} }
-      Column {
-        weight: 1
-        gap: 2
-        padding: [5, 4]
-        background: uiCard
-        border: 1
-        borderColor: uiLine
-        radius: 5 * corners
-        SectionHead { titleText: str.trendShort; detailText: len(pTrend) > 0 ? "${pTrend[len(pTrend) - 1]}%" : "" }
-        TrendChart { compact: true }
-      }
-    }
-    Freshness {}
-    if issue != "" || (!p.active && setupHint != "") {
-      Text { text: issue != "" ? issue : setupHint; fontSize: 9; color: issue != "" ? uiNo : uiMuted; maxLines: 1 }
+    if !p.testing { Availability {} }
+    if !p.testing { TileLatency {} }
+    if !p.testing { Freshness {} }
+    if !p.testing && (issue != "" || setupHint != "") {
+      Text { text: issue != "" ? issue : setupHint; fontSize: 10; color: issue != "" ? uiNo : uiMuted; maxLines: 2 }
     }
     Spacer { weight: 1 }
-    Actions { tile: true }
+    ActionPanel { tile: true }
   }
 
   screen {
     title: str.screenTitle
     Column {
       padding: [10, 7]
-      gap: 7
+      gap: 6
       background: uiBg
       Row {
         gap: 6
         align: center
-        Box { width: 3; height: 25; background: uiAccent }
+        Box { width: 3; height: 26; background: uiAccent }
         Column {
           gap: 1
           weight: 1
-          Text { text: str.tile + " // " + str.telemetry; font: mono; fontSize: 9; bold: true; color: uiAccent; maxLines: 1 }
-          Text { text: p.base == "" ? p.name : p.base; font: mono; fontSize: 9; color: uiMuted; maxLines: 1 }
+          Text { text: p.name + " // " + str.telemetry; font: mono; fontSize: 11; bold: true; color: uiAccent; maxLines: 1 }
+          Text { text: p.base == "" ? p.name : p.base; font: mono; fontSize: 10; color: uiMuted; maxLines: 1 }
         }
         ThemeButton {}
         Box {
-          width: 104
+          width: 96
           onTap: {
             if view == "settings" || view == "confirm" {
+              haptic()
               plan = []
-              view = "models"
-            } else if !p.active {
+              if view == "settings" && !p.testing {
+                fKeyDirty = false
+                fKeyValid = true
+                fRemoveKey = false
+                testResults = set(testResults, p.i, null)
+                if p.i == 0 {
+                  if keyVer1 == 0 { key1b = null } else { key1 = null }
+                } else if p.i == 1 {
+                  if keyVer2 == 0 { key2b = null } else { key2 = null }
+                } else {
+                  if keyVer3 == 0 { key3b = null } else { key3 = null }
+                }
+              }
+              view = preferredView
+            } else if !p.testing {
               haptic()
               fLabel = p.name
               fUrl = p.base
               fThreads = "${p.threads}"
-              fKeyNote = ""
+              fKeyDirty = false
+              fKeyValid = true
               fRemoveKey = false
+              if p.i == 0 {
+                if keyVer1 == 0 { key1b = null } else { key1 = null }
+              } else if p.i == 1 {
+                if keyVer2 == 0 { key2b = null } else { key2 = null }
+              } else {
+                if keyVer3 == 0 { key3b = null } else { key3 = null }
+              }
               view = "settings"
             }
           }
-          Chip { caption: view == "settings" || view == "confirm" ? str.back : str.settings; tint: p.active ? uiMuted : uiAccent; tall: 28 }
+          Chip { caption: view == "settings" || view == "confirm" ? str.back : str.settings; tint: p.testing && view != "settings" && view != "confirm" ? uiMuted : uiAccent; tall: 32 }
         }
       }
-      if view == "settings" {
-        Settings {}
-      } else if view == "confirm" {
-        Confirm {}
-      } else {
-        Tabs { tall: 32 }
-        Row {
-          gap: 4
-          Box { weight: 1.4; StatPlate { labelText: str.status; valueText: p.status; tint: p.tint } }
-          Box { weight: 0.8; StatPlate { labelText: str.answered; valueText: p.tested > 0 ? "${p.counts[0]}/${p.size}" : "—"; tint: p.tested > 0 ? uiYes : uiMuted } }
-          Box { weight: 1.1; StatPlate { labelText: str.lastCheck; valueText: fullAge; tint: oldResults ? uiMaybe : uiFg } }
-          Box { weight: 1; StatPlate { labelText: str.slot(p.i + 1); valueText: p.name; tint: uiAccent } }
-        }
-        if issue != "" {
-          Text {
-            text: issue
-            fontSize: 11
-            color: uiNo
-            maxLines: 2
-            onTap: { copy(p.name + ": " + issue); haptic() }
+      Column {
+        fill: width
+        weight: 1
+        gap: 6
+        if view == "settings" {
+          Settings {}
+        } else if view == "confirm" {
+          Confirm {}
+        } else {
+          Tabs { tall: 32 }
+          Row {
+            gap: 4
+            Box { weight: 1.3; StatPlate { labelText: str.status; valueText: p.status; tint: p.tint } }
+            Box { weight: 0.9; StatPlate { labelText: str.answered; valueText: p.tested > 0 ? "${p.counts[0]}/${p.size}" : "—"; tint: p.tested > 0 ? uiYes : uiMuted } }
+            Box { weight: 1.1; StatPlate { labelText: str.lastCheck; valueText: fullAge; tint: oldResults ? uiMaybe : uiFg } }
           }
-        }
-        Actions {}
-        Freshness { showCatalog: true }
-        Row {
-          gap: 5
-          for tab in [{id: "charts", title: str.charts}, {id: "models", title: str.models}] key tab.id {
-            Box {
-              weight: 1
-              onTap: { haptic(); view = tab.id }
-              Chip { caption: tab.title; chosen: view == tab.id }
+          if notice != "" {
+            Row {
+              align: center
+              gap: 6
+              padding: [7, 5]
+              background: alpha(uiYes, 0.12)
+              border: 1
+              borderColor: alpha(uiYes, 0.5)
+              radius: 5 * corners
+              Text { text: notice; fontSize: 11; color: uiYes; weight: 1; maxLines: 2 }
             }
           }
+          if !p.testing && contextText != "" {
+            Row {
+              align: center
+              gap: 6
+              padding: [7, 5]
+              background: uiCard
+              border: 1
+              borderColor: alpha(contextTint == uiMuted ? uiAccent : contextTint, 0.5)
+              radius: 5 * corners
+              Text {
+                text: contextText
+                fontSize: 11
+                color: contextTint == uiMuted ? uiFg : contextTint
+                weight: 1
+                maxLines: 2
+                onTap: { copy(p.name + ": " + contextText); haptic() }
+              }
+              Box {
+                width: 132
+                DispatchChip { caption: contextCta; kind: contextAction; tint: contextTint == uiMuted ? uiAccent : contextTint; tall: 34 }
+              }
+            }
+          }
+          ActionPanel {}
+          Freshness { showCatalog: true }
+          Row {
+            gap: 5
+            for tab in [{id: "models", title: str.models}, {id: "charts", title: str.charts}] key tab.id {
+              Box {
+                weight: 1
+                onTap: { haptic(); view = tab.id; lastTab = tab.id }
+                Chip { caption: tab.title; chosen: view == tab.id; tall: 32 }
+              }
+            }
+          }
+          if view == "charts" {
+            Analytics {}
+          } else if setupHint == "" {
+            Availability {}
+            Text { text: str.modelScope; fontSize: 11; color: uiMuted; maxLines: 2 }
+            ModelTable {}
+          }
         }
-        if view == "charts" {
-          Analytics {}
-        } else if setupHint != "" {
-          Text {
-            text: setupHint
-            fontSize: 11
-            color: uiMuted
-            maxLines: 3
-          }
-        } else {
-          Availability {}
-          Text { text: str.modelScope; fontSize: 10; color: uiMuted; maxLines: 2 }
-          if p.candidates == 0 {
-            Text { text: str.noChat; fontSize: 10; color: uiMaybe; maxLines: 1 }
-          }
-          if !canCheckAll && any(slots, s => s.enabled && s.catalogAt == null) {
-            Text { text: str.globalNeedsLists; fontSize: 10; color: uiMuted; maxLines: 2 }
-          }
-          ModelTable {}
+      }
+      if view != "settings" && view != "confirm" {
+        TipPlaque {
+          card: uiCard
+          frame: uiLine
+          accentTint: uiAccent
         }
       }
     }

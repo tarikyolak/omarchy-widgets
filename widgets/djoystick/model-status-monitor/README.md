@@ -16,11 +16,17 @@ to configure it. Each slot has its own:
   HTTPS Base URL it was entered for;
 - **Parallel requests** — how many models are probed at once (1–16).
 
-A slot is enabled as soon as it has a Base URL. Providers that need no key can
-leave the key field empty. Changing a Base URL invalidates its saved key until
-a new key is entered or the old key is removed.
+ A slot is enabled as soon as it has a Base URL. Providers that need no key can
+ leave the key field empty. Changing a Base URL invalidates its saved key until
+ a new key is entered or the old key is removed.
 
-**LIST** loads the provider's model catalog. **CHECK** runs a confirmed full
+ **TEST CONNECTION** checks the Base URL, TLS and API key with `GET /models`
+ without using chat credits. A typed key stays a draft until **SAVE**; canceling
+ or leaving settings discards it without touching the active key. Removing a
+ saved key is reversible before **SAVE** and persistent after it. **SAVE**
+ updates the slot atomically.
+
+ **LIST** loads the provider's model catalog. **CHECK** runs a confirmed full
 check of the current chat candidates. **CHECK SELECTED** checks only chosen
 models; **CHECK ALL** runs all ready slots. Requests stop when a provider
 returns an authentication, quota or rate-limit error.
@@ -61,14 +67,31 @@ hardcoded in the widget.
 
 ## Themes
 
-Tap the theme button on the tile or full-screen header to cycle through the
-launcher's Standard theme, **Paper** (warm and light) and **Amber** (amber on
-black). The full-screen view animates only while a check is active; the home
-tile remains static when idle.
+ Tap the theme button on the tile or full-screen header to cycle through the
+ launcher's Standard theme, **Paper** (warm and light) and **Amber** (amber on
+ black). The full-screen view runs at 24 fps during checks, connection tests
+ and transient copy/notice feedback, slows to 8 fps when idle and 6 fps in
+ Android battery saver; the home tile remains static when idle.
 
-## Changelog
+ ## Changelog
 
-### 1.2.1
+ ### 1.3
+
+ - Reworked the home tile and full-screen view with a compact header, slot tabs,
+   contextual actions, a status banner, temporary notices and Models/Charts
+   tabs.
+ - Redesigned provider settings with per-slot draft keys, explicit **SAVE** and
+   **CANCEL**, reversible key removal, atomic saving, URL/key binding checks
+   and an in-form **TEST CONNECTION** action.
+ - Added localized connection-test results and timeout handling. Test
+   credentials use the same pinned loopback handshake and never enter command
+   arguments or result files.
+ - Made animation adaptive: 24 fps during checks, tests and transient feedback,
+   8 fps when idle and 6 fps in battery saver.
+ - Fixed relative age labels for full checks and catalogs, and removed the
+   redundant provider map.
+
+ ### 1.2.1
 
 - The ring, charts and provider map move only while a check runs, on the tile
   and in the full-screen view, to save battery.
