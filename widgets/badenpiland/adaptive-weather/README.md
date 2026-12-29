@@ -20,9 +20,15 @@ Tap the tile to open the full-screen view:
 
 - **Forecast tab**: 24-hour temperature curve, 7-day forecast, atmospheric details, pull-to-refresh, and a quick `°F` / `°C` toggle
 - **Location & units tab**:
-  - **Location**: Auto mode (phone GPS with reverse geocoding, or IP fallback) or any custom city via live Open-Meteo city search
+  - **Location**: Auto mode (phone GPS with reverse geocoding, or a lookup of your IP address) or any custom city via live Open-Meteo city search
   - **Units**: One-tap `auto` / `metric` / `imperial` presets or independent settings for temperature (`°C`/`°F`), wind (`km/h`, `mph`, `m/s`, `kn`), precipitation (`mm`/`in`), pressure (`hPa`/`inHg`), and clock (`12h`/`24h`)
 
 ## Requirements
 
 None — runs directly from Android HTTP (`requires { pacman: [] }`, no Linux packages or companion app needed).
+
+## Services it contacts
+
+- [Open-Meteo](https://open-meteo.com/) for the forecast and the city search, with coordinates rounded to two decimals
+- [BigDataCloud](https://www.bigdatacloud.com/) for the name of your place, with the same rounded coordinates, once you allow location
+- [geojs.io](https://www.geojs.io/) for a rough location from your IP address while location isn't allowed

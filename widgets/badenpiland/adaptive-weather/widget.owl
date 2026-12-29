@@ -5,8 +5,8 @@ widget "adaptive weather" {
   requires { pacman: [] }
   meta {
     owl: 18
-    description: "Minimal weather widget that adapts to any size (1x1 to 6x6+), revealing metrics, hourly, and 7-day forecasts as you resize. Custom location & units via Open-Meteo."
-    version: "1.0"
+    description: "Weather that shows more the bigger the tile. Uses your location if allowed, else your IP (geojs.io); forecast from Open-Meteo, place names from BigDataCloud."
+    version: "1.0.1"
     license: "MIT"
     category: "world"
   }
@@ -29,10 +29,11 @@ widget "adaptive weather" {
   let useGps = locMode == "auto" && here != null && here.available
   let needIp = locMode == "auto" && here != null && !here.available
 
-  source ipGeo = http(needIp ? "https://get.geojs.io/v1/ip/geo.json" : null) every 1h timeout 8s json
+  source ipGeo = http(needIp ? "https://get.geojs.io/v1/ip/geo.json" : null) every 1h timeout 8s json status
   source revGeo = http(
     useGps ? "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${fixed(here.lat, 2)}&longitude=${fixed(here.lon, 2)}&localityLanguage=en" : null
   ) every 1h timeout 8s json
+  let ipOut = ipGeo.ok ? ipGeo.out : null
 
   let qClean = trim(query)
   source searchRes = http(
@@ -51,8 +52,8 @@ widget "adaptive weather" {
     ? savedLoc
     : useGps
       ? { lat: here.lat, lon: here.lon, name: revName ?? "current location", sub: revSub }
-      : ipGeo.latitude != null
-        ? { lat: num(ipGeo.latitude), lon: num(ipGeo.longitude), name: ipGeo.city ?? "local", sub: "${ipGeo.region ?? ""}${ipGeo.country_code != null ? ", " + ipGeo.country_code : ""}" }
+      : ipOut.latitude != null
+        ? { lat: num(ipOut.latitude), lon: num(ipOut.longitude), name: ipOut.city ?? "local", sub: "${ipOut.region ?? ""}${ipOut.country_code != null ? ", " + ipOut.country_code : ""}" }
         : null
 
   // --- Open-Meteo weather source ---
@@ -65,7 +66,8 @@ widget "adaptive weather" {
   let oh = wx.hourly
   let od = wx.daily
   let ready = oc != null && od != null && oh != null
-  let loading = spot == null || meteo == null
+  // A failed IP lookup is offline, not loading.
+  let loading = spot == null ? !(needIp && ipGeo != null && !ipGeo.ok) : meteo == null
 
   // --- Units resolution ---
   let tz = wx.timezone ?? ""
@@ -328,7 +330,7 @@ widget "adaptive weather" {
         gap: 2
         Text { text: loading ? "…" : "offline"; style: small; color: muted; align: center }
         if !isMicro && !loading {
-          Text { text: "tap to retry"; style: label; color: muted; align: center }
+          Text { text: "tap to open"; style: label; color: muted; align: center }
         }
       }
     } else if isMicro {
