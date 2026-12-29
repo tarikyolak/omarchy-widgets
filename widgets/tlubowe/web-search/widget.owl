@@ -1,16 +1,27 @@
 widget "web search" {
-  meta { owl: 15; description: "A search bar for Google, with voice search"; version: "1.0.1"; license: "MIT"; category: "productivity" }
   size: 8x1
   minSize: 3x1
 
+  meta { owl: 15; description: "Search bar with voice search and a choice of search engines"; version: "1.1.0"; license: "MIT"; category: "productivity" }
+
   source said = android.speech
   state query = ""
+  state fieldId = 0
+  state engineName = "Google" persist
+  let engines = [
+    {name: "Google", base: "https://www.google.com/search?q="},
+    {name: "Yahoo", base: "https://search.yahoo.com/search?p="},
+    {name: "Bing", base: "https://www.bing.com/search?q="},
+    {name: "DuckDuckGo", base: "https://duckduckgo.com/?q="}
+  ]
+  let engine = engines.find(e => e.name == engineName) ?? engines[0]
 
   on said.final {
     let q = trim(value)
     if q != "" {
       query = ""
-      url("https://www.google.com/search?q=${enc(q)}")
+      fieldId = fieldId + 1
+      url("${engine.base}${enc(q)}")
     }
   }
 
@@ -25,26 +36,32 @@ widget "web search" {
       radius: 14 * corners
       background: alpha(accent, 0.16)
       align: center
-      onTap: url("https://www.google.com")
-      Canvas {
-        size: 16
-        circle(6.5, 6.5, 4.5, stroke: accent, width: 2)
-        line(10, 10, 14, 14, stroke: accent, width: 2, cap: round)
+      onTap: screen()
+      Text {
+        text: sub(engine.name, 0, 1)
+        fontSize: 16
+        bold: true
+        color: accent
+        align: center
       }
     }
 
-    Input {
-      weight: 1
-      text: query
-      placeholder: (said.listening ?? false) ? ((said.partial ?? "") != "" ? said.partial : "Listening…") : "Search Google"
-      underline: false
-      clear: true
-      onChange: query = value
-      onSubmit: {
-        let q = trim(value)
-        if q != "" {
+    // Start with a fresh editor even when the arrow submits the search.
+    for editor in [fieldId] key editor {
+      Input {
+        weight: 1
+        text: query
+        placeholder: (said.listening ?? false) ? ((said.text ?? "") != "" ? said.text : "Listening…") : "Search ${engine.name}"
+        underline: false
+        clear: true
+        onChange: query = value
+        onSubmit: {
+          let q = trim(value)
           query = ""
-          url("https://www.google.com/search?q=${enc(q)}")
+          fieldId = fieldId + 1
+          if q != "" {
+            url("${engine.base}${enc(q)}")
+          }
         }
       }
     }
@@ -59,7 +76,8 @@ widget "web search" {
           let q = trim(query)
           if q != "" {
             query = ""
-            url("https://www.google.com/search?q=${enc(q)}")
+            fieldId = fieldId + 1
+            url("${engine.base}${enc(q)}")
           }
         }
         Text {
@@ -82,6 +100,41 @@ widget "web search" {
           fontSize: 13
           color: (said.listening ?? false) ? red : muted
           align: center
+        }
+      }
+    }
+  }
+
+  screen {
+    title: "Search engine"
+    Column {
+      fill: true
+      scroll: true
+      padding: 12
+      gap: 10
+      Text { text: "Choose a search engine for this widget."; color: muted; maxLines: 2 }
+      for option in engines key option.name {
+        let selected = option.name == engine.name
+        Row {
+          fill: width
+          padding: 12
+          gap: 12
+          align: center
+          radius: 12 * corners
+          background: selected ? alpha(accent, 0.16) : alpha(foreground, 0.06)
+          onTap: {
+            engineName = option.name
+            close()
+          }
+          Box {
+            size: 32
+            radius: 16 * corners
+            background: selected ? accent : alpha(accent, 0.16)
+            align: center
+            Text { text: sub(option.name, 0, 1); bold: true; color: selected ? background : accent; align: center }
+          }
+          Text { text: option.name; weight: 1; bold: selected }
+          if selected { Text { text: "✓"; color: accent; fontSize: 18 } }
         }
       }
     }
