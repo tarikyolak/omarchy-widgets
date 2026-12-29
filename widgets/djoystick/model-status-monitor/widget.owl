@@ -2,7 +2,7 @@ widget "model availability" {
   meta {
     owl: 19
     description: "Monitor availability and TTFT of models on up to three OpenAI-compatible API providers; each slot has its own Base URL, key and threads"
-    version: "1.3"
+    version: "1.3.1"
     license: "MIT"
     category: "dev"
   }
@@ -318,8 +318,9 @@ widget "model availability" {
     }
   }
 
-  // Each secret holds a sealed value with its own URL and revision. The local
-  // helper checks both even if public and secret state files got out of sync.
+  // Each secret holds the key itself; keyBase says which URL it was saved for.
+  // Keys saved by 1.2.1 or older also hold their URL and revision, and the
+  // helper still reads those.
   // Two states per slot let the form keep an inactive draft until SAVE, while
   // keyVer picks which secret is currently live; the draft never reaches the helper.
   state key1 = null secret
@@ -961,6 +962,10 @@ def job_auth(body, cfg, state):
             or grant.get("revision") != state["revision"]):
         raise EndRun("error", "key_binding")
     token = grant.get("token")
+    if isinstance(token, dict):  # saved by 1.2.1 or older, with its own URL and revision
+        if token.get("base") != state["base_url"] or token.get("revision") != state["revision"]:
+            raise EndRun("error", "key_binding")
+        token = token.get("token")
     if not isinstance(token, str) or not token or any(not 33 <= ord(ch) <= 126 for ch in token):
         raise EndRun("error", "key_binding")
     return "Bearer " + token
@@ -2022,6 +2027,7 @@ if __name__ == "__main__":
               if keyVer3 == 0 { key3b = null } else { key3 = null }
             }
             view = "settings"
+            if tile { screen() }
           } else if kind == "list" {
             if !p.testing {
               let ticket = nextTicket
@@ -2585,7 +2591,7 @@ if __name__ == "__main__":
       Box { width: 3; height: 18; background: uiAccent }
       Text { text: str.tile; font: mono; fontSize: 11; bold: true; color: uiFg; weight: 1; maxLines: 1 }
       Box {
-        width: 80
+        width: 94
         onTap: { haptic(); view = preferredView; plan = []; screen() }
         Chip { caption: str.details; tall: 27 }
       }

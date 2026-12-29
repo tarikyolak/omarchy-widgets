@@ -29,7 +29,8 @@ to configure it. Each slot has its own:
  **LIST** loads the provider's model catalog. **CHECK** runs a confirmed full
 check of the current chat candidates. **CHECK SELECTED** checks only chosen
 models; **CHECK ALL** runs all ready slots. Requests stop when a provider
-returns an authentication, quota or rate-limit error.
+returns an authentication or quota error; a rate-limited model is retried up to
+three times.
 
 ## What it shows
 
