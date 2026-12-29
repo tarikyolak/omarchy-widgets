@@ -3,9 +3,9 @@ face "Launch Deck" {
   // No personal paths, sessions or services are built in.
 
   meta {
-    owl: 18
+    owl: 19
     description: "A launch deck for your projects: add, edit and remove launch commands, then tap a card to open one in a terminal."
-    version: "1.1"
+    version: "1.3"
     license: "MIT"
     category: "productivity"
   }
@@ -15,29 +15,34 @@ face "Launch Deck" {
   statusBar: false
   background: "#060405"
   padding: 0
+  fps: modes.saver ? 6 : tipCopied != "" ? 24 : 8
 
   source now = clock every 1s
   source bat = android.battery
+  source modes = android.modes
 
   strings {
     en {
       brand: "DECK"
       title: "PROJECTS"
-      subtitle: "LAUNCH DECK // 00"
+      subtitle: n => "LAUNCH DECK // ${n}"
       workspace: "LAUNCH PANEL"
       console: "CONTROL CONSOLE"
       nominal: "SYSTEM NOMINAL"
       launchList: "LAUNCH PROJECTS"
-      plates: n => "${n} PLATES // TAP TO LAUNCH"
-      endOfList: n => "END OF LIST // ${n} PROJECTS"
+      plates: n => n == 0 ? "NO PLATES YET" : "${n} ${str.plural(n, "PLATE", "PLATES", "PLATES")} // TAP TO LAUNCH"
+      endOfList: n => "END OF LIST // ${n} ${str.plural(n, "PROJECT", "PROJECTS", "PROJECTS")}"
       projectTag: "PROJECT"
       ready: "READY"
+      plural: (n, one, few, many) => n == 1 ? one : many
       launch: "LAUNCH"
       tapLaunch: "TAP PLATE TO LAUNCH"
       settings: "SETTINGS"
       projectsCell: "PROJECTS"
       batteryCell: "BATTERY"
       statusCell: "STATUS"
+      statusEmpty: "EMPTY"
+      charging: "CHG"
       emptyTitle: "NO PROJECTS YET"
       emptyBody: "Open settings and add your first launch command."
       emptyAction: "OPEN SETTINGS"
@@ -66,21 +71,24 @@ face "Launch Deck" {
     ru {
       brand: "DECK"
       title: "ПРОЕКТЫ"
-      subtitle: "ЗАПУСК ПРОЕКТОВ // 00"
+      subtitle: n => "ЗАПУСК ПРОЕКТОВ // ${n}"
       workspace: "ПАНЕЛЬ ЗАПУСКА"
       console: "ПУЛЬТ"
       nominal: "СИСТЕМА В НОРМЕ"
       launchList: "ЗАПУСК ПРОЕКТОВ"
-      plates: n => "${n} ПЛАШЕК // НАЖМИТЕ ДЛЯ ЗАПУСКА"
-      endOfList: n => "КОНЕЦ СПИСКА // ${n} ПРОЕКТОВ"
+      plates: n => n == 0 ? "ПЛАШЕК ПОКА НЕТ" : "${n} ${str.plural(n, "ПЛАШКА", "ПЛАШКИ", "ПЛАШЕК")} // НАЖМИТЕ ДЛЯ ЗАПУСКА"
+      endOfList: n => "КОНЕЦ СПИСКА // ${n} ${str.plural(n, "ПРОЕКТ", "ПРОЕКТА", "ПРОЕКТОВ")}"
       projectTag: "ПРОЕКТ"
       ready: "ГОТОВ"
+      plural: (n, one, few, many) => (n % 10 == 1 && n % 100 != 11) ? one : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? few : many
       launch: "ЗАПУСК"
       tapLaunch: "НАЖМИТЕ НА ПЛАШКУ"
       settings: "НАСТРОЙКИ"
       projectsCell: "ПРОЕКТЫ"
       batteryCell: "БАТАРЕЯ"
       statusCell: "СТАТУС"
+      statusEmpty: "ПУСТО"
+      charging: "ЗАР."
       emptyTitle: "ПРОЕКТОВ ПОКА НЕТ"
       emptyBody: "Откройте настройки и добавьте первую команду запуска."
       emptyAction: "ОТКРЫТЬ НАСТРОЙКИ"
@@ -115,6 +123,15 @@ face "Launch Deck" {
   state fHint = ""
   state formError = ""
   state deleteArmed = false
+  state tipCopied = ""
+  state tipAt = 0
+  state spinTron = 0
+  state spinEth = 0
+
+  at tipAt {
+    tipCopied = ""
+    tipAt = 0
+  }
 
   let kBg = "#060405"
   let kSurf = "#0b0607"
@@ -126,6 +143,8 @@ face "Launch Deck" {
   let kMuted = alpha(kInk, 0.62)
   let kAmber50 = alpha(kAmber, 0.5)
   let kAmber24 = alpha(kAmber, 0.24)
+  let statusLabel = len(projects) == 0 ? str.statusEmpty : str.ready
+  let statusTone = len(projects) == 0 ? kMuted : kMint
 
   // Both fonts include Cyrillic and are licensed under the SIL Open Font License.
   let cond = "https://raw.githubusercontent.com/google/fonts/main/ofl/robotocondensed/RobotoCondensed%5Bwght%5D.ttf"
@@ -137,9 +156,10 @@ face "Launch Deck" {
   let LEFT = screenLeft ?? 0
   let RIGHT = screenRight ?? 0
   let INSET = screenInset ?? 0
+  let tipLabel = (tileWidth ?? 0) < 380 ? "Coffee" : "Buy me a coffee"
   let sec = num(fmtTime(now, "s"))
 
-  let batLabel = bat == null ? "…" : bat.charging ? "${bat.level}% CHG" : "${bat.level}%"
+  let batLabel = bat == null ? "…" : bat.charging ? "${bat.level}% ${str.charging}" : "${bat.level}%"
   let batTone = bat == null ? kMuted : bat.charging ? kMint : bat.level < 20 ? kAlert : kMint
 
   component Hazard() {
@@ -181,7 +201,7 @@ face "Launch Deck" {
       Box { width: 1; height: 26; background: kAmber24 }
       Cell { label: str.batteryCell; value: batLabel; tone: batTone; weight: 1 }
       Box { width: 1; height: 26; background: kAmber24 }
-      Cell { label: str.statusCell; value: str.ready; tone: kMint; weight: 1 }
+      Cell { label: str.statusCell; value: statusLabel; tone: statusTone; weight: 1 }
     }
   }
 
@@ -196,7 +216,7 @@ face "Launch Deck" {
       Box { height: 1; fill: width; background: kAmber24 }
       Cell { label: str.batteryCell; value: batLabel; tone: batTone }
       Box { height: 1; fill: width; background: kAmber24 }
-      Cell { label: str.statusCell; value: str.ready; tone: kMint }
+      Cell { label: str.statusCell; value: statusLabel; tone: statusTone }
     }
   }
 
@@ -206,7 +226,7 @@ face "Launch Deck" {
       background: alpha(kAmber, 0.12)
       border: 1
       borderColor: kAmber50
-      padding: [9, 5]
+      padding: [12, 8]
       onTap: {
         editIndex = -1
         fName = ""
@@ -217,7 +237,7 @@ face "Launch Deck" {
         haptic()
         screen()
       }
-      Text { text: str.settings; font: mono; fontSize: 8.5; color: kAmber; letterSpacing: 0.7; maxLines: 1 }
+      Text { text: str.settings; font: mono; fontSize: 9; color: kAmber; letterSpacing: 0.7; maxLines: 1 }
     }
   }
 
@@ -228,7 +248,7 @@ face "Launch Deck" {
       gap: 6
       Text { text: ">"; font: mono; fontSize: 10; color: kAmber; maxLines: 1 }
       Box { width: 5; height: 10; background: sec % 2 == 0 ? kAmber : alpha(kAmber, 0.18) }
-      if !wide {
+      if !wide && len(projects) > 0 {
         Text { text: str.tapLaunch; font: mono; fontSize: 8; color: kMuted; letterSpacing: 0.4; maxLines: 1 }
       }
       Spacer { weight: 1 }
@@ -250,7 +270,7 @@ face "Launch Deck" {
         gap: 0
         weight: 1
         Text { text: str.title; font: cond; fontWeight: 700; fontSize: 25; color: kInk; letterSpacing: 1.5; maxLines: 1 }
-        Text { text: str.subtitle; font: mono; fontSize: 8.5; color: kAmber; letterSpacing: 0.8; maxLines: 1 }
+        Text { text: str.subtitle(pad(len(projects), 2, "0")); font: mono; fontSize: 8.5; color: kAmber; letterSpacing: 0.8; maxLines: 1 }
       }
     }
   }
@@ -312,9 +332,7 @@ face "Launch Deck" {
           weight: 1
           gap: 0
           Text { text: p.name; font: cond; fontWeight: 700; fontSize: wide ? 16 : 21; color: kInk; letterSpacing: 0.7; maxLines: 1 }
-          if !wide {
-            Text { text: trim(p.hint ?? "") == "" ? p.cmd : p.hint; font: mono; fontSize: 9; color: kMuted; letterSpacing: 0.2; maxLines: 1 }
-          }
+          Text { text: trim(p.hint ?? "") == "" ? p.cmd : trim(p.hint); font: mono; fontSize: wide ? 8.5 : 9; color: kMuted; letterSpacing: 0.2; maxLines: 1 }
         }
         Row {
           background: kAmber
@@ -364,14 +382,206 @@ face "Launch Deck" {
     }
   }
 
+  component SavedProjects() {
+    Column {
+      fill: width
+      gap: 6
+      Row {
+        align: center
+        gap: 7
+        Box { width: 3; height: 12; background: kAmber }
+        Text { text: str.savedProjects; font: mono; fontSize: 9; color: kAmber; letterSpacing: 0.8; weight: 1; maxLines: 1 }
+        Text { text: pad(len(projects), 2, "0"); font: mono; fontSize: 9; color: kMuted; maxLines: 1 }
+      }
+      if len(projects) == 0 {
+        Text { text: str.noSavedProjects; font: mono; fontSize: 9.5; color: kMuted; padding: [8, 4]; maxLines: 2 }
+      } else {
+        Column {
+          fill: width
+          gap: 5
+          for p, i in projects key i {
+            Row {
+              fill: width
+              align: center
+              gap: 8
+              padding: [9, 7]
+              background: alpha(kSurf, 0.92)
+              border: 1
+              borderColor: kAmber24
+              onTap: {
+                editIndex = i
+                fName = p.name
+                fCmd = p.cmd
+                fHint = p.hint ?? ""
+                formError = ""
+                deleteArmed = false
+                haptic()
+              }
+              Row { gap: 0; background: kAmber; padding: [5, 1]; Text { text: pad(i + 1, 2, "0"); font: mono; fontSize: 8.5; color: kBg; maxLines: 1 } }
+              Column {
+                weight: 1
+                gap: 0
+                Text { text: p.name; font: cond; fontWeight: 600; fontSize: 15; color: kInk; maxLines: 1 }
+                Text { text: p.cmd; font: mono; fontSize: 8.5; color: kMuted; maxLines: 1 }
+              }
+              Text { text: str.edit; font: mono; fontSize: 8; color: kAmber; letterSpacing: 0.5; maxLines: 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Universal coffee tip plaque. Self-contained: copy this component into any
+  // widget; defaults hold the TRON and Ethereum wallets and the Fraunces display
+  // font (cached from Google Fonts; override typeface to change it). The caption
+  // takes the accent colour and the plaque carries a slow accent sheen, a gentle
+  // liquid tide and a breathing rim. Tapping a circle copies its full address
+  // and highlights it for 2 s.
+  component TipPlaque(label = "Buy me a coffee", typeface = "https://raw.githubusercontent.com/google/fonts/main/ofl/fraunces/Fraunces%5BSOFT,WONK,opsz,wght%5D.ttf", tronWallet = "TQ7QuD4Lz2ywd7jPu9o27FKhtPMqjtyfjM", ethWallet = "0x496520f5Cb9A8B974BE944e5D392233cF7299e73", card = kSurf, frame = kAmber24, accentTint = kAmber, tronColor = #ef0027, ethColor = #627eea) {
+    Row {
+      fill: width
+      align: center
+      gap: 6
+      Box {
+        weight: 1
+        height: 40
+        align: center
+        radius: 20
+        clip: true
+        border: 1
+        borderColor: mix(frame, accentTint, 0.30 + 0.22 * (0.5 + 0.5 * sin(time * 1.4)))
+        background: linear(0, 0, 1, 0, [mix(card, accentTint, 0.10), card])
+        Canvas {
+          fill: true
+          let t = time
+          let steps = 18
+          let tide = range(steps + 1).map(i => [width * i / steps, height - 6.5 + sin(i / steps * 6.28318 + t * 1.7) * 1.4 + sin(i / steps * 3.14159 - t * 0.9) * 0.7])
+          path(tide + [[width, height], [0, height]], closed: true, fill: linear(0, height - 9, 0, height, [alpha(accentTint, 0.05), alpha(accentTint, 0.20)]))
+          path(tide, stroke: alpha(accentTint, 0.32), width: 0.8)
+          let band = 64
+          let sx = ((t * 26 + width * 0.35) % (width + band * 2)) - band
+          path([[sx, 0], [sx + band * 0.55, 0], [sx + band * 0.55 + 16, height], [sx + 16, height]], closed: true, fill: linear(sx, 0, sx + band, 0, [alpha(accentTint, 0), alpha(accentTint, 0.16), alpha(accentTint, 0)]))
+        }
+        Text {
+          text: upper(label)
+          fill: width
+          padding: [12, 0]
+          align: center
+          font: typeface
+          fontWeight: 800
+          fontSize: 21
+          letterSpacing: 2.2
+          color: accentTint
+          maxLines: 1
+        }
+      }
+      Box {
+        width: 40
+        height: 40
+        radius: 20
+        clip: true
+        align: center
+        background: mix(card, tronColor, tipCopied == "tron" ? 0.26 : 0.12)
+        border: 1
+        borderColor: alpha(tronColor, tipCopied == "tron" ? 0.95 : 0.55)
+        onTap: {
+          tipCopied = "tron"
+          tipAt = (now ?? 0) + 2
+          spinTron = spinTron + 1
+          copy(tronWallet)
+          haptic()
+        }
+        Canvas {
+          fill: true
+          let t = time
+          let cx = width / 2
+          let cy = height / 2
+          let rr = width / 2 - 1.6
+          let sweep = ((t * 14) % (width + 22)) - 11
+          path([[sweep, 0], [sweep + 7, 0], [sweep + 20, height], [sweep + 13, height]], closed: true, fill: linear(sweep, 0, sweep + 14, 0, [alpha(#ffffff, 0), alpha(#ffffff, 0.17), alpha(#ffffff, 0)]))
+          let glint = mix(tronColor, #ffffff, 0.58)
+          let a = (t * 86) % 360
+          arc(cx, cy, rr, a, 44, stroke: alpha(glint, tipCopied == "tron" ? 0.98 : 0.78), width: 1.5, cap: round)
+          arc(cx, cy, rr, (a + 182) % 360, 15, stroke: alpha(glint, 0.42), width: 1.1, cap: round)
+        }
+        Canvas {
+          width: 24
+          height: 24
+          rotation: spinTron * 360
+          animate rotation: tween(680ms, "out")
+          scale(0.75, 0.75, 0, 0) {
+            circle(16, 16, 15.7, fill: tronColor)
+            arc(16, 16, 13.2, 205, 68, stroke: alpha(#ffffff, 0.26), width: 2.2, cap: round)
+            path([[21.932, 9.913], [7.5, 7.257], [15.095, 26.369], [25.678, 13.475]], closed: true, fill: #ffffff)
+            path([[21.7, 11.083], [23.908, 13.182], [17.87, 14.275]], closed: true, fill: tronColor)
+            path([[16.558, 14.056], [10.194, 8.778], [20.596, 10.692]], closed: true, fill: tronColor)
+            path([[16.105, 14.99], [15.067, 23.57], [9.472, 9.487]], closed: true, fill: tronColor)
+            path([[17.065, 15.445], [23.752, 14.235], [16.082, 23.578]], closed: true, fill: tronColor)
+          }
+        }
+      }
+      Box {
+        width: 40
+        height: 40
+        radius: 20
+        clip: true
+        align: center
+        background: mix(card, ethColor, tipCopied == "eth" ? 0.26 : 0.12)
+        border: 1
+        borderColor: alpha(ethColor, tipCopied == "eth" ? 0.95 : 0.55)
+        onTap: {
+          tipCopied = "eth"
+          tipAt = (now ?? 0) + 2
+          spinEth = spinEth + 1
+          copy(ethWallet)
+          haptic()
+        }
+        Canvas {
+          fill: true
+          let t = time
+          let cx = width / 2
+          let cy = height / 2
+          let rr = width / 2 - 1.6
+          let sweep = ((t * 14 + 17) % (width + 22)) - 11
+          path([[sweep, 0], [sweep + 7, 0], [sweep + 20, height], [sweep + 13, height]], closed: true, fill: linear(sweep, 0, sweep + 14, 0, [alpha(#ffffff, 0), alpha(#ffffff, 0.17), alpha(#ffffff, 0)]))
+          let glint = mix(ethColor, #ffffff, 0.58)
+          let a = (t * 86 + 150) % 360
+          arc(cx, cy, rr, a, 44, stroke: alpha(glint, tipCopied == "eth" ? 0.98 : 0.78), width: 1.5, cap: round)
+          arc(cx, cy, rr, (a + 182) % 360, 15, stroke: alpha(glint, 0.42), width: 1.1, cap: round)
+        }
+        Canvas {
+          width: 24
+          height: 24
+          rotation: spinEth * 360
+          animate rotation: tween(680ms, "out")
+          scale(0.75, 0.75, 0, 0) {
+            circle(16, 16, 15.7, fill: ethColor)
+            arc(16, 16, 13.2, 205, 68, stroke: alpha(#ffffff, 0.26), width: 2.2, cap: round)
+            path([[16.498, 4], [16.498, 12.87], [23.995, 16.22]], closed: true, fill: alpha(#ffffff, 0.62))
+            path([[16.498, 4], [9, 16.22], [16.498, 12.87]], closed: true, fill: #ffffff)
+            path([[16.498, 21.968], [16.498, 27.995], [24, 17.616]], closed: true, fill: alpha(#ffffff, 0.62))
+            path([[16.498, 27.995], [16.498, 21.967], [9, 17.616]], closed: true, fill: #ffffff)
+            path([[16.498, 20.573], [23.995, 16.22], [16.498, 12.872]], closed: true, fill: alpha(#ffffff, 0.22))
+            path([[9, 16.22], [16.498, 20.573], [16.498, 12.872]], closed: true, fill: alpha(#ffffff, 0.62))
+          }
+        }
+      }
+    }
+  }
+
   screen {
     title: str.settingsTitle
     Column {
       fill: true
-      scroll: true
       padding: [14, 10, 14, 28]
-      gap: 10
+      gap: 8
       background: kBg
+
+      Column {
+        weight: 1
+        scroll: true
+        gap: 10
 
       Text { text: str.settingsHint; font: mono; fontSize: 9; color: kMuted; maxLines: 3 }
 
@@ -509,53 +719,18 @@ face "Launch Deck" {
         }
       }
 
-      Column {
-        fill: width
-        gap: 6
-        Row {
-          align: center
-          gap: 7
-          Box { width: 3; height: 12; background: kAmber }
-          Text { text: str.savedProjects; font: mono; fontSize: 9; color: kAmber; letterSpacing: 0.8; weight: 1; maxLines: 1 }
-          Text { text: pad(len(projects), 2, "0"); font: mono; fontSize: 9; color: kMuted; maxLines: 1 }
-        }
-        if len(projects) == 0 {
-          Text { text: str.noSavedProjects; font: mono; fontSize: 9.5; color: kMuted; padding: [8, 4]; maxLines: 2 }
-        } else {
-          Column {
-            fill: width
-            gap: 5
-            for p, i in projects key i {
-              Row {
-                fill: width
-                align: center
-                gap: 8
-                padding: [9, 7]
-                background: i == editIndex ? alpha(kAmber, 0.12) : alpha(kSurf, 0.92)
-                border: 1
-                borderColor: i == editIndex ? kAmber : kAmber24
-                onTap: {
-                  editIndex = i
-                  fName = p.name
-                  fCmd = p.cmd
-                  fHint = p.hint ?? ""
-                  formError = ""
-                  deleteArmed = false
-                  haptic()
-                }
-                Row { gap: 0; background: kAmber; padding: [5, 1]; Text { text: pad(i + 1, 2, "0"); font: mono; fontSize: 8.5; color: kBg; maxLines: 1 } }
-                Column {
-                  weight: 1
-                  gap: 0
-                  Text { text: p.name; font: cond; fontWeight: 600; fontSize: 15; color: kInk; maxLines: 1 }
-                  Text { text: p.cmd; font: mono; fontSize: 8.5; color: kMuted; maxLines: 1 }
-                }
-                Text { text: str.edit; font: mono; fontSize: 8; color: kAmber; letterSpacing: 0.5; maxLines: 1 }
-              }
-            }
-          }
-        }
-        Text { text: str.commandsHint; font: mono; fontSize: 8.5; color: kMuted; maxLines: 2 }
+      if editIndex < 0 {
+        SavedProjects { }
+      }
+      Text { text: str.commandsHint; font: mono; fontSize: 8.5; color: kMuted; maxLines: 2 }
+      Spacer { height: 4 }
+      }
+
+      TipPlaque {
+        label: tipLabel
+        card: kSurf
+        frame: kAmber24
+        accentTint: kAmber
       }
     }
   }
