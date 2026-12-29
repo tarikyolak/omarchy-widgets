@@ -1,0 +1,384 @@
+face "Night Run" {
+ meta { owl: 21; description: "Race through neon traffic as your Codex limits change. Track local session tokens and compare five-hour and weekly usage on a second page."; version: "1.0.0"; license: "MIT"; category: "dev" }
+ strings {
+  en {
+   msg0: "NC  //  NIGHT RUN"
+   msg1: "tokens in the latest session"
+   msg2: "LIMIT  //  HAZARDS"
+   msg3: "PULLING OVER"
+   msg4: n => "${n} KM/H"
+   msg5: "REMAINING"
+   msg6: "paused"
+   msg7: "no data"
+   msg8: "up to "
+   msg9: " km/h"
+   msg10: "5 hours"
+   msg11: "Week"
+   msg12: "Waiting for Codex data"
+   msg13: "Resets  "
+   msg14: n => "Input  ${n}"
+   msg15: n => "Output  ${n}"
+   msg16: "USAGE  //  5 HOURS"
+   msg17: "Current"
+   msg18: "Until "
+   msg19: "History on the next page"
+  }
+  ru {
+   msg0: "NC  //  НОЧНОЙ ЗАЕЗД"
+   msg1: "токенов за последний сеанс"
+   msg2: "АВАРИЙКА  //  ЛИМИТ"
+   msg3: "СЪЕЗД НА ОБОЧИНУ"
+   msg4: n => "${n} КМ/Ч"
+   msg5: "ОСТАТОК ЛИМИТА"
+   msg6: "пауза"
+   msg7: "нет данных"
+   msg8: "до "
+   msg9: " км/ч"
+   msg10: "5 часов"
+   msg11: "Неделя"
+   msg12: "Ждём данные Codex"
+   msg13: "Сброс  "
+   msg14: n => "Вход  ${n}"
+   msg15: n => "Выход  ${n}"
+   msg16: "РАСХОД  //  5 ЧАСОВ"
+   msg17: "Сейчас"
+   msg18: "До "
+   msg19: "Журнал на соседней странице"
+  }
+ }
+ requires { pacman: ["bash","python"] }
+ padding: 0
+ background: #080b12
+ fps: 30
+ source logdata = cmd("""
+python - <<'PYTHON'
+import fcntl, json, os
+from pathlib import Path
+
+os.umask(0o077)
+root = Path.home()/'.codex'
+db = Path.home()/'.local/state/omalauncher/night-run-v1.json'
+db.parent.mkdir(parents=True, exist_ok=True)
+lock = db.with_suffix('.lock').open('a')
+fcntl.flock(lock, fcntl.LOCK_EX)
+files = json.loads(db.read_text()) if db.exists() else {}
+dirty = False
+for folder in ('sessions','archived_sessions'):
+    for path in (root/folder).rglob('*.jsonl'):
+        # Archiving moves the same rollout to another directory.
+        state = files.setdefault(path.name, {})
+        if not path.is_file() or path.is_symlink(): continue
+        size = path.stat().st_size
+        if size == state.get('offset',0):
+            continue
+        if size < state.get('offset',0):
+            state.clear()
+        dirty = True
+        with path.open('rb') as stream:
+            stream.seek(state.get('offset',0))
+            for line in stream:
+                if not line.endswith(bytes([10])):
+                    break
+                state['offset'] = stream.tell()
+                if b'token_count' not in line:
+                    continue
+                try:
+                    event = json.loads(line)
+                except ValueError:
+                    continue
+                p = event.get('payload') or {}
+                if p.get('type') != 'token_count':
+                    continue
+                r = p.get('rate_limits') or {}
+                if r.get('limit_id') != 'codex' or not r.get('primary'):
+                    continue
+                def limit(q):
+                    if q:
+                        return {k:q.get(k) for k in ('used_percent','resets_at')}
+                state.update(a=limit(r['primary']), b=limit(r.get('secondary')), stamp=event['timestamp'])
+                u = (p.get('info') or {}).get('total_token_usage')
+                if not u:
+                    continue
+                total = u['total_tokens']
+                delta = max(0,total-state.get('high',0))
+                state.update(high=max(total,state.get('high',0)), usage={k:u.get(k) for k in ("input_tokens","output_tokens","total_tokens")})
+                for k in ('a','b'):
+                    q = state[k]
+                    if q and q.get('resets_at'):
+                        table = state.setdefault(k+'history',{})
+                        end = str(q['resets_at'])
+                        table[end] = table.get(end,0)+delta
+if dirty:
+    tmp = db.with_suffix('.tmp')
+    tmp.write_text(json.dumps(files))
+    tmp.replace(db)
+latest = max(files.values(), key=lambda s:s.get('stamp',''), default={})
+out = {k:latest.get(k) for k in ('a','b','stamp','usage')}
+for k in ('ahistory','bhistory'):
+    rows = []
+    for end,n in sorted((int(t),v) for s in files.values() for t,v in s.get(k,{}).items()):
+        # Server reset estimates jitter by a few seconds.
+        if not rows or end-rows[-1]['until'] > 60:
+            rows.append(dict(until=end,tokens=0))
+        rows[-1]['tokens'] += n
+    out[k] = list(reversed(rows))[:60]
+print(json.dumps(out))
+PYTHON
+""") every 30s timeout 25s json
+ source now = clock every 1m
+ let mint = #00f0ff
+ let pale = #fcee09
+ let lilac = #aac4d0
+ let limits = [logdata.a,logdata.b]
+ let lefts = limits.map(q => q.used_percent == null || q.resets_at <= now ? -1 : clamp(100-q.used_percent,0,100))
+ // Harmonic mean gives more weight to the tighter limit.
+ let a = lefts[0]
+ let b = lefts[1]
+ let fuel = a==0 || b==0 ? 0 : a<0 || b<0 ? max(a,b) : 2*a*b/(a+b)
+ let target = fuel<=0 ? 0 : 55+round(295*fuel/100)
+ state speed = 0
+ state dist = 0
+ state pull = 0
+ state stopped = false persist
+ state stopAt = -1
+ // Fractional occupancy is distributed across successive groups.
+ let congestion = stopped ? 1 : fuel<0 ? 0.375 : 1-fuel/100
+ // Finish the next pass, then cross the empty space between traffic groups.
+ every frame {
+  if fuel==0 { stopped=true }
+  if fuel>0 && (!stopped || (a>0 && b>0)) { stopped=false }
+  if stopped {
+   if stopAt<0 { stopAt=floor(dist+0.65)+0.50 }
+   if dist<stopAt {
+    speed = min(max(speed,65),55+250*(stopAt-dist))
+    dist = min(stopAt,dist+dt*speed/265)
+   } else {
+    pull = min(1,pull+dt*0.68)
+    speed = round(55*(1-pull))
+   }
+  } else {
+   stopAt = -1
+   if pull>0 {
+    pull = max(0,pull-dt*0.68)
+    speed = round(55*(1-pull))
+   } else {
+    speed = speed+clamp(target-speed,-dt*180,dt*180)
+    dist = (dist+dt*speed/265)%240
+   }
+  }
+ }
+ // At each integer distance the player passes a group in a reserved gap.
+ let route = [2,3,4,3,2,1,0,1,2,1,2,3,4,5,4,3,2,3,2,1]
+ let u = logdata.usage
+ let w = min(tileWidth,520)
+ Column {
+  fill: true
+  scroll: true
+  gap: 0
+  Spacer { height: 22 }
+  Row {
+   padding: [20,0]
+   Text { text: str.msg0; color: mint; font: mono; bold: true; fontSize: 16; weight: 1 }
+   Text { text: fmtTime(now,"HH:mm"); color: lilac; font: mono }
+  }
+  Spacer { height: 22 }
+  Text { text: u.total_tokens == null ? "—" : fmtNum(u.total_tokens); fontSize: w*0.115; font: mono; bold: true; align: center; color: pale }
+  Text { text: str.msg1; align: center; color: lilac; fontSize: 14 }
+  Spacer { height: 14 }
+  Canvas {
+   fill: width
+   height: w*0.86
+   let unit=w/400
+   let stepNo=floor(dist)
+   let frac=dist-stepNo
+   let turn=clamp((frac-0.18)/0.64,0,1)
+   let delta=route[(stepNo+1)%20]-route[stepNo%20]
+   let normal=route[stepNo%20]+delta*turn*turn*(3-2*turn)
+   let lane=normal+(6.2-normal)*pull*pull*(3-2*pull)
+   let yaw=pull>0 ? (stopped ? 1 : -1)*pull*(1-pull)*5 : delta*turn*(1-turn)*4
+   let aim=200-(lane-2.5)*39
+   translate((width-w)/2,0) {
+    scale(unit,unit,0,0) {
+     clip(0,0,400,344) {
+      rect(0,0,400,112,fill:linear(0,0,0,103,[#080922,#622061,#ff4161,#ffb33a]))
+      circle(214,63,38,fill:linear(0,25,0,98,[#fff61b,#ff5941]))
+      for j in range(7) { rect(174,54+j*6,80,1+j*0.4,fill:#d63859) }
+      for i in range(31) {
+       let x=i*14-9-(lane-2)*2
+       let h=12+hash(i,8)*min(93,abs(x-205)*0.63)
+       let tint=i%3==0 ? #ff3158 : mint
+       rect(x,106-h,15,h+1,fill:#251638)
+       rect(x+4,101-h,6,6,fill:#251638)
+       rect(x+6,91-h,0.8,13,fill:#341641)
+       rect(x+6,91-h,1,1.5,fill:#ff3959)
+       for j in range(4) {
+        rect(x+2,109-h+j*4,3+hash(i,j)*7,1.3,fill:alpha(tint,0.24+hash(i,j)*0.6))
+       }
+      }
+      for i in range(19) {
+       let x=i*24-25-(lane-2)*4
+       let h=6+hash(i,9)*min(80,abs(x-184)*0.47)
+       rect(x,107-h,22,h,fill:#090e21)
+       rect(x+2,107-h,1,h,fill:alpha(mint,0.5))
+       if h>28 { rect(x+6,111-h,12,4,fill:i%2==0 ? #ff3251 : pale) }
+      }
+      rect(0,106,400,240,fill:linear(0,106,0,344,[#46203e,#161a30,#080d19]))
+      // Road-space projection. The five interior dividers stay fixed to the lanes.
+      for i in range(7) {
+       let dx=aim-200+(i-3)*60
+       line(200,106,200+dx*1.6,346,stroke:alpha(#879acd,0.14),width:0.9)
+      }
+      for i in range(15) {
+       let p=1/((i+1-(dist*4)%1)*0.34+0.34)
+       let q=p/(1+0.15*p)
+       for j in range(5) {
+        let dx=aim-200+(j-2)*60
+        line(200+dx*p,106+150*p,200+dx*q,106+150*q,stroke:alpha(#b6d6ef,0.75),width:2*p)
+       }
+      }
+      for side in [-1,1] {
+       let edge=aim-200+side*180
+       let dx=edge+(side>0 ? 85 : 0)
+       if side>0 {
+        path([[200,106],[200+edge*1.6,346],[200+dx*1.6,346]],closed:true,fill:#252536)
+        line(200,106,200+edge*1.6,346,stroke:#ffc43b,width:2)
+       }
+       let neon=side<0 ? #ff2857 : mint
+       path([[200,106],[200+dx*1.6,346],[200+side*500,346],[200+side*500,106]],closed:true,fill:#0a0b1c)
+       for j in range(3) {
+        line(200,106,200+dx*1.6,346-j*12,stroke:neon,width:j==0 ? 2 : 1)
+       }
+       for j in range(10) {
+        let z=1/(0.5+(j+1-(dist*1.5)%1)*0.67)
+        let x=200+dx*z
+        let y=106+150*z
+        line(x,y,x,y-135*z,stroke:#354364,width:4*z)
+        line(x,y-135*z,x-side*27*z,y-135*z,stroke:neon,width:3*z)
+        line(x,y,x-side*7*z,y+19*z,stroke:alpha(neon,0.36),width:3*z)
+       }
+      }
+      // Cars in each group occupy distinct lanes outside the passing lane.
+      for j in range(7) {
+       let n=stepNo+6-j
+       let d=n-dist
+       if d > -0.39 {
+        let z=1/(1+d*1.27)
+        let gap=route[n%20]
+        let cars=1+floor(4*congestion+((n*7)%20)/20)
+        for k in range(cars) {
+         let prev=route[(n+19)%20]
+         let first=prev>gap ? prev-gap-1 : prev-gap+5
+         let track=(gap+1+(first+k*2)%5)%6
+         let kind=(n*7+k*3)%5
+         let paint=[#ff444f,#cbd9ff,#fda900,#24d5ba,#996aff,#459bff,#f759a6][(n*3+k)%7]
+         let roof=kind==1 ? 37 : kind==2 ? 31 : 24
+         translate(200+z*(aim-200+(track-2.5)*60),106+150*z) {
+          scale(z,z,0,0) {
+           rect(-21,-6,42,8,fill:#060712)
+           rect(-17,-roof,34,roof-8,radius:3,fill:paint)
+           rect(-15,3-roof,30,roof-19,fill:#172039)
+           rect(-20,-17,40,12,radius:2,fill:paint)
+           rect(-19,-8,38,4,fill:#121626)
+           rect(-5,-10,10,4,fill:#fff2ba)
+           if kind==2 { rect(-6,-34,12,4,fill:pale) }
+           for side in [-1,1] {
+            rect(side*14-4,-15,8,4,fill:#ff1338)
+            rect(side*14-3,-14,6,1,fill:#ffb5a4)
+            rect(side*14-2,0,4,15,fill:alpha(#ff1349,0.19))
+           }
+          }
+         }
+        }
+       }
+      }
+      translate(200+(lane-2.5)*21,256) {
+       rotate(yaw*4,0,-13) {
+        rect(-27,-8,54,13,radius:4,fill:#03050b)
+        rect(-22,1,44,3,fill:mint)
+        for side in [-1,1] {
+         rect(side*19-5,-14,10,16,radius:2,fill:#02030a)
+         path([[side*24,-8],[side*14,-8],[side*21,48],[side*25,48]],closed:true,fill:alpha(#ff193e,0.19))
+        }
+        path([[-26,-7],[-25,-22],[-17,-35],[15,-35],[25,-22],[26,-7]],closed:true,fill:#101623,stroke:#ffb534,width:1.6)
+        path([[-19,-22],[-13,-33],[13,-33],[19,-22]],closed:true,fill:#293854)
+        for i in range(4) { rect(-13-i,-32+i*3,26+2*i,1.7,fill:#070916) }
+        rect(-28,-24,56,3,fill:#050714)
+        rect(-28,-24,56,1,fill:#ffdb58)
+        rect(-25,-19,50,6,fill:#660b2c)
+        rect(-24,-18,48,3,fill:#ff173b)
+        rect(-23,-17,46,1,fill:#ffcbc0)
+        rect(-6,-12,12,5,fill:#ffcb33)
+        rect(-4,-10,8,1.4,fill:#0a0b10)
+        for side in [-1,1] {
+         rect(side*17-6,-12,12,1.5,fill:#fcac2a)
+         if stopped && time%0.88<0.44 {
+          circle(side*21,-16,11,fill:alpha(#ff9500,0.27))
+          rect(side*21-4,-19,8,6,fill:#ff9900)
+          rect(side*21-3,-18,6,3,fill:#fff27c)
+          rect(side*21-3,5,6,12,fill:alpha(#ff9700,0.38))
+         }
+         for j in range(2) {
+          let x=side*(11+j*5)
+          circle(x,-6,2.4,fill:#708399)
+          circle(x,-6,1.5,fill:mint)
+          if speed>150 {
+           path([[x-1.6,-5],[x+1.6,-5],[x+2*yaw,4+hash(j,floor(dist*50))*10]],closed:true,fill:alpha(mint,0.73))
+          }
+         }
+        }
+       }
+      }
+      rect(0,305,400,39,fill:alpha(#030610,0.9))
+      text(stopped ? (pull==1 ? str.msg2 : str.msg3) : "NC  //  NIGHT RUN",14,324,size:12,font:mono,bold:true,color:stopped ? #ffb528 : mint)
+      text(str.msg4(round(speed)),386,324,size:19,font:mono,bold:true,align:end,color:pale)
+      rect(0,341,400*speed/350,3,fill:#ff3157)
+     }
+    }
+   }
+  }
+  Column {
+   padding: [22,16]
+   gap: 10
+   Row {
+    Text { text: str.msg5; font: mono; bold: true; color: pale; weight: 1 }
+    Text { text: stopped ? str.msg6 : fuel<0 ? str.msg7 : str.msg8 + fmtNum(target) + str.msg9; color: mint; font: mono }
+   }
+   for q,i in limits {
+    let v = lefts[i]
+    let c = v<20 ? #ff8076 : i==0 ? mint : #fcee09
+    Row {
+     Text { text: i==0 ? str.msg10 : str.msg11; color: pale; weight: 1 }
+     Text { text: v<0 ? "—" : "${v}%"; font: mono; bold: true; color: c }
+    }
+    Canvas {
+     height: 13
+     fill: width
+     let step = width/25
+     for j in range(25) {
+      rect(j*step,0,step-2,13,fill: #1a2531)
+      rect(j*step,0,(step-2)*clamp(v/4-j,0,1),13,fill: c)
+     }
+    }
+    Text { text: v<0 ? str.msg12 : str.msg13 + fmtTime(q.resets_at,"dd.MM  HH:mm"); color: lilac; fontSize: 12 }
+   }
+   Spacer { height: 4 }
+   Row {
+    Text { text: str.msg14(fmtNum(u.input_tokens ?? 0)); color: lilac; fontSize: 13; weight: 1 }
+    Text { text: str.msg15(fmtNum(u.output_tokens ?? 0)); color: lilac; fontSize: 13 }
+   }
+  }
+  Column {
+   padding: [22,10]
+   gap: 8
+   Text { text: str.msg16; color: #fcee09; font: mono; bold: true }
+   for item,i in (logdata.ahistory ?? []).take(2) {
+    Row {
+     Text { text: item.until>now ? str.msg17 : str.msg18 + fmtTime(item.until,"dd.MM HH:mm"); weight: 1; color: lilac }
+     Text { text: fmtNum(item.tokens); font: mono; color: mint }
+    }
+   }
+   Text { text: str.msg19; color: lilac; fontSize: 12 }
+  }
+  Spacer { height: screenInset }
+ }
+}

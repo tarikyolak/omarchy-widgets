@@ -1,0 +1,155 @@
+face "Night Run History" {
+ meta { owl: 21 }
+ strings {
+  en {
+   msg12: "Waiting for Codex data"
+   msg13: "Resets  "
+   msg18: "Until "
+   msg20: "TOKEN HISTORY"
+   msg21: "5 HOURS"
+   msg22: "WEEK"
+   msg23: "CURRENT WINDOW"
+   msg24: "PAST WINDOWS"
+   msg25: "Usage will appear here after a reset."
+   msg26: "Local Codex logs only. Counts include cached input and model output."
+  }
+  ru {
+   msg12: "Ждём данные Codex"
+   msg13: "Сброс  "
+   msg18: "До "
+   msg20: "ЖУРНАЛ ТОКЕНОВ"
+   msg21: "5 ЧАСОВ"
+   msg22: "НЕДЕЛЯ"
+   msg23: "ТЕКУЩИЙ ЛИМИТ"
+   msg24: "ПРОШЛЫЕ ЛИМИТЫ"
+   msg25: "Здесь появится расход после сброса."
+   msg26: "По журналам Codex на этом устройстве. Включены входные токены, в том числе из кеша, и ответ модели."
+  }
+ }
+ requires { pacman: ["bash","python"] }
+ source data = cmd("""
+python - <<'PYTHON'
+import fcntl, json, os
+from pathlib import Path
+
+os.umask(0o077)
+root = Path.home()/'.codex'
+db = Path.home()/'.local/state/omalauncher/night-run-v1.json'
+db.parent.mkdir(parents=True, exist_ok=True)
+lock = db.with_suffix('.lock').open('a')
+fcntl.flock(lock, fcntl.LOCK_EX)
+files = json.loads(db.read_text()) if db.exists() else {}
+dirty = False
+for folder in ('sessions','archived_sessions'):
+    for path in (root/folder).rglob('*.jsonl'):
+        # Archiving moves the same rollout to another directory.
+        state = files.setdefault(path.name, {})
+        if not path.is_file() or path.is_symlink(): continue
+        size = path.stat().st_size
+        if size == state.get('offset',0):
+            continue
+        if size < state.get('offset',0):
+            state.clear()
+        dirty = True
+        with path.open('rb') as stream:
+            stream.seek(state.get('offset',0))
+            for line in stream:
+                if not line.endswith(bytes([10])):
+                    break
+                state['offset'] = stream.tell()
+                if b'token_count' not in line:
+                    continue
+                try:
+                    event = json.loads(line)
+                except ValueError:
+                    continue
+                p = event.get('payload') or {}
+                if p.get('type') != 'token_count':
+                    continue
+                r = p.get('rate_limits') or {}
+                if r.get('limit_id') != 'codex' or not r.get('primary'):
+                    continue
+                def limit(q):
+                    if q:
+                        return {k:q.get(k) for k in ('used_percent','resets_at')}
+                state.update(a=limit(r['primary']), b=limit(r.get('secondary')), stamp=event['timestamp'])
+                u = (p.get('info') or {}).get('total_token_usage')
+                if not u:
+                    continue
+                total = u['total_tokens']
+                delta = max(0,total-state.get('high',0))
+                state.update(high=max(total,state.get('high',0)), usage={k:u.get(k) for k in ("input_tokens","output_tokens","total_tokens")})
+                for k in ('a','b'):
+                    q = state[k]
+                    if q and q.get('resets_at'):
+                        table = state.setdefault(k+'history',{})
+                        end = str(q['resets_at'])
+                        table[end] = table.get(end,0)+delta
+if dirty:
+    tmp = db.with_suffix('.tmp')
+    tmp.write_text(json.dumps(files))
+    tmp.replace(db)
+latest = max(files.values(), key=lambda s:s.get('stamp',''), default={})
+out = {k:latest.get(k) for k in ('a','b','stamp','usage')}
+for k in ('ahistory','bhistory'):
+    rows = []
+    for end,n in sorted((int(t),v) for s in files.values() for t,v in s.get(k,{}).items()):
+        # Server reset estimates jitter by a few seconds.
+        if not rows or end-rows[-1]['until'] > 60:
+            rows.append(dict(until=end,tokens=0))
+        rows[-1]['tokens'] += n
+    out[k] = list(reversed(rows))[:60]
+print(json.dumps(out))
+PYTHON
+""") every 30s timeout 25s json
+ source now = clock every 1m
+ state week = false
+ let periods = (week ? data.bhistory : data.ahistory) ?? []
+ let yellowNC = #fcee09
+ let cyanNC = #00f0ff
+ let dim = #a2b9c9
+ let current = periods[0].until > now
+ background: #080b12
+ padding: [20,0]
+ Column {
+  fill: true
+  scroll: true
+  gap: 14
+  Spacer { height: 12 }
+  Row {
+   Text { text: "NC  //  CODEX"; font: mono; weight: 1; color: cyanNC; bold: true }
+   Text { text: fmtTime(now,"dd.MM  HH:mm"); font: mono; color: dim }
+  }
+  Text { text: str.msg20; font: mono; bold: true; color: yellowNC; fontSize: 28 }
+  Canvas {
+   fill: width
+   height: 10
+   rect(0,0,width-90,3,fill: #ff3656)
+   for i in range(10) { line(width-84+i*8,9,width-78+i*8,1,stroke: #ff3656,width: 4) }
+  }
+  Row {
+   gap: 6
+   for label,i in [str.msg21,str.msg22] {
+    let selected = week == (i==1)
+    Text { text: label; weight: 1; padding: 12; align: center; font: mono; bold: true; background: selected ? yellowNC : #182331; color: selected ? #080b12 : dim; onTap: week = i==1 }
+   }
+  }
+  Text { text: str.msg23; color: dim; font: mono; fontSize: 13 }
+  Text { text: current ? fmtNum(periods[0].tokens) : "—"; color: cyanNC; fontSize: 36; font: mono; bold: true }
+  Text { text: current ? str.msg13 + fmtTime(periods[0].until,"dd.MM.yyyy  HH:mm") : str.msg12; color: dim }
+  Spacer { height: 8 }
+  Text { text: str.msg24; color: yellowNC; font: mono; bold: true }
+  let past = periods.filter(x => x.until <= now)
+  if !past[0] { Text { text: str.msg25; color: dim } }
+  for item in past {
+   Row {
+    background: #121b26
+    padding: 12
+    Text { text: str.msg18 + fmtTime(item.until,"dd.MM HH:mm"); weight: 1; color: dim; fontSize: 13 }
+    Text { text: fmtNum(item.tokens); font: mono; color: cyanNC; bold: true }
+   }
+  }
+  Text { text: str.msg26; color: dim; fontSize: 13; maxLines: 5 }
+  Spacer { height: screenInset }
+ }
+}
