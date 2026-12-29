@@ -1,6 +1,224 @@
-widget "Yandex Home" {
-  meta { owl: 29; description: "Control Yandex smart-home devices and scenarios from your home screen"; version: "1.0"; license: "MIT"; category: "home" }
+widget "home switches" {
+  meta { owl: 29; description: "Lights, sockets, groups and scenarios of a Yandex smart home as switches on your home screen. Needs a free Yandex token."; version: "1.0.1"; license: "MIT"; category: "home" }
   requires { pacman: [] }
+
+  strings {
+    en {
+      Device: "Device"
+      W: a => "${a} W"
+      Group: "Group"
+      gOn: (a, b) => "${a} of ${b} on"
+      Sensor: "Sensor"
+      hum: a => "humidity ${a}%"
+      open: "open"
+      closed: "closed"
+      motion: "motion"
+      leak: "LEAK!"
+      bat: a => "battery ${a}%"
+      Scenario: "Scenario"
+      t12: "Yandex didn't answer within 30 seconds. Check the connection and the iot:control permission."
+      scA: "Scenario “"
+      scB: "” started"
+      t15: "Yandex took the request but returned no result for the devices"
+      t16: "Yandex confirmed the command"
+      t17: a => "Yandex didn't confirm the command (HTTP ${a})"
+      t18: "The token expired or was revoked. Renew it in the settings."
+      t19: "The token lacks iot:control. Add the permission and get a new token."
+      t20: "Too many requests. Wait a moment."
+      t21: "Can't reach Yandex's cloud. Check the internet connection."
+      t22: a => "Yandex server error (${a})"
+      t23: "The device is offline. Check its power and network."
+      t24: "The device doesn't support this action"
+      t25: "The scenario is turned off in Yandex's app"
+      t26: "The device didn't carry out the command"
+      on: "On"
+      off: "Off"
+      t29: "Sending the command to Yandex…"
+      t30: "No room"
+      t31: "To tile"
+      t32: "Hide"
+      t33: "Tap to run"
+      t34: "Scenario turned off"
+      t35: "No readings"
+      title: "Home switches"
+      t37: "Your Yandex smart home on the home screen"
+      t38: "Switch lights, sockets and groups and run scenarios with one tap. It needs a free Yandex ID token once; the steps are explained."
+      t39: "Connect"
+      t40: "App"
+      t41: "The token expired or was revoked. A new one takes a minute; your devices and favorites stay."
+      t42: "No access (403). Check iot:view and iot:control in the OAuth app."
+      t43: "Renew token"
+      t44: "loading…"
+      t45: a => "${a} on"
+      t46: "all off"
+      t47: "Couldn't update. Tap to open the settings."
+      t48: "All"
+      t49: "Favorites"
+      t50: "Groups"
+      t51: "Loading devices from Yandex…"
+      t52: "No favorites yet. Star some in the list."
+      t53: "No devices to switch here yet"
+      t54: "Open all devices and scenarios →"
+      t55: a => "${a} more, open all →"
+      t56: "Yandex smart home app"
+      t57: "Open Yandex's own app"
+      t58: "Switching from the tile needs a Yandex OAuth token (once, about 2 minutes, free). The tile talks to api.iot.yandex.net directly, with no other servers."
+      t59: "Quick sign-in (Client ID already saved)"
+      t60: "Get a new token from Yandex ID"
+      t61: "Paste token from clipboard"
+      t62: "Empty token. Copy the code from Yandex's page or the link with access_token="
+      t63: "Step 1. Create an OAuth app"
+      t64: "1. Open the page below and sign in with the Yandex ID of your smart home.\n2. Any name works (such as Oma Home); platform “Web services”.\n3. Redirect URI: https://oauth.yandex.ru/verification_code (button below).\n4. Under “Data access” add iot:view and iot:control: copy them with the buttons below and pick them from the suggestions.\n5. Create the app and copy its Client ID. Get the token only after adding both permissions; if you add iot:control later, request a new token."
+      t65: "  Open the app page"
+      t66: "Copy redirect URI"
+      t67: "Redirect URI copied"
+      t68: "iot:view copied"
+      t69: "iot:control copied"
+      t70: "The short buttons copy the permissions, ready to paste into the “Data access” field."
+      t71: "Step 2. Sign in with Yandex ID and get a token"
+      t72: "Paste the Client ID of the app you created and tap the sign-in button."
+      t73: "Client ID (such as 0123456789abcdef…)"
+      t74: "Get token (opens Yandex ID)"
+      t75: "Paste the Client ID from step 1 first"
+      t76: "Copy sign-in link (for another browser)"
+      t77: "Sign-in link copied"
+      t78: "Paste the Client ID first"
+      t79: "Yandex shows a page with a long code: long-press it and copy. (The token in the address bar disappears after 2 seconds, so copy the code on the page.)"
+      t80: "Step 3. Paste the token"
+      t81: "Token (shown as dots), then Enter"
+      t82: "Paste from clipboard and connect"
+      t83: "The token stays on this phone, encrypted."
+      t84: "Loading devices…"
+      t85: (a, b) => "${a} devices, ${b} on"
+      t86: a => "Couldn't update (code ${a})"
+      t87: "Yandex cloud · direct access"
+      t88: "The star pins a device or group to the tile. “Hide” takes a device off the tile but keeps it in this list; “To tile” brings it back. Pull the list down to refresh."
+      t89: "The token is stored encrypted and sent only to api.iot.yandex.net."
+      t90: "Paste a new token"
+      t91: "Get the token again"
+      t92: "Disconnect account"
+      t93: "The token isn't valid. Tap to enter a new one."
+      t94: "Couldn't load the devices. Tap to try again."
+      t95: "Devices"
+      t96: a => "Groups (${a})"
+      t97: a => "Scenarios (${a})"
+      t98: a => "Sensors (${a})"
+      t99: "All homes"
+      t100: "Tap the star on a device or group to pin it here and on the tile."
+      t101: "No devices with an on/off switch in this room."
+      t102: "No device groups. You can create them in Yandex's smart home app."
+      t103: "No scenarios yet. Create them in Yandex's smart home app."
+      t104: "No sensors."
+    }
+    ru {
+      Device: "Устройство"
+      W: a => "${a} Вт"
+      Group: "Группа"
+      gOn: (a, b) => "Вкл. ${a} из ${b}"
+      Sensor: "Датчик"
+      hum: a => "влажность ${a}%"
+      open: "открыто"
+      closed: "закрыто"
+      motion: "движение"
+      leak: "ПРОТЕЧКА!"
+      bat: a => "батарея ${a}%"
+      Scenario: "Сценарий"
+      t12: "Яндекс не ответил за 30 секунд — проверьте соединение и право iot:control"
+      scA: "Сценарий «"
+      scB: "» запущен"
+      t15: "Яндекс принял запрос, но не вернул результат для устройств"
+      t16: "Яндекс подтвердил выполнение команды"
+      t17: a => "Яндекс не подтвердил выполнение команды (HTTP ${a})"
+      t18: "Токен истёк или отозван — обновите его в настройках"
+      t19: "У токена нет iot:control — добавьте право и получите новый токен"
+      t20: "Слишком много запросов — подождите немного"
+      t21: "Нет связи с облаком Яндекса — проверьте интернет"
+      t22: a => "Ошибка сервера Яндекса (${a})"
+      t23: "Устройство недоступно — проверьте питание и сеть"
+      t24: "Устройство не поддерживает это действие"
+      t25: "Сценарий отключён в приложении Яндекса"
+      t26: "Устройство не выполнило команду"
+      on: "Вкл"
+      off: "Выкл"
+      t29: "Отправляю команду Яндексу…"
+      t30: "Без комнаты"
+      t31: "На плитку"
+      t32: "Скрыть"
+      t33: "Нажмите, чтобы запустить"
+      t34: "Сценарий отключён"
+      t35: "Нет показаний"
+      title: "Выключатели"
+      t37: "Устройства Яндекса прямо на рабочем столе"
+      t38: "Включайте и выключайте свет, розетки, группы и запускайте сценарии в один тап. Нужен один раз получить бесплатный токен Яндекс ID — подскажем как."
+      t39: "Подключить"
+      t40: "Приложение"
+      t41: "Токен истёк или отозван. Получите новый за минуту — список устройств и избранное сохранятся."
+      t42: "Нет доступа (403). Проверьте права iot:view и iot:control в OAuth-приложении."
+      t43: "Обновить токен"
+      t44: "загрузка…"
+      t45: a => "${a} вкл."
+      t46: "всё выкл."
+      t47: "Не удалось обновить данные — нажмите, чтобы открыть настройки"
+      t48: "Все"
+      t49: "Избранное"
+      t50: "Группы"
+      t51: "Загружаю устройства из Яндекса…"
+      t52: "Нет избранных: добавьте их звёздочкой в списке"
+      t53: "Здесь пока нет устройств для включения"
+      t54: "Открыть все устройства и сценарии →"
+      t55: a => "Ещё ${a} — открыть все →"
+      t56: "Приложение умного дома Яндекса"
+      t57: "Открыть официальное приложение Яндекса"
+      t58: "Для управления с плитки нужен OAuth-токен Яндекса (делается один раз за ~2 минуты, бесплатно). Плитка ходит напрямую в api.iot.yandex.net без сторонних серверов."
+      t59: "Быстрый вход (Client ID уже сохранён)"
+      t60: "Получить новый токен через Яндекс ID"
+      t61: "Вставить токен из буфера"
+      t62: "Пустой токен — скопируйте код со страницы Яндекса или ссылку с access_token="
+      t63: "Шаг 1. Создайте OAuth-приложение"
+      t64: "1. Откройте страницу создания (кнопка ниже), войдите в Яндекс ID умного дома.\n2. Название любое (например, Oma Home), платформа «Веб-сервисы».\n3. Redirect URI: https://oauth.yandex.ru/verification_code (кнопка ниже).\n4. В «Доступ к данным» добавьте iot:view и iot:control: скопируйте кнопками ниже и выберите из подсказки.\n5. Нажмите «Создать приложение» и скопируйте Client ID. Получайте токен только после добавления обоих прав; если iot:control добавили позже, запросите новый токен."
+      t65: "  Открыть создание приложения"
+      t66: "Копировать Redirect URI"
+      t67: "Redirect URI скопирован"
+      t68: "iot:view скопирован"
+      t69: "iot:control скопирован"
+      t70: "Короткие кнопки копируют права в буфер — удобно вставлять в поле «Доступ к данным»."
+      t71: "Шаг 2. Войдите с Яндекс ID и получите токен"
+      t72: "Вставьте Client ID из созданного приложения и нажмите кнопку авторизации."
+      t73: "Client ID (например 0123456789abcdef…)"
+      t74: "Получить токен (открыть Яндекс ID)"
+      t75: "Сначала вставьте Client ID из шага 1"
+      t76: "Скопировать ссылку входа (для другого браузера)"
+      t77: "Ссылка входа скопирована"
+      t78: "Сначала вставьте Client ID"
+      t79: "Яндекс покажет страницу с длинным кодом — сделайте на нём долгое нажатие → «Копировать». (Токен в адресной строке исчезает через 2 секунды, копируйте сам код на экране.)"
+      t80: "Шаг 3. Вставьте токен в плитку"
+      t81: "Токен (показывается точками) — и Enter"
+      t82: "Вставить из буфера и подключить"
+      t83: "Токен хранится только на этом телефоне в зашифрованном виде."
+      t84: "Загружаю устройства…"
+      t85: (a, b) => "Устройств: ${a} · включено: ${b}"
+      t86: a => "Ошибка обновления (код ${a})"
+      t87: "Облако Яндекса · прямой доступ"
+      t88: "Звёздочка закрепляет устройство или группу на плитке. Кнопка «Скрыть» убирает устройство с плитки, но оставляет его в этом списке; «На плитку» возвращает его. Потяните список вниз, чтобы обновить состояние."
+      t89: "Токен хранится зашифрованно и отправляется только на api.iot.yandex.net."
+      t90: "Вставить новый токен"
+      t91: "Получить токен заново"
+      t92: "Отключить аккаунт"
+      t93: "Токен недействителен — нажмите, чтобы ввести новый"
+      t94: "Не удалось загрузить устройства — нажмите, чтобы повторить"
+      t95: "Устройства"
+      t96: a => "Группы (${a})"
+      t97: a => "Сценарии (${a})"
+      t98: a => "Датчики (${a})"
+      t99: "Все дома"
+      t100: "Нажмите на звёздочку у устройства или группы, чтобы закрепить его здесь и на плитке."
+      t101: "В этой комнате нет устройств с кнопкой вкл/выкл."
+      t102: "Групп устройств нет. Их можно создать в приложении умного дома Яндекса."
+      t103: "Сценариев пока нет. Создайте их в приложении умного дома Яндекса."
+      t104: "Датчиков нет."
+    }
+  }
+
   page: 3
   order: 1
   size: 8x6
@@ -54,7 +272,7 @@ widget "Yandex Home" {
 
   source now = clock every 5s
   // Облако Яндекса вызывается напрямую из Android (http/post): Linux не нужен.
-  source home = http(token == null ? null : "https://api.iot.yandex.net/v1.0/user/info", {Authorization: "Bearer ${token}", Accept: "application/json"}) every 20s timeout 15s json status
+  source home = http(token == null ? null : "https://api.iot.yandex.net/v1.0/user/info", {Authorization: "Bearer ${token}", Accept: "application/json"}) every 60s timeout 15s json status
 
   let data = home.out ?? {}
   let httpCode = home.code ?? 0
@@ -78,7 +296,7 @@ widget "Yandex Home" {
     key: "d:" + d.id,
     id: d.id,
     kind: "device",
-    name: d.name ?? "Устройство",
+    name: d.name ?? str.Device,
     type: d.type ?? "",
     roomId: d.room ?? "",
     room: get(roomMap, d.room ?? "", ""),
@@ -92,15 +310,15 @@ widget "Yandex Home" {
     on: (x.optO != null && now - x.optO.t < 30 && x.optO.v != x.rawOn) ? x.optO.v : x.rawOn
   }))
   let devItemsSub = devItems.map(x => merge(x, {
-    sub: (x.power != null && x.on ? "${round(x.power, 0)} Вт" : (x.room != "" ? x.room : ""))
+    sub: (x.power != null && x.on ? str.W(round(x.power, 0)) : (x.room != "" ? x.room : ""))
   }))
   let devOnMap = reduce(devItemsSub, (acc, x) => set(acc, x.id, x.on), {})
 
-  let grpPass = (data.groups ?? []).map(g => ({
+  let grpPass = filter(data.groups ?? [], g => household == "" || g.household_id == null || g.household_id == household).map(g => ({
     key: "g:" + g.id,
     id: g.id,
     kind: "group",
-    name: g.name ?? "Группа",
+    name: g.name ?? str.Group,
     type: g.type ?? "light",
     roomId: "",
     room: "",
@@ -119,13 +337,13 @@ widget "Yandex Home" {
   }))
   let grpItems = grpMid2.map(g => merge(g, {
     on: (g.optO != null && now - g.optO.t < 30 && g.optO.v != g.rawOn) ? g.optO.v : g.rawOn,
-    sub: g.nTotal > 0 ? "Вкл. ${g.nOn} из ${g.nTotal}" : "Группа"
+    sub: g.nTotal > 0 ? str.gOn(g.nOn, g.nTotal) : str.Group
   }))
 
   let otherPass = filter(rawDevs, d => find(d.capabilities ?? [], c => c.type == "devices.capabilities.on_off") == null).map(d => ({
     key: "s:" + d.id,
     id: d.id,
-    name: d.name ?? "Датчик",
+    name: d.name ?? str.Sensor,
     type: d.type ?? "sensor",
     room: get(roomMap, d.room ?? "", ""),
     temp: find(d.properties ?? [], p => p.state.instance == "temperature").state.value,
@@ -138,18 +356,18 @@ widget "Yandex Home" {
   let otherItems = otherPass.map(x => merge(x, {
     info: join(filter([
       x.temp != null ? "${round(x.temp, 1)}°" : "",
-      x.hum != null ? "влажность ${round(x.hum, 0)}%" : "",
-      x.openV == "opened" || x.openV == "open" ? "открыто" : (x.openV == "closed" ? "закрыто" : ""),
-      x.motionV == "detected" ? "движение" : "",
-      x.leakV == "detected" ? "ПРОТЕЧКА!" : "",
-      x.bat != null ? "батарея ${round(x.bat, 0)}%" : ""
+      x.hum != null ? str.hum(round(x.hum, 0)) : "",
+      x.openV == "opened" || x.openV == "open" ? str.open : (x.openV == "closed" ? str.closed : ""),
+      x.motionV == "detected" ? str.motion : "",
+      x.leakV == "detected" ? str.leak : "",
+      x.bat != null ? str.bat(round(x.bat, 0)) : ""
     ], s => s != ""), " · ")
   }))
 
   let scenarios = (data.scenarios ?? []).map(s => ({
     key: "sc:" + s.id,
     id: s.id,
-    name: s.name ?? "Сценарий",
+    name: s.name ?? str.Scenario,
     active: s.is_active != false
   }))
 
@@ -167,7 +385,7 @@ widget "Yandex Home" {
   let tileItems = sortBy(filter(tilePool, x => x.kind != "device" || !contains(hidden, x.key)), x => x.fav ? 0 : 1)
   let hasBanner = problem != "" || activeNotice != "" || loadFailed
   let availH = th - 20 - 32 - 8 - (showChips ? 39 : 0) - (hasBanner ? 36 : 0)
-  let cardH = denseTile ? 62 : 92
+  let cardH = denseTile ? 72 : 92
   let nRows = max(1, floor((availH + 8) / (cardH + 8)))
   let screenDevs0 = roomFilter == "fav" ? filter(devItemsSub, x => x.fav) : filter(devItemsSub, x => roomFilter == "all" || x.roomId == roomFilter)
   let screenDevs = sortBy(screenDevs0, x => x.fav ? 0 : 1)
@@ -177,7 +395,7 @@ widget "Yandex Home" {
       requestDeadline = 0
       opt = {}
       notice = ""
-      problem = "Яндекс не ответил за 30 секунд — проверьте соединение и право iot:control"
+      problem = str.t12
     }
   }
 
@@ -194,40 +412,41 @@ widget "Yandex Home" {
     let errCode = actRes.error_code ?? ""
     if value.ok && len(badDevs) == 0 {
       problem = ""
+      refresh()
       if actionKind == "scenario" {
-        notice = "Сценарий «" + lastActionName + "» запущен"
+        notice = str.scA + lastActionName + str.scB
         noticeUntil = now + 8
       } else if len(devRes) == 0 {
-        problem = "Яндекс принял запрос, но не вернул результат для устройств"
+        problem = str.t15
       } else if any(devRes, d => any(d.capabilities ?? [], c => c.state.action_result.status == "DONE")) {
-        notice = "Яндекс подтвердил выполнение команды"
+        notice = str.t16
         noticeUntil = now + 8
       } else {
-        problem = "Яндекс не подтвердил выполнение команды (HTTP ${value.code})"
+        problem = str.t17(value.code)
       }
     } else {
       opt = {}
       notice = ""
       if !value.ok {
         if value.code == 401 {
-          problem = "Токен истёк или отозван — обновите его в настройках"
+          problem = str.t18
         } else if value.code == 403 {
-          problem = "У токена нет iot:control — добавьте право и получите новый токен"
+          problem = str.t19
         } else if value.code == 429 {
-          problem = "Слишком много запросов — подождите немного"
+          problem = str.t20
         } else if value.code == -1 || value.code == 0 {
-          problem = transportErr != "" ? transportErr : "Нет связи с облаком Яндекса — проверьте интернет"
+          problem = transportErr != "" ? transportErr : str.t21
         } else {
-          problem = response.message ?? (transportErr != "" ? transportErr : "Ошибка сервера Яндекса (${value.code})")
+          problem = response.message ?? (transportErr != "" ? transportErr : str.t22(value.code))
         }
       } else if errCode == "DEVICE_UNREACHABLE" {
-        problem = "Устройство недоступно — проверьте питание и сеть"
+        problem = str.t23
       } else if errCode == "INVALID_ACTION" {
-        problem = "Устройство не поддерживает это действие"
+        problem = str.t24
       } else if errCode == "SCENARIO_IS_DISABLED" {
-        problem = "Сценарий отключён в «Доме с Алисой»"
+        problem = str.t25
       } else {
-        problem = actRes.error_message ?? (actRes.error_code ?? "Устройство не выполнило команду")
+        problem = actRes.error_message ?? (actRes.error_code ?? str.t26)
       }
     }
   }
@@ -338,7 +557,7 @@ widget "Yandex Home" {
         if it.fav {
           Image { src: icStar; size: 10; tint: accent }
         }
-        Text { text: it.on ? "Вкл" : "Выкл"; fontSize: 10; color: it.on ? accent : alpha(foreground, 0.55) }
+        Text { text: it.on ? str.on : str.off; fontSize: 10; color: it.on ? accent : alpha(foreground, 0.55) }
       }
       Text {
         text: it.name
@@ -356,7 +575,7 @@ widget "Yandex Home" {
         problem = ""
         notice = ""
         let next = !it.on
-        notice = "Отправляю команду Яндексу…"
+        notice = str.t29
         noticeUntil = now + 30
         requestDeadline = now + 30
         if it.kind == "group" {
@@ -397,14 +616,14 @@ widget "Yandex Home" {
           weight: 1
           gap: 2
           Text { text: it.name; fontSize: 15; bold: it.on; color: foreground; maxLines: 1 }
-          Text { text: it.sub != "" ? it.sub : (it.room != "" ? it.room : "Без комнаты"); fontSize: 12; color: alpha(foreground, 0.65); maxLines: 1 }
+          Text { text: it.sub != "" ? it.sub : (it.room != "" ? it.room : str.t30); fontSize: 12; color: alpha(foreground, 0.65); maxLines: 1 }
         }
         onTap: {
           haptic("light")
           problem = ""
           notice = ""
           let next = !it.on
-          notice = "Отправляю команду Яндексу…"
+          notice = str.t29
           noticeUntil = now + 30
           requestDeadline = now + 30
           opt = set(opt, it.id, {v: next, t: now})
@@ -421,7 +640,7 @@ widget "Yandex Home" {
         }
       }
       Text {
-        text: contains(hidden, it.key) ? "На плитку" : "Скрыть"
+        text: contains(hidden, it.key) ? str.t31 : str.t32
         fontSize: 10
         color: contains(hidden, it.key) ? accent : alpha(foreground, 0.55)
         onTap: {
@@ -435,7 +654,7 @@ widget "Yandex Home" {
           problem = ""
           notice = ""
           let next = !it.on
-          notice = "Отправляю команду Яндексу…"
+          notice = str.t29
           noticeUntil = now + 30
           requestDeadline = now + 30
           opt = set(opt, it.id, {v: next, t: now})
@@ -477,7 +696,7 @@ widget "Yandex Home" {
           problem = ""
           notice = ""
           let next = !it.on
-          notice = "Отправляю команду Яндексу…"
+          notice = str.t29
           noticeUntil = now + 30
           requestDeadline = now + 30
           opt = set(reduce(it.devIds, (acc, did) => set(acc, did, {v: next, t: now}), opt), it.id, {v: next, t: now})
@@ -499,7 +718,7 @@ widget "Yandex Home" {
           problem = ""
           notice = ""
           let next = !it.on
-          notice = "Отправляю команду Яндексу…"
+          notice = str.t29
           noticeUntil = now + 30
           requestDeadline = now + 30
           opt = set(reduce(it.devIds, (acc, did) => set(acc, did, {v: next, t: now}), opt), it.id, {v: next, t: now})
@@ -531,7 +750,7 @@ widget "Yandex Home" {
         weight: 1
         gap: 2
         Text { text: s.name; fontSize: 15; bold: true; color: foreground; maxLines: 1 }
-        Text { text: s.active ? "Нажмите, чтобы запустить" : "Сценарий отключён"; fontSize: 12; color: alpha(foreground, 0.6); maxLines: 1 }
+        Text { text: s.active ? str.t33 : str.t34; fontSize: 12; color: alpha(foreground, 0.6); maxLines: 1 }
       }
       onTap: {
         if s.active {
@@ -540,7 +759,7 @@ widget "Yandex Home" {
           notice = ""
           actionKind = "scenario"
           lastActionName = s.name
-          notice = "Отправляю команду Яндексу…"
+          notice = str.t29
           noticeUntil = now + 30
           requestDeadline = now + 30
           sent = post("https://api.iot.yandex.net/v1.0/scenarios/${enc(s.id)}/actions", null, {Authorization: "Bearer ${token}", Accept: "application/json", "Content-Type": "application/json"})
@@ -567,7 +786,7 @@ widget "Yandex Home" {
         gap: 2
         Text { text: it.name; fontSize: 14; color: foreground; maxLines: 1 }
         Text {
-          text: (it.info != "" ? it.info : "Нет показаний") + (it.room != "" ? " · " + it.room : "")
+          text: (it.info != "" ? it.info : str.t35) + (it.room != "" ? " · " + it.room : "")
           fontSize: 12
           color: alpha(foreground, 0.65)
           maxLines: 1
@@ -587,15 +806,15 @@ widget "Yandex Home" {
       Row {
         align: center
         gap: 12
-        Image { src: "app:com.yandex.iot"; size: 42 }
+        Image { src: icGroup; size: 42; tint: accent }
         Column {
           gap: 2
-          Text { text: "Дом с Алисой"; style: title; bold: true; maxLines: 1 }
-          Text { text: "Устройства Яндекса прямо на рабочем столе"; fontSize: 12; color: alpha(foreground, 0.7); maxLines: 2 }
+          Text { text: str.title; style: title; bold: true; maxLines: 1 }
+          Text { text: str.t37; fontSize: 12; color: alpha(foreground, 0.7); maxLines: 2 }
         }
       }
       Text {
-        text: "Включайте и выключайте свет, розетки, группы и запускайте сценарии в один тап. Нужен один раз получить бесплатный токен Яндекс ID — подскажем как."
+        text: str.t38
         fontSize: 13
         color: alpha(foreground, 0.8)
         maxLines: 3
@@ -608,7 +827,7 @@ widget "Yandex Home" {
           padding: [10, 10]
           radius: 8 * corners
           background: accent
-          Text { text: "Подключить"; fontSize: 13; bold: true; color: dark_background; maxLines: 1 }
+          Text { text: str.t39; fontSize: 13; bold: true; color: dark_background; maxLines: 1 }
           onTap: screen()
         }
         Row {
@@ -616,7 +835,7 @@ widget "Yandex Home" {
           padding: [10, 12]
           radius: 8 * corners
           background: alpha(foreground, 0.08)
-          Text { text: "Приложение"; fontSize: 13; color: foreground; maxLines: 1 }
+          Text { text: str.t40; fontSize: 13; color: foreground; maxLines: 1 }
           onTap: androidApp("com.yandex.iot")
         }
       }
@@ -627,9 +846,9 @@ widget "Yandex Home" {
       padding: 10
       gap: 10
       justify: center
-      Text { text: "Дом с Алисой"; style: title; bold: true }
+      Text { text: str.title; style: title; bold: true }
       Text {
-        text: httpCode == 401 ? "Токен истёк или отозван. Получите новый за минуту — список устройств и избранное сохранятся." : "Нет доступа (403). Проверьте права iot:view и iot:control в OAuth-приложении."
+        text: httpCode == 401 ? str.t41 : str.t42
         style: body
         color: alpha(foreground, 0.85)
       }
@@ -641,7 +860,7 @@ widget "Yandex Home" {
           padding: [10, 10]
           radius: 8 * corners
           background: accent
-          Text { text: "Обновить токен"; fontSize: 13; bold: true; color: dark_background }
+          Text { text: str.t43; fontSize: 13; bold: true; color: dark_background }
           onTap: { token = null; screen() }
         }
       }
@@ -653,10 +872,10 @@ widget "Yandex Home" {
       Row {
         align: center
         gap: 6
-        Image { src: "app:com.yandex.iot"; size: 22 }
-        Text { text: "Дом с Алисой"; fontSize: 15; bold: true; color: foreground; maxLines: 1; weight: 1; onTap: screen() }
+        Image { src: icGroup; size: 22; tint: accent }
+        Text { text: str.title; fontSize: 15; bold: true; color: foreground; maxLines: 1; weight: 1; onTap: screen() }
         Text {
-          text: firstLoad ? "загрузка…" : (onAllCount > 0 ? "${onAllCount} вкл." : "всё выкл.")
+          text: firstLoad ? str.t44 : (onAllCount > 0 ? str.t45(onAllCount) : str.t46)
           fontSize: 11
           color: onAllCount > 0 && !firstLoad ? accent : alpha(foreground, 0.7)
           padding: [6, 3]
@@ -691,7 +910,7 @@ widget "Yandex Home" {
         Text { text: activeNotice; fontSize: 11; color: accent; maxLines: 1; padding: [5, 8]; radius: 6 * corners; background: alpha(accent, 0.1) }
       } else if loadFailed {
         Text {
-          text: "Не удалось обновить данные — нажмите, чтобы открыть настройки"
+          text: str.t47
           fontSize: 11
           color: red
           maxLines: 1
@@ -703,12 +922,12 @@ widget "Yandex Home" {
         Row {
           scroll: true
           gap: 6
-          RoomChip { label: "Все"; val: "all"; active: roomFilter == "all" }
+          RoomChip { label: str.t48; val: "all"; active: roomFilter == "all" }
           if len(pinned) > 0 {
-            RoomChip { label: "Избранное"; val: "fav"; active: roomFilter == "fav" }
+            RoomChip { label: str.t49; val: "fav"; active: roomFilter == "fav" }
           }
           if len(grpItems) > 0 {
-            RoomChip { label: "Группы"; val: "groups"; active: roomFilter == "groups" }
+            RoomChip { label: str.t50; val: "groups"; active: roomFilter == "groups" }
           }
           for r in rooms key r.id {
             RoomChip { label: r.name; val: r.id; active: roomFilter == r.id }
@@ -723,13 +942,13 @@ widget "Yandex Home" {
           align: center
           gap: 6
           Text {
-            text: firstLoad ? "Загружаю устройства из Яндекса…" : (roomFilter == "fav" ? "Нет избранных: добавьте их звёздочкой в списке" : "Здесь пока нет устройств для включения")
+            text: firstLoad ? str.t51 : (roomFilter == "fav" ? str.t52 : str.t53)
             fontSize: 13
             color: alpha(foreground, 0.7)
             align: center
             maxLines: 2
           }
-          Text { text: "Открыть все устройства и сценарии →"; fontSize: 12; color: accent; onTap: screen() }
+          Text { text: str.t54; fontSize: 12; color: accent; onTap: screen() }
         }
       } else {
         Column {
@@ -745,7 +964,7 @@ widget "Yandex Home" {
           }
           if len(tileItems) > nCols * nRows {
             Text {
-              text: "Ещё ${len(tileItems) - nCols * nRows} — открыть все →"
+              text: str.t55(len(tileItems) - nCols * nRows)
               fontSize: 11
               color: alpha(accent, 0.9)
               align: center
@@ -761,7 +980,7 @@ widget "Yandex Home" {
   // ---------- Полноэкранный вид ----------
 
   screen {
-    title: "Дом с Алисой"
+    title: str.title
 
     if token == null {
       Column {
@@ -778,17 +997,17 @@ widget "Yandex Home" {
           background: alpha(foreground, 0.06)
           border: 1
           borderColor: alpha(foreground, 0.1)
-          Image { src: "app:com.yandex.iot"; size: 32 }
+          Image { src: icGroup; size: 32; tint: accent }
           Column {
             weight: 1
-            Text { text: "Дом с Алисой (приложение)"; fontSize: 14; bold: true; color: foreground }
-            Text { text: "Открыть официальное приложение Яндекса"; fontSize: 12; color: alpha(foreground, 0.65) }
+            Text { text: str.t56; fontSize: 14; bold: true; color: foreground }
+            Text { text: str.t57; fontSize: 12; color: alpha(foreground, 0.65) }
           }
           onTap: androidApp("com.yandex.iot")
         }
 
         Text {
-          text: "Для управления с плитки нужен OAuth-токен Яндекса (делается один раз за ~2 минуты, бесплатно). Плитка ходит напрямую в api.iot.yandex.net без сторонних серверов."
+          text: str.t58
           fontSize: 12
           color: alpha(foreground, 0.85)
         }
@@ -801,13 +1020,13 @@ widget "Yandex Home" {
             background: alpha(accent, 0.1)
             border: 1
             borderColor: alpha(accent, 0.35)
-            Text { text: "Быстрый вход (Client ID уже сохранён)"; fontSize: 14; bold: true; color: accent }
+            Text { text: str.t59; fontSize: 14; bold: true; color: accent }
             Row {
               justify: center
               padding: [10, 10]
               radius: 8 * corners
               background: accent
-              Text { text: "Получить новый токен через Яндекс ID"; fontSize: 13; bold: true; color: dark_background }
+              Text { text: str.t60; fontSize: 13; bold: true; color: dark_background }
               onTap: url("https://oauth.yandex.ru/authorize?response_type=token&client_id=" + enc(trim(clientId)))
             }
             Row {
@@ -815,7 +1034,7 @@ widget "Yandex Home" {
               padding: [9, 10]
               radius: 8 * corners
               background: alpha(foreground, 0.08)
-              Text { text: "Вставить токен из буфера"; fontSize: 13; color: foreground }
+              Text { text: str.t61; fontSize: 13; color: foreground }
               onTap: {
                 clip = paste()
                 let srcVar = clip
@@ -829,7 +1048,7 @@ widget "Yandex Home" {
                       problem = ""
                       opt = {}
                     } else {
-                      problem = "Пустой токен — скопируйте код со страницы Яндекса или ссылку с access_token="
+                      problem = str.t62
                     }
               }
             }
@@ -866,9 +1085,9 @@ widget "Yandex Home" {
           background: alpha(foreground, 0.045)
           border: 1
           borderColor: alpha(foreground, 0.1)
-          Text { text: "Шаг 1. Создайте OAuth-приложение"; fontSize: 15; bold: true; color: accent }
+          Text { text: str.t63; fontSize: 15; bold: true; color: accent }
           Text {
-            text: "1. Откройте страницу создания (кнопка ниже), войдите в Яндекс ID умного дома.\n2. Название любое (например, Oma Home), платформа «Веб-сервисы».\n3. Redirect URI: https://oauth.yandex.ru/verification_code (кнопка ниже).\n4. В «Доступ к данным» добавьте iot:view и iot:control: скопируйте кнопками ниже и выберите из подсказки.\n5. Нажмите «Создать приложение» и скопируйте Client ID. Получайте токен только после добавления обоих прав; если iot:control добавили позже, запросите новый токен."
+            text: str.t64
             fontSize: 12
             color: alpha(foreground, 0.88)
           }
@@ -878,13 +1097,13 @@ widget "Yandex Home" {
             radius: 8 * corners
             background: accent
             Image { src: icOpen; size: 16; tint: dark_background; padding: 0 }
-            Text { text: "  Открыть создание приложения"; fontSize: 13; bold: true; color: dark_background }
+            Text { text: str.t65; fontSize: 13; bold: true; color: dark_background }
             onTap: url("https://oauth.yandex.ru/client/new")
           }
           Row {
             gap: 6
             Text {
-              text: "Копировать Redirect URI"
+              text: str.t66
               fontSize: 11
               color: alpha(foreground, 0.9)
               padding: [8, 6]
@@ -892,7 +1111,7 @@ widget "Yandex Home" {
               background: alpha(foreground, 0.08)
               onTap: {
                 copy("https://oauth.yandex.ru/verification_code")
-                notice = "Redirect URI скопирован"
+                notice = str.t67
                 noticeUntil = now + 8
               }
             }
@@ -905,7 +1124,7 @@ widget "Yandex Home" {
               background: alpha(accent, 0.12)
               onTap: {
                 copy("iot:view")
-                notice = "iot:view скопирован"
+                notice = str.t68
                 noticeUntil = now + 8
               }
             }
@@ -918,12 +1137,12 @@ widget "Yandex Home" {
               background: alpha(accent, 0.12)
               onTap: {
                 copy("iot:control")
-                notice = "iot:control скопирован"
+                notice = str.t69
                 noticeUntil = now + 8
               }
             }
           }
-          Text { text: "Короткие кнопки копируют права в буфер — удобно вставлять в поле «Доступ к данным»."; fontSize: 11; color: alpha(foreground, 0.55) }
+          Text { text: str.t70; fontSize: 11; color: alpha(foreground, 0.55) }
         }
 
         // Шаг 2
@@ -934,11 +1153,11 @@ widget "Yandex Home" {
           background: alpha(foreground, 0.045)
           border: 1
           borderColor: alpha(foreground, 0.1)
-          Text { text: "Шаг 2. Войдите с Яндекс ID и получите токен"; fontSize: 15; bold: true; color: accent }
-          Text { text: "Вставьте Client ID из созданного приложения и нажмите кнопку авторизации."; fontSize: 13; color: alpha(foreground, 0.85) }
+          Text { text: str.t71; fontSize: 15; bold: true; color: accent }
+          Text { text: str.t72; fontSize: 13; color: alpha(foreground, 0.85) }
           Input {
             text: clientId
-            placeholder: "Client ID (например 0123456789abcdef…)"
+            placeholder: str.t73
             color: foreground
             fontSize: 14
             onChange: clientId = value
@@ -949,12 +1168,12 @@ widget "Yandex Home" {
             padding: [10, 12]
             radius: 8 * corners
             background: accent
-            Text { text: "Получить токен (открыть Яндекс ID)"; fontSize: 13; bold: true; color: dark_background }
+            Text { text: str.t74; fontSize: 13; bold: true; color: dark_background }
             onTap: {
               if trim(clientId) != "" {
                 url("https://oauth.yandex.ru/authorize?response_type=token&client_id=" + enc(trim(clientId)))
               } else {
-                problem = "Сначала вставьте Client ID из шага 1"
+                problem = str.t75
               }
             }
           }
@@ -963,19 +1182,19 @@ widget "Yandex Home" {
             padding: [8, 12]
             radius: 8 * corners
             background: alpha(foreground, 0.07)
-            Text { text: "Скопировать ссылку входа (для другого браузера)"; fontSize: 12; color: foreground }
+            Text { text: str.t76; fontSize: 12; color: foreground }
             onTap: {
               if trim(clientId) != "" {
                 copy("https://oauth.yandex.ru/authorize?response_type=token&client_id=" + trim(clientId))
-                notice = "Ссылка входа скопирована"
+                notice = str.t77
                 noticeUntil = now + 8
               } else {
-                problem = "Сначала вставьте Client ID"
+                problem = str.t78
               }
             }
           }
           Text {
-            text: "Яндекс покажет страницу с длинным кодом — сделайте на нём долгое нажатие → «Копировать». (Токен в адресной строке исчезает через 2 секунды, копируйте сам код на экране.)"
+            text: str.t79
             fontSize: 11
             color: alpha(foreground, 0.75)
           }
@@ -989,9 +1208,9 @@ widget "Yandex Home" {
           background: alpha(accent, 0.07)
           border: 1
           borderColor: alpha(accent, 0.25)
-          Text { text: "Шаг 3. Вставьте токен в плитку"; fontSize: 15; bold: true; color: accent }
+          Text { text: str.t80; fontSize: 15; bold: true; color: accent }
           Input {
-            placeholder: "Токен (показывается точками) — и Enter"
+            placeholder: str.t81
             password: true
             clear: true
             color: foreground
@@ -1006,7 +1225,7 @@ widget "Yandex Home" {
         problem = ""
         opt = {}
       } else {
-        problem = "Пустой токен — скопируйте код со страницы Яндекса или ссылку с access_token="
+        problem = str.t62
       }
             }
           }
@@ -1015,7 +1234,7 @@ widget "Yandex Home" {
             padding: [11, 12]
             radius: 8 * corners
             background: accent
-            Text { text: "Вставить из буфера и подключить"; fontSize: 14; bold: true; color: dark_background }
+            Text { text: str.t82; fontSize: 14; bold: true; color: dark_background }
             onTap: {
               clip = paste()
               let srcVar = clip
@@ -1029,7 +1248,7 @@ widget "Yandex Home" {
                       problem = ""
                       opt = {}
                     } else {
-                      problem = "Пустой токен — скопируйте код со страницы Яндекса или ссылку с access_token="
+                      problem = str.t62
                     }
             }
           }
@@ -1037,7 +1256,7 @@ widget "Yandex Home" {
             align: center
             justify: center
             gap: 6
-            Text { text: "Токен хранится только на этом телефоне в зашифрованном виде."; fontSize: 11; color: alpha(foreground, 0.6) }
+            Text { text: str.t83; fontSize: 11; color: alpha(foreground, 0.6) }
           }
         }
       }
@@ -1054,14 +1273,14 @@ widget "Yandex Home" {
             weight: 1
             gap: 1
             Text {
-              text: firstLoad ? "Загружаю устройства…" : "Устройств: ${len(devItemsSub)} · включено: ${onAllCount}"
+              text: firstLoad ? str.t84 : str.t85(len(devItemsSub), onAllCount)
               fontSize: 13
               bold: true
               color: foreground
               maxLines: 1
             }
             Text {
-              text: loadFailed ? "Ошибка обновления (код ${httpCode})" : "Облако Яндекса · прямой доступ"
+              text: loadFailed ? str.t86(httpCode) : str.t87
               fontSize: 11
               color: loadFailed ? red : alpha(foreground, 0.6)
               maxLines: 1
@@ -1076,7 +1295,7 @@ widget "Yandex Home" {
           Box {
             width: 34; height: 34; radius: 8 * corners; align: center
             background: alpha(foreground, 0.07)
-            Image { src: "app:com.yandex.iot"; size: 22 }
+            Image { src: icGroup; size: 22; tint: accent }
             onTap: androidApp("com.yandex.iot")
           }
           Box {
@@ -1095,12 +1314,12 @@ widget "Yandex Home" {
             background: alpha(foreground, 0.05)
             border: 1
             borderColor: alpha(foreground, 0.12)
-            Text { text: "Звёздочка закрепляет устройство или группу на плитке. Кнопка «Скрыть» убирает устройство с плитки, но оставляет его в этом списке; «На плитку» возвращает его. Потяните список вниз, чтобы обновить состояние."; fontSize: 12; color: alpha(foreground, 0.8) }
-            Text { text: "Токен хранится зашифрованно и отправляется только на api.iot.yandex.net."; fontSize: 11; color: alpha(foreground, 0.6) }
+            Text { text: str.t88; fontSize: 12; color: alpha(foreground, 0.8) }
+            Text { text: str.t89; fontSize: 11; color: alpha(foreground, 0.6) }
             Row {
               gap: 6
               Text {
-                text: "Вставить новый токен"
+                text: str.t90
                 fontSize: 12
                 color: accent
                 padding: [8, 8]
@@ -1119,13 +1338,13 @@ widget "Yandex Home" {
                       problem = ""
                       opt = {}
                     } else {
-                      problem = "Пустой токен — скопируйте код со страницы Яндекса или ссылку с access_token="
+                      problem = str.t62
                     }
                 }
               }
               if trim(clientId) != "" {
                 Text {
-                  text: "Получить токен заново"
+                  text: str.t91
                   fontSize: 12
                   color: foreground
                   padding: [8, 8]
@@ -1138,7 +1357,7 @@ widget "Yandex Home" {
             Row {
               justify: end
               Text {
-                text: "Отключить аккаунт"
+                text: str.t92
                 fontSize: 12
                 color: red
                 padding: [8, 8]
@@ -1175,7 +1394,7 @@ widget "Yandex Home" {
             radius: 8 * corners
             background: alpha(red, 0.12)
             Text {
-              text: authBad ? "Токен недействителен — нажмите, чтобы ввести новый" : "Не удалось загрузить устройства — нажмите, чтобы повторить"
+              text: authBad ? str.t93 : str.t94
               fontSize: 12
               color: red
               weight: 1
@@ -1191,11 +1410,11 @@ widget "Yandex Home" {
         Row {
           scroll: true
           gap: 6
-          TabChip { label: "Устройства"; val: "devices"; active: tab == "devices" }
-          TabChip { label: "Группы (${len(grpItems)})"; val: "groups"; active: tab == "groups" }
-          TabChip { label: "Сценарии (${len(scenarios)})"; val: "scenarios"; active: tab == "scenarios" }
+          TabChip { label: str.t95; val: "devices"; active: tab == "devices" }
+          TabChip { label: str.t96(len(grpItems)); val: "groups"; active: tab == "groups" }
+          TabChip { label: str.t97(len(scenarios)); val: "scenarios"; active: tab == "scenarios" }
           if len(otherItems) > 0 {
-            TabChip { label: "Датчики (${len(otherItems)})"; val: "sensors"; active: tab == "sensors" }
+            TabChip { label: str.t98(len(otherItems)); val: "sensors"; active: tab == "sensors" }
           }
         }
 
@@ -1204,7 +1423,7 @@ widget "Yandex Home" {
             Row {
               scroll: true
               gap: 6
-              HouseChip { label: "Все дома"; val: ""; active: household == "" }
+              HouseChip { label: str.t99; val: ""; active: household == "" }
               for h in households key h.id {
                 HouseChip { label: h.name; val: h.id; active: household == h.id }
               }
@@ -1213,9 +1432,9 @@ widget "Yandex Home" {
           Row {
             scroll: true
             gap: 6
-            RoomChip { label: "Все"; val: "all"; active: roomFilter == "all" }
+            RoomChip { label: str.t48; val: "all"; active: roomFilter == "all" }
             if len(pinned) > 0 {
-              RoomChip { label: "Избранное"; val: "fav"; active: roomFilter == "fav" }
+              RoomChip { label: str.t49; val: "fav"; active: roomFilter == "fav" }
             }
             for r in rooms key r.id {
               RoomChip { label: r.name; val: r.id; active: roomFilter == r.id }
@@ -1228,7 +1447,7 @@ widget "Yandex Home" {
             gap: 6
             onPull: refresh()
             if len(screenDevs) == 0 && !firstLoad {
-              Text { text: roomFilter == "fav" ? "Нажмите на звёздочку у устройства или группы, чтобы закрепить его здесь и на плитке." : "В этой комнате нет устройств с кнопкой вкл/выкл."; style: muted; padding: 12 }
+              Text { text: roomFilter == "fav" ? str.t100 : str.t101; style: muted; padding: 12 }
             }
             for it in screenDevs key it.key {
               DeviceRow { it: it }
@@ -1242,7 +1461,7 @@ widget "Yandex Home" {
             gap: 8
             onPull: refresh()
             if len(grpItems) == 0 {
-              Text { text: "Групп устройств нет. Их можно создать в приложении «Дом с Алисой»."; style: muted; padding: 12 }
+              Text { text: str.t102; style: muted; padding: 12 }
             }
             for it in grpItems key it.key {
               GroupRow { it: it }
@@ -1256,7 +1475,7 @@ widget "Yandex Home" {
             gap: 8
             onPull: refresh()
             if len(scenarios) == 0 {
-              Text { text: "Сценариев пока нет. Создайте их в приложении «Дом с Алисой»."; style: muted; padding: 12 }
+              Text { text: str.t103; style: muted; padding: 12 }
             }
             for s in scenarios key s.key {
               ScenarioRow { s: s }
@@ -1270,7 +1489,7 @@ widget "Yandex Home" {
             gap: 6
             onPull: refresh()
             if len(otherItems) == 0 {
-              Text { text: "Датчиков нет."; style: muted; padding: 12 }
+              Text { text: str.t104; style: muted; padding: 12 }
             }
             for it in otherItems key it.key {
               SensorRow { it: it }
