@@ -2,7 +2,7 @@ face "Habits" {
   // Трекер привычек: цели и лимиты на день, неделю, месяц, квартал и год,
   // круглые отметки, серии и календарь истории. Всё хранится только на телефоне.
 
-  meta { owl: 29; description: "Habit tracker: goals and limits for day, week, month, quarter and year, with streaks and a calendar. History stays on the phone."; version: "1.0"; license: "MIT"; category: "productivity" }
+  meta { owl: 29; description: "Habit tracker: goals and limits for day, week, month, quarter and year, with streaks and a calendar. History stays on the phone. Searching for an icon asks iconify.design."; version: "1.0.1"; license: "MIT"; category: "productivity" }
   page: 0
   statusBar: false
   edge: true
@@ -27,7 +27,7 @@ face "Habits" {
   state fUnit = ""
   state fPraise = ""
   state fPraiseIcon = "star"
-  // "habit" writes the goal icon. "praise" writes the praise icon. Same picker, including SVG Repo.
+  // "habit" writes the goal icon. "praise" writes the praise icon. Same picker, including Iconify.
   state iconFor = "habit"
   state fError = ""
   state delId = ""
@@ -74,8 +74,8 @@ face "Habits" {
   // Shards, the glare and the slide need frames. Idle stays at 1.
   fps: (len(bits) > 0 || len(flight) > 0 || burstAge < 0.9 || pinAge < 0.65 || warnAge < 3.85) ? (modes.saver ? 24 : 30) : 1
 
-  // SVG Repo search results for the online icon picker; paused while iconTerm is empty.
-  source iconHtml = http(iconTerm == "" || view != "icon" ? null : "https://www.svgrepo.com/vectors/${enc(iconTerm)}/", {}) every 10m timeout 15s status
+  // Iconify search results for the online icon picker; paused while iconTerm is empty.
+  source iconFound = http(iconTerm == "" || view != "icon" ? null : "https://api.iconify.design/search?query=${enc(iconTerm)}&prefixes=lucide,tabler,ph,mdi&limit=32", {}) every 10m timeout 15s json status
 
   strings {
     en {
@@ -164,11 +164,11 @@ face "Habits" {
       iconsLoading: "Loading icons…"
       iconsFail: "Could not load icons. Tap to retry."
       iconsNone: "No icons found"
-      iconsBy: "Icons: SVG Repo"
+      iconsBy: "Icons: Iconify"
       builtinTitle: "Built-in icons"
       searchIcons: "Search icons online"
       searchIconsPlaceholder: "run, sleep, water…"
-      searchIconsHint: "Type a word and press Enter or the arrow to search SVG Repo."
+      searchIconsHint: "Type a word and press Enter or the arrow to search Iconify."
       results: "Results"
       editLocked: "Type, period and amount cannot be changed. Create a new habit instead."
       badName: "Enter a name"
@@ -309,11 +309,11 @@ face "Habits" {
       iconsLoading: "Загружаю иконки…"
       iconsFail: "Не удалось загрузить иконки. Нажмите, чтобы повторить."
       iconsNone: "Иконки не найдены"
-      iconsBy: "Иконки: SVG Repo"
+      iconsBy: "Иконки: Iconify"
       builtinTitle: "Встроенные иконки"
       searchIcons: "Поиск иконок онлайн"
-      searchIconsPlaceholder: "бег, сон, вода…"
-      searchIconsHint: "Введите слово и нажмите Enter или стрелку, чтобы искать на SVG Repo."
+      searchIconsPlaceholder: "run, sleep, water…"
+      searchIconsHint: "Введите слово по-английски и нажмите Enter или стрелку, чтобы искать на Iconify."
       results: "Найдено"
       editLocked: "Тип, период и количество изменить нельзя. Создайте новую привычку."
       badName: "Введите название"
@@ -371,7 +371,7 @@ face "Habits" {
   }
 
   // Built-in icons: Lucide Icons (https://lucide.dev, ISC License), tinted as monochrome silhouettes.
-  // Gear: Material Icons (Apache 2.0), from drawer.owl. Custom icons searched online come from SVG Repo.
+  // Gear: Material Icons (Apache 2.0), from drawer.owl. Custom icons searched online come from Iconify.
 
   let outfit = "https://raw.githubusercontent.com/google/fonts/main/ofl/outfit/Outfit%5Bwght%5D.ttf"
   let acid = accent
@@ -797,8 +797,8 @@ face "Habits" {
     }
   }
 
-  let iconResults = iconHtml != null && iconHtml.ok == true
-    ? unique(matchAll(iconHtml.out, '/show/[0-9]+/[a-zA-Z0-9_-]+\.svg')).take(24).map(p => "https://www.svgrepo.com" + p)
+  let iconResults = iconFound != null && iconFound.ok == true
+    ? (iconFound.out.icons ?? []).take(24).map(n => "https://api.iconify.design/" + replace(n, ":", "/") + ".svg")
     : []
   let appResults = (appQuery == "" ? (apps ?? []).sortBy(a => -(a.score ?? 0)) : rank(apps ?? [], appQuery)).take(60)
   // Duolingo rotates its launcher activity (PreStreakSaverN, themed aliases).
@@ -2177,8 +2177,12 @@ face "Habits" {
               borderColor: alpha(danger, 0.34)
               onTap: {
                 haptic("strong")
-                let ks = keys(log).filter(k => !startsWith(k, delId + "|"))
-                log = ks.reduce((acc, k) => set(acc, k, get(log, k, null)), {})
+                // Takes out this habit's own keys. keys() stops at 1000, so rebuilding the
+                // log from it would drop the other habits' newest history.
+                let a1 = reduce(range(1000).map(k => fmtTime(todayNoon - k * 86400, "yyyy-MM-dd")), (acc, p) => get(acc, delId + "|" + p, null) == null ? acc : remove(acc, delId + "|" + p), log)
+                let a2 = reduce(range(1000).map(k => fmtTime(todayNoon - (k + 1000) * 86400, "yyyy-MM-dd")), (acc, p) => get(acc, delId + "|" + p, null) == null ? acc : remove(acc, delId + "|" + p), a1)
+                let a3 = reduce(range(240).map(k => "${floor((yNow * 12 + mNow - 1 - k) / 12)}-${pad((yNow * 12 + mNow - 1 - k) % 12 + 1, 2, "0")}"), (acc, p) => get(acc, delId + "|" + p, null) == null ? acc : remove(acc, delId + "|" + p), a2)
+                log = reduce(flatten(range(20).map(y => ["${yNow - y}", "${yNow - y}-Q1", "${yNow - y}-Q2", "${yNow - y}-Q3", "${yNow - y}-Q4"])), (acc, p) => get(acc, delId + "|" + p, null) == null ? acc : remove(acc, delId + "|" + p), a3)
                 habits = habits.filter(h => h.id != delId)
                 archive = archive.filter(h => h.id != delId)
                 delId = ""
@@ -2235,8 +2239,12 @@ face "Habits" {
               borderColor: alpha(danger, 0.34)
               onTap: {
                 haptic("strong")
-                let ks = keys(log).filter(k => !startsWith(k, delId + "|"))
-                log = ks.reduce((acc, k) => set(acc, k, get(log, k, null)), {})
+                // Takes out this habit's own keys. keys() stops at 1000, so rebuilding the
+                // log from it would drop the other habits' newest history.
+                let a1 = reduce(range(1000).map(k => fmtTime(todayNoon - k * 86400, "yyyy-MM-dd")), (acc, p) => get(acc, delId + "|" + p, null) == null ? acc : remove(acc, delId + "|" + p), log)
+                let a2 = reduce(range(1000).map(k => fmtTime(todayNoon - (k + 1000) * 86400, "yyyy-MM-dd")), (acc, p) => get(acc, delId + "|" + p, null) == null ? acc : remove(acc, delId + "|" + p), a1)
+                let a3 = reduce(range(240).map(k => "${floor((yNow * 12 + mNow - 1 - k) / 12)}-${pad((yNow * 12 + mNow - 1 - k) % 12 + 1, 2, "0")}"), (acc, p) => get(acc, delId + "|" + p, null) == null ? acc : remove(acc, delId + "|" + p), a2)
+                log = reduce(flatten(range(20).map(y => ["${yNow - y}", "${yNow - y}-Q1", "${yNow - y}-Q2", "${yNow - y}-Q3", "${yNow - y}-Q4"])), (acc, p) => get(acc, delId + "|" + p, null) == null ? acc : remove(acc, delId + "|" + p), a3)
                 archive = archive.filter(h => h.id != delId)
                 habits = habits.filter(h => h.id != delId)
                 delId = ""
@@ -2708,9 +2716,9 @@ face "Habits" {
         Text { text: str.searchIconsHint; font: outfit; fontSize: 13; fontWeight: 420; color: dim; maxLines: 2; padding: [4, 0] }
         if iconTerm != "" {
           Text { text: "${str.results}: ${iconTerm}"; font: outfit; fontSize: 13; fontWeight: 560; color: alpha(acid, 0.95); padding: [6, 0] }
-          if iconHtml == null {
+          if iconFound == null {
             Text { text: str.iconsLoading; font: outfit; fontSize: 14; color: dim; padding: [8, 4] }
-          } else if iconHtml.ok != true {
+          } else if iconFound.ok != true {
             Text { text: str.iconsFail; font: outfit; fontSize: 14; color: alpha(danger, 0.95); padding: [8, 4]; onTap: refresh() }
           } else if len(iconResults) == 0 {
             Text { text: str.iconsNone; font: outfit; fontSize: 14; color: dim; padding: [8, 4] }
