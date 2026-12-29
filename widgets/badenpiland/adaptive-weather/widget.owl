@@ -1,0 +1,983 @@
+widget "adaptive weather" {
+  size: 4x2
+  minSize: 1x1
+  padding: 0
+  requires { pacman: [] }
+  meta {
+    owl: 18
+    description: "Minimal weather widget that adapts to any size (1x1 to 6x6+), revealing metrics, hourly, and 7-day forecasts as you resize. Custom location & units via Open-Meteo."
+    version: "1.0"
+    license: "MIT"
+    category: "world"
+  }
+
+  // --- Persisted customization ---
+  state locMode = "auto" persist          // "auto" or "city"
+  state savedLoc = null persist           // { name, sub, lat, lon }
+  state tempUnit = "auto" persist         // "auto" | "C" | "F"
+  state windUnit = "auto" persist         // "auto" | "km/h" | "mph" | "m/s" | "kn"
+  state precipUnit = "auto" persist       // "auto" | "mm" | "in"
+  state pressureUnit = "auto" persist     // "auto" | "hPa" | "inHg"
+  state clockFmt = "auto" persist         // "auto" | "12h" | "24h"
+
+  // --- Ephemeral UI state (screen) ---
+  state tab = "forecast"                  // "forecast" | "settings"
+  state query = ""
+
+  // --- Location sources ---
+  source here = android.location
+  let useGps = locMode == "auto" && here != null && here.available
+  let needIp = locMode == "auto" && here != null && !here.available
+
+  source ipGeo = http(needIp ? "https://get.geojs.io/v1/ip/geo.json" : null) every 1h timeout 8s json
+  source revGeo = http(
+    useGps ? "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${fixed(here.lat, 2)}&longitude=${fixed(here.lon, 2)}&localityLanguage=en" : null
+  ) every 1h timeout 8s json
+
+  let qClean = trim(query)
+  source searchRes = http(
+    len(qClean) >= 2 ? "https://geocoding-api.open-meteo.com/v1/search?name=${enc(qClean)}&count=6&language=en&format=json" : null
+  ) every 24h timeout 8s json
+
+  // Resolve active coordinates and display name
+  let revName = revGeo.city != null && revGeo.city != "" ? revGeo.city
+    : revGeo.locality != null && revGeo.locality != "" ? revGeo.locality
+    : revGeo.principalSubdivision
+  let revSub = revGeo.principalSubdivision != null && revGeo.principalSubdivision != ""
+    ? "${revGeo.principalSubdivision}, ${revGeo.countryCode ?? ""}"
+    : (revGeo.countryName ?? "")
+
+  let spot = locMode == "city" && savedLoc != null
+    ? savedLoc
+    : useGps
+      ? { lat: here.lat, lon: here.lon, name: revName ?? "current location", sub: revSub }
+      : ipGeo.latitude != null
+        ? { lat: num(ipGeo.latitude), lon: num(ipGeo.longitude), name: ipGeo.city ?? "local", sub: "${ipGeo.region ?? ""}${ipGeo.country_code != null ? ", " + ipGeo.country_code : ""}" }
+        : null
+
+  // --- Open-Meteo weather source ---
+  source meteo = http(
+    spot == null ? null : "https://api.open-meteo.com/v1/forecast?latitude=${fixed(spot.lat, 2)}&longitude=${fixed(spot.lon, 2)}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,uv_index,visibility&hourly=temperature_2m,precipitation_probability,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max,precipitation_sum&timezone=auto&forecast_days=7"
+  ) every 20m timeout 10s json status
+
+  let wx = meteo.ok ? meteo.out : null
+  let oc = wx.current
+  let oh = wx.hourly
+  let od = wx.daily
+  let ready = oc != null && od != null && oh != null
+  let loading = spot == null || meteo == null
+
+  // --- Units resolution ---
+  let tz = wx.timezone ?? ""
+  let autoF = contains([
+    "America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles",
+    "America/Phoenix", "America/Anchorage", "America/Detroit", "America/Boise",
+    "America/Juneau", "America/Sitka", "America/Nome", "America/Adak",
+    "America/Menominee", "America/Metlakatla", "America/Yakutat", "Pacific/Honolulu",
+    "Africa/Monrovia", "Asia/Yangon"
+  ], tz) || startsWith(tz, "America/Indiana/") || startsWith(tz, "America/Kentucky/") || startsWith(tz, "America/North_Dakota/")
+
+  let useF = tempUnit == "F" ? true : tempUnit == "C" ? false : autoF
+  let tSym = useF ? "°F" : "°C"
+  let tMul = useF ? 1.8 : 1
+  let tOff = useF ? 32 : 0
+
+  let effWind = windUnit == "auto" ? (useF ? "mph" : "km/h") : windUnit
+  let wMul = effWind == "mph" ? 0.621371 : effWind == "m/s" ? 0.277778 : effWind == "kn" ? 0.539957 : 1
+
+  let effPrecip = precipUnit == "auto" ? (useF ? "in" : "mm") : precipUnit
+  let effPressure = pressureUnit == "auto" ? (useF ? "inHg" : "hPa") : pressureUnit
+  let use12h = clockFmt == "12h" ? true : clockFmt == "24h" ? false : useF
+
+  // --- WMO code mappings ---
+  let wmoCode = {
+    "0": "113", "1": "116", "2": "116", "3": "122", "45": "248", "48": "260",
+    "51": "266", "53": "266", "55": "266", "56": "281", "57": "284",
+    "61": "296", "63": "302", "65": "308", "66": "311", "67": "314",
+    "71": "326", "73": "332", "75": "338", "77": "326",
+    "80": "353", "81": "356", "82": "359", "85": "368", "86": "371",
+    "95": "389", "96": "389", "99": "389"
+  }
+  let wmoText = {
+    "0": "clear", "1": "mostly clear", "2": "partly cloudy", "3": "overcast",
+    "45": "fog", "48": "rime fog",
+    "51": "light drizzle", "53": "drizzle", "55": "dense drizzle",
+    "56": "freezing drizzle", "57": "freezing drizzle",
+    "61": "light rain", "63": "rain", "65": "heavy rain",
+    "66": "freezing rain", "67": "freezing rain",
+    "71": "light snow", "73": "snow", "75": "heavy snow", "77": "snow grains",
+    "80": "light showers", "81": "showers", "82": "heavy showers",
+    "85": "snow showers", "86": "heavy snow",
+    "95": "thunderstorm", "96": "thunderstorm", "99": "severe storm"
+  }
+
+  // --- Derived weather values ---
+  let wmoKey = oc == null ? "3" : str(int(oc.weather_code))
+  let iconCode = get(wmoCode, wmoKey, "122")
+  let isNight = oc.is_day == 0
+  let cond = get(wmoText, wmoKey, "cloudy")
+  let skyTint = contains(["113", "116"], iconCode) ? (isNight ? blue : yellow) : foreground
+
+  let tempNow = oc == null ? null : round(oc.temperature_2m * tMul + tOff)
+  let feelsNow = oc == null ? null : round(oc.apparent_temperature * tMul + tOff)
+  let hiToday = od.temperature_2m_max[0] == null ? null : round(od.temperature_2m_max[0] * tMul + tOff)
+  let loToday = od.temperature_2m_min[0] == null ? null : round(od.temperature_2m_min[0] * tMul + tOff)
+
+  let windVal = oc == null ? null : (effWind == "m/s" ? fixed(num(oc.wind_speed_10m, 0) * wMul, 1) : str(round(num(oc.wind_speed_10m, 0) * wMul)))
+  let windDir = get(
+    ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
+    int((num(oc.wind_direction_10m, 0) + 22.5) / 45) % 8
+  )
+  let windStr = windVal == null ? "…" : "${windVal} ${effWind}"
+  let humStr = oc == null ? "…" : "${round(num(oc.relative_humidity_2m, 0))}%"
+  let rainProb = num(od.precipitation_probability_max[0], 0)
+  let precipAmt = num(od.precipitation_sum[0], 0)
+  let precipStr = effPrecip == "in" ? "${fixed(precipAmt * 0.0393701, 2)} in" : "${fixed(precipAmt, 1)} mm"
+  let uvVal = round(num(oc.uv_index, 0))
+  let uvLabel = uvVal >= 8 ? "very high" : uvVal >= 6 ? "high" : uvVal >= 3 ? "mod" : "low"
+  let pressStr = oc == null ? "…" : effPressure == "inHg" ? "${fixed(num(oc.pressure_msl, 1013) * 0.02953, 2)} inHg" : "${round(num(oc.pressure_msl, 1013))} hPa"
+  let visStr = oc == null ? "…" : useF ? "${round(num(oc.visibility, 0) / 1609)} mi" : "${round(num(oc.visibility, 0) / 1000)} km"
+
+  let srRaw = od.sunrise[0] ?? ""
+  let ssRaw = od.sunset[0] ?? ""
+  let srH = num(sub(srRaw, 11, 13), 0)
+  let srM = sub(srRaw, 14, 16)
+  let ssH = num(sub(ssRaw, 11, 13), 0)
+  let ssM = sub(ssRaw, 14, 16)
+  let srStr = srRaw == "" ? "…" : use12h ? "${srH % 12 == 0 ? 12 : srH % 12}:${srM}a" : "${pad(srH, 2, "0")}:${srM}"
+  let ssStr = ssRaw == "" ? "…" : use12h ? "${ssH % 12 == 0 ? 12 : ssH % 12}:${ssM}p" : "${pad(ssH, 2, "0")}:${ssM}"
+
+  let place = spot.name ?? "weather"
+  let placeSub = spot.sub ?? ""
+
+  // --- Hourly forecast (next 24h in 3h steps) ---
+  let curHour = num(sub(oc.time ?? "", 11, 13), 0)
+  let hoursAll = !ready ? [] : range(curHour, min(curHour + 24, len(oh.time ?? [])), 3).take(8).map(i => ({
+    idx: i,
+    label: i == curHour ? "now" : use12h ? "${(i % 24) % 12 == 0 ? 12 : (i % 24) % 12}${i % 24 < 12 ? "a" : "p"}" : "${pad(i % 24, 2, "0")}",
+    t: i == curHour ? tempNow : round(oh.temperature_2m[i] * tMul + tOff),
+    rain: num(oh.precipitation_probability[i], 0),
+    code: i == curHour ? iconCode : get(wmoCode, str(int(oh.weather_code[i])), "122"),
+    night: i == curHour ? isNight : oh.is_day[i] == 0
+  }))
+
+  // --- Daily forecast (up to 7 days) ---
+  let daysAll = !ready ? [] : range(len(od.time ?? [])).map(i => ({
+    date: od.time[i],
+    day: i == 0 ? "today" : lower(fmtTime(parseTime(od.time[i]), "EEE")),
+    lo: round(od.temperature_2m_min[i] * tMul + tOff),
+    hi: round(od.temperature_2m_max[i] * tMul + tOff),
+    rain: num(od.precipitation_probability_max[i], 0),
+    code: get(wmoCode, str(int(od.weather_code[i])), "122")
+  }))
+  let weekLo = len(daysAll) > 0 ? min(daysAll.map(d => d.lo)) : 0
+  let weekHi = len(daysAll) > 0 ? max(daysAll.map(d => d.hi)) : 1
+
+  // --- Responsive tile geometry (dp) ---
+  let tw = tileWidth ?? 260
+  let th = tileHeight ?? 130
+
+  let isMicro = tw < 105 && th < 105
+  let isSlimRow = th < 105 && tw >= 105
+  let isNarrowTall = tw < 105 && th >= 105
+  let isSquareSmall = tw >= 105 && tw < 175 && th >= 105 && th < 175
+
+  // Progressive disclosure thresholds for multi-row tiles
+  let showMetrics = th >= 110 && tw >= 165
+  let showHourly = th >= 170
+  let showDaily = th >= 235
+  let showFooter = th >= 350 && tw >= 220
+
+  let hourCount = tw >= 320 ? 6 : tw >= 245 ? 5 : tw >= 170 ? 4 : 3
+  let dayCount = th >= 445 ? 7 : th >= 395 ? 5 : th >= 310 ? 4 : 3
+  let tileHours = hoursAll.take(hourCount)
+  let tileDays = daysAll.take(dayCount)
+  let padSize = isMicro ? 6 : (isSlimRow && tw < 165) ? 8 : (isSlimRow || isNarrowTall || isSquareSmall) ? 10 : 14
+
+  onTap: screen()
+
+  // --- Reusable minimal components ---
+  component Divider() {
+    Spacer { height: 1; fill: width; background: alpha(muted, 0.16) }
+  }
+
+  component MiniStat(label, val, tint = foreground) {
+    Column {
+      gap: 1
+      weight: 1
+      Text { text: label; style: label; fontSize: 10; color: muted; maxLines: 1 }
+      Text { text: val; style: small; fontSize: 12; color: tint; maxLines: 1 }
+    }
+  }
+
+  component ScreenStat(label, val, subVal = "", tint = foreground) {
+    Column {
+      gap: 2
+      padding: [12, 10]
+      background: alpha(surface, 0.5)
+      radius: 8 * corners
+      Text { text: label; style: label; color: muted; maxLines: 1 }
+      Text { text: val; style: body; fontSize: 17; color: tint; maxLines: 1 }
+      if subVal != "" {
+        Text { text: subVal; style: label; color: muted; maxLines: 1 }
+      }
+    }
+  }
+
+  component TabChip(id, label) {
+    Text {
+      text: label
+      style: small
+      maxLines: 1
+      padding: [12, 6]
+      radius: 6 * corners
+      background: tab == id ? alpha(accent, 0.16) : alpha(surface, 0.4)
+      border: 1
+      borderColor: tab == id ? accent : alpha(muted, 0.2)
+      color: tab == id ? accent : muted
+      onTap: { tab = id; haptic() }
+    }
+  }
+
+  component TempChip(id, label) {
+    Text {
+      text: label
+      style: small
+      maxLines: 1
+      padding: [12, 6]
+      radius: 6 * corners
+      background: tempUnit == id ? alpha(accent, 0.16) : alpha(surface, 0.4)
+      border: 1
+      borderColor: tempUnit == id ? accent : alpha(muted, 0.2)
+      color: tempUnit == id ? accent : muted
+      onTap: { tempUnit = id; haptic() }
+    }
+  }
+
+  component WindChip(id, label) {
+    Text {
+      text: label
+      style: small
+      maxLines: 1
+      padding: [12, 6]
+      radius: 6 * corners
+      background: windUnit == id ? alpha(accent, 0.16) : alpha(surface, 0.4)
+      border: 1
+      borderColor: windUnit == id ? accent : alpha(muted, 0.2)
+      color: windUnit == id ? accent : muted
+      onTap: { windUnit = id; haptic() }
+    }
+  }
+
+  component PrecipChip(id, label) {
+    Text {
+      text: label
+      style: small
+      maxLines: 1
+      padding: [12, 6]
+      radius: 6 * corners
+      background: precipUnit == id ? alpha(accent, 0.16) : alpha(surface, 0.4)
+      border: 1
+      borderColor: precipUnit == id ? accent : alpha(muted, 0.2)
+      color: precipUnit == id ? accent : muted
+      onTap: { precipUnit = id; haptic() }
+    }
+  }
+
+  component PressChip(id, label) {
+    Text {
+      text: label
+      style: small
+      maxLines: 1
+      padding: [12, 6]
+      radius: 6 * corners
+      background: pressureUnit == id ? alpha(accent, 0.16) : alpha(surface, 0.4)
+      border: 1
+      borderColor: pressureUnit == id ? accent : alpha(muted, 0.2)
+      color: pressureUnit == id ? accent : muted
+      onTap: { pressureUnit = id; haptic() }
+    }
+  }
+
+  component ClockChip(id, label) {
+    Text {
+      text: label
+      style: small
+      maxLines: 1
+      padding: [12, 6]
+      radius: 6 * corners
+      background: clockFmt == id ? alpha(accent, 0.16) : alpha(surface, 0.4)
+      border: 1
+      borderColor: clockFmt == id ? accent : alpha(muted, 0.2)
+      color: clockFmt == id ? accent : muted
+      onTap: { clockFmt = id; haptic() }
+    }
+  }
+
+  // ==================== HOME TILE ====================
+  Column {
+    fill: true
+    padding: padSize
+    gap: 0
+
+    if !ready {
+      Column {
+        fill: true
+        align: center
+        justify: center
+        gap: 2
+        Text { text: loading ? "…" : "offline"; style: small; color: muted; align: center }
+        if !isMicro && !loading {
+          Text { text: "tap to retry"; style: label; color: muted; align: center }
+        }
+      }
+    } else if isMicro {
+      // 1x1: Icon + temperature only
+      Column {
+        fill: true
+        align: center
+        justify: center
+        gap: 0
+        Text { text: weatherIcon(iconCode, isNight); font: icon; fontSize: 22; color: skyTint; align: center }
+        Text { text: "${tempNow}°"; fontSize: 18; fontWeight: 300; color: foreground; align: center; maxLines: 1 }
+      }
+    } else if isNarrowTall {
+      // 1x2, 1x3, 1x4: Clean vertical column
+      Column {
+        fill: true
+        align: center
+        justify: center
+        gap: 4
+        Text { text: weatherIcon(iconCode, isNight); font: icon; fontSize: 26; color: skyTint; align: center }
+        Text { text: "${tempNow}°"; fontSize: 24; fontWeight: 200; color: foreground; align: center; maxLines: 1 }
+        if th >= 150 {
+          Text { text: "${hiToday}°/${loToday}°"; style: label; color: muted; align: center; maxLines: 1 }
+        }
+        if th >= 210 {
+          Divider { }
+          Text { text: "${rainProb}%"; style: label; color: rainProb >= 25 ? blue : muted; align: center; maxLines: 1 }
+          Text { text: windVal; style: label; color: muted; align: center; maxLines: 1 }
+        }
+        if th >= 285 {
+          Divider { }
+          for d in daysAll.drop(1).take(th >= 360 ? 3 : 2) key d.date {
+            Column {
+              gap: 0
+              align: center
+              Text { text: d.day; style: label; fontSize: 10; color: muted; align: center; maxLines: 1 }
+              Text { text: "${d.hi}°"; style: small; fontSize: 11; color: foreground; align: center; maxLines: 1 }
+            }
+          }
+        }
+      }
+    } else if isSlimRow {
+      // 2x1 .. 6x1: Sleek single-row bar
+      Row {
+        fill: true
+        align: center
+        gap: tw >= 220 ? 10 : tw < 165 ? 4 : 6
+        Text { text: weatherIcon(iconCode, isNight); font: icon; fontSize: tw < 165 ? 20 : 26; color: skyTint; width: tw < 165 ? 22 : 28; align: center }
+        Text { text: "${tempNow}°"; fontSize: tw < 165 ? 20 : 26; fontWeight: 200; color: foreground; maxLines: 1 }
+        if tw >= 165 {
+          Column {
+            gap: 0
+            weight: 1
+            Text { text: cond; style: small; color: foreground; maxLines: 1 }
+            Text { text: lower(place); style: label; color: muted; maxLines: 1 }
+          }
+        } else {
+          Spacer { weight: 1 }
+        }
+        if tw >= 335 {
+          Row {
+            gap: 10
+            align: center
+            for h in hoursAll.drop(1).take(3) key h.idx {
+              Column {
+                gap: 0
+                align: center
+                Text { text: h.label; style: label; fontSize: 10; color: muted; align: center; maxLines: 1 }
+                Text { text: "${h.t}°"; style: small; fontSize: 12; color: foreground; align: center; maxLines: 1 }
+              }
+            }
+          }
+          Spacer { width: 4 }
+        }
+        if tw < 165 {
+          Column {
+            gap: 0
+            align: end
+            Text { text: "${hiToday}°"; style: label; fontSize: 10; color: foreground; align: end; maxLines: 1 }
+            Text { text: "${loToday}°"; style: label; fontSize: 10; color: muted; align: end; maxLines: 1 }
+          }
+        } else {
+          Column {
+            gap: 0
+            align: end
+            Text { text: "${hiToday}° / ${loToday}°"; style: label; color: muted; align: end; maxLines: 1 }
+            if tw >= 245 {
+              Text { text: "feels ${feelsNow}°"; style: label; fontSize: 10; color: muted; align: end; maxLines: 1 }
+            }
+          }
+        }
+      }
+    } else if isSquareSmall {
+      // 2x2: Airy minimal square
+      Column {
+        fill: true
+        justify: spaceBetween
+        gap: 2
+        Text { text: lower(place); style: label; color: muted; maxLines: 1 }
+        Row {
+          gap: 6
+          align: center
+          Text { text: weatherIcon(iconCode, isNight); font: icon; fontSize: 28; color: skyTint; width: 30; align: center }
+          Text { text: "${tempNow}°"; fontSize: 32; fontWeight: 200; color: foreground; maxLines: 1 }
+        }
+        Column {
+          gap: 0
+          Text { text: cond; style: small; color: foreground; maxLines: 1 }
+          Text { text: "↑${hiToday}° ↓${loToday}°"; style: label; color: muted; maxLines: 1 }
+        }
+      }
+    } else {
+      // Multi-row progressive card (2x3+, 3x2+, 4x2+, 6x2+, 6x3+, 6x4+, ...)
+      Column {
+        fill: true
+        justify: spaceBetween
+        gap: 6
+
+        // 1. Hero section
+        if tw < 175 {
+          // Narrow multi-row (e.g. 2x3, 2x4)
+          Column {
+            gap: 2
+            Text { text: lower(place); style: label; color: muted; maxLines: 1 }
+            Row {
+              gap: 6
+              align: center
+              Text { text: weatherIcon(iconCode, isNight); font: icon; fontSize: 28; color: skyTint; width: 30; align: center }
+              Text { text: "${tempNow}°"; fontSize: 32; fontWeight: 200; color: foreground; maxLines: 1 }
+            }
+            Text { text: "${cond} · ↑${hiToday}° ↓${loToday}°"; style: label; color: muted; maxLines: 1 }
+          }
+        } else {
+          // Standard & wide hero
+          Row {
+            fill: width
+            align: center
+            gap: 10
+            Text { text: weatherIcon(iconCode, isNight); font: icon; fontSize: th >= 185 ? 36 : 32; color: skyTint; width: th >= 185 ? 38 : 34; align: center }
+            Text { text: "${tempNow}°"; fontSize: th >= 185 ? 40 : 34; fontWeight: 200; letterSpacing: -1; color: foreground; maxLines: 1 }
+            Column {
+              gap: 1
+              weight: 1
+              align: end
+              Text { text: lower(place); style: small; color: foreground; align: end; maxLines: 1 }
+              Text { text: cond; style: small; color: muted; align: end; maxLines: 1 }
+              Text { text: "↑${hiToday}° ↓${loToday}°"; style: label; color: muted; align: end; maxLines: 1 }
+            }
+          }
+        }
+
+        // 2. Metrics strip (reveals at 3x2 / 4x2 / 6x2 and up)
+        if showMetrics {
+          Divider { }
+          Row {
+            fill: width
+            gap: 8
+            MiniStat { label: "feels"; val: "${feelsNow}°" }
+            MiniStat { label: "wind"; val: windStr }
+            MiniStat { label: "rain"; val: "${rainProb}%"; tint: rainProb >= 30 ? blue : foreground }
+            if tw >= 275 {
+              MiniStat { label: "humidity"; val: humStr }
+            }
+            if tw >= 340 {
+              MiniStat { label: "uv"; val: "${uvVal}"; tint: uvVal >= 6 ? orange : foreground }
+            }
+          }
+        }
+
+        // 3. Hourly strip (reveals at 3+ rows)
+        if showHourly {
+          Divider { }
+          Row {
+            fill: width
+            gap: 2
+            for h in tileHours key h.idx {
+              Column {
+                gap: 2
+                weight: 1
+                align: center
+                Text { text: h.label; style: label; fontSize: 10; color: muted; align: center; maxLines: 1 }
+                Text { text: weatherIcon(h.code, h.night); font: icon; fontSize: 17; color: contains(["113", "116"], h.code) ? (h.night ? blue : yellow) : foreground; align: center }
+                Text { text: "${h.t}°"; style: small; fontSize: 12; color: foreground; align: center; maxLines: 1 }
+                if th >= 215 && tw >= 175 {
+                  Text { text: h.rain >= 15 ? "${h.rain}%" : " "; style: label; fontSize: 9; color: blue; align: center; maxLines: 1 }
+                }
+              }
+            }
+          }
+        }
+
+        // 4. Daily forecast (reveals at 4+ rows)
+        if showDaily {
+          Divider { }
+          Column {
+            fill: width
+            gap: 4
+            for d in tileDays key d.date {
+              let dLo = d.lo
+              let dHi = d.hi
+              Row {
+                fill: width
+                gap: 6
+                align: center
+                Text { text: d.day; style: label; color: d.day == "today" ? foreground : muted; width: 38; maxLines: 1 }
+                Text { text: weatherIcon(d.code, false); font: icon; fontSize: 15; color: contains(["113", "116"], d.code) ? yellow : foreground; width: 20; align: center }
+                if tw >= 235 {
+                  Text { text: d.rain >= 15 ? "${d.rain}%" : ""; style: label; fontSize: 10; color: blue; width: 28; align: end; maxLines: 1 }
+                }
+                Text { text: "${dLo}°"; style: label; color: muted; width: 28; align: end; maxLines: 1 }
+                if tw >= 175 {
+                  Canvas {
+                    height: 4
+                    weight: 1
+                    let span = max(weekHi - weekLo, 1)
+                    let x0 = (dLo - weekLo) / span * width
+                    let x1 = (dHi - weekLo) / span * width
+                    rect(0, 0, width, height, radius: 2, fill: alpha(muted, 0.2))
+                    rect(x0, 0, max(x1 - x0, 5), height, radius: 2, fill: linear(0, 0, width, 0, [cyan, orange]))
+                  }
+                } else {
+                  Spacer { weight: 1 }
+                }
+                Text { text: "${dHi}°"; style: label; color: foreground; width: 28; align: end; maxLines: 1 }
+              }
+            }
+          }
+        }
+
+        // 5. Sun & atmosphere footer (reveals on large tall tiles)
+        if showFooter {
+          Divider { }
+          Row {
+            fill: width
+            justify: spaceBetween
+            align: center
+            Text { text: "↑ ${srStr}  ↓ ${ssStr}"; style: label; color: muted; maxLines: 1 }
+            Text { text: "${pressStr} · ${visStr}"; style: label; color: muted; maxLines: 1 }
+          }
+        }
+      }
+    }
+  }
+
+  // ==================== FULL SCREEN ====================
+  screen {
+    title: lower(place)
+    Column {
+      fill: true
+      gap: 10
+
+      // Clean top tab switcher
+      Row {
+        fill: width
+        gap: 8
+        align: center
+        TabChip { id: "forecast"; label: "forecast" }
+        TabChip { id: "settings"; label: "location & units" }
+        Spacer { weight: 1 }
+        Text {
+          text: tSym
+          style: small
+          color: accent
+          padding: [10, 6]
+          radius: 6 * corners
+          background: alpha(accent, 0.12)
+          border: 1
+          borderColor: alpha(accent, 0.35)
+          onTap: { tempUnit = useF ? "C" : "F"; haptic() }
+        }
+      }
+
+      if tab == "forecast" {
+        if !ready {
+          Column {
+            weight: 1
+            fill: width
+            align: center
+            justify: center
+            gap: 8
+            Text { text: loading ? "loading weather…" : "unable to reach open-meteo"; style: body; color: muted; align: center }
+            Button { text: "retry"; onTap: refresh() }
+          }
+        } else {
+          Column {
+            weight: 1
+            fill: width
+            scroll: true
+            onPull: refresh()
+            gap: 16
+            padding: [2, 4, 2, 16]
+
+            // Hero
+            Row {
+              fill: width
+              gap: 16
+              align: center
+              Text { text: weatherIcon(iconCode, isNight); font: icon; fontSize: 64; color: skyTint; width: 72; align: center }
+              Column {
+                gap: 2
+                weight: 1
+                Text { text: "${tempNow}${tSym}"; fontSize: 48; fontWeight: 200; letterSpacing: -1.5; color: foreground; maxLines: 1 }
+                Text { text: cond; style: body; color: foreground; maxLines: 1 }
+                Text { text: "feels ${feelsNow}° · ↑${hiToday}° ↓${loToday}°"; style: small; color: muted; maxLines: 1 }
+              }
+            }
+
+            Row {
+              fill: width
+              align: center
+              justify: spaceBetween
+              Text {
+                text: placeSub != "" ? "${lower(place)}, ${lower(placeSub)}" : lower(place)
+                style: label
+                color: muted
+                weight: 1
+                maxLines: 1
+              }
+              Text {
+                text: locMode == "auto" ? (useGps ? "gps" : "auto") : "custom"
+                style: label
+                color: accent
+                onTap: tab = "settings"
+              }
+            }
+
+            Divider { }
+
+            // Hourly 24h forecast with minimal curve
+            Text { text: "next 24 hours"; style: label; color: muted }
+            Column {
+              fill: width
+              gap: 4
+              Row {
+                fill: width
+                gap: 0
+                for h in hoursAll key h.idx {
+                  Column {
+                    gap: 2
+                    weight: 1
+                    align: center
+                    Text { text: h.label; style: label; fontSize: 10; color: muted; align: center; maxLines: 1 }
+                    Text { text: weatherIcon(h.code, h.night); font: icon; fontSize: 19; color: contains(["113", "116"], h.code) ? (h.night ? blue : yellow) : foreground; align: center }
+                  }
+                }
+              }
+              Canvas {
+                height: 76
+                fill: width
+                let n = max(len(hoursAll), 1)
+                let temps = hoursAll.map(h => h.t)
+                let tLo = min(temps)
+                let tHi = max(temps)
+                let ys = temps.map(t => 22 + (tHi - t) / max(tHi - tLo, 1) * 24)
+                let xs = range(n).map(i => (i + 0.5) * width / n)
+                path(range(n).map(i => [xs[i], ys[i]]), stroke: accent, width: 2)
+                for h, i in hoursAll {
+                  circle(xs[i], ys[i], 3, fill: accent)
+                  text("${h.t}°", xs[i], ys[i] - 12, size: 11, align: center, color: foreground)
+                  if h.rain >= 10 {
+                    text("${h.rain}%", xs[i], height - 8, size: 10, align: center, color: blue)
+                  }
+                }
+              }
+            }
+
+            Divider { }
+
+            // 7-day forecast
+            Text { text: "7 days"; style: label; color: muted }
+            Column {
+              fill: width
+              gap: 8
+              for d in daysAll key d.date {
+                let dLo = d.lo
+                let dHi = d.hi
+                Row {
+                  fill: width
+                  gap: 8
+                  align: center
+                  Text { text: d.day; style: body; color: d.day == "today" ? foreground : muted; width: 52; maxLines: 1 }
+                  Text { text: weatherIcon(d.code, false); font: icon; fontSize: 20; color: contains(["113", "116"], d.code) ? yellow : foreground; width: 26; align: center }
+                  Text { text: d.rain >= 15 ? "${d.rain}%" : ""; style: small; color: blue; width: 34; align: end; maxLines: 1 }
+                  Text { text: "${dLo}°"; style: small; color: muted; width: 32; align: end; maxLines: 1 }
+                  Canvas {
+                    height: 5
+                    weight: 1
+                    let span = max(weekHi - weekLo, 1)
+                    let x0 = (dLo - weekLo) / span * width
+                    let x1 = (dHi - weekLo) / span * width
+                    rect(0, 0, width, height, radius: 3, fill: alpha(muted, 0.2))
+                    rect(x0, 0, max(x1 - x0, 6), height, radius: 3, fill: linear(0, 0, width, 0, [cyan, orange]))
+                  }
+                  Text { text: "${dHi}°"; style: small; color: foreground; width: 32; align: end; maxLines: 1 }
+                }
+              }
+            }
+
+            Divider { }
+
+            // Details grid
+            Text { text: "details"; style: label; color: muted }
+            Grid {
+              columns: 2
+              gap: 8
+              ScreenStat { label: "wind"; val: windStr; subVal: "from ${windDir}"; tint: cyan }
+              ScreenStat { label: "humidity"; val: humStr; subVal: "feels ${feelsNow}°" }
+              ScreenStat { label: "precipitation"; val: "${rainProb}%"; subVal: "${precipStr} today"; tint: rainProb >= 30 ? blue : foreground }
+              ScreenStat { label: "uv index"; val: "${uvVal}"; subVal: uvLabel; tint: uvVal >= 6 ? orange : uvVal >= 3 ? yellow : green }
+              ScreenStat { label: "sunrise / sunset"; val: srStr; subVal: "sets ${ssStr}" }
+              ScreenStat { label: "pressure"; val: pressStr; subVal: "visibility ${visStr}" }
+            }
+
+            Text { text: "open-meteo · pull down to refresh"; style: label; color: muted; align: center }
+          }
+        }
+      } else {
+        // ==================== SETTINGS TAB ====================
+        Column {
+          weight: 1
+          fill: width
+          scroll: true
+          gap: 16
+          padding: [2, 4, 2, 16]
+
+          // --- Location section ---
+          Column {
+            fill: width
+            gap: 8
+            Text { text: "location"; style: label; color: accent }
+            Row {
+              gap: 8
+              Text {
+                text: "auto"
+                style: small
+                maxLines: 1
+                padding: [12, 6]
+                radius: 6 * corners
+                background: locMode == "auto" ? alpha(accent, 0.16) : alpha(surface, 0.4)
+                border: 1
+                borderColor: locMode == "auto" ? accent : alpha(muted, 0.2)
+                color: locMode == "auto" ? accent : muted
+                onTap: { locMode = "auto"; haptic() }
+              }
+              if savedLoc != null {
+                Text {
+                  text: lower(savedLoc.name)
+                  style: small
+                  maxLines: 1
+                  padding: [12, 6]
+                  radius: 6 * corners
+                  background: locMode == "city" ? alpha(accent, 0.16) : alpha(surface, 0.4)
+                  border: 1
+                  borderColor: locMode == "city" ? accent : alpha(muted, 0.2)
+                  color: locMode == "city" ? accent : muted
+                  onTap: { locMode = "city"; haptic() }
+                }
+              }
+            }
+
+            if locMode == "auto" {
+              Row {
+                fill: width
+                align: center
+                justify: spaceBetween
+                Text {
+                  text: useGps ? "using phone gps (${lower(place)})" : "using ip location (${lower(place)})"
+                  style: small
+                  color: muted
+                  weight: 1
+                  maxLines: 1
+                }
+                if here != null && !here.granted {
+                  Text {
+                    text: "allow gps"
+                    style: small
+                    color: accent
+                    padding: [8, 4]
+                    onTap: location("request")
+                  }
+                }
+              }
+            }
+
+            Input {
+              text: query
+              placeholder: "search any city…"
+              onChange: query = value
+            }
+
+            if len(qClean) >= 2 {
+              let hits = searchRes.results ?? []
+              if searchRes == null {
+                Text { text: "searching…"; style: small; color: muted }
+              } else if len(hits) == 0 {
+                Text { text: "no matching cities"; style: small; color: muted }
+              } else {
+                Column {
+                  fill: width
+                  gap: 4
+                  for r in hits key r.id {
+                    let subLabel = r.admin1 != null && r.admin1 != "" ? "${r.admin1}, ${r.country_code ?? ""}" : (r.country ?? "")
+                    Row {
+                      fill: width
+                      padding: [10, 9]
+                      background: alpha(surface, 0.55)
+                      radius: 6 * corners
+                      align: center
+                      onTap: {
+                        savedLoc = { name: r.name, sub: subLabel, lat: r.latitude, lon: r.longitude }
+                        locMode = "city"
+                        query = ""
+                        tab = "forecast"
+                        haptic()
+                      }
+                      Column {
+                        gap: 0
+                        weight: 1
+                        Text { text: r.name; style: body; maxLines: 1 }
+                        Text { text: subLabel; style: label; color: muted; maxLines: 1 }
+                      }
+                      Text { text: "select"; style: label; color: accent }
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          Divider { }
+
+          // --- Units section ---
+          Column {
+            fill: width
+            gap: 12
+            Text { text: "units"; style: label; color: accent }
+
+            // Quick presets
+            Column {
+              gap: 6
+              Text { text: "preset"; style: label; color: muted }
+              let isAuto = tempUnit == "auto" && windUnit == "auto" && precipUnit == "auto" && pressureUnit == "auto" && clockFmt == "auto"
+              let isMetric = tempUnit == "C" && windUnit == "km/h" && precipUnit == "mm" && pressureUnit == "hPa"
+              let isImperial = tempUnit == "F" && windUnit == "mph" && precipUnit == "in" && pressureUnit == "inHg"
+              Row {
+                gap: 6
+                Text {
+                  text: "auto"
+                  style: small
+                  maxLines: 1
+                  padding: [12, 6]
+                  radius: 6 * corners
+                  background: isAuto ? alpha(accent, 0.16) : alpha(surface, 0.4)
+                  border: 1
+                  borderColor: isAuto ? accent : alpha(muted, 0.2)
+                  color: isAuto ? accent : muted
+                  onTap: { tempUnit = "auto"; windUnit = "auto"; precipUnit = "auto"; pressureUnit = "auto"; clockFmt = "auto"; haptic() }
+                }
+                Text {
+                  text: "metric"
+                  style: small
+                  maxLines: 1
+                  padding: [12, 6]
+                  radius: 6 * corners
+                  background: isMetric ? alpha(accent, 0.16) : alpha(surface, 0.4)
+                  border: 1
+                  borderColor: isMetric ? accent : alpha(muted, 0.2)
+                  color: isMetric ? accent : muted
+                  onTap: { tempUnit = "C"; windUnit = "km/h"; precipUnit = "mm"; pressureUnit = "hPa"; clockFmt = "24h"; haptic() }
+                }
+                Text {
+                  text: "imperial"
+                  style: small
+                  maxLines: 1
+                  padding: [12, 6]
+                  radius: 6 * corners
+                  background: isImperial ? alpha(accent, 0.16) : alpha(surface, 0.4)
+                  border: 1
+                  borderColor: isImperial ? accent : alpha(muted, 0.2)
+                  color: isImperial ? accent : muted
+                  onTap: { tempUnit = "F"; windUnit = "mph"; precipUnit = "in"; pressureUnit = "inHg"; clockFmt = "12h"; haptic() }
+                }
+              }
+            }
+
+            // Temperature
+            Column {
+              gap: 6
+              Text { text: "temperature"; style: label; color: muted }
+              Row {
+                gap: 6
+                TempChip { id: "auto"; label: "auto" }
+                TempChip { id: "C"; label: "°C" }
+                TempChip { id: "F"; label: "°F" }
+              }
+            }
+
+            // Wind speed
+            Column {
+              gap: 6
+              Text { text: "wind speed"; style: label; color: muted }
+              Flow {
+                gap: 6
+                WindChip { id: "auto"; label: "auto" }
+                WindChip { id: "km/h"; label: "km/h" }
+                WindChip { id: "mph"; label: "mph" }
+                WindChip { id: "m/s"; label: "m/s" }
+                WindChip { id: "kn"; label: "kn" }
+              }
+            }
+
+            // Precipitation
+            Column {
+              gap: 6
+              Text { text: "precipitation"; style: label; color: muted }
+              Row {
+                gap: 6
+                PrecipChip { id: "auto"; label: "auto" }
+                PrecipChip { id: "mm"; label: "mm" }
+                PrecipChip { id: "in"; label: "in" }
+              }
+            }
+
+            // Pressure
+            Column {
+              gap: 6
+              Text { text: "pressure"; style: label; color: muted }
+              Row {
+                gap: 6
+                PressChip { id: "auto"; label: "auto" }
+                PressChip { id: "hPa"; label: "hPa" }
+                PressChip { id: "inHg"; label: "inHg" }
+              }
+            }
+
+            // Time format
+            Column {
+              gap: 6
+              Text { text: "time format"; style: label; color: muted }
+              Row {
+                gap: 6
+                ClockChip { id: "auto"; label: "auto" }
+                ClockChip { id: "12h"; label: "12h" }
+                ClockChip { id: "24h"; label: "24h" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

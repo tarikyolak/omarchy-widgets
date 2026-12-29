@@ -1,0 +1,4 @@
+# The tile, then the forecast screen and the location & units settings.
+wait = 0
+screen = true; tab = "forecast"
+tab = "settings"
