@@ -5,7 +5,7 @@ face "Iguazu" {
   // letter take their place. Iguazu settings is the last row under the last letter. A long press
   // still pins, unpins or steps a favorite.
 
-  meta { owl: 29; description: "Iguazu: favorites, a letter rail and a corner button, weather from where you are, the next event, and an optional Duolingo streak"; version: "1.5"; license: "MIT"; category: "productivity" }
+  meta { owl: 29; description: "Iguazu: favorites, a letter rail and a corner button, weather from where you are, the next event, and an optional Duolingo streak. Sends your approximate location to wttr.in."; version: "1.5.1"; license: "MIT"; category: "productivity" }
   page: 0
   statusBar: false
   edge: true
@@ -88,7 +88,6 @@ face "Iguazu" {
   }
 
   source now = clock every 1m
-  source pulse = clock every 1s
   source bat = android.battery
   source alarm = android.alarm
   source d = android.drawer
@@ -96,7 +95,7 @@ face "Iguazu" {
   source cal = android.calendar
   source loc = android.location
   // Coordinates once location is allowed; until then wttr.in guesses by IP.
-  source wx = http(loc != null && loc.available && loc.lat != null ? "https://wttr.in/${enc(fixed(loc.lat, 4))},${enc(fixed(loc.lon, 4))}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 10s json
+  source wx = http(loc != null && loc.available && loc.lat != null ? "https://wttr.in/${enc(fixed(loc.lat, 2))},${enc(fixed(loc.lon, 2))}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 10s json
   source apps = android.apps
   source modes = android.modes
 
@@ -110,7 +109,7 @@ face "Iguazu" {
   state menu = ""
   state corner = "" persist
   state duoName = "" persist
-  state duoShow = true persist
+  state duoShow = false persist
   state duoEdit = false
   state duoSet = false
   state picking = false
@@ -125,19 +124,10 @@ face "Iguazu" {
   state listShare = 50 persist
   state cornerSize = 52 persist
   state cornerPad = 2 persist
-  // Launch: the icon flies out, becomes a black dot, and the dot covers the screen.
-  // "wait" holds that cover. open() from a trigger is ignored on a home face, so the
-  // frame that finishes the flight opens this face's screen for that one call and closes it again.
-  state fly = ""
-  state flyT = 0
-  state flyKey = ""
-  state flyRow = 0
-  state flyAt = 0
-  state flySeen = 0
-  // Frames while the rail slides, a finger scrubs it, or a launch is on screen, including the cover.
-  fps: (fly != "" || abs((letter == "" ? 0 : 1) - reveal) > 0.002 || abs((wave > -900 ? 1 : 0) - settle) > 0.01 || wave > -900) ? (modes.saver ? 24 : 60) : 1
+  // Frames while the rail slides, or a finger scrubs it.
+  fps: (abs((letter == "" ? 0 : 1) - reveal) > 0.002 || abs((wave > -900 ? 1 : 0) - settle) > 0.01 || wave > -900) ? (modes.saver ? 24 : 60) : 1
   // Public profile only: streak length and the last day it was extended. A hidden card or an empty name pauses it.
-  source duo = http(!duoShow || duoName == "" ? null : "https://www.duolingo.com/2017-06-30/users?username=${enc(trim(duoName))}", {Accept: "application/json"}) every 5m timeout 15s json status
+  source duo = http(!duoShow || duoName == "" ? null : "https://www.duolingo.com/2017-06-30/users?username=${enc(trim(duoName))}&fields=users%7Bstreak,streakData%7D", {Accept: "application/json"}) every 15m timeout 15s json status
 
   let outfit = "https://raw.githubusercontent.com/google/fonts/main/ofl/outfit/Outfit%5Bwght%5D.ttf"
   let ink = white
@@ -216,7 +206,7 @@ face "Iguazu" {
   let duoApp = (apps ?? []).find(a => a.package == "com.duolingo" && a.profile == null) ?? (apps ?? []).find(a => a.package == "com.duolingo")
   let duoMood = duoName == "" || duoEdit ? "edit" : (duo == null ? "wait" : (duo.ok != true ? "fail" : (duoUser == null ? "miss" : (!duoKnown ? (duoRaw == 0 ? "none" : "quiet") : (duoDid ? "done" : (duoAlive ? "angry" : "burn"))))))
 
-  background: linear(0, 0, 1, 0.15, [alpha(#05070d, 0.86), alpha(#05070d, 0.62), alpha(#05070d, 0.4)])
+  background: linear(0, 0, 1, 0.15, [alpha(#05070d, 0.86), alpha(#05070d, 0.74), alpha(#05070d, 0.66)])
   padding: 0
 
   component AppBody(app, at, base) {
@@ -227,7 +217,6 @@ face "Iguazu" {
     Box {
       size: 26
       align: center
-      opacity: flyKey == app.key && (fly == "out" || fly == "back") && flyT < 0.5 ? 0 : 1
       if app.hasIcon {
         Image { src: app.icon; size: 26; label: app.label ?? app.name }
       } else {
@@ -405,13 +394,10 @@ face "Iguazu" {
                   picking = false
                   letter = ""
                   menu = ""
-                } else if fly == "" {
-                  fly = "out"
-                  flyKey = app.key
-                  flyRow = row
-                  flyT = 0
-                  menu = ""
-                }
+                } else {
+                menu = ""
+                open(app.key)
+              }
               }
               dragKey = ""
               dragY = 0
@@ -429,13 +415,10 @@ face "Iguazu" {
               picking = false
               letter = ""
               menu = ""
-            } else if fly == "" {
-              fly = "out"
-              flyKey = app.key
-              flyRow = row
-              flyT = 0
-              menu = ""
-            }
+            } else {
+                menu = ""
+                open(app.key)
+              }
           }
           onLongPress: { held = true; menu = menu == app.key ? "" : app.key }
           AppBody { app: app; at: at; base: base }
@@ -452,13 +435,10 @@ face "Iguazu" {
               picking = false
               letter = ""
               menu = ""
-            } else if fly == "" {
-              fly = "out"
-              flyKey = app.key
-              flyRow = row
-              flyT = 0
-              menu = ""
-            }
+            } else {
+                menu = ""
+                open(app.key)
+              }
           }
           onLongPress: menu = menu == app.key ? "" : app.key
           // Eat a vertical drag so the drawer stays closed. The row does not reorder.
@@ -479,13 +459,10 @@ face "Iguazu" {
               picking = false
               letter = ""
               menu = ""
-            } else if fly == "" {
-              fly = "out"
-              flyKey = app.key
-              flyRow = row
-              flyT = 0
-              menu = ""
-            }
+            } else {
+                menu = ""
+                open(app.key)
+              }
           }
           onLongPress: menu = menu == app.key ? "" : app.key
           AppBody { app: app; at: at; base: base }
@@ -921,8 +898,6 @@ face "Iguazu" {
         scroll: letter != "" || !fits
         gap: 0
         onTap: { letter = ""; menu = "" }
-        // A long press on the list's own empty space would otherwise open the home menu.
-        onLongPress: menu = ""
         if picking {
           Text { text: str.pick; font: outfit; fontSize: 13; color: ink; maxLines: 2; padding: [0, 2, 0, 8] }
         }
@@ -933,16 +908,9 @@ face "Iguazu" {
           AppLine { app: item; row: i }
         }
         if showSettings { SettingsLine { } }
-        // Favorites that fit leave empty room under the last row. Take it, or a
-        // vertical drag there opens the drawer. A sideways swipe still turns the page.
         if fits {
           Spacer {
             weight: 1
-            ripple: false
-            onLongPress: menu = ""
-            drag: vertical
-            onDrag: if menu != "" { menu = "" }
-            onDragEnd: if menu != "" { menu = "" }
           }
         }
       }
@@ -1229,113 +1197,10 @@ face "Iguazu" {
       let next = settle + (lift - settle) * min(1, dt * 18)
       settle = abs(lift - next) < 0.01 ? lift : next
     }
-    // Out runs until the dot covers the screen, then the app opens. open() in a trigger
-    // runs only while an owl screen is open, so this frame opens one and closes it in the same breath.
-    if fly == "out" {
-      let next = min(1, flyT + dt / 0.55)
-      flyT = next
-      if next >= 1 && flyKey != "" {
-        let key = flyKey
-        fly = "wait"
-        flyAt = pulse ?? 0
-        flySeen = 0
-        screen()
-        open(key)
-        close()
-      }
-    } else if fly == "wait" {
-      // Still drawing, so the app never covered the face. Collapse instead of leaving the cover up.
-      let seen = flySeen + dt
-      flySeen = seen
-      if seen > 0.9 { fly = "back" }
-    } else if fly == "back" {
-      let next = max(0, flyT - dt / 0.5)
-      flyT = next
-      if next <= 0 {
-        fly = ""
-        flyKey = ""
-        flySeen = 0
-      }
-    }
   }
 
-  // The clock does not tick while the face is hidden, then jumps. A jump means the app had the screen.
-  // A tick one second later, while the cover is still up, is not a return.
-  on pulse {
-    if fly == "wait" && flyAt > 0 && value - flyAt >= 2 { fly = "back" }
-  }
-
-  // The icon leaves its row, turns into a black dot, and that dot grows to the screen.
-  component Launch() {
-    let sw = tileWidth ?? 400
-    let sh = tileHeight ?? 800
-    let app = pool.find(a => a.key == flyKey)
-    let p = fly == "wait" ? 1 : flyT
-    let flyP = clamp(p / 0.34, 0, 1)
-    // Ease-in: the icon leaves slowly and arrives at the center fast. The return plays the same curve backward.
-    let flyA = flyP * flyP * flyP
-    let morph = clamp((p - 0.26) / 0.2, 0, 1)
-    let grow = clamp((p - 0.42) / 0.58, 0, 1)
-    let growE = grow * grow
-    let bottom = (screenInset ?? 0) + 4
-    let listTop = sh - bottom - lower + 6
-    let vis = max(floor(lower / rowH), 1)
-    let shownRow = clamp(flyRow, 0, vis - 1)
-    let ox = 24 + 13
-    let oy = listTop + shownRow * rowH + rowH / 2
-    let cx = sw / 2
-    let cy = sh / 2
-    // A quadratic curve bowed off the straight line to the center. The bow scales with that
-    // distance and lifts, so a low row swings up and a high one still clears the straight path.
-    let dx = cx - ox
-    let dy = cy - oy
-    let dist = max(sqrt(dx * dx + dy * dy), 1)
-    let lift = dx / dist > 0 ? -1 : 1
-    let bow = dist * 0.34
-    let qx = (ox + cx) / 2 + (-dy / dist) * bow * lift
-    let qy = (oy + cy) / 2 + (dx / dist) * bow * lift
-    let u = 1 - flyA
-    let ix = u * u * ox + 2 * u * flyA * qx + flyA * flyA * cx
-    let iy = u * u * oy + 2 * u * flyA * qy + flyA * flyA * cy
-    let cover = sqrt(sw * sw + sh * sh) / 2 + 8
-    let dotR = lerp(0, 7, morph) + max(cover - 7, 0) * growE
-    let iconS = lerp(26, 8, morph)
-    Box {
-      fill: true
-      visible: fly != ""
-      ripple: false
-      onTap: if fly == "wait" && flyKey != "" { open(flyKey) }
-      Canvas {
-        fill: true
-        if dotR > 0.5 {
-          circle(ix, iy, fly == "wait" ? cover : dotR, fill: black)
-        }
-        if app != null && morph < 0.98 {
-          layer(1 - morph) {
-            if app.hasIcon {
-              image(app.icon, ix - iconS / 2, iy - iconS / 2, iconS, iconS)
-            } else {
-              text(app.initials ?? "", ix, iy, size: iconS * 0.5, align: center, color: ink, font: outfit, fontWeight: 600)
-            }
-          }
-        }
-      }
-    }
-  }
-
-  // The catcher sits behind the page. It only hears touches that miss the clock,
-  // the rows and the rail, so a drag on empty wallpaper does not open the drawer
-  // or the home menu. drag: vertical leaves a sideways swipe free to turn the page.
   Box {
     fill: true
-    Box {
-      fill: true
-      ripple: false
-      onLongPress: menu = ""
-      drag: vertical
-      onDrag: if menu != "" { menu = "" }
-      onDragEnd: if menu != "" { menu = "" }
-    }
     Column {
       fill: true
       gap: 0
@@ -1346,11 +1211,6 @@ face "Iguazu" {
         fill: width
         Spacer {
           weight: 1
-          ripple: false
-          onLongPress: menu = ""
-          drag: vertical
-          onDrag: if menu != "" { menu = "" }
-          onDragEnd: if menu != "" { menu = "" }
         }
         if duoShow { Duo { } }
       }
@@ -1369,11 +1229,6 @@ face "Iguazu" {
           Rail { }
           Spacer {
             weight: 1
-            ripple: false
-            onLongPress: menu = ""
-            drag: vertical
-            onDrag: if menu != "" { menu = "" }
-            onDragEnd: if menu != "" { menu = "" }
           }
           Box {
             padding: [0, 0, cornerPad, cornerPad]
@@ -1384,12 +1239,5 @@ face "Iguazu" {
         if wave > -900 { Loupe { } }
       }
     }
-    if fly != "" { Launch { } }
-  }
-
-  // Opened for the one frame that calls open(), then closed again, so it never stays on screen.
-  screen {
-    title: ""
-    Box { fill: true; background: black }
   }
 }
