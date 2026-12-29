@@ -1,0 +1,5 @@
+demo = true
+at = 0.45; to = 0; rest = 0
+at = 1; to = 1; rest = 1
+at = 3; to = 3; rest = 3
+at = 6; to = 6; rest = 6
