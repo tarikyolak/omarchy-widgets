@@ -1,0 +1,355 @@
+face "sentry" {
+  // Sentry on sentry.io, as a full-screen page to the left of the other home pages.
+  // The organization's projects, each a bordered card with the last 24 hours of stats.
+  // A tap lists that project's issues from those 24 hours on this page.
+  // A tap on an issue copies it. Open opens that issue in the browser.
+  // The phone asks for a user auth token and keeps it encrypted. It needs org:read and event:read.
+  // Reads go out from Android over HTTPS, so this file runs no commands and needs no packages.
+  page: -1
+  meta { owl: 17; description: "Sentry projects in an organization as bordered cards, with 24 hour stats from sentry.io, and each project's issues"; version: "1.5"; license: "MIT"; category: "dev" }
+
+  // No shell commands, so no Arch packages. Reads are HTTPS from Android.
+  requires { pacman: [] }
+
+  state key = null secret
+  state org = "" persist
+  state openSlug = null
+  state copiedId = null
+
+  let mono = "https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf"
+
+  source now = clock every 1m
+  source orgs = http(key == null ? null : "https://sentry.io/api/0/organizations/", {"Authorization": "Bearer ${key}", "Accept": "application/json"}) every 10m timeout 20s json status
+  // The projects list is one page, 100 names. Stats are the busiest 100 projects in 24 hours.
+  source projects = http(key == null || org == "" ? null : "https://sentry.io/api/0/organizations/${enc(org)}/projects/?per_page=100&collapse=latestDeploys&collapse=unusedFeatures", {"Authorization": "Bearer ${key}", "Accept": "application/json"}) every 10m timeout 20s json status
+  source stats = http(key == null || org == "" ? null : "https://sentry.io/api/0/organizations/${enc(org)}/events/?dataset=errors&statsPeriod=24h&per_page=100&field=project&field=${enc("count()")}&field=${enc("count_unique(user)")}&field=${enc("count_unique(issue)")}&sort=${enc("-count()")}", {"Authorization": "Bearer ${key}", "Accept": "application/json"}) every 2m timeout 20s json status
+  source issues = http(key == null || org == "" || openSlug == null ? null : "https://sentry.io/api/0/organizations/${enc(org)}/issues/?statsPeriod=24h&limit=100&sort=freq&project=${enc(openSlug)}&query=${enc("")}", {"Authorization": "Bearer ${key}", "Accept": "application/json"}) every 2m timeout 20s json status
+
+  let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
+  let short = (tileHeight ?? 900) < 600
+  let side = wide ? max(((tileWidth ?? 800) - 720) / 2, 12) : 12
+  let size = short ? 13 : 14
+  let orgRows = orgs.ok == true ? (orgs.out ?? []) : []
+  let orgChoices = orgRows.map(o => {slug: o.slug ?? "", name: o.name ?? o.slug ?? ""}).filter(o => o.slug != "")
+  let orgProblem = orgs == null || orgs.ok == true ? "" : orgs.code == 401 ? "Sentry rejected this token." : orgs.code == 403 ? "This token needs org:read and event:read." : (orgs.err != "" ? orgs.err : "Couldn't load organizations (${orgs.code})")
+  let rows = stats.ok == true ? (stats.out.data ?? []) : []
+  let projectRows = projects.ok == true ? (projects.out ?? []) : []
+  let cards = projectRows.map(p => {
+    slug: p.slug ?? "",
+    events: num(get(find(rows, r => (r.project ?? "") == (p.slug ?? "")) ?? {}, "count()", 0)) ?? 0,
+    users: num(get(find(rows, r => (r.project ?? "") == (p.slug ?? "")) ?? {}, "count_unique(user)", 0)) ?? 0,
+    issues: num(get(find(rows, r => (r.project ?? "") == (p.slug ?? "")) ?? {}, "count_unique(issue)", 0)) ?? 0
+  }).filter(p => p.slug != "").sortBy(p => p.slug).sortBy(p => -p.events)
+  let projectsProblem = projects == null || org == "" || projects.ok == true ? "" : projects.code == 401 ? "Sentry rejected this token." : projects.code == 403 ? "This token needs org:read and event:read." : projects.code == 404 ? "No organization ${org} on sentry.io." : (projects.err != "" ? projects.err : "Couldn't load projects (${projects.code})")
+  let statsProblem = stats == null || org == "" || stats.ok == true ? "" : stats.code == 401 ? "Sentry rejected this token." : stats.code == 403 ? "This token needs org:read and event:read." : stats.code == 404 ? "No organization ${org} on sentry.io." : (stats.err != "" ? stats.err : "Couldn't load stats (${stats.code})")
+  let issueRows = issues.ok == true ? (issues.out ?? []) : []
+  let issueList = issueRows.filter(i => (i.project.slug ?? openSlug) == openSlug)
+  let issueFresh = len(issueRows) == 0 || len(issueList) > 0
+  let issueReady = issues.ok == true && issueFresh
+  let issueProblem = issues == null || issues.ok == true ? "" : issues.code == 401 ? "Sentry rejected this token." : issues.code == 403 ? "This token needs org:read and event:read." : issues.code == 404 ? "No organization ${org} on sentry.io." : (issues.err != "" ? issues.err : "Couldn't load issues (${issues.code})")
+  let rejected = orgs.code == 401 || orgs.code == 403 || projects.code == 401 || projects.code == 403 || stats.code == 401 || stats.code == 403 || issues.code == 401 || issues.code == 403
+
+  when key != null && org == "" && orgs.ok == true && len(orgChoices) == 1 {
+    org = first(orgChoices).slug
+  }
+
+  background: background
+  padding: 0
+
+  component ProjectCard(p) {
+    Column {
+      gap: 4
+      padding: [12, 10]
+      border: 1
+      borderColor: border
+      radius: 8 * corners
+      fill: width
+      onTap: {
+        haptic()
+        openSlug = p.slug
+      }
+      Text { text: p.slug; font: mono; fontSize: size; fontWeight: 600; maxLines: 1 }
+      Text {
+        font: mono
+        fontSize: size
+        maxLines: 2
+        spans: [
+          {text: fmtNum(p.events, {compact: true}), color: p.events > 0 ? accent : muted},
+          {text: " events   ", color: muted},
+          {text: fmtNum(p.users, {compact: true}), color: p.users > 0 ? foreground : muted},
+          {text: " users   ", color: muted},
+          {text: fmtNum(p.issues, {compact: true}), color: p.issues > 0 ? foreground : muted},
+          {text: " issues   ", color: muted},
+          {text: "24h", color: muted}
+        ]
+      }
+    }
+  }
+
+  component IssueCard(item) {
+    Column {
+      let title = (item.title ?? "") != "" ? item.title : (item.metadata.value ?? "")
+      let culprit = item.culprit ?? ""
+      let levelName = item.level ?? ""
+      let statusName = item.status ?? ""
+      let events = num(get(item, "count", 0)) ?? 0
+      let users = num(get(item, "userCount", 0)) ?? 0
+      let ago = fmtAgo(parseTime(get(item, "lastSeen", null)), now) ?? ""
+      let levelColor = levelName == "fatal" || levelName == "error" ? red : levelName == "warning" ? yellow : muted
+      gap: 4
+      padding: [12, 10]
+      border: 1
+      borderColor: border
+      radius: 8 * corners
+      fill: width
+      onTap: {
+        haptic()
+        let title = (item.title ?? "") != "" ? item.title : (item.metadata.value ?? "")
+        let culprit = item.culprit ?? ""
+        let levelName = item.level ?? ""
+        let statusName = item.status ?? ""
+        let shortId = item.shortId ?? ""
+        let head = join([shortId, levelName, statusName != "" && statusName != "unresolved" ? statusName : ""].filter(s => s != ""), "  ")
+        let link = "https://sentry.io/organizations/${org}/issues/${item.id}/"
+        copy(join([head, title, culprit != "" && culprit != title ? culprit : "", link].filter(s => s != ""), "\n"))
+        copiedId = item.id
+      }
+      Row {
+        fill: width
+        align: center
+        gap: 8
+        Text { text: item.shortId ?? ""; font: mono; fontSize: size; fontWeight: 600; weight: 1; maxLines: 1 }
+        if statusName != "" && statusName != "unresolved" {
+          Text { text: statusName; font: mono; fontSize: size; color: muted; maxLines: 1 }
+        }
+        Text { text: levelName; font: mono; fontSize: size; color: levelColor; maxLines: 1 }
+      }
+      Text { text: title; font: mono; fontSize: size; maxLines: 4 }
+      if culprit != "" && culprit != title {
+        Text { text: culprit; font: mono; fontSize: size; color: muted; maxLines: 2 }
+      }
+      Row {
+        fill: width
+        align: center
+        gap: 8
+        Text {
+          weight: 1
+          font: mono
+          fontSize: size
+          maxLines: 2
+          spans: [
+            {text: fmtNum(events, {compact: true}), color: events > 0 ? accent : muted},
+            {text: " events   ", color: muted},
+            {text: fmtNum(users, {compact: true}), color: users > 0 ? foreground : muted},
+            {text: " users   ", color: muted},
+            {text: ago, color: muted}
+          ]
+        }
+        if copiedId != null && copiedId == item.id {
+          Text { text: "copied"; font: mono; fontSize: size; color: muted; maxLines: 1 }
+        }
+        Text {
+          text: "open"
+          font: mono
+          fontSize: size
+          color: accent
+          maxLines: 1
+          onTap: {
+            haptic()
+            url("https://sentry.io/organizations/${enc(org)}/issues/${enc(item.id)}/")
+          }
+        }
+      }
+    }
+  }
+
+  component OrgList() {
+    Column {
+      gap: 8
+      Text { text: "organization"; font: mono; fontSize: size; color: muted }
+      for o in orgChoices key o.slug {
+        Text {
+          text: o.name
+          font: mono
+          fontSize: size
+          color: accent
+          maxLines: 1
+          onTap: org = o.slug
+        }
+      }
+    }
+  }
+
+  Column {
+    fill: height
+    padding: [side, 12, side, 0]
+    if key == null {
+      Column {
+        weight: 1
+        justify: center
+        align: center
+        gap: 12
+        Text { text: "sentry"; font: mono; fontSize: size; color: muted; align: center }
+        Text { text: "user auth token"; font: mono; fontSize: size; fontWeight: 600; align: center }
+        Text { text: "org:read and event:read. It stays on this phone. Stats come from sentry.io."; font: mono; fontSize: size; color: muted; align: center }
+        Text { text: "auth tokens"; font: mono; fontSize: size; color: accent; align: center; onTap: url("https://sentry.io/settings/account/api/auth-tokens/") }
+        Input { placeholder: "auth token"; password: true; fill: width; onSubmit: key = trim(value) == "" ? null : trim(value) }
+      }
+      Spacer { height: screenInset }
+    } else if rejected {
+      Column {
+        weight: 1
+        scroll: true
+        onPull: refresh()
+        gap: 12
+        padding: [0, 8, 0, screenInset]
+        Text { text: orgs.code == 403 || projects.code == 403 || stats.code == 403 || issues.code == 403 ? "This token needs org:read and event:read." : "Sentry rejected this token."; font: mono; fontSize: size; color: red }
+        Input { placeholder: "auth token"; password: true; fill: width; onSubmit: key = trim(value) == "" ? null : trim(value) }
+      }
+    } else if org == "" && orgs == null {
+      Column {
+        weight: 1
+        scroll: true
+        onPull: refresh()
+        padding: [0, 8, 0, screenInset]
+        Text { text: "loading…"; font: mono; fontSize: size; color: muted }
+      }
+    } else if org == "" && orgs.ok == true && len(orgChoices) == 0 {
+      Column {
+        weight: 1
+        scroll: true
+        onPull: refresh()
+        padding: [0, 8, 0, screenInset]
+        Text { text: "No organizations on sentry.io."; font: mono; fontSize: size; color: muted }
+      }
+    } else if org == "" && len(orgChoices) > 1 {
+      Column {
+        weight: 1
+        scroll: true
+        onPull: refresh()
+        padding: [0, 8, 0, screenInset]
+        OrgList {}
+      }
+    } else if org == "" || projects == null || stats == null {
+      Column {
+        weight: 1
+        scroll: true
+        onPull: refresh()
+        gap: 8
+        padding: [0, 8, 0, screenInset]
+        Text { text: orgProblem != "" ? orgProblem : "loading…"; font: mono; fontSize: size; color: orgProblem != "" ? red : muted }
+        if orgProblem != "" { Text { text: "retry"; font: mono; fontSize: size; color: accent; onTap: refresh() } }
+      }
+    } else if org != "" && openSlug != null {
+      Column {
+        weight: 1
+        Text {
+          text: "< projects"
+          font: mono
+          fontSize: size
+          color: accent
+          padding: [0, 8]
+          onTap: { haptic(); openSlug = null; copiedId = null }
+        }
+        Text { text: openSlug; font: mono; fontSize: size; fontWeight: 600; maxLines: 1 }
+        Text {
+          text: issueReady ? (len(issueList) >= 100 ? "100+ issues   24h" : "${fmtNum(len(issueList))} issues   24h") : "issues   24h"
+          font: mono
+          fontSize: size
+          color: muted
+          maxLines: 1
+        }
+        if issueProblem != "" {
+          Column {
+            weight: 1
+            scroll: true
+            onPull: refresh()
+            gap: 8
+            padding: [0, 8, 0, screenInset]
+            Text { text: issueProblem; font: mono; fontSize: size; color: red; maxLines: 4 }
+            Text { text: "retry"; font: mono; fontSize: size; color: accent; onTap: refresh() }
+          }
+        } else if !issueReady {
+          Column {
+            weight: 1
+            scroll: true
+            onPull: refresh()
+            padding: [0, 8, 0, screenInset]
+            Text { text: "loading…"; font: mono; fontSize: size; color: muted }
+          }
+        } else if len(issueList) == 0 {
+          Column {
+            weight: 1
+            scroll: true
+            onPull: refresh()
+            padding: [0, 8, 0, screenInset]
+            Text { text: "No issues in the last 24 hours."; font: mono; fontSize: size; color: muted }
+          }
+        } else {
+          Column {
+            lazy: true
+            weight: 1
+            gap: 8
+            padding: [0, 8, 0, screenInset]
+            onPull: refresh()
+            for i in issueList key i.id {
+              IssueCard { item: i }
+            }
+          }
+        }
+      }
+    } else if projectsProblem != "" {
+      Column {
+        weight: 1
+        scroll: true
+        onPull: refresh()
+        gap: 8
+        padding: [0, 8, 0, screenInset]
+        Text { text: projectsProblem; font: mono; fontSize: size; color: red; maxLines: 4 }
+        Text { text: "retry"; font: mono; fontSize: size; color: accent; onTap: refresh() }
+      }
+    } else if statsProblem != "" {
+      Column {
+        weight: 1
+        scroll: true
+        onPull: refresh()
+        gap: 8
+        padding: [0, 8, 0, screenInset]
+        Text { text: statsProblem; font: mono; fontSize: size; color: red; maxLines: 4 }
+        Text { text: "retry"; font: mono; fontSize: size; color: accent; onTap: refresh() }
+        if orgs.ok == true && find(orgChoices, o => o.slug == org) == null && len(orgChoices) > 0 { OrgList {} }
+      }
+    } else if len(cards) == 0 {
+      Column {
+        weight: 1
+        scroll: true
+        onPull: refresh()
+        padding: [0, 8, 0, screenInset]
+        Text { text: "No projects in this organization."; font: mono; fontSize: size; color: muted }
+      }
+    } else if wide {
+      Grid {
+        columns: 2
+        lazy: true
+        weight: 1
+        gap: 8
+        padding: [0, 4, 0, screenInset]
+        onPull: refresh()
+        for p in cards key p.slug {
+          ProjectCard { p: p }
+        }
+      }
+    } else {
+      Column {
+        lazy: true
+        weight: 1
+        gap: 8
+        padding: [0, 4, 0, screenInset]
+        onPull: refresh()
+        for p in cards key p.slug {
+          ProjectCard { p: p }
+        }
+      }
+    }
+  }
+}
