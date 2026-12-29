@@ -47,3 +47,5 @@ figures. The words are fitted to Android's standard font size; with a much large
 
 The house, its light and the numerals were made for this face; Claude helped write it. The writing is Jost by Owen Earl
 (indestructible type*) and the Jost Project Authors, under the SIL Open Font License, cut down to the letters it needs.
+
+- Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type/Jost)

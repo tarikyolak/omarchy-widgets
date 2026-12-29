@@ -3,7 +3,7 @@
 // right after it a Canvas with what is on the two sides that show. What a side says is data (the lets s00 to s66, floor and page), and
 // one component draws all of it. While a floor turns its writing is recorded once and only carried along; at rest nothing is drawn.
 face "twist" {
-  meta { owl: 33; description: "Your phone is a tower: every side is a page, and every floor turns on its own under your finger"; version: "1.0"; license: "MIT"; category: "home" }
+  meta { owl: 33; description: "Your phone is a tower: every side is a page, and every floor turns on its own under your finger"; version: "1.0.1"; license: "MIT"; category: "home" }
   edge: true
   statusBar: false
   padding: 0

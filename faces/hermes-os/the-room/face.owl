@@ -4,7 +4,7 @@
 // Between and over the two, a Canvas each writes what the rooms have to say. `pos` is where you stand, 0 to 6.
 // A walk is worked out from the moment it began, so once it is over nothing runs and nothing is drawn.
 face "the room" {
-  meta { owl: 33; description: "A house of light: the time is cut through the front wall, and your day, people, music, apps and sky are rooms behind it. Walk through."; version: "1.0"; license: "MIT"; category: "home" }
+  meta { owl: 33; description: "A house of light: the time is cut through the front wall, and your day, people, music, apps and sky are rooms behind it. Walk through."; version: "1.0.1"; license: "MIT"; category: "home" }
   edge: true
   statusBar: false
   padding: 0

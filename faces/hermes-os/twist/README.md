@@ -49,3 +49,6 @@ on it turns at half the frame rate. On an unfolded phone the tower stands as two
 The tower is an original, worked out in one small shader per floor. Claude helped write it. Fonts: Jaro (Agyei Archer, Céline
 Hurka, Mirko Velimirović) for the numerals and names, and Mona Sans (GitHub, Degarism Studio) for the rest, both under the
 SIL Open Font License and cut down to the letters used.
+
+- Copyright 2023 The Jaro Project Authors (https://github.com/agyeiarcher/Jaro)
+- Copyright 2022 The Mona Sans Project Authors (https://github.com/github/mona-sans), with Reserved Font Name "Mona"
