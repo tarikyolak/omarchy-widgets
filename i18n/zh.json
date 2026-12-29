@@ -392,6 +392,14 @@
         "description": "Companion for the OmaTime Pebble watchface: battery, steps, theme sync and notes. Shares your next event, location, now playing and alarm with the watchface once paired"
       }
     },
+    "badenpiland/adaptive-weather": {
+      "name": "自适应天气",
+      "description": "磁贴越大，显示的天气越多。允许时使用定位，否则按 IP 估算（geojs.io）；预报来自 Open-Meteo，地名来自 BigDataCloud。",
+      "source": {
+        "name": "adaptive weather",
+        "description": "Weather that shows more the bigger the tile. Uses your location if allowed, else your IP (geojs.io); forecast from Open-Meteo, place names from BigDataCloud."
+      }
+    },
     "badr2004/hackernews": {
       "name": "hackernews",
       "description": "在小组件内阅读 Hacker News 晨间简报和文章，支持文本选择、复制、搜索、未读追踪和加载存档",
@@ -2238,6 +2246,14 @@
       "source": {
         "name": "bank balance",
         "description": "Your balance from the latest Yandex Bank notification. It's read on the phone and sent nowhere; needs notification access"
+      }
+    },
+    "lexashpik/home-switches": {
+      "name": "家居开关",
+      "description": "把 Yandex 智能家居的灯、插座、分组和场景变成主屏幕上的开关。需要免费的 Yandex 令牌。",
+      "source": {
+        "name": "home switches",
+        "description": "Lights, sockets, groups and scenarios of a Yandex smart home as switches on your home screen. Needs a free Yandex token."
       }
     },
     "lexashpik/middle-finger": {
@@ -4354,10 +4370,10 @@
     },
     "tlubowe/web-search": {
       "name": "网页搜索",
-      "description": "Google 搜索栏，支持语音搜索",
+      "description": "支持语音搜索并可选择搜索引擎的搜索栏",
       "source": {
         "name": "web search",
-        "description": "A search bar for Google, with voice search"
+        "description": "Search bar with voice search and a choice of search engines"
       }
     },
     "toniavanza/agy-limits": {
@@ -4590,6 +4606,14 @@
       "source": {
         "name": "widget maker",
         "description": "Describe a widget in plain words and Claude Code writes and checks it. You see what it runs before you add it to your home screen"
+      }
+    },
+    "v-neonshift/city-weather": {
+      "name": "城市天气",
+      "description": "开启后按你所在区域生成 Pixel Metropolis 本地壁纸。会把大致区域发送给 OpenStreetMap 和 Open-Meteo。需要 Linux。",
+      "source": {
+        "name": "City Weather",
+        "description": "Opt in to make a local Pixel Metropolis wallpaper. Sends approximate area to OpenStreetMap and Open-Meteo. Requires Linux."
       }
     },
     "v-yagutkin/alphabet-menu": {
@@ -5988,6 +6012,14 @@
         "description": "Spanish ASCII face for the Latin community: 3D spin, Matrix rain, swarm, five palettes, clock, news and an editable photo gallery. Remix images and RSS with your agent."
       }
     },
+    "chaitu87/error-cards": {
+      "name": "错误卡片",
+      "description": "以卡片显示你在 sentry.io 的项目最近 24 小时的错误，以及每个项目的问题。需要 sentry.io 的令牌。",
+      "source": {
+        "name": "error cards",
+        "description": "Your sentry.io projects as cards with the last 24 hours of errors, and each project's issues. Needs an auth token from sentry.io."
+      }
+    },
     "chaitu87/hacker-news": {
       "name": "hacker news",
       "description": "终端风格的 Hacker News：首页、最新、Ask 和 Show，还能阅读讨论",
@@ -6212,12 +6244,36 @@
         "description": "The Guide's screen from the 2005 Hitchhiker's film, alive, in four pages: the film's index menu; time, sky and events; Claude Code and Codex; music and notifications"
       }
     },
+    "hermes-os/the-room": {
+      "name": "房间",
+      "description": "一座光之屋：时间镂刻在前墙上，墙后的房间里是你的一天、联系人、音乐、应用和天空。走进去看看。",
+      "source": {
+        "name": "the room",
+        "description": "A house of light: the time is cut through the front wall, and your day, people, music, apps and sky are rooms behind it. Walk through."
+      }
+    },
     "hermes-os/tide": {
       "name": "潮汐 · 计划",
       "description": "四页主题配色的磨砂玻璃：月历、任务和时间、通知和开关、可喂食的锦鲤池和音乐播放器，以及长按应用即可排列的程序坞",
       "source": {
         "name": "tide · plan",
         "description": "Four pages of frosted glass in your theme: a month calendar, tasks and the time, notifications and switches, a koi pond to feed with a music player, and a dock you arrange by holding an app"
+      }
+    },
+    "hermes-os/twist": {
+      "name": "twist",
+      "description": "手机是一座塔：每一面是一页，每一层都能在指尖下单独转动",
+      "source": {
+        "name": "twist",
+        "description": "Your phone is a tower: every side is a page, and every floor turns on its own under your finger"
+      }
+    },
+    "hermes-os/unfold": {
+      "name": "unfold",
+      "description": "手机是一本立体书：用拇指翻页，下一幕纸景便立起来，里面有你的日程、信件、音乐、天气、应用和开关。",
+      "source": {
+        "name": "unfold",
+        "description": "Your phone is a pop-up book: turn the page with your thumb and the next paper scene stands up, with your day, letters, music, weather, apps and switches."
       }
     },
     "howieduhzit/daybook": {
@@ -6498,6 +6554,22 @@
       "source": {
         "name": "gh terminal",
         "description": "Your GitHub as a terminal session: contributions, latest commits and repositories, from the gh CLI"
+      }
+    },
+    "prchchnk/habits": {
+      "name": "习惯",
+      "description": "习惯追踪：按日、周、月、季度和年设定目标与上限，带连续记录和日历。历史保留在手机上。搜索图标时会查询 iconify.design。",
+      "source": {
+        "name": "Habits",
+        "description": "Habit tracker: goals and limits for day, week, month, quarter and year, with streaks and a calendar. History stays on the phone. Searching for an icon asks iconify.design."
+      }
+    },
+    "prchchnk/iguazu": {
+      "name": "iguazu",
+      "description": "收藏应用、字母栏和角落按钮，所在地天气、下一个日程，以及可选的 Duolingo 连续天数。会把大致位置发送给 wttr.in。",
+      "source": {
+        "name": "Iguazu",
+        "description": "Iguazu: favorites, a letter rail and a corner button, weather from where you are, the next event, and an optional Duolingo streak. Sends your approximate location to wttr.in."
       }
     },
     "rat0sh1/tty0": {
@@ -6842,6 +6914,14 @@
       "source": {
         "name": "pixel dialer",
         "description": "An 8-bit dialer: a pinned contact with call and SMS buttons, the contacts and dialer apps a tap away, a keypad, and saving a new number as a contact"
+      }
+    },
+    "v-neonshift/night-run": {
+      "name": "夜间飞驰",
+      "description": "Codex 额度变化时，在霓虹车流中飞驰。统计本地会话令牌，第二页对比五小时和每周用量。",
+      "source": {
+        "name": "Night Run",
+        "description": "Race through neon traffic as your Codex limits change. Track local session tokens and compare five-hour and weekly usage on a second page."
       }
     },
     "v-yagutkin/holo-engine": {
@@ -7208,6 +7288,14 @@
         "description": "A Santa-hat pixel cat wandering a snowy Christmas clearing under flowing northern lights, with a glowing cabin, tree, snowman, and gentle snowfall"
       }
     },
+    "kurai021/japanese-ink": {
+      "name": "日式水墨",
+      "description": "棕褐色和纸上的灵动水墨：笔绘群山、黑色与朱红锦鲤、竹子、樱花和飞鸟",
+      "source": {
+        "name": "japanese-ink",
+        "description": "Sepia washi paper with living sumi-e ink: brush-painted mountains, black and vermilion koi, bamboo, sakura and birds"
+      }
+    },
     "shrekisss/alice-violet": {
       "name": "alice 紫",
       "description": "紫色薄雾、苍白的月亮、哥特剪影和飘动的飞蛾",
@@ -7270,6 +7358,14 @@
       "source": {
         "name": "silk",
         "description": "Folds of satin in your theme's accent that shift for a moment, then rest"
+      }
+    },
+    "v-neonshift/pixel-metropolis": {
+      "name": "pixel metropolis",
+      "description": "原创像素城市：桥梁、发光的窗户和小小的汽车。光线随当地时间变化。搭配 City Weather 可显示你所在区域的地图。",
+      "source": {
+        "name": "Pixel Metropolis",
+        "description": "An original pixel city with bridges, glowing windows and tiny cars. Local time shifts the light. Pair with City Weather for a local map."
       }
     }
   }

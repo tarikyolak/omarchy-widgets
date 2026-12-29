@@ -392,6 +392,14 @@
         "description": "Companion for the OmaTime Pebble watchface: battery, steps, theme sync and notes. Shares your next event, location, now playing and alarm with the watchface once paired"
       }
     },
+    "badenpiland/adaptive-weather": {
+      "name": "uyarlanan hava",
+      "description": "Kutucuk büyüdükçe daha çok şey gösteren hava durumu. İzin varsa konumunuzu, yoksa IP'nizi (geojs.io) kullanır; tahmin Open-Meteo, yer adları BigDataCloud.",
+      "source": {
+        "name": "adaptive weather",
+        "description": "Weather that shows more the bigger the tile. Uses your location if allowed, else your IP (geojs.io); forecast from Open-Meteo, place names from BigDataCloud."
+      }
+    },
     "badr2004/hackernews": {
       "name": "hackernews",
       "description": "Widget içinde Hacker News sabah özeti ve makale okuyucu: metin seçme, kopyalama, arama, okunmamış takibi ve arşiv yükleme",
@@ -2238,6 +2246,14 @@
       "source": {
         "name": "bank balance",
         "description": "Your balance from the latest Yandex Bank notification. It's read on the phone and sent nowhere; needs notification access"
+      }
+    },
+    "lexashpik/home-switches": {
+      "name": "ev anahtarları",
+      "description": "Yandex akıllı evinizin ışıkları, prizleri, grupları ve senaryoları ana ekranda anahtar olarak. Ücretsiz bir Yandex jetonu gerekir.",
+      "source": {
+        "name": "home switches",
+        "description": "Lights, sockets, groups and scenarios of a Yandex smart home as switches on your home screen. Needs a free Yandex token."
       }
     },
     "lexashpik/middle-finger": {
@@ -4354,10 +4370,10 @@
     },
     "tlubowe/web-search": {
       "name": "web araması",
-      "description": "Google için bir arama çubuğu, sesli aramayla",
+      "description": "Sesli arama ve arama motoru seçimi olan arama çubuğu",
       "source": {
         "name": "web search",
-        "description": "A search bar for Google, with voice search"
+        "description": "Search bar with voice search and a choice of search engines"
       }
     },
     "toniavanza/agy-limits": {
@@ -4590,6 +4606,14 @@
       "source": {
         "name": "widget maker",
         "description": "Describe a widget in plain words and Claude Code writes and checks it. You see what it runs before you add it to your home screen"
+      }
+    },
+    "v-neonshift/city-weather": {
+      "name": "şehir havası",
+      "description": "İsterseniz bölgenizin Pixel Metropolis duvar kâğıdını çizer. Yaklaşık alanı OpenStreetMap ve Open-Meteo'ya gönderir. Linux gerekir.",
+      "source": {
+        "name": "City Weather",
+        "description": "Opt in to make a local Pixel Metropolis wallpaper. Sends approximate area to OpenStreetMap and Open-Meteo. Requires Linux."
       }
     },
     "v-yagutkin/alphabet-menu": {
@@ -5988,6 +6012,14 @@
         "description": "Spanish ASCII face for the Latin community: 3D spin, Matrix rain, swarm, five palettes, clock, news and an editable photo gallery. Remix images and RSS with your agent."
       }
     },
+    "chaitu87/error-cards": {
+      "name": "hata kartları",
+      "description": "sentry.io projeleriniz son 24 saatin hatalarıyla kartlar hâlinde, her projenin sorunlarıyla birlikte. sentry.io jetonu gerekir.",
+      "source": {
+        "name": "error cards",
+        "description": "Your sentry.io projects as cards with the last 24 hours of errors, and each project's issues. Needs an auth token from sentry.io."
+      }
+    },
     "chaitu87/hacker-news": {
       "name": "hacker news",
       "description": "Terminal görünümünde Hacker News: ana sayfa, yeniler, Ask ve Show, okunabilir konu başlıkları",
@@ -6212,12 +6244,36 @@
         "description": "The Guide's screen from the 2005 Hitchhiker's film, alive, in four pages: the film's index menu; time, sky and events; Claude Code and Codex; music and notifications"
       }
     },
+    "hermes-os/the-room": {
+      "name": "oda",
+      "description": "Işıktan bir ev: saat ön duvara oyulmuş, arkasındaki odalarda gününüz, insanlar, müzik, uygulamalar ve gökyüzü var. İçinden yürüyün.",
+      "source": {
+        "name": "the room",
+        "description": "A house of light: the time is cut through the front wall, and your day, people, music, apps and sky are rooms behind it. Walk through."
+      }
+    },
     "hermes-os/tide": {
       "name": "tide · plan",
       "description": "Temanda dört sayfa buzlu cam: aylık takvim, görevler ve saat, bildirimler ve anahtarlar, müzik çalarlı beslenebilen koi göleti ve bir uygulamaya basılı tutarak düzenlediğin dock",
       "source": {
         "name": "tide · plan",
         "description": "Four pages of frosted glass in your theme: a month calendar, tasks and the time, notifications and switches, a koi pond to feed with a music player, and a dock you arrange by holding an app"
+      }
+    },
+    "hermes-os/twist": {
+      "name": "twist",
+      "description": "Telefonunuz bir kule: her yüzü bir sayfa, her katı parmağınızın altında ayrı döner",
+      "source": {
+        "name": "twist",
+        "description": "Your phone is a tower: every side is a page, and every floor turns on its own under your finger"
+      }
+    },
+    "hermes-os/unfold": {
+      "name": "unfold",
+      "description": "Telefonunuz üç boyutlu bir kitap: sayfayı başparmağınızla çevirin, sıradaki kâğıt sahne ayağa kalksın; gününüz, mektuplar, müzik, hava, uygulamalar ve anahtarlar.",
+      "source": {
+        "name": "unfold",
+        "description": "Your phone is a pop-up book: turn the page with your thumb and the next paper scene stands up, with your day, letters, music, weather, apps and switches."
       }
     },
     "howieduhzit/daybook": {
@@ -6498,6 +6554,22 @@
       "source": {
         "name": "gh terminal",
         "description": "Your GitHub as a terminal session: contributions, latest commits and repositories, from the gh CLI"
+      }
+    },
+    "prchchnk/habits": {
+      "name": "alışkanlıklar",
+      "description": "Alışkanlık takibi: gün, hafta, ay, çeyrek ve yıl için hedefler ve sınırlar, seriler ve takvim. Geçmiş telefonda kalır. Simge araması iconify.design'a sorar.",
+      "source": {
+        "name": "Habits",
+        "description": "Habit tracker: goals and limits for day, week, month, quarter and year, with streaks and a calendar. History stays on the phone. Searching for an icon asks iconify.design."
+      }
+    },
+    "prchchnk/iguazu": {
+      "name": "iguazu",
+      "description": "Favoriler, harf şeridi ve köşe düğmesi, bulunduğunuz yerin havası, sıradaki etkinlik ve isterseniz Duolingo serisi. Yaklaşık konumunuzu wttr.in'e gönderir.",
+      "source": {
+        "name": "Iguazu",
+        "description": "Iguazu: favorites, a letter rail and a corner button, weather from where you are, the next event, and an optional Duolingo streak. Sends your approximate location to wttr.in."
       }
     },
     "rat0sh1/tty0": {
@@ -6842,6 +6914,14 @@
       "source": {
         "name": "pixel dialer",
         "description": "An 8-bit dialer: a pinned contact with call and SMS buttons, the contacts and dialer apps a tap away, a keypad, and saving a new number as a contact"
+      }
+    },
+    "v-neonshift/night-run": {
+      "name": "gece sürüşü",
+      "description": "Codex sınırlarınız değiştikçe neon trafikte yarışın. Yerel oturum jetonlarını sayar, ikinci sayfada beş saatlik ve haftalık kullanımı karşılaştırır.",
+      "source": {
+        "name": "Night Run",
+        "description": "Race through neon traffic as your Codex limits change. Track local session tokens and compare five-hour and weekly usage on a second page."
       }
     },
     "v-yagutkin/holo-engine": {
@@ -7208,6 +7288,14 @@
         "description": "A Santa-hat pixel cat wandering a snowy Christmas clearing under flowing northern lights, with a glowing cabin, tree, snowman, and gentle snowfall"
       }
     },
+    "kurai021/japanese-ink": {
+      "name": "japon mürekkebi",
+      "description": "Sepya washi kâğıdında canlı sumi-e mürekkebi: fırçayla çizilmiş dağlar, siyah ve kızıl koiler, bambu, sakura ve kuşlar",
+      "source": {
+        "name": "japanese-ink",
+        "description": "Sepia washi paper with living sumi-e ink: brush-painted mountains, black and vermilion koi, bamboo, sakura and birds"
+      }
+    },
     "shrekisss/alice-violet": {
       "name": "alice mor",
       "description": "Mor sis, soluk bir ay, gotik siluetler ve süzülen güveler",
@@ -7270,6 +7358,14 @@
       "source": {
         "name": "silk",
         "description": "Folds of satin in your theme's accent that shift for a moment, then rest"
+      }
+    },
+    "v-neonshift/pixel-metropolis": {
+      "name": "pixel metropolis",
+      "description": "Köprüleri, ışıklı pencereleri ve minik arabalarıyla özgün bir piksel şehir. Işık yerel saate göre değişir. Bölgenizin haritası için City Weather ile kullanın.",
+      "source": {
+        "name": "Pixel Metropolis",
+        "description": "An original pixel city with bridges, glowing windows and tiny cars. Local time shifts the light. Pair with City Weather for a local map."
       }
     }
   }

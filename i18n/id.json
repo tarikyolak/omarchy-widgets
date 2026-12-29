@@ -392,6 +392,14 @@
         "description": "Companion for the OmaTime Pebble watchface: battery, steps, theme sync and notes. Shares your next event, location, now playing and alarm with the watchface once paired"
       }
     },
+    "badenpiland/adaptive-weather": {
+      "name": "cuaca adaptif",
+      "description": "Cuaca yang makin lengkap di ukuran lebih besar. Memakai lokasi jika diizinkan, atau IP (geojs.io); prakiraan dari Open-Meteo, nama tempat dari BigDataCloud.",
+      "source": {
+        "name": "adaptive weather",
+        "description": "Weather that shows more the bigger the tile. Uses your location if allowed, else your IP (geojs.io); forecast from Open-Meteo, place names from BigDataCloud."
+      }
+    },
     "badr2004/hackernews": {
       "name": "hackernews",
       "description": "Ringkasan pagi Hacker News di dalam widget dan pembaca artikel dengan seleksi teks, salin, pencarian, pelacakan belum dibaca, dan memuat arsip",
@@ -2238,6 +2246,14 @@
       "source": {
         "name": "bank balance",
         "description": "Your balance from the latest Yandex Bank notification. It's read on the phone and sent nowhere; needs notification access"
+      }
+    },
+    "lexashpik/home-switches": {
+      "name": "sakelar rumah",
+      "description": "Lampu, soket, grup, dan skenario rumah pintar Yandex sebagai sakelar di layar utama. Butuh token Yandex gratis.",
+      "source": {
+        "name": "home switches",
+        "description": "Lights, sockets, groups and scenarios of a Yandex smart home as switches on your home screen. Needs a free Yandex token."
       }
     },
     "lexashpik/middle-finger": {
@@ -4354,10 +4370,10 @@
     },
     "tlubowe/web-search": {
       "name": "pencarian web",
-      "description": "Bilah pencarian untuk Google, dengan pencarian suara",
+      "description": "Bilah pencarian dengan suara dan pilihan mesin pencari",
       "source": {
         "name": "web search",
-        "description": "A search bar for Google, with voice search"
+        "description": "Search bar with voice search and a choice of search engines"
       }
     },
     "toniavanza/agy-limits": {
@@ -4590,6 +4606,14 @@
       "source": {
         "name": "widget maker",
         "description": "Describe a widget in plain words and Claude Code writes and checks it. You see what it runs before you add it to your home screen"
+      }
+    },
+    "v-neonshift/city-weather": {
+      "name": "cuaca kota",
+      "description": "Jika diaktifkan, membuat wallpaper Pixel Metropolis dari daerahmu. Mengirim perkiraan area ke OpenStreetMap dan Open-Meteo. Butuh Linux.",
+      "source": {
+        "name": "City Weather",
+        "description": "Opt in to make a local Pixel Metropolis wallpaper. Sends approximate area to OpenStreetMap and Open-Meteo. Requires Linux."
       }
     },
     "v-yagutkin/alphabet-menu": {
@@ -5988,6 +6012,14 @@
         "description": "Spanish ASCII face for the Latin community: 3D spin, Matrix rain, swarm, five palettes, clock, news and an editable photo gallery. Remix images and RSS with your agent."
       }
     },
+    "chaitu87/error-cards": {
+      "name": "kartu error",
+      "description": "Proyek sentry.io milikmu sebagai kartu dengan error 24 jam terakhir dan daftar isu tiap proyek. Butuh token dari sentry.io.",
+      "source": {
+        "name": "error cards",
+        "description": "Your sentry.io projects as cards with the last 24 hours of errors, and each project's issues. Needs an auth token from sentry.io."
+      }
+    },
     "chaitu87/hacker-news": {
       "name": "hacker news",
       "description": "Hacker News sebagai terminal: halaman depan, terbaru, Ask dan Show, serta utas yang bisa dibaca",
@@ -6212,12 +6244,36 @@
         "description": "The Guide's screen from the 2005 Hitchhiker's film, alive, in four pages: the film's index menu; time, sky and events; Claude Code and Codex; music and notifications"
       }
     },
+    "hermes-os/the-room": {
+      "name": "ruangan",
+      "description": "Rumah cahaya: jam terpotong di dinding depan, dan hari, orang, musik, aplikasi, serta langitmu adalah ruangan di baliknya. Masuklah.",
+      "source": {
+        "name": "the room",
+        "description": "A house of light: the time is cut through the front wall, and your day, people, music, apps and sky are rooms behind it. Walk through."
+      }
+    },
     "hermes-os/tide": {
       "name": "tide · plan",
       "description": "Empat halaman kaca buram bertema: kalender bulanan, tugas dan waktu, notifikasi dan sakelar, kolam koi untuk diberi makan dengan pemutar musik, dan dock yang diatur dengan menahan aplikasi",
       "source": {
         "name": "tide · plan",
         "description": "Four pages of frosted glass in your theme: a month calendar, tasks and the time, notifications and switches, a koi pond to feed with a music player, and a dock you arrange by holding an app"
+      }
+    },
+    "hermes-os/twist": {
+      "name": "twist",
+      "description": "Ponselmu adalah menara: tiap sisi satu halaman, dan tiap lantai berputar sendiri di bawah jarimu",
+      "source": {
+        "name": "twist",
+        "description": "Your phone is a tower: every side is a page, and every floor turns on its own under your finger"
+      }
+    },
+    "hermes-os/unfold": {
+      "name": "unfold",
+      "description": "Ponselmu adalah buku pop-up: balik halaman dengan jempol dan adegan kertas berikutnya berdiri, berisi hari, surat, musik, cuaca, aplikasi, dan sakelar.",
+      "source": {
+        "name": "unfold",
+        "description": "Your phone is a pop-up book: turn the page with your thumb and the next paper scene stands up, with your day, letters, music, weather, apps and switches."
       }
     },
     "howieduhzit/daybook": {
@@ -6498,6 +6554,22 @@
       "source": {
         "name": "gh terminal",
         "description": "Your GitHub as a terminal session: contributions, latest commits and repositories, from the gh CLI"
+      }
+    },
+    "prchchnk/habits": {
+      "name": "kebiasaan",
+      "description": "Pelacak kebiasaan: target dan batas per hari, minggu, bulan, kuartal, dan tahun, dengan rentetan dan kalender. Riwayat tetap di ponsel. Pencarian ikon memakai iconify.design.",
+      "source": {
+        "name": "Habits",
+        "description": "Habit tracker: goals and limits for day, week, month, quarter and year, with streaks and a calendar. History stays on the phone. Searching for an icon asks iconify.design."
+      }
+    },
+    "prchchnk/iguazu": {
+      "name": "iguazu",
+      "description": "Favorit, deret huruf, dan tombol sudut, cuaca di tempatmu, acara berikutnya, dan rentetan Duolingo jika mau. Mengirim perkiraan lokasimu ke wttr.in.",
+      "source": {
+        "name": "Iguazu",
+        "description": "Iguazu: favorites, a letter rail and a corner button, weather from where you are, the next event, and an optional Duolingo streak. Sends your approximate location to wttr.in."
       }
     },
     "rat0sh1/tty0": {
@@ -6842,6 +6914,14 @@
       "source": {
         "name": "pixel dialer",
         "description": "An 8-bit dialer: a pinned contact with call and SMS buttons, the contacts and dialer apps a tap away, a keypad, and saving a new number as a contact"
+      }
+    },
+    "v-neonshift/night-run": {
+      "name": "balap malam",
+      "description": "Melaju di lalu lintas neon seiring batas Codex berubah. Menghitung token sesi lokal dan membandingkan pemakaian lima jam dan mingguan di halaman kedua.",
+      "source": {
+        "name": "Night Run",
+        "description": "Race through neon traffic as your Codex limits change. Track local session tokens and compare five-hour and weekly usage on a second page."
       }
     },
     "v-yagutkin/holo-engine": {
@@ -7208,6 +7288,14 @@
         "description": "A Santa-hat pixel cat wandering a snowy Christmas clearing under flowing northern lights, with a glowing cabin, tree, snowman, and gentle snowfall"
       }
     },
+    "kurai021/japanese-ink": {
+      "name": "tinta jepang",
+      "description": "Kertas washi sepia dengan tinta sumi-e yang hidup: gunung sapuan kuas, koi hitam dan merah, bambu, sakura, dan burung",
+      "source": {
+        "name": "japanese-ink",
+        "description": "Sepia washi paper with living sumi-e ink: brush-painted mountains, black and vermilion koi, bamboo, sakura and birds"
+      }
+    },
     "shrekisss/alice-violet": {
       "name": "alice ungu",
       "description": "Kabut ungu, bulan pucat, siluet gotik, dan ngengat melayang",
@@ -7270,6 +7358,14 @@
       "source": {
         "name": "silk",
         "description": "Folds of satin in your theme's accent that shift for a moment, then rest"
+      }
+    },
+    "v-neonshift/pixel-metropolis": {
+      "name": "pixel metropolis",
+      "description": "Kota piksel orisinal dengan jembatan, jendela menyala, dan mobil mungil. Waktu setempat mengubah cahayanya. Pasangkan dengan City Weather untuk peta daerahmu.",
+      "source": {
+        "name": "Pixel Metropolis",
+        "description": "An original pixel city with bridges, glowing windows and tiny cars. Local time shifts the light. Pair with City Weather for a local map."
       }
     }
   }

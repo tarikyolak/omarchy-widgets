@@ -392,6 +392,14 @@
         "description": "Companion for the OmaTime Pebble watchface: battery, steps, theme sync and notes. Shares your next event, location, now playing and alarm with the watchface once paired"
       }
     },
+    "badenpiland/adaptive-weather": {
+      "name": "tempo adaptável",
+      "description": "O tempo, com mais dados quanto maior o widget. Usa sua localização, se permitida, ou seu IP (geojs.io); previsão do Open-Meteo, lugares do BigDataCloud.",
+      "source": {
+        "name": "adaptive weather",
+        "description": "Weather that shows more the bigger the tile. Uses your location if allowed, else your IP (geojs.io); forecast from Open-Meteo, place names from BigDataCloud."
+      }
+    },
     "badr2004/hackernews": {
       "name": "hackernews",
       "description": "Resumo matinal do Hacker News e leitor de artigos no próprio widget, com seleção de texto, cópia, busca, controle de não lidos e carregamento do arquivo",
@@ -2238,6 +2246,14 @@
       "source": {
         "name": "bank balance",
         "description": "Your balance from the latest Yandex Bank notification. It's read on the phone and sent nowhere; needs notification access"
+      }
+    },
+    "lexashpik/home-switches": {
+      "name": "interruptores de casa",
+      "description": "Luzes, tomadas, grupos e cenários de uma casa inteligente Yandex como interruptores na tela inicial. Precisa de um token gratuito do Yandex.",
+      "source": {
+        "name": "home switches",
+        "description": "Lights, sockets, groups and scenarios of a Yandex smart home as switches on your home screen. Needs a free Yandex token."
       }
     },
     "lexashpik/middle-finger": {
@@ -4354,10 +4370,10 @@
     },
     "tlubowe/web-search": {
       "name": "busca na web",
-      "description": "Uma barra de busca para o Google, com busca por voz",
+      "description": "Barra de pesquisa com voz e escolha do buscador",
       "source": {
         "name": "web search",
-        "description": "A search bar for Google, with voice search"
+        "description": "Search bar with voice search and a choice of search engines"
       }
     },
     "toniavanza/agy-limits": {
@@ -4590,6 +4606,14 @@
       "source": {
         "name": "widget maker",
         "description": "Describe a widget in plain words and Claude Code writes and checks it. You see what it runs before you add it to your home screen"
+      }
+    },
+    "v-neonshift/city-weather": {
+      "name": "tempo da cidade",
+      "description": "Cria, se ativado, um papel de parede Pixel Metropolis da sua região. Envia a área aproximada ao OpenStreetMap e ao Open-Meteo. Precisa de Linux.",
+      "source": {
+        "name": "City Weather",
+        "description": "Opt in to make a local Pixel Metropolis wallpaper. Sends approximate area to OpenStreetMap and Open-Meteo. Requires Linux."
       }
     },
     "v-yagutkin/alphabet-menu": {
@@ -5988,6 +6012,14 @@
         "description": "Spanish ASCII face for the Latin community: 3D spin, Matrix rain, swarm, five palettes, clock, news and an editable photo gallery. Remix images and RSS with your agent."
       }
     },
+    "chaitu87/error-cards": {
+      "name": "cartões de erros",
+      "description": "Seus projetos do sentry.io em cartões com os erros das últimas 24 horas e os problemas de cada um. Precisa de um token do sentry.io.",
+      "source": {
+        "name": "error cards",
+        "description": "Your sentry.io projects as cards with the last 24 hours of errors, and each project's issues. Needs an auth token from sentry.io."
+      }
+    },
     "chaitu87/hacker-news": {
       "name": "hacker news",
       "description": "Hacker News como terminal: página inicial, novidades, Ask e Show, e tópicos para ler",
@@ -6212,12 +6244,36 @@
         "description": "The Guide's screen from the 2005 Hitchhiker's film, alive, in four pages: the film's index menu; time, sky and events; Claude Code and Codex; music and notifications"
       }
     },
+    "hermes-os/the-room": {
+      "name": "a sala",
+      "description": "Uma casa de luz: a hora é recortada na parede da frente e seu dia, pessoas, música, apps e céu são salas atrás dela. Atravesse.",
+      "source": {
+        "name": "the room",
+        "description": "A house of light: the time is cut through the front wall, and your day, people, music, apps and sky are rooms behind it. Walk through."
+      }
+    },
     "hermes-os/tide": {
       "name": "maré · plano",
       "description": "Quatro páginas de vidro fosco no seu tema: calendário mensal, tarefas e hora, notificações e chaves, um lago de carpas para alimentar com player de música e uma dock que você organiza segurando um app",
       "source": {
         "name": "tide · plan",
         "description": "Four pages of frosted glass in your theme: a month calendar, tasks and the time, notifications and switches, a koi pond to feed with a music player, and a dock you arrange by holding an app"
+      }
+    },
+    "hermes-os/twist": {
+      "name": "twist",
+      "description": "Seu celular é uma torre: cada lado é uma página e cada andar gira sozinho sob o dedo",
+      "source": {
+        "name": "twist",
+        "description": "Your phone is a tower: every side is a page, and every floor turns on its own under your finger"
+      }
+    },
+    "hermes-os/unfold": {
+      "name": "unfold",
+      "description": "Seu celular é um livro pop-up: vire a página com o polegar e outra cena de papel se levanta, com seu dia, cartas, música, tempo, apps e interruptores.",
+      "source": {
+        "name": "unfold",
+        "description": "Your phone is a pop-up book: turn the page with your thumb and the next paper scene stands up, with your day, letters, music, weather, apps and switches."
       }
     },
     "howieduhzit/daybook": {
@@ -6498,6 +6554,22 @@
       "source": {
         "name": "gh terminal",
         "description": "Your GitHub as a terminal session: contributions, latest commits and repositories, from the gh CLI"
+      }
+    },
+    "prchchnk/habits": {
+      "name": "hábitos",
+      "description": "Hábitos com metas e limites por dia, semana, mês, trimestre e ano, sequências e calendário. O histórico fica no celular. A busca de ícones consulta iconify.design.",
+      "source": {
+        "name": "Habits",
+        "description": "Habit tracker: goals and limits for day, week, month, quarter and year, with streaks and a calendar. History stays on the phone. Searching for an icon asks iconify.design."
+      }
+    },
+    "prchchnk/iguazu": {
+      "name": "iguazu",
+      "description": "Favoritos, barra de letras e botão no canto, o tempo onde você está, o próximo evento e a sequência do Duolingo, se quiser. Envia sua localização aproximada a wttr.in.",
+      "source": {
+        "name": "Iguazu",
+        "description": "Iguazu: favorites, a letter rail and a corner button, weather from where you are, the next event, and an optional Duolingo streak. Sends your approximate location to wttr.in."
       }
     },
     "rat0sh1/tty0": {
@@ -6842,6 +6914,14 @@
       "source": {
         "name": "pixel dialer",
         "description": "An 8-bit dialer: a pinned contact with call and SMS buttons, the contacts and dialer apps a tap away, a keypad, and saving a new number as a contact"
+      }
+    },
+    "v-neonshift/night-run": {
+      "name": "corrida noturna",
+      "description": "Corra pelo trânsito neon conforme mudam seus limites do Codex. Conta os tokens locais e compara o uso de cinco horas e semanal em uma segunda página.",
+      "source": {
+        "name": "Night Run",
+        "description": "Race through neon traffic as your Codex limits change. Track local session tokens and compare five-hour and weekly usage on a second page."
       }
     },
     "v-yagutkin/holo-engine": {
@@ -7208,6 +7288,14 @@
         "description": "A Santa-hat pixel cat wandering a snowy Christmas clearing under flowing northern lights, with a glowing cabin, tree, snowman, and gentle snowfall"
       }
     },
+    "kurai021/japanese-ink": {
+      "name": "tinta japonesa",
+      "description": "Papel washi sépia com tinta sumi-e viva: montanhas a pincel, carpas pretas e vermelhas, bambu, cerejeiras e pássaros",
+      "source": {
+        "name": "japanese-ink",
+        "description": "Sepia washi paper with living sumi-e ink: brush-painted mountains, black and vermilion koi, bamboo, sakura and birds"
+      }
+    },
     "shrekisss/alice-violet": {
       "name": "alice violeta",
       "description": "Névoa violeta, uma lua pálida, silhuetas góticas e mariposas flutuantes",
@@ -7270,6 +7358,14 @@
       "source": {
         "name": "silk",
         "description": "Folds of satin in your theme's accent that shift for a moment, then rest"
+      }
+    },
+    "v-neonshift/pixel-metropolis": {
+      "name": "pixel metropolis",
+      "description": "Uma cidade de pixels original com pontes, janelas acesas e carrinhos. A hora local muda a luz. Combine com City Weather para um mapa da sua região.",
+      "source": {
+        "name": "Pixel Metropolis",
+        "description": "An original pixel city with bridges, glowing windows and tiny cars. Local time shifts the light. Pair with City Weather for a local map."
       }
     }
   }

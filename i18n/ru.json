@@ -392,6 +392,14 @@
         "description": "Companion for the OmaTime Pebble watchface: battery, steps, theme sync and notes. Shares your next event, location, now playing and alarm with the watchface once paired"
       }
     },
+    "badenpiland/adaptive-weather": {
+      "name": "адаптивная погода",
+      "description": "Погода: чем больше виджет, тем больше данных. Место по геолокации, если разрешена, иначе по IP (geojs.io); прогноз Open-Meteo, названия мест BigDataCloud.",
+      "source": {
+        "name": "adaptive weather",
+        "description": "Weather that shows more the bigger the tile. Uses your location if allowed, else your IP (geojs.io); forecast from Open-Meteo, place names from BigDataCloud."
+      }
+    },
     "badr2004/hackernews": {
       "name": "hackernews",
       "description": "Утренняя сводка Hacker News и читалка статей прямо в виджете: выделение и копирование текста, поиск, учёт непрочитанного и загрузка архива",
@@ -2238,6 +2246,14 @@
       "source": {
         "name": "bank balance",
         "description": "Your balance from the latest Yandex Bank notification. It's read on the phone and sent nowhere; needs notification access"
+      }
+    },
+    "lexashpik/home-switches": {
+      "name": "выключатели",
+      "description": "Свет, розетки, группы и сценарии умного дома Яндекса как выключатели на домашнем экране. Нужен бесплатный токен Яндекса.",
+      "source": {
+        "name": "home switches",
+        "description": "Lights, sockets, groups and scenarios of a Yandex smart home as switches on your home screen. Needs a free Yandex token."
       }
     },
     "lexashpik/middle-finger": {
@@ -4354,10 +4370,10 @@
     },
     "tlubowe/web-search": {
       "name": "поиск в сети",
-      "description": "Строка поиска Google с голосовым вводом",
+      "description": "Строка поиска с голосовым вводом и выбором поисковика",
       "source": {
         "name": "web search",
-        "description": "A search bar for Google, with voice search"
+        "description": "Search bar with voice search and a choice of search engines"
       }
     },
     "toniavanza/agy-limits": {
@@ -4590,6 +4606,14 @@
       "source": {
         "name": "widget maker",
         "description": "Describe a widget in plain words and Claude Code writes and checks it. You see what it runs before you add it to your home screen"
+      }
+    },
+    "v-neonshift/city-weather": {
+      "name": "погода в городе",
+      "description": "По желанию рисует обои Pixel Metropolis с вашим районом. Отправляет примерный район в OpenStreetMap и Open-Meteo. Нужен Linux.",
+      "source": {
+        "name": "City Weather",
+        "description": "Opt in to make a local Pixel Metropolis wallpaper. Sends approximate area to OpenStreetMap and Open-Meteo. Requires Linux."
       }
     },
     "v-yagutkin/alphabet-menu": {
@@ -5988,6 +6012,14 @@
         "description": "Spanish ASCII face for the Latin community: 3D spin, Matrix rain, swarm, five palettes, clock, news and an editable photo gallery. Remix images and RSS with your agent."
       }
     },
+    "chaitu87/error-cards": {
+      "name": "карточки ошибок",
+      "description": "Ваши проекты на sentry.io карточками с ошибками за последние 24 часа и списком проблем каждого проекта. Нужен токен sentry.io.",
+      "source": {
+        "name": "error cards",
+        "description": "Your sentry.io projects as cards with the last 24 hours of errors, and each project's issues. Needs an auth token from sentry.io."
+      }
+    },
     "chaitu87/hacker-news": {
       "name": "hacker news",
       "description": "Hacker News в виде терминала: главная, новое, Ask и Show, а также обсуждения для чтения",
@@ -6212,12 +6244,36 @@
         "description": "The Guide's screen from the 2005 Hitchhiker's film, alive, in four pages: the film's index menu; time, sky and events; Claude Code and Codex; music and notifications"
       }
     },
+    "hermes-os/the-room": {
+      "name": "комната",
+      "description": "Дом из света: время прорезано в передней стене, а за ней комнаты с вашим днём, людьми, музыкой, приложениями и небом. Пройдите насквозь.",
+      "source": {
+        "name": "the room",
+        "description": "A house of light: the time is cut through the front wall, and your day, people, music, apps and sky are rooms behind it. Walk through."
+      }
+    },
     "hermes-os/tide": {
       "name": "tide · plan",
       "description": "Четыре страницы матового стекла в цветах темы: календарь на месяц, задачи и время, уведомления и переключатели, пруд с кои и плеер, док, настраиваемый удержанием приложения",
       "source": {
         "name": "tide · plan",
         "description": "Four pages of frosted glass in your theme: a month calendar, tasks and the time, notifications and switches, a koi pond to feed with a music player, and a dock you arrange by holding an app"
+      }
+    },
+    "hermes-os/twist": {
+      "name": "twist",
+      "description": "Ваш телефон — башня: каждая сторона — страница, а каждый этаж поворачивается под пальцем отдельно",
+      "source": {
+        "name": "twist",
+        "description": "Your phone is a tower: every side is a page, and every floor turns on its own under your finger"
+      }
+    },
+    "hermes-os/unfold": {
+      "name": "unfold",
+      "description": "Ваш телефон — книжка-раскладушка: переверните страницу пальцем, и встанет новая бумажная сцена: день, письма, музыка, погода, приложения и переключатели.",
+      "source": {
+        "name": "unfold",
+        "description": "Your phone is a pop-up book: turn the page with your thumb and the next paper scene stands up, with your day, letters, music, weather, apps and switches."
       }
     },
     "howieduhzit/daybook": {
@@ -6501,19 +6557,19 @@
       }
     },
     "prchchnk/habits": {
-      "name": "Привычки",
-      "description": "Отмечайте цели и лимиты на день, неделю, месяц, квартал и год. Серии и календарь рядом, история остаётся на телефоне.",
+      "name": "привычки",
+      "description": "Привычки: цели и лимиты на день, неделю, месяц, квартал и год, серии и календарь. История остаётся на телефоне. Поиск иконок обращается к iconify.design.",
       "source": {
         "name": "Habits",
-        "description": "Habit tracker: goals and limits for day, week, month, quarter and year, with streaks and a calendar. History stays on the phone."
+        "description": "Habit tracker: goals and limits for day, week, month, quarter and year, with streaks and a calendar. History stays on the phone. Searching for an icon asks iconify.design."
       }
     },
     "prchchnk/iguazu": {
-      "name": "Iguazu",
-      "description": "Избранное, алфавит справа и кнопка в углу. Погода по местоположению, ближайшее событие и серия Duolingo, если указать имя.",
+      "name": "iguazu",
+      "description": "Избранное, лента букв и кнопка в углу, погода там, где вы, ближайшее событие и по желанию серия Duolingo. Отправляет примерное местоположение на wttr.in.",
       "source": {
         "name": "Iguazu",
-        "description": "Iguazu: favorites, a letter rail and a corner button, weather from where you are, the next event, and an optional Duolingo streak"
+        "description": "Iguazu: favorites, a letter rail and a corner button, weather from where you are, the next event, and an optional Duolingo streak. Sends your approximate location to wttr.in."
       }
     },
     "rat0sh1/tty0": {
@@ -6858,6 +6914,14 @@
       "source": {
         "name": "pixel dialer",
         "description": "An 8-bit dialer: a pinned contact with call and SMS buttons, the contacts and dialer apps a tap away, a keypad, and saving a new number as a contact"
+      }
+    },
+    "v-neonshift/night-run": {
+      "name": "ночной заезд",
+      "description": "Гонка в неоновом потоке: скорость зависит от лимитов Codex. Считает токены локальных сеансов, вторая страница сравнивает расход за пять часов и неделю.",
+      "source": {
+        "name": "Night Run",
+        "description": "Race through neon traffic as your Codex limits change. Track local session tokens and compare five-hour and weekly usage on a second page."
       }
     },
     "v-yagutkin/holo-engine": {
@@ -7224,6 +7288,14 @@
         "description": "A Santa-hat pixel cat wandering a snowy Christmas clearing under flowing northern lights, with a glowing cabin, tree, snowman, and gentle snowfall"
       }
     },
+    "kurai021/japanese-ink": {
+      "name": "японская тушь",
+      "description": "Бумага васи цвета сепии и живая тушь суми-э: горы кистью, чёрные и алые карпы кои, бамбук, сакура и птицы",
+      "source": {
+        "name": "japanese-ink",
+        "description": "Sepia washi paper with living sumi-e ink: brush-painted mountains, black and vermilion koi, bamboo, sakura and birds"
+      }
+    },
     "shrekisss/alice-violet": {
       "name": "alice фиолетовая",
       "description": "Фиолетовый туман, бледная луна, готические силуэты и парящие мотыльки",
@@ -7286,6 +7358,14 @@
       "source": {
         "name": "silk",
         "description": "Folds of satin in your theme's accent that shift for a moment, then rest"
+      }
+    },
+    "v-neonshift/pixel-metropolis": {
+      "name": "pixel metropolis",
+      "description": "Авторский пиксельный город с мостами, светящимися окнами и крошечными машинами. Свет меняется по местному времени. Вместе с City Weather показывает карту вашего района.",
+      "source": {
+        "name": "Pixel Metropolis",
+        "description": "An original pixel city with bridges, glowing windows and tiny cars. Local time shifts the light. Pair with City Weather for a local map."
       }
     }
   }
