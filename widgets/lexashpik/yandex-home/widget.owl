@@ -1,0 +1,1283 @@
+widget "Yandex Home" {
+  meta { owl: 29; description: "Control Yandex smart-home devices and scenarios from your home screen"; version: "1.0"; license: "MIT"; category: "home" }
+  requires { pacman: [] }
+  page: 3
+  order: 1
+  size: 8x6
+  minSize: 4x3
+  padding: 10
+
+  asset icPower = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTEyIDN2OC41IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik02LjMgNi4zYTggOCAwIDEgMCAxMS40IDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+"
+  asset icBulb = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNOSAyMWMwIC41NS40NSAxIDEgMWg0Yy41NSAwIDEtLjQ1IDEtMXYtMUg5djF6bTMtMTlDOC4xNCAyIDUgNS4xNCA1IDljMCAyLjM4IDEuMTkgNC40NyAzIDUuNzRWMTdjMCAuNTUuNDUgMSAxIDFoNmMuNTUgMCAxLS40NSAxLTF2LTIuMjZjMS44MS0xLjI3IDMtMy4zNiAzLTUuNzQgMC0zLjg2LTMuMTQtNy03LTd6Ii8+PC9zdmc+"
+  asset icSocket = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjE4IiBoZWlnaHQ9IjE4IiByeD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjguOCIgY3k9IjEyIiByPSIxLjgiIGZpbGw9ImN1cnJlbnRDb2xvciIvPjxjaXJjbGUgY3g9IjE1LjIiIGN5PSIxMiIgcj0iMS44IiBmaWxsPSJjdXJyZW50Q29sb3IiLz48L3N2Zz4="
+  asset icSwitch = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3QgeD0iNCIgeT0iMi41IiB3aWR0aD0iMTYiIGhlaWdodD0iMTkiIHJ4PSIzIiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIi8+PHJlY3QgeD0iOCIgeT0iNi41IiB3aWR0aD0iOCIgaGVpZ2h0PSIxMSIgcng9IjEuNSIgZmlsbD0iY3VycmVudENvbG9yIi8+PC9zdmc+"
+  asset icChandelier = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTEwLjUgMmgzdjRoLTN6TTQgMTNsMy4yLTdoOS42TDIwIDEzSDR6IiBmaWxsPSJjdXJyZW50Q29sb3IiLz48Y2lyY2xlIGN4PSIxMiIgY3k9IjE3LjUiIHI9IjIuMiIgZmlsbD0iY3VycmVudENvbG9yIi8+PGNpcmNsZSBjeD0iNS41IiBjeT0iMTYuNSIgcj0iMS43IiBmaWxsPSJjdXJyZW50Q29sb3IiLz48Y2lyY2xlIGN4PSIxOC41IiBjeT0iMTYuNSIgcj0iMS43IiBmaWxsPSJjdXJyZW50Q29sb3IiLz48L3N2Zz4="
+  asset icVacuum = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iOS41IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTQuMyA4LjhhOCA4IDAgMCAxIDE1LjQgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTQuNSIgcj0iMi4xIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48L3N2Zz4="
+  asset icCurtain = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTIgMy41aDIwVjZIMlYzLjV6IiBmaWxsPSJjdXJyZW50Q29sb3IiLz48cGF0aCBkPSJNNCA3LjVoNi41Yy0xLjMgNC41LTIuNSA3LjItNC44IDEzSDRWNy41ek0yMCA3LjVoLTYuNWMxLjMgNC41IDIuNSA3LjIgNC44IDEzSDIwVjcuNXoiIGZpbGw9ImN1cnJlbnRDb2xvciIvPjwvc3ZnPg=="
+  asset icTv = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3QgeD0iMi41IiB5PSI0LjUiIHdpZHRoPSIxOSIgaGVpZ2h0PSIxMyIgcng9IjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNOCAyMWg4IiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg=="
+  asset icSpeaker = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3QgeD0iNSIgeT0iMiIgd2lkdGg9IjE0IiBoZWlnaHQ9IjIwIiByeD0iNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTQuNSIgcj0iMy4yIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48Y2lyY2xlIGN4PSIxMiIgY3k9IjYuNSIgcj0iMS4zIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48L3N2Zz4="
+  asset icKettle = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTYuNSA3aDEwbDEgMTEuNWEyIDIgMCAwIDEtMiAyLjVINy41YTIgMiAwIDAgMS0yLTIuNUw2LjUgN3oiIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTYuNSA5LjVsNC0yLjUtMS41IDciIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik03IDUuNUM3IDQgOCAzIDkuNSAzaDRDMTUgMyAxNiA0IDE2IDUuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+"
+  asset icDrop = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTEyIDIuMmM0LjUgNS40IDcgOC43IDcgMTJhNyA3IDAgMCAxLTE0IDBjMC0zLjMgMi41LTYuNiA3LTEyeiIgZmlsbD0iY3VycmVudENvbG9yIi8+PC9zdmc+"
+  asset icAir = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTMgOGgxMWEzIDMgMCAxIDAtMy0zTTMgMTIuNWgxNGEzIDMgMCAxIDEtMyAzTTQgMTdoNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+"
+  asset icThermo = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTEwIDEzLjZWNWEyIDIgMCAwIDEgNCAwdjguNmE0LjUgNC41IDAgMSAxLTQgMHoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIxMiIgY3k9IjE3LjUiIHI9IjIuMiIgZmlsbD0iY3VycmVudENvbG9yIi8+PHBhdGggZD0iTTEyIDE3LjVWMTAiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg=="
+  asset icCamera = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTE3IDEwLjVWN2MwLS41NS0uNDUtMS0xLTFINGMtLjU1IDAtMSAuNDUtMSAxdjEwYzAgLjU1LjQ1IDEgMSAxaDEyYy41NSAwIDEtLjQ1IDEtMXYtMy41bDQgNHYtMTFsLTQgNHoiIGZpbGw9ImN1cnJlbnRDb2xvciIvPjwvc3ZnPg=="
+  asset icWasher = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3QgeD0iNCIgeT0iMi41IiB3aWR0aD0iMTYiIGhlaWdodD0iMTkiIHJ4PSIzIiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMy41IiByPSI0LjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSI4IiBjeT0iNiIgcj0iMS4xIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48L3N2Zz4="
+  asset icGroup = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjgiIGhlaWdodD0iOCIgcng9IjIuMiIgZmlsbD0iY3VycmVudENvbG9yIi8+PHJlY3QgeD0iMTMiIHk9IjMiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIHJ4PSIyLjIiIGZpbGw9ImN1cnJlbnRDb2xvciIvPjxyZWN0IHg9IjMiIHk9IjEzIiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiByeD0iMi4yIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48cmVjdCB4PSIxMyIgeT0iMTMiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIHJ4PSIyLjIiIGZpbGw9ImN1cnJlbnRDb2xvciIvPjwvc3ZnPg=="
+  asset icPlay = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTcgNC41bDEzIDcuNS0xMyA3LjVWNC41eiIgZmlsbD0iY3VycmVudENvbG9yIi8+PC9zdmc+"
+  asset icStar = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTEyIDIuNWwyLjkgNS45IDYuNS45LTQuNyA0LjYgMS4xIDYuNUwxMiAxNy4zbC01LjggMy4xIDEuMS02LjVMMi42IDkuM2w2LjUtLjlMMTIgMi41eiIgZmlsbD0iY3VycmVudENvbG9yIi8+PC9zdmc+"
+  asset icStarLine = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTEyIDIuNWwyLjkgNS45IDYuNS45LTQuNyA0LjYgMS4xIDYuNUwxMiAxNy4zbC01LjggMy4xIDEuMS02LjVMMi42IDkuM2w2LjUtLjlMMTIgMi41eiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg=="
+  asset icRefresh = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTIwIDEyYTggOCAwIDEgMS0yLjM0LTUuNjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTIwIDMuNVY4aC00LjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+"
+  asset icGear = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTkuMTQgMTIuOTRjLjA0LS4zLjA2LS42MS4wNi0uOTQgMC0uMzItLjAyLS42NC0uMDctLjk0bDIuMDMtMS41OGMuMTgtLjE0LjIzLS40MS4xMi0uNjFsLTEuOTItMy4zMmMtLjEyLS4yMi0uMzctLjI5LS41OS0uMjJsLTIuMzkuOTZjLS41LS4zOC0xLjAzLS43LTEuNjItLjk0bC0uMzYtMi41NGMtLjA0LS4yNC0uMjQtLjQxLS40OC0uNDFoLTMuODRjLS4yNCAwLS40My4xNy0uNDcuNDFsLS4zNiAyLjU0Yy0uNTkuMjQtMS4xMy41Ny0xLjYyLjk0bC0yLjM5LS45NmMtLjIyLS4wOC0uNDcgMC0uNTkuMjJMMi43NCA4Ljg3Yy0uMTIuMjEtLjA4LjQ3LjEyLjYxbDIuMDMgMS41OGMtLjA1LjMtLjA5LjYzLS4wOS45NHMuMDIuNjQuMDcuOTRsLTIuMDMgMS41OGMtLjE4LjE0LS4yMy40MS0uMTIuNjFsMS45MiAzLjMyYy4xMi4yMi4zNy4yOS41OS4yMmwyLjM5LS45NmMuNS4zOCAxLjAzLjcgMS42Mi45NGwuMzYgMi41NGMuMDUuMjQuMjQuNDEuNDguNDFoMy44NGMuMjQgMCAuNDQtLjE3LjQ3LS40MWwuMzYtMi41NGMuNTktLjI0IDEuMTMtLjU2IDEuNjItLjk0bDIuMzkuOTZjLjIyLjA4LjQ3IDAgLjU5LS4yMmwxLjkyLTMuMzJjLjEyLS4yMi4wNy0uNDctLjEyLS42MWwtMi4wMS0xLjU4ek0xMiAxNS42Yy0xLjk4IDAtMy42LTEuNjItMy42LTMuNnMxLjYyLTMuNiAzLjYtMy42IDMuNiAxLjYyIDMuNiAzLjYtMS42MiAzLjYtMy42IDMuNnoiLz48L3N2Zz4="
+  asset icOpen = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTkgMTlINVY1aDdWM0g1Yy0xLjExIDAtMiAuOS0yIDJ2MTRjMCAxLjEuODkgMiAyIDJoMTRjMS4xIDAgMi0uOSAyLTJ2LTdoLTJ2N3pNMTQgM3YyaDMuNTlsLTkuODMgOS44MyAxLjQxIDEuNDFMMTkgNi40MVYxMGgyVjNoLTd6Ii8+PC9zdmc+"
+  asset icClose = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTYgNmwxMiAxMk0xOCA2TDYgMTgiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+"
+  asset icCopy = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTE2IDFINGMtMS4xIDAtMiAuOS0yIDJ2MTRoMlYzaDEyVjF6bTMgNEg4Yy0xLjEgMC0yIC45LTIgMnYxNGMwIDEuMS45IDIgMiAyaDExYzEuMSAwIDItLjkgMi0yVjdjMC0xLjEtLjktMi0yLTJ6bTAgMTZIOFY3aDExdjE0eiIgZmlsbD0iY3VycmVudENvbG9yIi8+PC9zdmc+"
+  asset icLock = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3QgeD0iNSIgeT0iMTAiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik04IDEwVjdhNCA0IDAgMCAxIDggMHYzIiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9zdmc+"
+
+  // Токен Яндекс OAuth: хранится зашифрованно на телефоне (secret), нигде не светится.
+  state token = null secret
+  state clientId = "" persist
+  state pinned = [] persist
+  state hidden = [] persist
+  state household = "" persist
+  state roomFilter = "all"
+  state tab = "devices"
+  state opt = {}
+  state sent = 0
+  state requestDeadline = 0
+  state actionKind = ""
+  state lastActionName = ""
+  state problem = ""
+  state notice = ""
+  state noticeUntil = 0
+  state clip = ""
+  state showSettings = false
+
+  source now = clock every 5s
+  // Облако Яндекса вызывается напрямую из Android (http/post): Linux не нужен.
+  source home = http(token == null ? null : "https://api.iot.yandex.net/v1.0/user/info", {Authorization: "Bearer ${token}", Accept: "application/json"}) every 20s timeout 15s json status
+
+  let data = home.out ?? {}
+  let httpCode = home.code ?? 0
+  let httpOk = home.ok == true
+  let loadFailed = token != null && httpCode != 0 && !httpOk
+  let authBad = httpCode == 401 || httpCode == 403
+  let firstLoad = token != null && home.out == null && httpCode == 0
+  let activeNotice = notice != "" && now < noticeUntil ? notice : ""
+
+  let households = data.households ?? []
+  let allRooms = data.rooms ?? []
+  let rooms = household == "" ? allRooms : filter(allRooms, r => r.household_id == null || r.household_id == household)
+  let roomMap = reduce(allRooms, (acc, r) => set(acc, r.id, r.name), {})
+
+  let rawDevs = filter(data.devices ?? [], d => household == "" || d.household_id == null || d.household_id == household)
+  let swDevs0 = filter(rawDevs, d => find(d.capabilities ?? [], c => c.type == "devices.capabilities.on_off") != null)
+  let rawOnMap = reduce(swDevs0, (acc, d) => set(acc, d.id, find(d.capabilities ?? [], c => c.type == "devices.capabilities.on_off").state.value == true), {})
+  let switchIds = swDevs0.map(d => d.id)
+
+  let devPass1 = swDevs0.map(d => ({
+    key: "d:" + d.id,
+    id: d.id,
+    kind: "device",
+    name: d.name ?? "Устройство",
+    type: d.type ?? "",
+    roomId: d.room ?? "",
+    room: get(roomMap, d.room ?? "", ""),
+    rawOn: find(d.capabilities ?? [], c => c.type == "devices.capabilities.on_off").state.value == true,
+    optO: get(opt, d.id, null),
+    temp: find(d.properties ?? [], p => p.state.instance == "temperature").state.value,
+    power: find(d.properties ?? [], p => p.state.instance == "power").state.value,
+    fav: contains(pinned, "d:" + d.id)
+  }))
+  let devItems = devPass1.map(x => merge(x, {
+    on: (x.optO != null && now - x.optO.t < 30 && x.optO.v != x.rawOn) ? x.optO.v : x.rawOn
+  }))
+  let devItemsSub = devItems.map(x => merge(x, {
+    sub: (x.power != null && x.on ? "${round(x.power, 0)} Вт" : (x.room != "" ? x.room : ""))
+  }))
+  let devOnMap = reduce(devItemsSub, (acc, x) => set(acc, x.id, x.on), {})
+
+  let grpPass = (data.groups ?? []).map(g => ({
+    key: "g:" + g.id,
+    id: g.id,
+    kind: "group",
+    name: g.name ?? "Группа",
+    type: g.type ?? "light",
+    roomId: "",
+    room: "",
+    sub: "",
+    devIds: filter(g.devices ?? [], did => contains(switchIds, did)),
+    optO: get(opt, g.id, null),
+    fav: contains(pinned, "g:" + g.id)
+  }))
+  let grpMid = grpPass.map(g => merge(g, {
+    nTotal: len(g.devIds),
+    nOn: count(g.devIds, did => get(devOnMap, did, false)),
+    nRawOn: count(g.devIds, did => get(rawOnMap, did, false))
+  }))
+  let grpMid2 = grpMid.map(g => merge(g, {
+    rawOn: g.nTotal > 0 && g.nRawOn == g.nTotal
+  }))
+  let grpItems = grpMid2.map(g => merge(g, {
+    on: (g.optO != null && now - g.optO.t < 30 && g.optO.v != g.rawOn) ? g.optO.v : g.rawOn,
+    sub: g.nTotal > 0 ? "Вкл. ${g.nOn} из ${g.nTotal}" : "Группа"
+  }))
+
+  let otherPass = filter(rawDevs, d => find(d.capabilities ?? [], c => c.type == "devices.capabilities.on_off") == null).map(d => ({
+    key: "s:" + d.id,
+    id: d.id,
+    name: d.name ?? "Датчик",
+    type: d.type ?? "sensor",
+    room: get(roomMap, d.room ?? "", ""),
+    temp: find(d.properties ?? [], p => p.state.instance == "temperature").state.value,
+    hum: find(d.properties ?? [], p => p.state.instance == "humidity").state.value,
+    bat: find(d.properties ?? [], p => p.state.instance == "battery_level").state.value,
+    openV: find(d.properties ?? [], p => p.state.instance == "open").state.value,
+    motionV: find(d.properties ?? [], p => p.state.instance == "motion").state.value,
+    leakV: find(d.properties ?? [], p => p.state.instance == "water_leak").state.value
+  }))
+  let otherItems = otherPass.map(x => merge(x, {
+    info: join(filter([
+      x.temp != null ? "${round(x.temp, 1)}°" : "",
+      x.hum != null ? "влажность ${round(x.hum, 0)}%" : "",
+      x.openV == "opened" || x.openV == "open" ? "открыто" : (x.openV == "closed" ? "закрыто" : ""),
+      x.motionV == "detected" ? "движение" : "",
+      x.leakV == "detected" ? "ПРОТЕЧКА!" : "",
+      x.bat != null ? "батарея ${round(x.bat, 0)}%" : ""
+    ], s => s != ""), " · ")
+  }))
+
+  let scenarios = (data.scenarios ?? []).map(s => ({
+    key: "sc:" + s.id,
+    id: s.id,
+    name: s.name ?? "Сценарий",
+    active: s.is_active != false
+  }))
+
+  let onAllCount = count(devItemsSub, x => x.on)
+  let tw = tileWidth ?? 408
+  let th = tileHeight ?? 320
+  let innerW = tw - 20
+  let nCols = innerW >= 900 ? 8 : (innerW >= 750 ? 6 : (innerW >= 580 ? 5 : (innerW >= 440 ? 4 : (innerW >= 250 ? 3 : 2))))
+  let showChips = th >= 280
+  let denseTile = th < 250
+
+  let tilePool = roomFilter == "fav" ? filter(devItemsSub + grpItems, x => x.fav)
+    : (roomFilter == "groups" ? grpItems
+    : filter(devItemsSub + grpItems, x => roomFilter == "all" ? (x.kind == "device" || x.fav) : (x.kind == "device" && x.roomId == roomFilter)))
+  let tileItems = sortBy(filter(tilePool, x => x.kind != "device" || !contains(hidden, x.key)), x => x.fav ? 0 : 1)
+  let hasBanner = problem != "" || activeNotice != "" || loadFailed
+  let availH = th - 20 - 32 - 8 - (showChips ? 39 : 0) - (hasBanner ? 36 : 0)
+  let cardH = denseTile ? 62 : 92
+  let nRows = max(1, floor((availH + 8) / (cardH + 8)))
+  let screenDevs0 = roomFilter == "fav" ? filter(devItemsSub, x => x.fav) : filter(devItemsSub, x => roomFilter == "all" || x.roomId == roomFilter)
+  let screenDevs = sortBy(screenDevs0, x => x.fav ? 0 : 1)
+
+  at requestDeadline {
+    if requestDeadline != 0 {
+      requestDeadline = 0
+      opt = {}
+      notice = ""
+      problem = "Яндекс не ответил за 30 секунд — проверьте соединение и право iot:control"
+    }
+  }
+
+  on sent {
+    requestDeadline = 0
+    let response = value.out ?? {}
+    let devRes = response.devices ?? []
+    let transportErr = value.err ?? ""
+    let badDevs = filter(devRes, d => any(d.capabilities ?? [], c => c.state.action_result.status == "ERROR"))
+    let badD = first(badDevs)
+    let badCaps = badD != null ? filter(badD.capabilities ?? [], c => c.state.action_result.status == "ERROR") : []
+    let badCap = first(badCaps)
+    let actRes = badCap != null ? badCap.state.action_result : null
+    let errCode = actRes.error_code ?? ""
+    if value.ok && len(badDevs) == 0 {
+      problem = ""
+      if actionKind == "scenario" {
+        notice = "Сценарий «" + lastActionName + "» запущен"
+        noticeUntil = now + 8
+      } else if len(devRes) == 0 {
+        problem = "Яндекс принял запрос, но не вернул результат для устройств"
+      } else if any(devRes, d => any(d.capabilities ?? [], c => c.state.action_result.status == "DONE")) {
+        notice = "Яндекс подтвердил выполнение команды"
+        noticeUntil = now + 8
+      } else {
+        problem = "Яндекс не подтвердил выполнение команды (HTTP ${value.code})"
+      }
+    } else {
+      opt = {}
+      notice = ""
+      if !value.ok {
+        if value.code == 401 {
+          problem = "Токен истёк или отозван — обновите его в настройках"
+        } else if value.code == 403 {
+          problem = "У токена нет iot:control — добавьте право и получите новый токен"
+        } else if value.code == 429 {
+          problem = "Слишком много запросов — подождите немного"
+        } else if value.code == -1 || value.code == 0 {
+          problem = transportErr != "" ? transportErr : "Нет связи с облаком Яндекса — проверьте интернет"
+        } else {
+          problem = response.message ?? (transportErr != "" ? transportErr : "Ошибка сервера Яндекса (${value.code})")
+        }
+      } else if errCode == "DEVICE_UNREACHABLE" {
+        problem = "Устройство недоступно — проверьте питание и сеть"
+      } else if errCode == "INVALID_ACTION" {
+        problem = "Устройство не поддерживает это действие"
+      } else if errCode == "SCENARIO_IS_DISABLED" {
+        problem = "Сценарий отключён в «Доме с Алисой»"
+      } else {
+        problem = actRes.error_message ?? (actRes.error_code ?? "Устройство не выполнило команду")
+      }
+    }
+  }
+
+  // ---------- Иконки и мелкие компоненты ----------
+
+  component DevIcon(type, tint, s) {
+    Image {
+      src: contains(type, "light") ? icBulb
+        : (contains(type, "chandelier") ? icChandelier
+        : (contains(type, "socket") ? icSocket
+        : (contains(type, "switch") ? icSwitch
+        : (contains(type, "curtain") || contains(type, "blinds") || contains(type, "openable") ? icCurtain
+        : (contains(type, "vacuum") ? icVacuum
+        : (contains(type, "tv") || contains(type, "media_device") ? icTv
+        : (contains(type, "speaker") ? icSpeaker
+        : (contains(type, "kettle") ? icKettle
+        : (contains(type, "humidifier") || contains(type, "valve") ? icDrop
+        : (contains(type, "purifier") || contains(type, "ventilation") ? icAir
+        : (contains(type, "thermostat") ? icThermo
+        : (contains(type, "camera") ? icCamera
+        : (contains(type, "washing") || contains(type, "dishwasher") ? icWasher
+        : icPower)))))))))))))
+      size: s
+      tint: tint
+    }
+  }
+
+  component SwitchTrack(on) {
+    Row {
+      width: 46
+      height: 26
+      padding: 3
+      radius: 13
+      align: center
+      justify: on ? "end" : "start"
+      background: on ? accent : alpha(muted, 0.55)
+      Spacer { width: 20; height: 20; radius: 10; background: on ? dark_background : foreground }
+    }
+  }
+
+  component RoomChip(label, val, active) {
+    Text {
+      text: label
+      fontSize: 12
+      color: active ? accent : alpha(foreground, 0.85)
+      padding: [10, 5]
+      radius: 16
+      maxLines: 1
+      background: active ? alpha(accent, 0.16) : alpha(foreground, 0.07)
+      onTap: {
+        haptic("light")
+        roomFilter = val
+      }
+    }
+  }
+
+  component HouseChip(label, val, active) {
+    Text {
+      text: label
+      fontSize: 12
+      color: active ? accent : alpha(foreground, 0.85)
+      padding: [10, 5]
+      radius: 16
+      maxLines: 1
+      background: active ? alpha(accent, 0.16) : alpha(foreground, 0.07)
+      onTap: {
+        haptic("light")
+        household = val
+        roomFilter = "all"
+      }
+    }
+  }
+
+  component TabChip(label, val, active) {
+    Text {
+      text: label
+      fontSize: 13
+      bold: active
+      color: active ? dark_background : alpha(foreground, 0.85)
+      padding: [11, 6]
+      radius: 8 * corners
+      maxLines: 1
+      background: active ? accent : alpha(foreground, 0.07)
+      onTap: {
+        haptic("light")
+        tab = val
+      }
+    }
+  }
+
+  // ---------- Плитка ----------
+
+  component TileCard(it, dense) {
+    Column {
+      fill: width
+      gap: 4
+      padding: [8, 8]
+      radius: 8 * corners
+      background: it.on ? alpha(accent, 0.2) : alpha(foreground, 0.06)
+      border: 1
+      borderColor: it.on ? alpha(accent, 0.45) : alpha(foreground, 0.1)
+      Row {
+        align: center
+        gap: 4
+        DevIcon { type: it.type; tint: it.on ? accent : alpha(foreground, 0.65); s: 18 }
+        Spacer { weight: 1 }
+        if it.fav {
+          Image { src: icStar; size: 10; tint: accent }
+        }
+        Text { text: it.on ? "Вкл" : "Выкл"; fontSize: 10; color: it.on ? accent : alpha(foreground, 0.55) }
+      }
+      Text {
+        text: it.name
+        fontSize: dense ? 12 : 13
+        bold: it.on
+        color: it.on ? foreground : alpha(foreground, 0.92)
+        maxLines: 2
+        minLines: 2
+      }
+      if !dense && it.sub != "" {
+        Text { text: it.sub; fontSize: 11; color: alpha(foreground, 0.6); maxLines: 1 }
+      }
+      onTap: {
+        haptic("light")
+        problem = ""
+        notice = ""
+        let next = !it.on
+        notice = "Отправляю команду Яндексу…"
+        noticeUntil = now + 30
+        requestDeadline = now + 30
+        if it.kind == "group" {
+          opt = set(reduce(it.devIds, (acc, did) => set(acc, did, {v: next, t: now}), opt), it.id, {v: next, t: now})
+          actionKind = "group"
+          sent = post("https://api.iot.yandex.net/v1.0/groups/${enc(it.id)}/actions", {actions: [{type: "devices.capabilities.on_off", state: {instance: "on", value: next}}]}, {Authorization: "Bearer ${token}", Accept: "application/json", "Content-Type": "application/json"})
+        } else {
+          opt = set(opt, it.id, {v: next, t: now})
+          actionKind = "device"
+          sent = post("https://api.iot.yandex.net/v1.0/devices/actions", {devices: [{id: it.id, actions: [{type: "devices.capabilities.on_off", state: {instance: "on", value: next}}]}]}, {Authorization: "Bearer ${token}", Accept: "application/json", "Content-Type": "application/json"})
+        }
+      }
+    }
+  }
+
+  // ---------- Строки списков экрана ----------
+
+  component DeviceRow(it) {
+    Row {
+      align: center
+      gap: 8
+      padding: [8, 10]
+      radius: 8 * corners
+      background: it.on ? alpha(accent, 0.12) : alpha(foreground, 0.045)
+      border: 1
+      borderColor: it.on ? alpha(accent, 0.3) : alpha(foreground, 0.08)
+      Row {
+        weight: 1
+        align: center
+        gap: 10
+        Box {
+          width: 38; height: 38; radius: 8 * corners
+          background: it.on ? alpha(accent, 0.2) : alpha(foreground, 0.07)
+          align: center
+          DevIcon { type: it.type; tint: it.on ? accent : alpha(foreground, 0.75); s: 22 }
+        }
+        Column {
+          weight: 1
+          gap: 2
+          Text { text: it.name; fontSize: 15; bold: it.on; color: foreground; maxLines: 1 }
+          Text { text: it.sub != "" ? it.sub : (it.room != "" ? it.room : "Без комнаты"); fontSize: 12; color: alpha(foreground, 0.65); maxLines: 1 }
+        }
+        onTap: {
+          haptic("light")
+          problem = ""
+          notice = ""
+          let next = !it.on
+          notice = "Отправляю команду Яндексу…"
+          noticeUntil = now + 30
+          requestDeadline = now + 30
+          opt = set(opt, it.id, {v: next, t: now})
+          actionKind = "device"
+          sent = post("https://api.iot.yandex.net/v1.0/devices/actions", {devices: [{id: it.id, actions: [{type: "devices.capabilities.on_off", state: {instance: "on", value: next}}]}]}, {Authorization: "Bearer ${token}", Accept: "application/json", "Content-Type": "application/json"})
+        }
+      }
+      Box {
+        width: 32; height: 32; align: center
+        Image { src: it.fav ? icStar : icStarLine; size: 19; tint: it.fav ? accent : alpha(foreground, 0.45) }
+        onTap: {
+          haptic("light")
+          pinned = it.fav ? filter(pinned, k => k != it.key) : (pinned + [it.key])
+        }
+      }
+      Text {
+        text: contains(hidden, it.key) ? "На плитку" : "Скрыть"
+        fontSize: 10
+        color: contains(hidden, it.key) ? accent : alpha(foreground, 0.55)
+        onTap: {
+          haptic("light")
+          hidden = contains(hidden, it.key) ? filter(hidden, k => k != it.key) : (hidden + [it.key])
+        }
+      }
+      Box {
+        onTap: {
+          haptic("light")
+          problem = ""
+          notice = ""
+          let next = !it.on
+          notice = "Отправляю команду Яндексу…"
+          noticeUntil = now + 30
+          requestDeadline = now + 30
+          opt = set(opt, it.id, {v: next, t: now})
+          actionKind = "device"
+          sent = post("https://api.iot.yandex.net/v1.0/devices/actions", {devices: [{id: it.id, actions: [{type: "devices.capabilities.on_off", state: {instance: "on", value: next}}]}]}, {Authorization: "Bearer ${token}", Accept: "application/json", "Content-Type": "application/json"})
+        }
+        SwitchTrack { on: it.on }
+      }
+    }
+  }
+
+  component GroupRow(it) {
+    Row {
+      align: center
+      gap: 8
+      padding: [9, 10]
+      radius: 8 * corners
+      background: it.on ? alpha(accent, 0.14) : alpha(foreground, 0.05)
+      border: 1
+      borderColor: it.on ? alpha(accent, 0.35) : alpha(foreground, 0.09)
+      Row {
+        weight: 1
+        align: center
+        gap: 10
+        Box {
+          width: 38; height: 38; radius: 8 * corners
+          background: it.on ? alpha(accent, 0.2) : alpha(foreground, 0.08)
+          align: center
+          Image { src: icGroup; size: 22; tint: it.on ? accent : alpha(foreground, 0.8) }
+        }
+        Column {
+          weight: 1
+          gap: 2
+          Text { text: it.name; fontSize: 15; bold: it.on; color: foreground; maxLines: 1 }
+          Text { text: it.sub; fontSize: 12; color: it.on ? accent : alpha(foreground, 0.65); maxLines: 1 }
+        }
+        onTap: {
+          haptic("light")
+          problem = ""
+          notice = ""
+          let next = !it.on
+          notice = "Отправляю команду Яндексу…"
+          noticeUntil = now + 30
+          requestDeadline = now + 30
+          opt = set(reduce(it.devIds, (acc, did) => set(acc, did, {v: next, t: now}), opt), it.id, {v: next, t: now})
+          actionKind = "group"
+          sent = post("https://api.iot.yandex.net/v1.0/groups/${enc(it.id)}/actions", {actions: [{type: "devices.capabilities.on_off", state: {instance: "on", value: next}}]}, {Authorization: "Bearer ${token}", Accept: "application/json", "Content-Type": "application/json"})
+        }
+      }
+      Box {
+        width: 32; height: 32; align: center
+        Image { src: it.fav ? icStar : icStarLine; size: 19; tint: it.fav ? accent : alpha(foreground, 0.45) }
+        onTap: {
+          haptic("light")
+          pinned = it.fav ? filter(pinned, k => k != it.key) : (pinned + [it.key])
+        }
+      }
+      Box {
+        onTap: {
+          haptic("light")
+          problem = ""
+          notice = ""
+          let next = !it.on
+          notice = "Отправляю команду Яндексу…"
+          noticeUntil = now + 30
+          requestDeadline = now + 30
+          opt = set(reduce(it.devIds, (acc, did) => set(acc, did, {v: next, t: now}), opt), it.id, {v: next, t: now})
+          actionKind = "group"
+          sent = post("https://api.iot.yandex.net/v1.0/groups/${enc(it.id)}/actions", {actions: [{type: "devices.capabilities.on_off", state: {instance: "on", value: next}}]}, {Authorization: "Bearer ${token}", Accept: "application/json", "Content-Type": "application/json"})
+        }
+        SwitchTrack { on: it.on }
+      }
+    }
+  }
+
+  component ScenarioRow(s) {
+    Row {
+      align: center
+      gap: 10
+      padding: [10, 12]
+      radius: 8 * corners
+      opacity: s.active ? 1 : 0.55
+      background: alpha(foreground, 0.05)
+      border: 1
+      borderColor: alpha(foreground, 0.09)
+      Box {
+        width: 36; height: 36; radius: 18
+        background: s.active ? alpha(accent, 0.18) : alpha(foreground, 0.08)
+        align: center
+        Image { src: icPlay; size: 18; tint: s.active ? accent : muted }
+      }
+      Column {
+        weight: 1
+        gap: 2
+        Text { text: s.name; fontSize: 15; bold: true; color: foreground; maxLines: 1 }
+        Text { text: s.active ? "Нажмите, чтобы запустить" : "Сценарий отключён"; fontSize: 12; color: alpha(foreground, 0.6); maxLines: 1 }
+      }
+      onTap: {
+        if s.active {
+          haptic("light")
+          problem = ""
+          notice = ""
+          actionKind = "scenario"
+          lastActionName = s.name
+          notice = "Отправляю команду Яндексу…"
+          noticeUntil = now + 30
+          requestDeadline = now + 30
+          sent = post("https://api.iot.yandex.net/v1.0/scenarios/${enc(s.id)}/actions", null, {Authorization: "Bearer ${token}", Accept: "application/json", "Content-Type": "application/json"})
+        }
+      }
+    }
+  }
+
+  component SensorRow(it) {
+    Row {
+      align: center
+      gap: 10
+      padding: [9, 10]
+      radius: 8 * corners
+      background: alpha(foreground, 0.045)
+      Box {
+        width: 36; height: 36; radius: 8 * corners
+        background: alpha(foreground, 0.07)
+        align: center
+        DevIcon { type: it.temp != null || it.hum != null ? "devices.types.thermostat" : it.type; tint: alpha(foreground, 0.8); s: 20 }
+      }
+      Column {
+        weight: 1
+        gap: 2
+        Text { text: it.name; fontSize: 14; color: foreground; maxLines: 1 }
+        Text {
+          text: (it.info != "" ? it.info : "Нет показаний") + (it.room != "" ? " · " + it.room : "")
+          fontSize: 12
+          color: alpha(foreground, 0.65)
+          maxLines: 1
+        }
+      }
+    }
+  }
+
+  // ---------- Плитка на домашнем экране ----------
+
+  if token == null {
+    Column {
+      fill: height
+      padding: 10
+      gap: 10
+      justify: center
+      Row {
+        align: center
+        gap: 12
+        Image { src: "app:com.yandex.iot"; size: 42 }
+        Column {
+          gap: 2
+          Text { text: "Дом с Алисой"; style: title; bold: true; maxLines: 1 }
+          Text { text: "Устройства Яндекса прямо на рабочем столе"; fontSize: 12; color: alpha(foreground, 0.7); maxLines: 2 }
+        }
+      }
+      Text {
+        text: "Включайте и выключайте свет, розетки, группы и запускайте сценарии в один тап. Нужен один раз получить бесплатный токен Яндекс ID — подскажем как."
+        fontSize: 13
+        color: alpha(foreground, 0.8)
+        maxLines: 3
+      }
+      Row {
+        gap: 10
+        Row {
+          weight: 1
+          justify: center
+          padding: [10, 10]
+          radius: 8 * corners
+          background: accent
+          Text { text: "Подключить"; fontSize: 13; bold: true; color: dark_background; maxLines: 1 }
+          onTap: screen()
+        }
+        Row {
+          justify: center
+          padding: [10, 12]
+          radius: 8 * corners
+          background: alpha(foreground, 0.08)
+          Text { text: "Приложение"; fontSize: 13; color: foreground; maxLines: 1 }
+          onTap: androidApp("com.yandex.iot")
+        }
+      }
+    }
+  } else if authBad {
+    Column {
+      fill: height
+      padding: 10
+      gap: 10
+      justify: center
+      Text { text: "Дом с Алисой"; style: title; bold: true }
+      Text {
+        text: httpCode == 401 ? "Токен истёк или отозван. Получите новый за минуту — список устройств и избранное сохранятся." : "Нет доступа (403). Проверьте права iot:view и iot:control в OAuth-приложении."
+        style: body
+        color: alpha(foreground, 0.85)
+      }
+      Row {
+        gap: 10
+        Row {
+          weight: 1
+          justify: center
+          padding: [10, 10]
+          radius: 8 * corners
+          background: accent
+          Text { text: "Обновить токен"; fontSize: 13; bold: true; color: dark_background }
+          onTap: { token = null; screen() }
+        }
+      }
+    }
+  } else {
+    Column {
+      fill: height
+      gap: 8
+      Row {
+        align: center
+        gap: 6
+        Image { src: "app:com.yandex.iot"; size: 22 }
+        Text { text: "Дом с Алисой"; fontSize: 15; bold: true; color: foreground; maxLines: 1; weight: 1; onTap: screen() }
+        Text {
+          text: firstLoad ? "загрузка…" : (onAllCount > 0 ? "${onAllCount} вкл." : "всё выкл.")
+          fontSize: 11
+          color: onAllCount > 0 && !firstLoad ? accent : alpha(foreground, 0.7)
+          padding: [6, 3]
+          radius: 11
+          maxLines: 1
+          background: onAllCount > 0 && !firstLoad ? alpha(accent, 0.14) : alpha(foreground, 0.06)
+          onTap: screen()
+        }
+        Box {
+          width: 28; height: 28; align: center
+          Image { src: icRefresh; size: 19; tint: alpha(foreground, 0.85) }
+          onTap: { haptic("light"); refresh() }
+        }
+        Box {
+          width: 28; height: 28; align: center
+          Image { src: icOpen; size: 17; tint: alpha(foreground, 0.85) }
+          onTap: screen()
+        }
+      }
+
+      if problem != "" {
+        Row {
+          align: center
+          gap: 8
+          padding: [5, 8]
+          radius: 6 * corners
+          background: alpha(red, 0.14)
+          Text { text: problem; fontSize: 11; color: red; maxLines: 1; weight: 1 }
+          Image { src: icClose; size: 13; tint: red; onTap: problem = "" }
+        }
+      } else if activeNotice != "" {
+        Text { text: activeNotice; fontSize: 11; color: accent; maxLines: 1; padding: [5, 8]; radius: 6 * corners; background: alpha(accent, 0.1) }
+      } else if loadFailed {
+        Text {
+          text: "Не удалось обновить данные — нажмите, чтобы открыть настройки"
+          fontSize: 11
+          color: red
+          maxLines: 1
+          onTap: screen()
+        }
+      }
+
+      if showChips {
+        Row {
+          scroll: true
+          gap: 6
+          RoomChip { label: "Все"; val: "all"; active: roomFilter == "all" }
+          if len(pinned) > 0 {
+            RoomChip { label: "Избранное"; val: "fav"; active: roomFilter == "fav" }
+          }
+          if len(grpItems) > 0 {
+            RoomChip { label: "Группы"; val: "groups"; active: roomFilter == "groups" }
+          }
+          for r in rooms key r.id {
+            RoomChip { label: r.name; val: r.id; active: roomFilter == r.id }
+          }
+        }
+      }
+
+      if len(tileItems) == 0 {
+        Column {
+          weight: 1
+          justify: center
+          align: center
+          gap: 6
+          Text {
+            text: firstLoad ? "Загружаю устройства из Яндекса…" : (roomFilter == "fav" ? "Нет избранных: добавьте их звёздочкой в списке" : "Здесь пока нет устройств для включения")
+            fontSize: 13
+            color: alpha(foreground, 0.7)
+            align: center
+            maxLines: 2
+          }
+          Text { text: "Открыть все устройства и сценарии →"; fontSize: 12; color: accent; onTap: screen() }
+        }
+      } else {
+        Column {
+          weight: 1
+          justify: start
+          Grid {
+            fill: width
+            columns: nCols
+            gap: 8
+            for it in tileItems.take(nCols * nRows) key it.key {
+              TileCard { it: it; dense: denseTile }
+            }
+          }
+          if len(tileItems) > nCols * nRows {
+            Text {
+              text: "Ещё ${len(tileItems) - nCols * nRows} — открыть все →"
+              fontSize: 11
+              color: alpha(accent, 0.9)
+              align: center
+              padding: [4, 2]
+              onTap: screen()
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // ---------- Полноэкранный вид ----------
+
+  screen {
+    title: "Дом с Алисой"
+
+    if token == null {
+      Column {
+        scroll: true
+        padding: [10, 12]
+        gap: 10
+
+        // Быстрый переход в приложение Яндекса
+        Row {
+          align: center
+          gap: 10
+          padding: [10, 12]
+          radius: 8 * corners
+          background: alpha(foreground, 0.06)
+          border: 1
+          borderColor: alpha(foreground, 0.1)
+          Image { src: "app:com.yandex.iot"; size: 32 }
+          Column {
+            weight: 1
+            Text { text: "Дом с Алисой (приложение)"; fontSize: 14; bold: true; color: foreground }
+            Text { text: "Открыть официальное приложение Яндекса"; fontSize: 12; color: alpha(foreground, 0.65) }
+          }
+          onTap: androidApp("com.yandex.iot")
+        }
+
+        Text {
+          text: "Для управления с плитки нужен OAuth-токен Яндекса (делается один раз за ~2 минуты, бесплатно). Плитка ходит напрямую в api.iot.yandex.net без сторонних серверов."
+          fontSize: 12
+          color: alpha(foreground, 0.85)
+        }
+
+        if trim(clientId) != "" {
+          Column {
+            gap: 8
+            padding: 11
+            radius: 8 * corners
+            background: alpha(accent, 0.1)
+            border: 1
+            borderColor: alpha(accent, 0.35)
+            Text { text: "Быстрый вход (Client ID уже сохранён)"; fontSize: 14; bold: true; color: accent }
+            Row {
+              justify: center
+              padding: [10, 10]
+              radius: 8 * corners
+              background: accent
+              Text { text: "Получить новый токен через Яндекс ID"; fontSize: 13; bold: true; color: dark_background }
+              onTap: url("https://oauth.yandex.ru/authorize?response_type=token&client_id=" + enc(trim(clientId)))
+            }
+            Row {
+              justify: center
+              padding: [9, 10]
+              radius: 8 * corners
+              background: alpha(foreground, 0.08)
+              Text { text: "Вставить токен из буфера"; fontSize: 13; color: foreground }
+              onTap: {
+                clip = paste()
+                let srcVar = clip
+                clip = ""
+                    let cleaned = replace(replace(trim(srcVar), "\"", ""), "'", "")
+                    let m = match(cleaned, "access_token=([^&#\\s]+)")
+                    let w = words(cleaned)
+                    let t = m != null ? m[0] : (len(w) > 0 ? w[0] : "")
+                    if t != "" {
+                      token = t
+                      problem = ""
+                      opt = {}
+                    } else {
+                      problem = "Пустой токен — скопируйте код со страницы Яндекса или ссылку с access_token="
+                    }
+              }
+            }
+          }
+        }
+
+        if problem != "" {
+          Row {
+            align: center
+            gap: 8
+            padding: [8, 10]
+            radius: 8 * corners
+            background: alpha(red, 0.14)
+            Text { text: problem; fontSize: 12; color: red; weight: 1 }
+            Image { src: icClose; size: 14; tint: red; onTap: problem = "" }
+          }
+        } else if activeNotice != "" {
+          Text {
+            text: activeNotice
+            fontSize: 12
+            color: accent
+            padding: [7, 10]
+            radius: 8 * corners
+            background: alpha(accent, 0.1)
+            maxLines: 1
+          }
+        }
+
+        // Шаг 1
+        Column {
+          gap: 8
+          padding: 10
+          radius: 8 * corners
+          background: alpha(foreground, 0.045)
+          border: 1
+          borderColor: alpha(foreground, 0.1)
+          Text { text: "Шаг 1. Создайте OAuth-приложение"; fontSize: 15; bold: true; color: accent }
+          Text {
+            text: "1. Откройте страницу создания (кнопка ниже), войдите в Яндекс ID умного дома.\n2. Название любое (например, Oma Home), платформа «Веб-сервисы».\n3. Redirect URI: https://oauth.yandex.ru/verification_code (кнопка ниже).\n4. В «Доступ к данным» добавьте iot:view и iot:control: скопируйте кнопками ниже и выберите из подсказки.\n5. Нажмите «Создать приложение» и скопируйте Client ID. Получайте токен только после добавления обоих прав; если iot:control добавили позже, запросите новый токен."
+            fontSize: 12
+            color: alpha(foreground, 0.88)
+          }
+          Row {
+            justify: center
+            padding: [10, 12]
+            radius: 8 * corners
+            background: accent
+            Image { src: icOpen; size: 16; tint: dark_background; padding: 0 }
+            Text { text: "  Открыть создание приложения"; fontSize: 13; bold: true; color: dark_background }
+            onTap: url("https://oauth.yandex.ru/client/new")
+          }
+          Row {
+            gap: 6
+            Text {
+              text: "Копировать Redirect URI"
+              fontSize: 11
+              color: alpha(foreground, 0.9)
+              padding: [8, 6]
+              radius: 6 * corners
+              background: alpha(foreground, 0.08)
+              onTap: {
+                copy("https://oauth.yandex.ru/verification_code")
+                notice = "Redirect URI скопирован"
+                noticeUntil = now + 8
+              }
+            }
+            Text {
+              text: "iot:view"
+              fontSize: 11
+              color: accent
+              padding: [8, 6]
+              radius: 6 * corners
+              background: alpha(accent, 0.12)
+              onTap: {
+                copy("iot:view")
+                notice = "iot:view скопирован"
+                noticeUntil = now + 8
+              }
+            }
+            Text {
+              text: "iot:control"
+              fontSize: 11
+              color: accent
+              padding: [8, 6]
+              radius: 6 * corners
+              background: alpha(accent, 0.12)
+              onTap: {
+                copy("iot:control")
+                notice = "iot:control скопирован"
+                noticeUntil = now + 8
+              }
+            }
+          }
+          Text { text: "Короткие кнопки копируют права в буфер — удобно вставлять в поле «Доступ к данным»."; fontSize: 11; color: alpha(foreground, 0.55) }
+        }
+
+        // Шаг 2
+        Column {
+          gap: 8
+          padding: 10
+          radius: 8 * corners
+          background: alpha(foreground, 0.045)
+          border: 1
+          borderColor: alpha(foreground, 0.1)
+          Text { text: "Шаг 2. Войдите с Яндекс ID и получите токен"; fontSize: 15; bold: true; color: accent }
+          Text { text: "Вставьте Client ID из созданного приложения и нажмите кнопку авторизации."; fontSize: 13; color: alpha(foreground, 0.85) }
+          Input {
+            text: clientId
+            placeholder: "Client ID (например 0123456789abcdef…)"
+            color: foreground
+            fontSize: 14
+            onChange: clientId = value
+          }
+          Row {
+            justify: center
+            opacity: trim(clientId) != "" ? 1 : 0.5
+            padding: [10, 12]
+            radius: 8 * corners
+            background: accent
+            Text { text: "Получить токен (открыть Яндекс ID)"; fontSize: 13; bold: true; color: dark_background }
+            onTap: {
+              if trim(clientId) != "" {
+                url("https://oauth.yandex.ru/authorize?response_type=token&client_id=" + enc(trim(clientId)))
+              } else {
+                problem = "Сначала вставьте Client ID из шага 1"
+              }
+            }
+          }
+          Row {
+            justify: center
+            padding: [8, 12]
+            radius: 8 * corners
+            background: alpha(foreground, 0.07)
+            Text { text: "Скопировать ссылку входа (для другого браузера)"; fontSize: 12; color: foreground }
+            onTap: {
+              if trim(clientId) != "" {
+                copy("https://oauth.yandex.ru/authorize?response_type=token&client_id=" + trim(clientId))
+                notice = "Ссылка входа скопирована"
+                noticeUntil = now + 8
+              } else {
+                problem = "Сначала вставьте Client ID"
+              }
+            }
+          }
+          Text {
+            text: "Яндекс покажет страницу с длинным кодом — сделайте на нём долгое нажатие → «Копировать». (Токен в адресной строке исчезает через 2 секунды, копируйте сам код на экране.)"
+            fontSize: 11
+            color: alpha(foreground, 0.75)
+          }
+        }
+
+        // Шаг 3
+        Column {
+          gap: 9
+          padding: 10
+          radius: 8 * corners
+          background: alpha(accent, 0.07)
+          border: 1
+          borderColor: alpha(accent, 0.25)
+          Text { text: "Шаг 3. Вставьте токен в плитку"; fontSize: 15; bold: true; color: accent }
+          Input {
+            placeholder: "Токен (показывается точками) — и Enter"
+            password: true
+            clear: true
+            color: foreground
+            fontSize: 14
+            onSubmit: {
+              let cleaned = replace(replace(trim(value), "\"", ""), "'", "")
+      let m = match(cleaned, "access_token=([^&#\\s]+)")
+      let w = words(cleaned)
+      let t = m != null ? m[0] : (len(w) > 0 ? w[0] : "")
+      if t != "" {
+        token = t
+        problem = ""
+        opt = {}
+      } else {
+        problem = "Пустой токен — скопируйте код со страницы Яндекса или ссылку с access_token="
+      }
+            }
+          }
+          Row {
+            justify: center
+            padding: [11, 12]
+            radius: 8 * corners
+            background: accent
+            Text { text: "Вставить из буфера и подключить"; fontSize: 14; bold: true; color: dark_background }
+            onTap: {
+              clip = paste()
+              let srcVar = clip
+              clip = ""
+                    let cleaned = replace(replace(trim(srcVar), "\"", ""), "'", "")
+                    let m = match(cleaned, "access_token=([^&#\\s]+)")
+                    let w = words(cleaned)
+                    let t = m != null ? m[0] : (len(w) > 0 ? w[0] : "")
+                    if t != "" {
+                      token = t
+                      problem = ""
+                      opt = {}
+                    } else {
+                      problem = "Пустой токен — скопируйте код со страницы Яндекса или ссылку с access_token="
+                    }
+            }
+          }
+          Row {
+            align: center
+            justify: center
+            gap: 6
+            Text { text: "Токен хранится только на этом телефоне в зашифрованном виде."; fontSize: 11; color: alpha(foreground, 0.6) }
+          }
+        }
+      }
+    } else {
+      Column {
+        padding: [10, 12]
+        gap: 8
+
+        // Верхняя панель: сводка и кнопки
+        Row {
+          align: center
+          gap: 6
+          Column {
+            weight: 1
+            gap: 1
+            Text {
+              text: firstLoad ? "Загружаю устройства…" : "Устройств: ${len(devItemsSub)} · включено: ${onAllCount}"
+              fontSize: 13
+              bold: true
+              color: foreground
+              maxLines: 1
+            }
+            Text {
+              text: loadFailed ? "Ошибка обновления (код ${httpCode})" : "Облако Яндекса · прямой доступ"
+              fontSize: 11
+              color: loadFailed ? red : alpha(foreground, 0.6)
+              maxLines: 1
+            }
+          }
+          Box {
+            width: 34; height: 34; radius: 8 * corners; align: center
+            background: alpha(foreground, 0.07)
+            Image { src: icRefresh; size: 18; tint: foreground }
+            onTap: { haptic("light"); refresh() }
+          }
+          Box {
+            width: 34; height: 34; radius: 8 * corners; align: center
+            background: alpha(foreground, 0.07)
+            Image { src: "app:com.yandex.iot"; size: 22 }
+            onTap: androidApp("com.yandex.iot")
+          }
+          Box {
+            width: 34; height: 34; radius: 8 * corners; align: center
+            background: showSettings ? alpha(accent, 0.2) : alpha(foreground, 0.07)
+            Image { src: icGear; size: 19; tint: showSettings ? accent : foreground }
+            onTap: { haptic("light"); showSettings = !showSettings }
+          }
+        }
+
+        if showSettings {
+          Column {
+            gap: 8
+            padding: 10
+            radius: 8 * corners
+            background: alpha(foreground, 0.05)
+            border: 1
+            borderColor: alpha(foreground, 0.12)
+            Text { text: "Звёздочка закрепляет устройство или группу на плитке. Кнопка «Скрыть» убирает устройство с плитки, но оставляет его в этом списке; «На плитку» возвращает его. Потяните список вниз, чтобы обновить состояние."; fontSize: 12; color: alpha(foreground, 0.8) }
+            Text { text: "Токен хранится зашифрованно и отправляется только на api.iot.yandex.net."; fontSize: 11; color: alpha(foreground, 0.6) }
+            Row {
+              gap: 6
+              Text {
+                text: "Вставить новый токен"
+                fontSize: 12
+                color: accent
+                padding: [8, 8]
+                radius: 6 * corners
+                background: alpha(accent, 0.12)
+                onTap: {
+                  clip = paste()
+                  let srcVar = clip
+                  clip = ""
+                    let cleaned = replace(replace(trim(srcVar), "\"", ""), "'", "")
+                    let m = match(cleaned, "access_token=([^&#\\s]+)")
+                    let w = words(cleaned)
+                    let t = m != null ? m[0] : (len(w) > 0 ? w[0] : "")
+                    if t != "" {
+                      token = t
+                      problem = ""
+                      opt = {}
+                    } else {
+                      problem = "Пустой токен — скопируйте код со страницы Яндекса или ссылку с access_token="
+                    }
+                }
+              }
+              if trim(clientId) != "" {
+                Text {
+                  text: "Получить токен заново"
+                  fontSize: 12
+                  color: foreground
+                  padding: [8, 8]
+                  radius: 6 * corners
+                  background: alpha(foreground, 0.08)
+                  onTap: url("https://oauth.yandex.ru/authorize?response_type=token&client_id=" + enc(trim(clientId)))
+                }
+              }
+            }
+            Row {
+              justify: end
+              Text {
+                text: "Отключить аккаунт"
+                fontSize: 12
+                color: red
+                padding: [8, 8]
+                radius: 6 * corners
+                background: alpha(red, 0.1)
+                onTap: {
+                  token = null
+                  opt = {}
+                  problem = ""
+                  showSettings = false
+                  roomFilter = "all"
+                }
+              }
+            }
+          }
+        }
+
+        if problem != "" {
+          Row {
+            align: center
+            gap: 8
+            padding: [7, 10]
+            radius: 8 * corners
+            background: alpha(red, 0.14)
+            Text { text: problem; fontSize: 12; color: red; weight: 1; maxLines: 2 }
+            Image { src: icClose; size: 14; tint: red; onTap: problem = "" }
+          }
+        } else if activeNotice != "" {
+          Text { text: activeNotice; fontSize: 12; color: accent; padding: [6, 10]; radius: 8 * corners; background: alpha(accent, 0.1); maxLines: 1 }
+        } else if loadFailed {
+          Row {
+            align: center
+            padding: [7, 10]
+            radius: 8 * corners
+            background: alpha(red, 0.12)
+            Text {
+              text: authBad ? "Токен недействителен — нажмите, чтобы ввести новый" : "Не удалось загрузить устройства — нажмите, чтобы повторить"
+              fontSize: 12
+              color: red
+              weight: 1
+              maxLines: 1
+            }
+            onTap: {
+              if authBad { token = null } else { refresh() }
+            }
+          }
+        }
+
+        // Вкладки
+        Row {
+          scroll: true
+          gap: 6
+          TabChip { label: "Устройства"; val: "devices"; active: tab == "devices" }
+          TabChip { label: "Группы (${len(grpItems)})"; val: "groups"; active: tab == "groups" }
+          TabChip { label: "Сценарии (${len(scenarios)})"; val: "scenarios"; active: tab == "scenarios" }
+          if len(otherItems) > 0 {
+            TabChip { label: "Датчики (${len(otherItems)})"; val: "sensors"; active: tab == "sensors" }
+          }
+        }
+
+        if tab == "devices" {
+          if len(households) > 1 {
+            Row {
+              scroll: true
+              gap: 6
+              HouseChip { label: "Все дома"; val: ""; active: household == "" }
+              for h in households key h.id {
+                HouseChip { label: h.name; val: h.id; active: household == h.id }
+              }
+            }
+          }
+          Row {
+            scroll: true
+            gap: 6
+            RoomChip { label: "Все"; val: "all"; active: roomFilter == "all" }
+            if len(pinned) > 0 {
+              RoomChip { label: "Избранное"; val: "fav"; active: roomFilter == "fav" }
+            }
+            for r in rooms key r.id {
+              RoomChip { label: r.name; val: r.id; active: roomFilter == r.id }
+            }
+          }
+          Column {
+            scroll: true
+            lazy: true
+            weight: 1
+            gap: 6
+            onPull: refresh()
+            if len(screenDevs) == 0 && !firstLoad {
+              Text { text: roomFilter == "fav" ? "Нажмите на звёздочку у устройства или группы, чтобы закрепить его здесь и на плитке." : "В этой комнате нет устройств с кнопкой вкл/выкл."; style: muted; padding: 12 }
+            }
+            for it in screenDevs key it.key {
+              DeviceRow { it: it }
+            }
+          }
+        } else if tab == "groups" {
+          Column {
+            scroll: true
+            lazy: true
+            weight: 1
+            gap: 8
+            onPull: refresh()
+            if len(grpItems) == 0 {
+              Text { text: "Групп устройств нет. Их можно создать в приложении «Дом с Алисой»."; style: muted; padding: 12 }
+            }
+            for it in grpItems key it.key {
+              GroupRow { it: it }
+            }
+          }
+        } else if tab == "scenarios" {
+          Column {
+            scroll: true
+            lazy: true
+            weight: 1
+            gap: 8
+            onPull: refresh()
+            if len(scenarios) == 0 {
+              Text { text: "Сценариев пока нет. Создайте их в приложении «Дом с Алисой»."; style: muted; padding: 12 }
+            }
+            for s in scenarios key s.key {
+              ScenarioRow { s: s }
+            }
+          }
+        } else {
+          Column {
+            scroll: true
+            lazy: true
+            weight: 1
+            gap: 6
+            onPull: refresh()
+            if len(otherItems) == 0 {
+              Text { text: "Датчиков нет."; style: muted; padding: 12 }
+            }
+            for it in otherItems key it.key {
+              SensorRow { it: it }
+            }
+          }
+        }
+      }
+    }
+  }
+}
