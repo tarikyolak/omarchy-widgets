@@ -1,13 +1,15 @@
 # The store's wallpapers, best first, with their Elo, as tools/rank.py --wallpapers rates them; CI publishes
 # them in this order after order.txt's pins, and puts wallpapers not in it yet in the middle.
 # Generated, don't edit.
-simonschubert/event-horizon  # 1926
-simonschubert/rainy-window  # 1754
-simonschubert/paper-dunes  # 1746
-aikudev/hilltop-2001  # 1742
-simonschubert/fireflies  # 1565
-aikudev/my-cat  # 1510
-simonschubert/silk  # 1390
-simonschubert/one-line  # 1333
-simonschubert/ink-drop  # 1153
-shrekisss/alice-violet  # 882
+simonschubert/event-horizon  # 1998
+simonschubert/rainy-window  # 1785
+simonschubert/paper-dunes  # 1764
+aikudev/hilltop-2001  # 1726
+kurai021/japanese-ink  # 1624
+simonschubert/fireflies  # 1609
+aikudev/my-cat  # 1531
+simonschubert/silk  # 1427
+simonschubert/one-line  # 1349
+simonschubert/ink-drop  # 1202
+v-neonshift/pixel-metropolis  # 1073
+shrekisss/alice-violet  # 913
