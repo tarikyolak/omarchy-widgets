@@ -1,5 +1,5 @@
 wallpaper "Pixel Metropolis" {
- meta { owl: 32; version: "1.1.0"; license: "MIT"; category: "world"; description: "An original pixel city with bridges, glowing windows and tiny cars. Local time shifts the light. Pair with City Weather for a local map." }
+ meta { owl: 32; version: "1.1.1"; license: "MIT"; category: "world"; description: "An original pixel city with bridges, glowing windows and tiny cars. Local time shifts the light. Pair with City Weather for a local map." }
  source modes = android.modes
  fps: modes.saver ? 0 : 14
  background: #080b12
@@ -38,7 +38,7 @@ wallpaper "Pixel Metropolis" {
    }
    let topY=height*0.084
    path([[16,topY],[139,topY],[128,topY+19],[16,topY+19]],closed:true,fill:#fcee09)
-   text("NC  //  CITY NET",23,topY+10,size:11,font:mono,bold:true,color:#080b12)
+   text("CITY NET",23,topY+10,size:11,font:mono,bold:true,color:#080b12)
    for i in range(4) {
     line(134+i*6,topY+18,144+i*6,topY+1,stroke:#fcee09,width:3)
    }

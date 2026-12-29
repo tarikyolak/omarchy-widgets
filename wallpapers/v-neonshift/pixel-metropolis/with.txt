@@ -1,1 +1,1 @@
-widgets/v-neonshift/pixel-metropolis
+widgets/v-neonshift/city-weather

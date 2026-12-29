@@ -1,13 +1,13 @@
 widget "City Weather" {
- meta { owl: 32; version: "1.1.0"; category: "world"; license: "MIT"; description: "Opt in to make a local Pixel Metropolis wallpaper. Sends approximate area to OpenStreetMap and Open-Meteo. Requires Linux." }
+ meta { owl: 32; version: "1.1.1"; category: "world"; license: "MIT"; description: "Opt in to make a local Pixel Metropolis wallpaper. Sends approximate area to OpenStreetMap and Open-Meteo. Requires Linux." }
  size: 6x2
  minSize: 4x2
  requires { pacman: ["bash","curl","python","python-pillow"] }
  background: #080b12
  padding: 10
  strings {
-  en { off: "Local map off"; setup: "Set up"; start: "Enable local map"; stop: "Pause updates"; gps: "Waiting for location"; settings: "Pick Pixel Metropolis Local in Appearance → Wallpaper"; wait: "Drawing…"; bad: "Update failed · retry later"; net: "Offline · last map kept"; msg: "Every 15 min while visible, Linux checks approximate location. The area goes to OpenStreetMap (Overpass) and Open-Meteo. A local wallpaper file and cached map center are saved on this device. The wallpaper can reveal your area. Do not share it. Pausing keeps the last image."; permission: "Allow location"; clash: "Local file already in use"; ready: "Local map ready" }
-  ru { off: "Локальная карта выключена"; setup: "Настроить"; start: "Включить карту"; stop: "Приостановить"; gps: "Ждём геолокацию"; settings: "В разделе «Оформление → Обои» выбери Pixel Metropolis Local"; wait: "Рисую карту…"; bad: "Не удалось обновить"; net: "Нет данных · карта сохранена"; msg: "Раз в 15 минут, пока виджет виден, Linux проверяет примерное местоположение. Район передаётся OpenStreetMap (Overpass) и Open-Meteo. На телефоне сохраняются локальные обои и центр карты. По изображению можно узнать район. Не публикуй его. При паузе последний фон остаётся."; permission: "Разрешить геолокацию"; clash: "Имя файла занято"; ready: "Карта готова" }
+  en { off: "Local map off"; setup: "Set up"; start: "Enable local map"; stop: "Pause updates"; gps: "Waiting for location"; settings: "Pick Pixel Metropolis Local in Appearance → Wallpaper"; wait: "Drawing…"; bad: "Update failed · retry later"; net: "Offline · last map kept"; msg: "Every 15 min while visible, Linux checks approximate location. The area goes to OpenStreetMap (Overpass) and Open-Meteo. A local wallpaper file and cached map center are saved on this device. The wallpaper can reveal your area. Do not share it. Pausing keeps the last image."; permission: "Allow location"; clash: "Local file already in use"; ready: "Local map ready"; clear: "clear"; snow: "snow"; sleet: "sleet"; rain: "rain"; fog: "fog"; storm: "storm" }
+  ru { off: "Локальная карта выключена"; setup: "Настроить"; start: "Включить карту"; stop: "Приостановить"; gps: "Ждём геолокацию"; settings: "В разделе «Оформление → Обои» выбери Pixel Metropolis Local"; wait: "Рисую карту…"; bad: "Не удалось обновить"; net: "Нет данных · карта сохранена"; msg: "Раз в 15 минут, пока виджет виден, Linux проверяет примерное местоположение. Район передаётся OpenStreetMap (Overpass) и Open-Meteo. На телефоне сохраняются локальные обои и центр карты. По изображению можно узнать район. Не публикуй его. При паузе последний фон остаётся."; permission: "Разрешить геолокацию"; clash: "Имя файла занято"; ready: "Карта готова"; clear: "ясно"; snow: "снег"; sleet: "мокрый снег"; rain: "дождь"; fog: "туман"; storm: "гроза" }
  }
  state enabled = false persist
  source gps = android.location
@@ -18,8 +18,9 @@ from pathlib import Path
 from collections import defaultdict
 from PIL import Image,ImageDraw,ImageFilter
 os.umask(0o077)
+temp=None
 def finish(status):
- print(json.dumps(dict(status=status)))
+ print(json.dumps(dict(status=status,temp=temp)))
  raise SystemExit
 def request(args):
  return subprocess.check_output(args,stderr=subprocess.DEVNULL,timeout=27)
@@ -38,7 +39,8 @@ ky=111200/2.46
 kx=ky*math.cos(math.radians(lat))
 cell=f'{lat:.3f},{lon:.3f}'
 try:
- weather=json.loads(request(['curl','-q','-fsS','--max-time','10',f'https://api.open-meteo.com/v1/forecast?latitude={lat:.2f}&longitude={lon:.2f}&current=weather_code']))['current']['weather_code']
+ current=json.loads(request(['curl','-q','-fsS','--max-time','10',f'https://api.open-meteo.com/v1/forecast?latitude={lat:.2f}&longitude={lon:.2f}&current=weather_code,temperature_2m']))['current']
+ weather=current['weather_code'];temp=current['temperature_2m']
 except Exception:finish('network')
 sky='snow' if weather in (71,73,75,77,85,86) else 'sleet' if weather in (56,57,66,67) else 'storm' if weather>=95 else 'rain' if 51<=weather<=82 else 'fog' if weather in (45,48) else 'clear'
 cache=Path.home()/'.cache'/'pixel-metropolis-v1'
@@ -67,7 +69,7 @@ try:
  dy,dx=540/ky,262/kx
  box=f'{lat-dy:.6f},{lon-dx:.6f},{lat+dy:.6f},{lon+dx:.6f}'
  query=f'[out:json][timeout:16];way[~"^(building|highway|landuse|natural|waterway|leisure|railway)$"~"."]({box});out tags geom;'
- raw=request(['curl','-q','-A','OmalauncherMetropolis/1.0 (Android desktop map)','-fsSG','--compressed','--max-time','24','--data-urlencode','data='+query,'https://overpass-api.de/api/interpreter'])
+ raw=request(['curl','-q','-A','city-weather/1.1 (+https://github.com/v-neonshift)','-fsSG','--compressed','--max-time','24','--data-urlencode','data='+query,'https://overpass-api.de/api/interpreter'])
  data=json.loads(raw)
  if data.get('remark') or not data.get('elements'): finish('network')
 except Exception:finish('network')
@@ -200,7 +202,7 @@ def build(t):
  return t.replace('@DAY@',asset(day)).replace('@JPEG@',asset(im)).replace('@LIGHTS@',json.dumps(lights)).replace('@ROADS@',json.dumps(routes))
 scene=build('''wallpaper "Pixel Metropolis Local" {
 // Local scene generated by Pixel Metropolis Weather v1
- meta { owl: 32; version: "1.1.0"; license: "MIT"; category: "world"; description: "Local map with weather. Contains a private location. Do not share." }
+ meta { owl: 32; version: "1.1.1"; license: "MIT"; category: "world"; description: "Local map with weather. Contains a private location. Do not share." }
  source modes = android.modes
  fps: modes.saver ? 0 : 14
  background: #080b12
@@ -239,7 +241,7 @@ scene=build('''wallpaper "Pixel Metropolis Local" {
    }
    let topY=height*0.084
    path([[16,topY],[139,topY],[128,topY+19],[16,topY+19]],closed:true,fill:#fcee09)
-   text("NC  //  CITY NET",23,topY+10,size:11,font:mono,bold:true,color:#080b12)
+   text("CITY NET",23,topY+10,size:11,font:mono,bold:true,color:#080b12)
    for i in range(4) {
     line(134+i*6,topY+18,144+i*6,topY+1,stroke:#fcee09,width:3)
    }
@@ -326,6 +328,8 @@ CITY_PY
  let resultMap=statusMap.out.status
  let good=contains(["clear","snow","sleet","rain","fog","storm"],resultMap)
  let info=!enabled ? str.off : !gps.available || resultMap=="gps" ? str.gps : statusMap==null ? str.wait : resultMap=="occupied" ? str.clash : resultMap=="network" ? str.net : good ? str.ready : str.bad
+ let shownTemp=statusMap.out.temp
+ let weatherLine=enabled && good && shownTemp!=null ? "${round(shownTemp)}°C, ${get(str,resultMap)}" : ""
  onTap: screen()
  Column {
   fill: true
@@ -337,6 +341,7 @@ CITY_PY
    Text { text: "PIXEL METROPOLIS"; font: mono; color: #fcee09; fontSize: 15; bold: true; weight: 1 }
    Text { text: "›"; fontSize: 23; color: #00f0ff }
   }
+  if weatherLine!="" { Text { text: weatherLine; color: #e8f9ff; fontSize: 20; bold: true; maxLines: 1 } }
   Text { text: info; color: #e8f9ff; fontSize: 13; maxLines: 2 }
  }
  screen {
