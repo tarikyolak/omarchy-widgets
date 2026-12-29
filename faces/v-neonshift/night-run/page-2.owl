@@ -101,7 +101,7 @@ for k in ('ahistory','bhistory'):
     out[k] = list(reversed(rows))[:60]
 print(json.dumps(out))
 PYTHON
-""") every 30s timeout 25s json
+""") every 2m timeout 25s json
  source now = clock every 1m
  state week = false
  let periods = (week ? data.bhistory : data.ahistory) ?? []
@@ -117,7 +117,7 @@ PYTHON
   gap: 14
   Spacer { height: 12 }
   Row {
-   Text { text: "NC  //  CODEX"; font: mono; weight: 1; color: cyanNC; bold: true }
+   Text { text: "NIGHT RUN  //  CODEX"; font: mono; weight: 1; color: cyanNC; bold: true }
    Text { text: fmtTime(now,"dd.MM  HH:mm"); font: mono; color: dim }
   }
   Text { text: str.msg20; font: mono; bold: true; color: yellowNC; fontSize: 28 }

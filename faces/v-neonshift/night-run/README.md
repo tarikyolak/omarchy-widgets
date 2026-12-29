@@ -6,7 +6,7 @@ A free two-page Omalauncher face. Your remaining Codex limits set the speed and 
 
 Requires OWL 21, Bash and Python. Use Codex CLI locally to populate usage. The preview uses fictional numbers. Without compatible Codex logs the live face waits for data.
 
-Every 30 seconds the face checks local Codex sessions and archived sessions for token_count events. It uses usage totals and reset timestamps. Token counts include cached input and may differ from account billing. The face makes no network requests and stores no chat text or credentials. A private local cache in ~/.local/state/omalauncher/night-run-v1.json keeps per-file progress, log filenames and usage totals. Both pages share it. After uninstalling, you can remove that file and night-run-v1.lock to clear local history.
+Every 2 minutes the face checks local Codex sessions and archived sessions for token_count events. It uses usage totals and reset timestamps. Token counts include cached input and may differ from account billing. The face makes no network requests and stores no chat text or credentials. A private local cache in ~/.local/state/omalauncher/night-run-v1.json keeps per-file progress, log filenames and usage totals. Both pages share it. After uninstalling, you can remove that file and night-run-v1.lock to clear local history.
 
 ## Русский
 

@@ -1,8 +1,8 @@
 face "Night Run" {
- meta { owl: 21; description: "Race through neon traffic as your Codex limits change. Track local session tokens and compare five-hour and weekly usage on a second page."; version: "1.0.0"; license: "MIT"; category: "dev" }
+ meta { owl: 21; description: "Race through neon traffic as your Codex limits change. Track local session tokens and compare five-hour and weekly usage on a second page."; version: "1.0.1"; license: "MIT"; category: "dev" }
  strings {
   en {
-   msg0: "NC  //  NIGHT RUN"
+   msg0: "NIGHT RUN"
    msg1: "tokens in the latest session"
    msg2: "LIMIT  //  HAZARDS"
    msg3: "PULLING OVER"
@@ -24,7 +24,7 @@ face "Night Run" {
    msg19: "History on the next page"
   }
   ru {
-   msg0: "NC  //  НОЧНОЙ ЗАЕЗД"
+   msg0: "НОЧНОЙ ЗАЕЗД"
    msg1: "токенов за последний сеанс"
    msg2: "АВАРИЙКА  //  ЛИМИТ"
    msg3: "СЪЕЗД НА ОБОЧИНУ"
@@ -49,7 +49,9 @@ face "Night Run" {
  requires { pacman: ["bash","python"] }
  padding: 0
  background: #080b12
- fps: 30
+ source modes = android.modes
+ // Parked with the hazards on, or with no data, it needs only a few frames.
+ fps: modes.saver ? 10 : (stopped && pull==1) || (fuel<0 && speed==0) ? 5 : 20
  source logdata = cmd("""
 python - <<'PYTHON'
 import fcntl, json, os
@@ -124,7 +126,7 @@ for k in ('ahistory','bhistory'):
     out[k] = list(reversed(rows))[:60]
 print(json.dumps(out))
 PYTHON
-""") every 30s timeout 25s json
+""") every 2m timeout 25s json
  source now = clock every 1m
  let mint = #00f0ff
  let pale = #fcee09
@@ -329,7 +331,7 @@ PYTHON
        }
       }
       rect(0,305,400,39,fill:alpha(#030610,0.9))
-      text(stopped ? (pull==1 ? str.msg2 : str.msg3) : "NC  //  NIGHT RUN",14,324,size:12,font:mono,bold:true,color:stopped ? #ffb528 : mint)
+      text(stopped ? (pull==1 ? str.msg2 : str.msg3) : "NIGHT RUN",14,324,size:12,font:mono,bold:true,color:stopped ? #ffb528 : mint)
       text(str.msg4(round(speed)),386,324,size:19,font:mono,bold:true,align:end,color:pale)
       rect(0,341,400*speed/350,3,fill:#ff3157)
      }
