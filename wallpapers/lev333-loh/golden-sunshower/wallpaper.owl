@@ -2,7 +2,7 @@ wallpaper "golden sunshower" {
   // Warm rain falling through golden sunbeams over a misty valley and rain-rippled lake,
   // with raindrops landing and trickling down the glass, refracting the sun and ridges behind.
   // Deepens gently at night, shifts with the phone's tilt, glows warmer while charging, and rests on battery saver.
-  meta { owl: 32; description: "Warm rain falling through golden sunbeams over a valley and rippled lake, with drops trickling down the glass"; version: "1.0.0"; license: "MIT"; category: "world" }
+  meta { owl: 32; description: "Warm rain falling through golden sunbeams over a valley and rippled lake, with drops trickling down the glass"; version: "1.0.1"; license: "MIT"; category: "world" }
 
   source modes = android.modes
   source now = clock every 1m
@@ -10,7 +10,7 @@ wallpaper "golden sunshower" {
   source bat = android.battery
 
   background: mix(background, #140b06, 0.6)
-  fps: modes.saver ? 0 : 30
+  fps: modes.saver ? 0 : 20
 
   // The hour with minutes (e.g. 17.5 at 5:30 PM).
   let hour = num(fmtTime(now, "H"), 17) + num(fmtTime(now, "m"), 0) / 60
