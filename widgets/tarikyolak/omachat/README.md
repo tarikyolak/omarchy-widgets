@@ -1,98 +1,40 @@
-# OmaChat
+# OmaChat 1.4.2
 
-**Old-school IRC vibes. Matrix-style terminal. Live chat, right on your home screen.**
+OmaChat is a terminal-style chat widget for OmaLauncher. It needs OWL 29 or later.
+The 3×2 home tile shows the current room, connection status and three recent messages.
+Tap **open chat**, then **CONNECT** to join. The default room is `#general`.
 
-OmaChat is a free, text-only community chat widget for OmaLauncher, inspired by classic mIRC and terminal chatrooms.
+## Upgrading from 1.0
 
-Join the public **#general** channel, choose a nickname and chat with other OmaChat users in real time. No registration, email address or account required.
+This release switches from `chat.omachat.workers.dev` to Rock's production service at
+`owlchat.omch.workers.dev`. The two services have separate room histories and identities.
+Old messages and moderation tokens stay with the original service. The new service
+issues its own identity token. A saved nickname is a preference and may already be in use.
+The widget stores its author and moderation tokens in encrypted OWL secret states.
 
-OmaChat connects to a shared Cloudflare-hosted chat service, also accessible through the [OmaChat web client](https://chat.omachat.workers.dev/).
+## Using chat
 
-## Features
+- Choose a room from the room bar or use `/join room`. Use `/nick name` to change your nickname.
+- Tap a message for actions such as replying, copying, blocking or reporting.
+- Use the globe to choose a language and turn on auto-translation. A checkmark indicates
+  that it is on. The palette opens the theme picker.
+- Use `/help` for commands. `/clear` hides messages locally.
+- Tap **About** for the version and credits.
 
-- **Native OmaLauncher widget** with a compact 3×2 home-screen layout.
-- **Matrix-inspired appearance** with a black background, green terminal text and cyan timestamps.
-- **Live public chat** shared between the widget and browser.
-- **Recent messages** displayed directly on your home screen.
-- **Full-screen chat** with a participant list and online user count.
-- **Custom nicknames** that can be changed without registering.
-- **IRC-style commands** for nicknames, actions and chat utilities.
-- **Text-only messaging with no clickable hyperlinks**, link previews or attachments.
-- **Long-press message copying**, including URLs and emojis.
-- **Automatic profanity filtering and anti-spam protection**, including temporary mutes for repeated violations.
-- **Connection recovery** after unexpected network interruptions.
-- **Message delivery feedback** showing when the server accepts a message.
+## Privacy
 
-## Getting started
+Public rooms share messages with other participants. The service stores history until
+the author or an administrator removes it. Private messages are visible to the service
+and the intended participants. They lack end-to-end encryption.
 
-Open OmaChat and press **CONNECT** to join `#general`.
+Auto-translation sends text to Google Translate or Cloudflare Workers AI. Translation
+of private messages has a separate opt-in. Links and images can lead to external sites.
+The camera and file buttons open the service's browser upload page.
 
-The server initially assigns a guest nickname. You can select your own using **[change]** and **[set]**. Your preferred nickname is saved locally and requested when you reconnect, subject to availability.
+## Credits
 
-Nicknames are not registered or permanently reserved.
+Original creator: Tarık Yolak  
+Additional features: Rock (fserg37)
 
-Press **DISCONNECT** when you want to leave the chatroom.
-
-## Chat commands
-
-| Command | Description |
-|---|---|
-| `/nick name` | Change your nickname |
-| `/me action` | Send an IRC-style action |
-| `/users` | Request information about online users |
-| `/help` | Display available commands |
-| `/clear` | Clear your local chat view |
-
-The **[ USERS ]** control also opens the participant list.
-
-**Note:** `/clear` only hides messages on your device. It does not delete messages from the server or other users' devices.
-
-## Automatic moderation
-
-OmaChat includes server-side automatic moderation to help keep the public chatroom welcoming and reduce abuse.
-
-- **Profanity filtering:** Recognised swear words, offensive expressions and discriminatory slurs are automatically masked with `****`.
-- **Anti-spam protection:** Excessive message flooding and repeated identical messages can trigger restrictions.
-- **Temporary mutes:** Users who repeatedly send prohibited language or spam may be temporarily prevented from sending messages.
-- **Automatic recovery:** Sending becomes available again after a temporary mute expires.
-
-Moderation happens on the server, so the same rules apply to both the OmaLauncher widget and the browser client.
-
-The filtering system uses predefined rules. It may occasionally miss inappropriate content or flag harmless text.
-
-## Connection and message history
-
-OmaChat starts offline. You choose when to connect.
-
-If the initial connection cannot complete within approximately 15 seconds, OmaChat stops the attempt and lets you retry. After a successful connection, it can automatically reconnect following temporary network interruptions.
-
-The chat displays up to 100 recent server events from its 24-hour history window. This is not a guarantee that messages have been deleted elsewhere.
-
-**Messages are strictly text-only.** URLs may be written in messages, but they remain plain text and cannot be clicked or tapped to open websites.
-
-Users can **long-press an individual message to copy its text** to the Android clipboard, including URLs, punctuation and emojis. Copied URLs can then be pasted into a browser.
-
-OmaChat does not support active hyperlinks, link previews, file uploads, images or private messaging.
-
-A **Message sent.** confirmation means the server accepted your message, not that another participant read it. Messages with uncertain delivery are not automatically resent.
-
-## Privacy and community safety
-
-**OmaChat is a public chatroom.** Messages and nicknames may be visible to other participants.
-
-- Do not share passwords, personal information or sensitive data.
-- Messages are not end-to-end encrypted.
-- Other participants may copy or retain messages.
-- Automatic moderation helps reduce abuse but cannot guarantee that every harmful message will be prevented.
-
-No account is required, but using a guest nickname does not guarantee anonymity from the service operator or network infrastructure.
-
-## Requirements
-
-- OmaLauncher 0.16.0 or newer, with OWL 17 support.
-- An internet connection.
-- Access to the public OmaChat service.
-
-The widget depends on `wss://chat.omachat.workers.dev/ws`. Service interruptions may temporarily prevent chatting. Continuous background connectivity is not guaranteed.
-
-OmaChat is a community chat widget, not a private messaging or encrypted communications service.
+Based on [OwlChat 1.4.2](https://github.com/fserg37/owlchat/tree/81fb6ec826ad4cee25874c5d334c8a5e749a0efb).
+The widget is MIT licensed. See the copyright and license in `widget.owl`.

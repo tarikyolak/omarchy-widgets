@@ -1,66 +1,371 @@
-// OmaChat v1.0: manual secure Cloudflare connection; URLs remain ordinary text.
+// OmaChat v1.4.2 — based on OwlChat by fserg37 (81fb6ec).
+// Original creator: Tarık Yolak
+// Additional features: Rock (fserg37)
+// https://github.com/fserg37/owlchat
+// MIT License
+//
+// Copyright (c) 2026 OwlChat contributors
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+// OmaChat v1.4.2 — 50 light + 50 dark themes, moderation fixes, and stable manual deploy flow.
+// Backend: Cloudflare Workers + Durable Objects (SQLite) at owlchat.omch.workers.dev
 widget "OmaChat" {
-  meta { owl: 17; description: "OmaChat live Cloudflare chat — native WebSocket"; version: "1.0.0"; license: "MIT" }
+  meta {
+    owl: 29
+    category: "fun"
+    description: "OmaChat: multi-room chat on the OmaChat server, with translation, images, and customizable themes."
+    version: "1.4.2"
+    license: "MIT"
+  }
   size: 3x2
   minSize: 3x2
   padding: 6
-  background: #000000
+  background: themeId == "system" ? transparent : pal.bg
   onTap: screen()
 
-  // Session intent is deliberately not persisted: launcher startup stays offline.
+  strings {
+    en { online: n => "${n} online"; offline: "offline"; connecting: "connecting…"; connected: "live"; connect: "CONNECT"; disconnect: "DISCONNECT"; openChat: "open"; users: "USERS"; back: "BACK"; send: "SEND"; save: "SAVE"; cancel: "CANCEL"; paste: "PASTE"; change: "nick"; reply: "REPLY"; edit: "EDIT"; del: "DEL"; copy: "COPY"; older: "Load older"; empty: "No messages yet."; placeholder: r => "Message #${r}…"; nickPlaceholder: "Nickname"; roomPlaceholder: "filter / +room"; imgPlaceholder: "https://… image"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Language"; edited: "(edited)"; deleted: "[deleted]"; offlineNotice: "Offline. Tap CONNECT."; sentNotice: "Sent."; sendingNotice: "Sending…"; clearedNotice: "Cleared locally."; autoTr: "Auto-translate"; themeSys: "System"; themeDark: "Dark"; themeLight: "Light"; link: "open link"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "User blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History is stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    ru { online: n => "${n} в сети"; offline: "офлайн"; connecting: "подключение…"; connected: "в сети"; connect: "ПОДКЛ."; disconnect: "ОТКЛ."; openChat: "открыть"; users: "ЛЮДИ"; back: "НАЗАД"; send: "ОТПР."; save: "СОХР."; cancel: "ОТМЕНА"; paste: "ВСТАВ."; change: "ник"; reply: "ОТВЕТ"; edit: "ИЗМ."; del: "УДАЛ."; copy: "КОПИЯ"; older: "Загрузить ещё"; empty: "Сообщений пока нет."; placeholder: r => "Сообщение в #${r}…"; nickPlaceholder: "Никнейм"; roomPlaceholder: "фильтр / +комната"; imgPlaceholder: "https://… фото"; uploadPhoto: "Загрузить фото"; uploadHint: "Откроет веб-страницу загрузки (галерея/камера)."; langTitle: "Язык"; edited: "(изм.)"; deleted: "[удалено]"; offlineNotice: "Офлайн. Нажми ПОДКЛ."; sentNotice: "Отправлено."; sendingNotice: "Отправка…"; clearedNotice: "Очищено локально."; autoTr: "Автоперевод"; themeSys: "Системная"; themeDark: "Тёмная"; themeLight: "Светлая"; link: "ссылка"; block: "БЛОК"; unblock: "РАЗБЛОК"; report: "ЖАЛОБА"; showImage: "Показать фото"; hideImage: "Скрыть фото"; blocked: "Пользователь заблокирован."; reported: "Жалоба скопирована и сохранена на сервере (автоматических действий нет). Напишите на fserg37@gmail.com."; privacy: "Сообщения проходят через owlchat.omch.workers.dev. История хранится, пока её не удалит автор или админ. Автоперевод: Google Translate / Workers AI."; trPrivate: "Переводить ЛС"; privWarn: "Приватные сообщения скрыты только от других участников чата (без сквозного шифрования). Автоперевод отправляет незашифрованный текст в Google Translate / Workers AI."; privTrEnabled: "Перевод ЛС включён: текст отправляется в Google Translate / Workers AI." }
+    kk { online: n => "${n} желіде"; offline: "офлайн"; connecting: "қосылуда…"; connected: "желіде"; connect: "ҚОСУ"; disconnect: "АЖЫРАТУ"; openChat: "ашу"; users: "АДАМДАР"; back: "АРТҚА"; send: "ЖІБЕРУ"; save: "САҚТАУ"; cancel: "БОЛДЫРМАУ"; paste: "ҚОЮ"; change: "ник"; reply: "ЖАУАП"; edit: "ӨҢДЕУ"; del: "ЖОЮ"; copy: "КӨШІРУ"; older: "Тағы жүктеу"; empty: "Әзірге хабар жоқ."; placeholder: r => "#${r} хабары…"; nickPlaceholder: "Лақап ат"; roomPlaceholder: "сүзгі / +бөлме"; imgPlaceholder: "https://… сурет"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Тіл"; edited: "(өңделді)"; deleted: "[жойылды]"; offlineNotice: "Офлайн. ҚОСУ басыңыз."; sentNotice: "Жіберілді."; sendingNotice: "Жіберілуде…"; clearedNotice: "Жергілікті тазаланды."; autoTr: "Автоаударма"; themeSys: "Жүйелік"; themeDark: "Қараңғы"; themeLight: "Ашық"; link: "сілтеме"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    uk { online: n => "${n} онлайн"; offline: "офлайн"; connecting: "з'єднання…"; connected: "онлайн"; connect: "ПІДКЛ."; disconnect: "ВІДКЛ."; openChat: "відкрити"; users: "ЛЮДИ"; back: "НАЗАД"; send: "НАДІСЛ."; save: "ЗБЕР."; cancel: "СКАС."; paste: "ВСТАВ."; change: "нік"; reply: "ВІДП."; edit: "ЗМІН."; del: "ВИД."; copy: "КОПІЯ"; older: "Завантажити ще"; empty: "Повідомлень немає."; placeholder: r => "Повідомлення в #${r}…"; nickPlaceholder: "Нікнейм"; roomPlaceholder: "фільтр / +кімната"; imgPlaceholder: "https://… фото"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Мова"; edited: "(змін.)"; deleted: "[видалено]"; offlineNotice: "Офлайн. Натисни ПІДКЛ."; sentNotice: "Надіслано."; sendingNotice: "Надсилання…"; clearedNotice: "Очищено локально."; autoTr: "Автопереклад"; themeSys: "Системна"; themeDark: "Темна"; themeLight: "Світла"; link: "посилання"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    be { online: n => "${n} анлайн"; offline: "афлайн"; connecting: "падключэнне…"; connected: "анлайн"; connect: "ПАДКЛ."; disconnect: "АДКЛ."; openChat: "адкрыць"; users: "ЛЮДЗІ"; back: "НАЗАД"; send: "АДПР."; save: "ЗАХАВ."; cancel: "АДМ."; paste: "УСТАЎ."; change: "нік"; reply: "АДК."; edit: "ЗМЯН."; del: "ВЫД."; copy: "КОПІЯ"; older: "Загрузіць яшчэ"; empty: "Паведамленняў няма."; placeholder: r => "Паведамленне ў #${r}…"; nickPlaceholder: "Нікнэйм"; roomPlaceholder: "фільтр / +пакой"; imgPlaceholder: "https://… фота"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Мова"; edited: "(зм.)"; deleted: "[выдалена]"; offlineNotice: "Афлайн. Націсні ПАДКЛ."; sentNotice: "Адпраўлена."; sendingNotice: "Адпраўка…"; clearedNotice: "Ачышчана лакальна."; autoTr: "Аўтапераклад"; themeSys: "Сістэмная"; themeDark: "Цёмная"; themeLight: "Светлая"; link: "спасылка"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    uz { online: n => "${n} onlayn"; offline: "oflayn"; connecting: "ulanmoqda…"; connected: "onlayn"; connect: "ULASH"; disconnect: "UZISH"; openChat: "ochish"; users: "ODAMLAR"; back: "ORQAGA"; send: "YUBOR"; save: "SAQLA"; cancel: "BEKOR"; paste: "JOYLA"; change: "nik"; reply: "JAVOB"; edit: "TAHRIR"; del: "O'CHIR"; copy: "NUSXA"; older: "Yana yuklash"; empty: "Hozircha xabar yo'q."; placeholder: r => "#${r} xabari…"; nickPlaceholder: "Taxallus"; roomPlaceholder: "filtr / +xona"; imgPlaceholder: "https://… rasm"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Til"; edited: "(tahrir)"; deleted: "[o'chirildi]"; offlineNotice: "Oflayn. ULASH bosing."; sentNotice: "Yuborildi."; sendingNotice: "Yuborilmoqda…"; clearedNotice: "Mahalliy tozalandi."; autoTr: "Avtotarjima"; themeSys: "Tizim"; themeDark: "Qorong'i"; themeLight: "Yorug'"; link: "havola"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    ky { online: n => "${n} онлайн"; offline: "офлайн"; connecting: "туташууда…"; connected: "онлайн"; connect: "КОШУУ"; disconnect: "АЖЫРАТ"; openChat: "ачуу"; users: "АДАМДАР"; back: "АРТКА"; send: "ЖӨНӨТ"; save: "САКТОО"; cancel: "ЖОККО"; paste: "КОЮУ"; change: "ник"; reply: "ЖООП"; edit: "ӨЗГӨРТ"; del: "ӨЧҮР"; copy: "КӨЧҮР"; older: "Дагы жүктөө"; empty: "Азырынча билдирүү жок."; placeholder: r => "#${r} билдирүү…"; nickPlaceholder: "Лакап ат"; roomPlaceholder: "чыпка / +бөлмө"; imgPlaceholder: "https://… сүрөт"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Тил"; edited: "(өзг.)"; deleted: "[өчүрүлдү]"; offlineNotice: "Офлайн. КОШУУ басыңыз."; sentNotice: "Жөнөтүлдү."; sendingNotice: "Жөнөтүлүүдө…"; clearedNotice: "Жергиликтүү тазаланды."; autoTr: "Автокотормо"; themeSys: "Системалык"; themeDark: "Караңгы"; themeLight: "Жарык"; link: "шилтеме"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    az { online: n => "${n} onlayn"; offline: "oflayn"; connecting: "qoşulur…"; connected: "onlayn"; connect: "QOŞUL"; disconnect: "AYIR"; openChat: "aç"; users: "İSTİFADƏÇİ"; back: "GERİ"; send: "GÖNDƏR"; save: "SAQLA"; cancel: "LƏĞV"; paste: "YAPIŞDIR"; change: "nik"; reply: "CAVAB"; edit: "REDAKTƏ"; del: "SİL"; copy: "KOPYA"; older: "Daha çox"; empty: "Hələ mesaj yoxdur."; placeholder: r => "#${r} mesajı…"; nickPlaceholder: "Ləqəb"; roomPlaceholder: "filtr / +otaq"; imgPlaceholder: "https://… şəkil"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Dil"; edited: "(red.)"; deleted: "[silindi]"; offlineNotice: "Oflayn. QOŞUL basın."; sentNotice: "Göndərildi."; sendingNotice: "Göndərilir…"; clearedNotice: "Yerli təmizləndi."; autoTr: "Avtotərcümə"; themeSys: "Sistem"; themeDark: "Qaranlıq"; themeLight: "İşıqlı"; link: "keçid"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    hy { online: n => "${n} առցանց"; offline: "անցանց"; connecting: "միացում…"; connected: "առցանց"; connect: "ՄԻԱՆԱԼ"; disconnect: "ԱՆՋ."; openChat: "բացել"; users: "ՄԱՐԴԻԿ"; back: "ՀԵՏ"; send: "ՈՒՂԱՐԿ"; save: "ՊԱՀԵԼ"; cancel: "ՉԵՂ."; paste: "ՏԵՂԱԴՐ."; change: "նիք"; reply: "ՊԱՏ."; edit: "ԽՄԲ."; del: "ՋՆՋ."; copy: "ՊԱՏՃ."; older: "Բեռնել ավելին"; empty: "Հաղորդագրություններ չկան"; placeholder: r => "#${r} նամակ…"; nickPlaceholder: "Մականուն"; roomPlaceholder: "ֆիլտր / +սենյակ"; imgPlaceholder: "https://… նկար"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Լեզու"; edited: "(խմբ.)"; deleted: "[ջնջված]"; offlineNotice: "Անցանց. Սեղմեք ՄԻԱՆԱԼ."; sentNotice: "Ուղարկվեց."; sendingNotice: "Ուղարկվում է…"; clearedNotice: "Մաքրված է տեղում."; autoTr: "Ավտոթարգման."; themeSys: "Համակարգ"; themeDark: "Մուգ"; themeLight: "Լուսավոր"; link: "հղում"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    ka { online: n => "${n} ონლაინ"; offline: "ოფლაინ"; connecting: "კავშირი…"; connected: "ონლაინ"; connect: "ჩართვა"; disconnect: "გამორთ."; openChat: "გახსნა"; users: "ხალხი"; back: "უკან"; send: "გაგზ."; save: "შენახვა"; cancel: "გაუქმ."; paste: "ჩასმა"; change: "ნიკი"; reply: "პასუხი"; edit: "რედ."; del: "წაშლა"; copy: "კოპი"; older: "მეტის ჩატვირთვა"; empty: "შეტყობინებები არ არის."; placeholder: r => "#${r} შეტყობინება…"; nickPlaceholder: "მეტსახელი"; roomPlaceholder: "ფილტრი / +ოთახი"; imgPlaceholder: "https://… სურათი"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "ენა"; edited: "(რედ.)"; deleted: "[წაშლილია]"; offlineNotice: "ოფლაინ. დააჭირეთ ჩართვა."; sentNotice: "გაიგზავნა."; sendingNotice: "იგზავნება…"; clearedNotice: "გასუფთავდა ადგილზე."; autoTr: "ავტოთარგმანი"; themeSys: "სისტემური"; themeDark: "მუქი"; themeLight: "ნათელი"; link: "ბმული"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    tr { online: n => "${n} çevrimiçi"; offline: "çevrimdışı"; connecting: "bağlanıyor…"; connected: "canlı"; connect: "BAĞLAN"; disconnect: "KES"; openChat: "aç"; users: "KİŞİLER"; back: "GERİ"; send: "GÖNDER"; save: "KAYDET"; cancel: "İPTAL"; paste: "YAPIŞTIR"; change: "rumuz"; reply: "YANIT"; edit: "DÜZENLE"; del: "SİL"; copy: "KOPYALA"; older: "Daha fazla"; empty: "Henüz mesaj yok."; placeholder: r => "#${r} mesajı…"; nickPlaceholder: "Rumuz"; roomPlaceholder: "filtre / +oda"; imgPlaceholder: "https://… resim"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Dil"; edited: "(düzenlendi)"; deleted: "[silindi]"; offlineNotice: "Çevrimdışı. BAĞLAN dokun."; sentNotice: "Gönderildi."; sendingNotice: "Gönderiliyor…"; clearedNotice: "Yerel temizlendi."; autoTr: "Oto-çeviri"; themeSys: "Sistem"; themeDark: "Koyu"; themeLight: "Açık"; link: "bağlantı"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    de { online: n => "${n} online"; offline: "offline"; connecting: "verbinde…"; connected: "live"; connect: "VERBINDEN"; disconnect: "TRENNEN"; openChat: "öffnen"; users: "NUTZER"; back: "ZURÜCK"; send: "SENDEN"; save: "SPEICH."; cancel: "ABBR."; paste: "EINF."; change: "Nick"; reply: "ANTW."; edit: "BEAR."; del: "LÖSCH."; copy: "KOPIE"; older: "Ältere laden"; empty: "Noch keine Nachrichten."; placeholder: r => "Nachricht an #${r}…"; nickPlaceholder: "Spitzname"; roomPlaceholder: "Filter / +Raum"; imgPlaceholder: "https://… Bild"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Sprache"; edited: "(bearb.)"; deleted: "[gelöscht]"; offlineNotice: "Offline. Tippe VERBINDEN."; sentNotice: "Gesendet."; sendingNotice: "Sende…"; clearedNotice: "Lokal geleert."; autoTr: "Auto-Übersetzung"; themeSys: "System"; themeDark: "Dunkel"; themeLight: "Hell"; link: "Link öffnen"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    fr { online: n => "${n} en ligne"; offline: "hors ligne"; connecting: "connexion…"; connected: "en direct"; connect: "CONNEX."; disconnect: "DÉCONN."; openChat: "ouvrir"; users: "MEMBRES"; back: "RETOUR"; send: "ENVOY."; save: "SAUV."; cancel: "ANNUL."; paste: "COLLER"; change: "pseudo"; reply: "RÉP."; edit: "ÉDIT."; del: "SUPPR."; copy: "COPIER"; older: "Charger plus"; empty: "Aucun message."; placeholder: r => "Message #${r}…"; nickPlaceholder: "Pseudo"; roomPlaceholder: "filtre / +salon"; imgPlaceholder: "https://… image"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Langue"; edited: "(modifié)"; deleted: "[supprimé]"; offlineNotice: "Hors ligne. Appuyez CONNEX."; sentNotice: "Envoyé."; sendingNotice: "Envoi…"; clearedNotice: "Effacé localement."; autoTr: "Traduction auto"; themeSys: "Système"; themeDark: "Sombre"; themeLight: "Clair"; link: "ouvrir lien"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    es { online: n => "${n} en línea"; offline: "desconectado"; connecting: "conectando…"; connected: "en vivo"; connect: "CONECTAR"; disconnect: "DESC."; openChat: "abrir"; users: "USUARIOS"; back: "ATRÁS"; send: "ENVIAR"; save: "GUARD."; cancel: "CANCEL."; paste: "PEGAR"; change: "apodo"; reply: "RESP."; edit: "EDIT."; del: "BORR."; copy: "COPIAR"; older: "Cargar más"; empty: "Sin mensajes aún."; placeholder: r => "Mensaje #${r}…"; nickPlaceholder: "Apodo"; roomPlaceholder: "filtro / +sala"; imgPlaceholder: "https://… imagen"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Idioma"; edited: "(editado)"; deleted: "[eliminado]"; offlineNotice: "Desconectado. Pulsa CONECTAR."; sentNotice: "Enviado."; sendingNotice: "Enviando…"; clearedNotice: "Limpiado local."; autoTr: "Autotraducción"; themeSys: "Sistema"; themeDark: "Oscuro"; themeLight: "Claro"; link: "abrir enlace"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    pt { online: n => "${n} online"; offline: "offline"; connecting: "conectando…"; connected: "ao vivo"; connect: "CONECTAR"; disconnect: "DESCON."; openChat: "abrir"; users: "USUÁRIOS"; back: "VOLTAR"; send: "ENVIAR"; save: "SALVAR"; cancel: "CANCEL."; paste: "COLAR"; change: "apelido"; reply: "RESP."; edit: "EDIT."; del: "APAG."; copy: "COPIAR"; older: "Carregar mais"; empty: "Sem mensagens ainda."; placeholder: r => "Mensagem #${r}…"; nickPlaceholder: "Apelido"; roomPlaceholder: "filtro / +sala"; imgPlaceholder: "https://… imagem"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Idioma"; edited: "(editado)"; deleted: "[apagado]"; offlineNotice: "Offline. Toque CONECTAR."; sentNotice: "Enviado."; sendingNotice: "Enviando…"; clearedNotice: "Limpo localmente."; autoTr: "Autotradução"; themeSys: "Sistema"; themeDark: "Escuro"; themeLight: "Claro"; link: "abrir link"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    it { online: n => "${n} online"; offline: "offline"; connecting: "connessione…"; connected: "attivo"; connect: "CONNETTI"; disconnect: "DISCON."; openChat: "apri"; users: "UTENTI"; back: "INDIETRO"; send: "INVIA"; save: "SALVA"; cancel: "ANNULLA"; paste: "INCOLLA"; change: "nick"; reply: "RISP."; edit: "MOD."; del: "ELIM."; copy: "COPIA"; older: "Carica altri"; empty: "Nessun messaggio."; placeholder: r => "Messaggio #${r}…"; nickPlaceholder: "Nickname"; roomPlaceholder: "filtro / +stanza"; imgPlaceholder: "https://… immagine"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Lingua"; edited: "(mod.)"; deleted: "[eliminato]"; offlineNotice: "Offline. Tocca CONNETTI."; sentNotice: "Inviato."; sendingNotice: "Invio…"; clearedNotice: "Pulito in locale."; autoTr: "Traduci auto"; themeSys: "Sistema"; themeDark: "Scuro"; themeLight: "Chiaro"; link: "apri link"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    nl { online: n => "${n} online"; offline: "offline"; connecting: "verbinden…"; connected: "live"; connect: "VERBIND"; disconnect: "VERBR."; openChat: "openen"; users: "LEDEN"; back: "TERUG"; send: "STUUR"; save: "OPSL."; cancel: "ANNUL."; paste: "PLAK"; change: "naam"; reply: "ANTW."; edit: "BEW."; del: "VERW."; copy: "KOPIE"; older: "Oudere laden"; empty: "Nog geen berichten."; placeholder: r => "Bericht #${r}…"; nickPlaceholder: "Bijnaam"; roomPlaceholder: "filter / +kanaal"; imgPlaceholder: "https://… foto"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Taal"; edited: "(bew.)"; deleted: "[verwijderd]"; offlineNotice: "Offline. Tik VERBIND."; sentNotice: "Verzonden."; sendingNotice: "Verzenden…"; clearedNotice: "Lokaal gewist."; autoTr: "Auto-vertaal"; themeSys: "Systeem"; themeDark: "Donker"; themeLight: "Licht"; link: "link openen"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    pl { online: n => "${n} online"; offline: "offline"; connecting: "łączenie…"; connected: "na żywo"; connect: "POŁĄCZ"; disconnect: "ROZŁĄCZ"; openChat: "otwórz"; users: "OSOBY"; back: "WSTECZ"; send: "WYŚLIJ"; save: "ZAPISZ"; cancel: "ANULUJ"; paste: "WKLEJ"; change: "nick"; reply: "ODP."; edit: "EDYT."; del: "USUŃ"; copy: "KOPIUJ"; older: "Starsze"; empty: "Brak wiadomości."; placeholder: r => "Wiadomość #${r}…"; nickPlaceholder: "Nick"; roomPlaceholder: "filtr / +pokój"; imgPlaceholder: "https://… obraz"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Język"; edited: "(edyt.)"; deleted: "[usunięto]"; offlineNotice: "Offline. Dotknij POŁĄCZ."; sentNotice: "Wysłano."; sendingNotice: "Wysyłanie…"; clearedNotice: "Wyczyszczono lokalnie."; autoTr: "Autotłumacz"; themeSys: "System"; themeDark: "Ciemny"; themeLight: "Jasny"; link: "link"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    cs { online: n => "${n} online"; offline: "offline"; connecting: "připojování…"; connected: "živě"; connect: "PŘIPOJIT"; disconnect: "ODPOJIT"; openChat: "otevřít"; users: "LIDÉ"; back: "ZPĚT"; send: "ODESLAT"; save: "ULOŽIT"; cancel: "ZRUŠIT"; paste: "VLOŽIT"; change: "přezd."; reply: "ODPOV."; edit: "UPR."; del: "SMAZ."; copy: "KOPIR."; older: "Starší"; empty: "Zatím žádné zprávy."; placeholder: r => "Zpráva #${r}…"; nickPlaceholder: "Přezdívka"; roomPlaceholder: "filtr / +místnost"; imgPlaceholder: "https://… obr."; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Jazyk"; edited: "(upr.)"; deleted: "[smazáno]"; offlineNotice: "Offline. Klepni PŘIPOJIT."; sentNotice: "Odesláno."; sendingNotice: "Odesílání…"; clearedNotice: "Lokálně smazáno."; autoTr: "Autopřeklad"; themeSys: "Systém"; themeDark: "Tmavý"; themeLight: "Světlý"; link: "odkaz"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    sk { online: n => "${n} online"; offline: "offline"; connecting: "pripájanie…"; connected: "naživo"; connect: "PRIPOJIŤ"; disconnect: "ODPOJIŤ"; openChat: "otvoriť"; users: "ĽUDIA"; back: "SPÄŤ"; send: "ODOSLAŤ"; save: "ULOŽIŤ"; cancel: "ZRUŠIŤ"; paste: "VLOŽIŤ"; change: "prez."; reply: "ODPOV."; edit: "UPR."; del: "ZMAZ."; copy: "KOPÍR."; older: "Staršie"; empty: "Zatiaľ žiadne správy."; placeholder: r => "Správa #${r}…"; nickPlaceholder: "Prezývka"; roomPlaceholder: "filter / +izba"; imgPlaceholder: "https://… obr."; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Jazyk"; edited: "(upr.)"; deleted: "[zmazané]"; offlineNotice: "Offline. Ťukni PRIPOJIŤ."; sentNotice: "Odoslané."; sendingNotice: "Odosielanie…"; clearedNotice: "Lokálne vymazané."; autoTr: "Autopreklad"; themeSys: "Systém"; themeDark: "Tmavý"; themeLight: "Svetlý"; link: "odkaz"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    ro { online: n => "${n} online"; offline: "offline"; connecting: "conectare…"; connected: "live"; connect: "CONECT."; disconnect: "DECON."; openChat: "deschide"; users: "USERI"; back: "ÎNAPOI"; send: "TRIMITE"; save: "SALV."; cancel: "ANUL."; paste: "LIPEȘTE"; change: "nick"; reply: "RĂSP."; edit: "EDIT."; del: "ȘT."; copy: "COP."; older: "Încarcă vechi"; empty: "Niciun mesaj încă."; placeholder: r => "Mesaj #${r}…"; nickPlaceholder: "Poreclă"; roomPlaceholder: "filtru / +cameră"; imgPlaceholder: "https://… img"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Limbă"; edited: "(edit.)"; deleted: "[șters]"; offlineNotice: "Offline. Apasă CONECT."; sentNotice: "Trimis."; sendingNotice: "Se trimite…"; clearedNotice: "Șters local."; autoTr: "Autotraducere"; themeSys: "Sistem"; themeDark: "Întunecat"; themeLight: "Luminos"; link: "link"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    bg { online: n => "${n} онлайн"; offline: "офлайн"; connecting: "свързване…"; connected: "на живо"; connect: "СВЪРЖИ"; disconnect: "ПРЕК."; openChat: "отвори"; users: "ХОРА"; back: "НАЗАД"; send: "ИЗПР."; save: "ЗАП."; cancel: "ОТМ."; paste: "ПОСТ."; change: "ник"; reply: "ОТГ."; edit: "РЕД."; del: "ИЗТР."; copy: "КОП."; older: "По-стари"; empty: "Няма съобщения."; placeholder: r => "Съобщение #${r}…"; nickPlaceholder: "Прякор"; roomPlaceholder: "филтър / +стая"; imgPlaceholder: "https://… снимка"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Език"; edited: "(ред.)"; deleted: "[изтрито]"; offlineNotice: "Офлайн. Натисни СВЪРЖИ."; sentNotice: "Изпратено."; sendingNotice: "Изпращане…"; clearedNotice: "Изчистено локално."; autoTr: "Автопревод"; themeSys: "Системна"; themeDark: "Тъмна"; themeLight: "Светла"; link: "връзка"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    sr { online: n => "${n} на мрежи"; offline: "офлајн"; connecting: "повезивање…"; connected: "уживо"; connect: "ПОВЕЖИ"; disconnect: "ПРЕКИНИ"; openChat: "отвори"; users: "ЉУДИ"; back: "НАЗАД"; send: "ПОШАЉИ"; save: "САЧУВ."; cancel: "ОТК."; paste: "НАЛЕПИ"; change: "надим."; reply: "ОДГ."; edit: "ИЗМ."; del: "ОБР."; copy: "КОП."; older: "Старије"; empty: "Још нема порука."; placeholder: r => "Порука #${r}…"; nickPlaceholder: "Надимак"; roomPlaceholder: "филтер / +соба"; imgPlaceholder: "https://… слика"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Језик"; edited: "(изм.)"; deleted: "[обрисано]"; offlineNotice: "Офлајн. Притисни ПОВЕЖИ."; sentNotice: "Послато."; sendingNotice: "Слање…"; clearedNotice: "Локално обрисано."; autoTr: "Аутопревод"; themeSys: "Систем"; themeDark: "Тамна"; themeLight: "Светла"; link: "линк"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    hr { online: n => "${n} online"; offline: "offline"; connecting: "spajanje…"; connected: "uživo"; connect: "SPOJI"; disconnect: "ODSPOJI"; openChat: "otvori"; users: "LJUDI"; back: "NATRAG"; send: "POŠALJI"; save: "SPREMI"; cancel: "ODUST."; paste: "ZALIJ."; change: "nadim."; reply: "ODG."; edit: "UREDI"; del: "OBR."; copy: "KOP."; older: "Starije"; empty: "Još nema poruka."; placeholder: r => "Poruka #${r}…"; nickPlaceholder: "Nadimak"; roomPlaceholder: "filter / +soba"; imgPlaceholder: "https://… slika"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Jezik"; edited: "(ured.)"; deleted: "[obrisano]"; offlineNotice: "Offline. Dodirni SPOJI."; sentNotice: "Poslano."; sendingNotice: "Slanje…"; clearedNotice: "Lokalno očišćeno."; autoTr: "Autoprijevod"; themeSys: "Sustav"; themeDark: "Tamna"; themeLight: "Svijetla"; link: "poveznica"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    sl { online: n => "${n} na spletu"; offline: "brez povezave"; connecting: "povezovanje…"; connected: "v živo"; connect: "POVEŽI"; disconnect: "PREK."; openChat: "odpri"; users: "LJUDJE"; back: "NAZAJ"; send: "POŠLJI"; save: "SHRANI"; cancel: "PREKL."; paste: "PRIL."; change: "vzdev."; reply: "ODG."; edit: "UREDI"; del: "IZBR."; copy: "KOP."; older: "Starejša"; empty: "Ni sporočil."; placeholder: r => "Sporočilo #${r}…"; nickPlaceholder: "Vzdevek"; roomPlaceholder: "filter / +soba"; imgPlaceholder: "https://… slika"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Jezik"; edited: "(ured.)"; deleted: "[izbrisano]"; offlineNotice: "Brez povezave. Tapni POVEŽI."; sentNotice: "Poslano."; sendingNotice: "Pošiljanje…"; clearedNotice: "Lokalno počiščeno."; autoTr: "Samoprevod"; themeSys: "Sistem"; themeDark: "Temna"; themeLight: "Svetla"; link: "povezava"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    hu { online: n => "${n} online"; offline: "offline"; connecting: "csatlakozás…"; connected: "élő"; connect: "CSATL."; disconnect: "BONT"; openChat: "megnyit"; users: "TAGOK"; back: "VISSZA"; send: "KÜLD"; save: "MENTÉS"; cancel: "MÉGSE"; paste: "BEILL."; change: "nick"; reply: "VÁLASZ"; edit: "SZERK."; del: "TÖRÖL"; copy: "MÁSOL"; older: "Régebbiek"; empty: "Még nincs üzenet."; placeholder: r => "Üzenet #${r}…"; nickPlaceholder: "Becenév"; roomPlaceholder: "szűrő / +szoba"; imgPlaceholder: "https://… kép"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Nyelv"; edited: "(szerk.)"; deleted: "[törölve]"; offlineNotice: "Offline. Érintsd CSATL."; sentNotice: "Elküldve."; sendingNotice: "Küldés…"; clearedNotice: "Helyben törölve."; autoTr: "Autofordítás"; themeSys: "Rendszer"; themeDark: "Sötét"; themeLight: "Világos"; link: "hivatkozás"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    el { online: n => "${n} συνδ."; offline: "εκτός"; connecting: "σύνδεση…"; connected: "ενεργό"; connect: "ΣΥΝΔ."; disconnect: "ΑΠΟΣ."; openChat: "άνοιγμα"; users: "ΑΤΟΜΑ"; back: "ΠΙΣΩ"; send: "ΣΤΕΙΛΕ"; save: "ΑΠΟΘ."; cancel: "ΑΚΥΡ."; paste: "ΕΠΙΚ."; change: "ψευδ."; reply: "ΑΠΑΝΤ."; edit: "ΕΠΕΞ."; del: "ΔΙΑΓ."; copy: "ΑΝΤΙΓ."; older: "Παλαιότερα"; empty: "Κανένα μήνυμα."; placeholder: r => "Μήνυμα #${r}…"; nickPlaceholder: "Ψευδώνυμο"; roomPlaceholder: "φίλτρο / +δωμάτιο"; imgPlaceholder: "https://… εικόνα"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Γλώσσα"; edited: "(επεξ.)"; deleted: "[διαγράφηκε]"; offlineNotice: "Εκτός. Πάτα ΣΥΝΔ."; sentNotice: "Εστάλη."; sendingNotice: "Αποστολή…"; clearedNotice: "Εκκαθαρίστηκε τοπικά."; autoTr: "Αυτ. μετάφραση"; themeSys: "Σύστημα"; themeDark: "Σκούρο"; themeLight: "Φωτεινό"; link: "σύνδεσμος"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    sv { online: n => "${n} online"; offline: "offline"; connecting: "ansluter…"; connected: "live"; connect: "ANSLUT"; disconnect: "KOPPLA"; openChat: "öppna"; users: "ANVÄND."; back: "TILLBAKA"; send: "SKICKA"; save: "SPARA"; cancel: "AVBRYT"; paste: "KLISTRA"; change: "nick"; reply: "SVARA"; edit: "RED."; del: "RAD."; copy: "KOPIERA"; older: "Äldre"; empty: "Inga meddelanden."; placeholder: r => "Meddelande #${r}…"; nickPlaceholder: "Smeknamn"; roomPlaceholder: "filter / +rum"; imgPlaceholder: "https://… bild"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Språk"; edited: "(red.)"; deleted: "[raderat]"; offlineNotice: "Offline. Tryck ANSLUT."; sentNotice: "Skickat."; sendingNotice: "Skickar…"; clearedNotice: "Rensat lokalt."; autoTr: "Autoöversätt"; themeSys: "System"; themeDark: "Mörkt"; themeLight: "Ljust"; link: "öppna länk"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    no { online: n => "${n} pålogget"; offline: "frakoblet"; connecting: "kobler til…"; connected: "live"; connect: "KOBLE"; disconnect: "BRYT"; openChat: "åpne"; users: "BRUKERE"; back: "TILBAKE"; send: "SEND"; save: "LAGRE"; cancel: "AVBRYT"; paste: "LIM"; change: "nick"; reply: "SVAR"; edit: "RED."; del: "SLETT"; copy: "KOPIER"; older: "Eldre"; empty: "Ingen meldinger."; placeholder: r => "Melding #${r}…"; nickPlaceholder: "Kallenavn"; roomPlaceholder: "filter / +rom"; imgPlaceholder: "https://… bilde"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Språk"; edited: "(red.)"; deleted: "[slettet]"; offlineNotice: "Frakoblet. Trykk KOBLE."; sentNotice: "Sendt."; sendingNotice: "Sender…"; clearedNotice: "Tømt lokalt."; autoTr: "Autooversett"; themeSys: "System"; themeDark: "Mørk"; themeLight: "Lys"; link: "åpne lenke"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    da { online: n => "${n} online"; offline: "offline"; connecting: "forbinder…"; connected: "live"; connect: "FORBIND"; disconnect: "AFBRYD"; openChat: "åbn"; users: "BRUGERE"; back: "TILBAGE"; send: "SEND"; save: "GEM"; cancel: "ANNULL."; paste: "INDSÆT"; change: "nick"; reply: "SVAR"; edit: "RED."; del: "SLET"; copy: "KOPIÉR"; older: "Ældre"; empty: "Ingen beskeder."; placeholder: r => "Besked #${r}…"; nickPlaceholder: "Kaldenavn"; roomPlaceholder: "filter / +rum"; imgPlaceholder: "https://… billede"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Sprog"; edited: "(red.)"; deleted: "[slettet]"; offlineNotice: "Offline. Tryk FORBIND."; sentNotice: "Sendt."; sendingNotice: "Sender…"; clearedNotice: "Ryddet lokalt."; autoTr: "Autooversæt"; themeSys: "System"; themeDark: "Mørk"; themeLight: "Lys"; link: "åbn link"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    fi { online: n => "${n} paikalla"; offline: "offline"; connecting: "yhdistetään…"; connected: "live"; connect: "YHDISTÄ"; disconnect: "KATK."; openChat: "avaa"; users: "KÄYTT."; back: "TAKAISIN"; send: "LÄHETÄ"; save: "TALL."; cancel: "PERU"; paste: "LIITÄ"; change: "nimim."; reply: "VAST."; edit: "MUOK."; del: "POISTA"; copy: "KOPIOI"; older: "Vanhemmat"; empty: "Ei viestejä."; placeholder: r => "Viesti #${r}…"; nickPlaceholder: "Nimimerkki"; roomPlaceholder: "suodatin / +huone"; imgPlaceholder: "https://… kuva"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Kieli"; edited: "(muok.)"; deleted: "[poistettu]"; offlineNotice: "Offline. Paina YHDISTÄ."; sentNotice: "Lähetetty."; sendingNotice: "Lähetetään…"; clearedNotice: "Tyhjennetty paikall."; autoTr: "Autokäännös"; themeSys: "Järjest."; themeDark: "Tumma"; themeLight: "Vaalea"; link: "avaa linkki"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    et { online: n => "${n} võrgus"; offline: "võrguta"; connecting: "ühendamine…"; connected: "otse"; connect: "ÜHENDA"; disconnect: "KATK."; openChat: "ava"; users: "LIIKMED"; back: "TAGASI"; send: "SAADA"; save: "SALV."; cancel: "TÜHISTA"; paste: "KLEEBI"; change: "nimi"; reply: "VASTA"; edit: "MUUDA"; del: "KUST."; copy: "KOPEERI"; older: "Vanemad"; empty: "Sõnumeid pole."; placeholder: r => "Sõnum #${r}…"; nickPlaceholder: "Hüüdnimi"; roomPlaceholder: "filter / +tuba"; imgPlaceholder: "https://… pilt"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Keel"; edited: "(muud.)"; deleted: "[kustutatud]"; offlineNotice: "Võrguta. Vajuta ÜHENDA."; sentNotice: "Saadetud."; sendingNotice: "Saatmine…"; clearedNotice: "Kohalikult puhast."; autoTr: "Autotõlge"; themeSys: "Süsteem"; themeDark: "Tume"; themeLight: "Hele"; link: "ava link"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    lv { online: n => "${n} tiešsaistē"; offline: "bezsaistē"; connecting: "savienojas…"; connected: "dzīvs"; connect: "SAVIEN."; disconnect: "ATSL."; openChat: "atvērt"; users: "LIETOT."; back: "ATPAKAĻ"; send: "SŪTĪT"; save: "SAGL."; cancel: "ATCELT"; paste: "IELĪM."; change: "niks"; reply: "ATB."; edit: "REDIĢ."; del: "DZĒST"; copy: "KOPĒT"; older: "Vecākas"; empty: "Vēl nav ziņu."; placeholder: r => "Ziņa #${r}…"; nickPlaceholder: "Segvārds"; roomPlaceholder: "filtrs / +istaba"; imgPlaceholder: "https://… attēls"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Valoda"; edited: "(red.)"; deleted: "[dzēsts]"; offlineNotice: "Bezsaistē. Nospied SAVIEN."; sentNotice: "Nosūtīts."; sendingNotice: "Sūta…"; clearedNotice: "Notīrīts lokāli."; autoTr: "Autotulks"; themeSys: "Sistēma"; themeDark: "Tumšs"; themeLight: "Gaišs"; link: "saite"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    lt { online: n => "${n} prisijungę"; offline: "atsijungta"; connecting: "jungiamasi…"; connected: "gyvai"; connect: "JUNGTI"; disconnect: "ATJ."; openChat: "atidaryti"; users: "NARIAI"; back: "ATGAL"; send: "SIŲSTI"; save: "IŠSAUG."; cancel: "ATŠAUK."; paste: "ĮKL."; change: "slap."; reply: "ATS."; edit: "RED."; del: "IŠTR."; copy: "KOP."; older: "Senesnės"; empty: "Žinučių dar nėra."; placeholder: r => "Žinutė #${r}…"; nickPlaceholder: "Slapyvardis"; roomPlaceholder: "filtras / +kamb."; imgPlaceholder: "https://… pav."; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Kalba"; edited: "(red.)"; deleted: "[ištrinta]"; offlineNotice: "Atsijungta. Spausk JUNGTI."; sentNotice: "Išsiųsta."; sendingNotice: "Siunčiama…"; clearedNotice: "Išvalyta vietoje."; autoTr: "Autovertimas"; themeSys: "Sistema"; themeDark: "Tamsi"; themeLight: "Šviesi"; link: "nuoroda"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    zh { online: n => "${n} 在线"; offline: "离线"; connecting: "连接中…"; connected: "在线"; connect: "连接"; disconnect: "断开"; openChat: "打开"; users: "用户"; back: "返回"; send: "发送"; save: "保存"; cancel: "取消"; paste: "粘贴"; change: "昵称"; reply: "回复"; edit: "编辑"; del: "删除"; copy: "复制"; older: "加载更多"; empty: "暂无消息。"; placeholder: r => "发消息到 #${r}…"; nickPlaceholder: "昵称"; roomPlaceholder: "筛选 / +房间"; imgPlaceholder: "https://… 图片"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "语言"; edited: "(已编辑)"; deleted: "[已删除]"; offlineNotice: "离线。点击连接。"; sentNotice: "已发送。"; sendingNotice: "发送中…"; clearedNotice: "已在本地清空。"; autoTr: "自动翻译"; themeSys: "跟随系统"; themeDark: "深色"; themeLight: "浅色"; link: "打开链接"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    ja { online: n => "${n} 人オンライン"; offline: "オフライン"; connecting: "接続中…"; connected: "接続中"; connect: "接続"; disconnect: "切断"; openChat: "開く"; users: "ユーザー"; back: "戻る"; send: "送信"; save: "保存"; cancel: "取消"; paste: "貼付"; change: "名前"; reply: "返信"; edit: "編集"; del: "削除"; copy: "コピー"; older: "以前を読込"; empty: "メッセージはまだありません。"; placeholder: r => "#${r} へ送信…"; nickPlaceholder: "ニックネーム"; roomPlaceholder: "絞込 / +部屋"; imgPlaceholder: "https://… 画像"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "言語"; edited: "(編集済)"; deleted: "[削除済]"; offlineNotice: "オフライン。接続をタップ。"; sentNotice: "送信しました。"; sendingNotice: "送信中…"; clearedNotice: "ローカル消去済。"; autoTr: "自動翻訳"; themeSys: "システム"; themeDark: "ダーク"; themeLight: "ライト"; link: "リンク"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    ko { online: n => "${n}명 접속"; offline: "오프라인"; connecting: "연결 중…"; connected: "실시간"; connect: "연결"; disconnect: "해제"; openChat: "열기"; users: "사용자"; back: "뒤로"; send: "전송"; save: "저장"; cancel: "취소"; paste: "붙여넣기"; change: "닉네임"; reply: "답장"; edit: "수정"; del: "삭제"; copy: "복사"; older: "이전 불러오기"; empty: "메시지가 없습니다."; placeholder: r => "#${r} 메시지…"; nickPlaceholder: "닉네임"; roomPlaceholder: "필터 / +방"; imgPlaceholder: "https://… 이미지"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "언어"; edited: "(수정됨)"; deleted: "[삭제됨]"; offlineNotice: "오프라인. 연결을 누르세요."; sentNotice: "전송됨."; sendingNotice: "전송 중…"; clearedNotice: "기기에서 지워짐."; autoTr: "자동 번역"; themeSys: "시스템"; themeDark: "다크"; themeLight: "라이트"; link: "링크"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    vi { online: n => "${n} trực tuyến"; offline: "ngoại tuyến"; connecting: "đang kết nối…"; connected: "trực tiếp"; connect: "KẾT NỐI"; disconnect: "NGẮT"; openChat: "mở"; users: "NGƯỜI"; back: "QUAY LẠI"; send: "GỬI"; save: "LƯU"; cancel: "HỦY"; paste: "DÁN"; change: "tên"; reply: "TRẢ LỜI"; edit: "SỬA"; del: "XÓA"; copy: "CHÉP"; older: "Tải cũ hơn"; empty: "Chưa có tin nhắn."; placeholder: r => "Nhắn vào #${r}…"; nickPlaceholder: "Biệt danh"; roomPlaceholder: "lọc / +phòng"; imgPlaceholder: "https://… ảnh"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Ngôn ngữ"; edited: "(đã sửa)"; deleted: "[đã xóa]"; offlineNotice: "Ngoại tuyến. Nhấn KẾT NỐI."; sentNotice: "Đã gửi."; sendingNotice: "Đang gửi…"; clearedNotice: "Đã xóa cục bộ."; autoTr: "Tự động dịch"; themeSys: "Hệ thống"; themeDark: "Tối"; themeLight: "Sáng"; link: "mở link"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    th { online: n => "${n} ออนไลน์"; offline: "ออฟไลน์"; connecting: "กำลังเชื่อมต่อ…"; connected: "สด"; connect: "เชื่อมต่อ"; disconnect: "ตัด"; openChat: "เปิด"; users: "ผู้ใช้"; back: "กลับ"; send: "ส่ง"; save: "บันทึก"; cancel: "ยกเลิก"; paste: "วาง"; change: "ชื่อ"; reply: "ตอบ"; edit: "แก้ไข"; del: "ลบ"; copy: "คัดลอก"; older: "โหลดเก่ากว่า"; empty: "ยังไม่มีข้อความ"; placeholder: r => "ข้อความถึง #${r}…"; nickPlaceholder: "ชื่อเล่น"; roomPlaceholder: "กรอง / +ห้อง"; imgPlaceholder: "https://… รูป"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "ภาษา"; edited: "(แก้ไขแล้ว)"; deleted: "[ลบแล้ว]"; offlineNotice: "ออฟไลน์ กดเชื่อมต่อ"; sentNotice: "ส่งแล้ว"; sendingNotice: "กำลังส่ง…"; clearedNotice: "ล้างในเครื่องแล้ว"; autoTr: "แปลอัตโนมัติ"; themeSys: "ระบบ"; themeDark: "มืด"; themeLight: "สว่าง"; link: "ลิงก์"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    id { online: n => "${n} online"; offline: "offline"; connecting: "menghubungkan…"; connected: "aktif"; connect: "HUBUNG"; disconnect: "PUTUS"; openChat: "buka"; users: "ANGGOTA"; back: "KEMBALI"; send: "KIRIM"; save: "SIMPAN"; cancel: "BATAL"; paste: "TEMPEL"; change: "nama"; reply: "BALAS"; edit: "UBAH"; del: "HAPUS"; copy: "SALIN"; older: "Muat lama"; empty: "Belum ada pesan."; placeholder: r => "Pesan #${r}…"; nickPlaceholder: "Nama panggilan"; roomPlaceholder: "filter / +ruang"; imgPlaceholder: "https://… gambar"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Bahasa"; edited: "(diubah)"; deleted: "[dihapus]"; offlineNotice: "Offline. Ketuk HUBUNG."; sentNotice: "Terkirim."; sendingNotice: "Mengirim…"; clearedNotice: "Dibersihkan lokal."; autoTr: "Terjemah oto"; themeSys: "Sistem"; themeDark: "Gelap"; themeLight: "Terang"; link: "buka tautan"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    ms { online: n => "${n} dalam talian"; offline: "luar talian"; connecting: "menyambung…"; connected: "aktif"; connect: "SAMBUNG"; disconnect: "PUTUS"; openChat: "buka"; users: "PENGGUNA"; back: "KEMBALI"; send: "HANTAR"; save: "SIMPAN"; cancel: "BATAL"; paste: "TAMPAL"; change: "nama"; reply: "BALAS"; edit: "SUNTING"; del: "PADAM"; copy: "SALIN"; older: "Muat lama"; empty: "Tiada mesej lagi."; placeholder: r => "Mesej #${r}…"; nickPlaceholder: "Nama samaran"; roomPlaceholder: "tapis / +bilik"; imgPlaceholder: "https://… imej"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Bahasa"; edited: "(disunting)"; deleted: "[dipadam]"; offlineNotice: "Luar talian. Tekan SAMBUNG."; sentNotice: "Dihantar."; sendingNotice: "Menghantar…"; clearedNotice: "Dikosongkan setempat."; autoTr: "Terjemah auto"; themeSys: "Sistem"; themeDark: "Gelap"; themeLight: "Cerah"; link: "buka pautan"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    tl { online: n => "${n} online"; offline: "offline"; connecting: "kumokonekta…"; connected: "live"; connect: "KONEK"; disconnect: "PUTOL"; openChat: "buksan"; users: "TAO"; back: "BALIK"; send: "IPADALA"; save: "I-SAVE"; cancel: "KANSEL"; paste: "I-PASTE"; change: "nick"; reply: "TUGON"; edit: "I-EDIT"; del: "BURAHIN"; copy: "KOPYA"; older: "Mas luma"; empty: "Wala pang mensahe."; placeholder: r => "Mensahe #${r}…"; nickPlaceholder: "Palayaw"; roomPlaceholder: "filter / +kwarto"; imgPlaceholder: "https://… larawan"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Wika"; edited: "(na-edit)"; deleted: "[tinanggal]"; offlineNotice: "Offline. Pindutin KONEK."; sentNotice: "Naipadala."; sendingNotice: "Ipinapadala…"; clearedNotice: "Nilinis sa device."; autoTr: "Auto-translate"; themeSys: "Sistema"; themeDark: "Madilim"; themeLight: "Maliwanag"; link: "buksan link"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    hi { online: n => "${n} ऑनलाइन"; offline: "ऑफ़लाइन"; connecting: "जुड़ रहा है…"; connected: "लाइव"; connect: "जोड़ें"; disconnect: "काटें"; openChat: "खोलें"; users: "लोग"; back: "वापस"; send: "भेजें"; save: "सहेजें"; cancel: "रद्द"; paste: "पेस्ट"; change: "नाम"; reply: "उत्तर"; edit: "बदलें"; del: "हटाएं"; copy: "कॉपी"; older: "पुराने लोड"; empty: "अभी कोई संदेश नहीं।"; placeholder: r => "#${r} संदेश…"; nickPlaceholder: "उपनाम"; roomPlaceholder: "फ़िल्टर / +कमरा"; imgPlaceholder: "https://… छवि"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "भाषा"; edited: "(संपादित)"; deleted: "[हटाया गया]"; offlineNotice: "ऑफ़लाइन। जोड़ें दबाएं।"; sentNotice: "भेजा गया।"; sendingNotice: "भेज रहे हैं…"; clearedNotice: "स्थानीय रूप से साफ।"; autoTr: "स्वतः अनुवाद"; themeSys: "सिस्टम"; themeDark: "गहरा"; themeLight: "हल्का"; link: "लिंक"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    bn { online: n => "${n} অনলাইন"; offline: "অফলাইন"; connecting: "সংযোগ হচ্ছে…"; connected: "লাইভ"; connect: "যুক্ত"; disconnect: "বিচ্ছিন্ন"; openChat: "খুলুন"; users: "মানুষ"; back: "পিছনে"; send: "পাঠান"; save: "সংরক্ষণ"; cancel: "বাতিল"; paste: "পেস্ট"; change: "নাম"; reply: "উত্তর"; edit: "সম্পাদনা"; del: "মুছুন"; copy: "কপি"; older: "পুরনো লোড"; empty: "এখনো কোনো বার্তা নেই।"; placeholder: r => "#${r} বার্তা…"; nickPlaceholder: "ডাকনাম"; roomPlaceholder: "ফিল্টার / +রুম"; imgPlaceholder: "https://… ছবি"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "ভাষা"; edited: "(সম্পাদিত)"; deleted: "[মুছে ফেলা]"; offlineNotice: "অফলাইন। যুক্ত চাপুন।"; sentNotice: "পাঠানো হয়েছে।"; sendingNotice: "পাঠানো হচ্ছে…"; clearedNotice: "স্থানীয়ভাবে পরিষ্কার।"; autoTr: "স্বয়ং-অনুবাদ"; themeSys: "সিস্টেম"; themeDark: "অন্ধকার"; themeLight: "আলো"; link: "লিঙ্ক"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    ur { online: n => "${n} آن لائن"; offline: "آف لائن"; connecting: "منسلک ہو رہا…"; connected: "لائیو"; connect: "جڑیں"; disconnect: "منقطع"; openChat: "کھولیں"; users: "لوگ"; back: "واپس"; send: "بھیجیں"; save: "محفوظ"; cancel: "منسوخ"; paste: "پیسٹ"; change: "نام"; reply: "جواب"; edit: "ترمیم"; del: "حذف"; copy: "کاپی"; older: "پرانے لوڈ"; empty: "ابھی کوئی پیغام نہیں۔"; placeholder: r => "#${r} پیغام…"; nickPlaceholder: "عرفیت"; roomPlaceholder: "فلٹر / +کمرہ"; imgPlaceholder: "https://… تصویر"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "زبان"; edited: "(ترمیم)"; deleted: "[حذف شدہ]"; offlineNotice: "آف لائن۔ جڑیں دبائیں۔"; sentNotice: "بھیجا گیا۔"; sendingNotice: "بھیج رہا ہے…"; clearedNotice: "مقامی طور پر صاف۔"; autoTr: "خودکار ترجمہ"; themeSys: "سسٹم"; themeDark: "گہرا"; themeLight: "روشن"; link: "لنک"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    ar { online: n => "${n} متصل"; offline: "غير متصل"; connecting: "جارٍ الاتصال…"; connected: "مباشر"; connect: "اتصال"; disconnect: "قطع"; openChat: "فتح"; users: "الأعضاء"; back: "رجوع"; send: "إرسال"; save: "حفظ"; cancel: "إلغاء"; paste: "لصق"; change: "الاسم"; reply: "رد"; edit: "تعديل"; del: "حذف"; copy: "نسخ"; older: "تحميل أقدم"; empty: "لا توجد رسائل بعد."; placeholder: r => "رسالة #${r}…"; nickPlaceholder: "اللقب"; roomPlaceholder: "تصفية / +غرفة"; imgPlaceholder: "https://… صورة"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "اللغة"; edited: "(معدّل)"; deleted: "[محذوف]"; offlineNotice: "غير متصل. اضغط اتصال."; sentNotice: "تم الإرسال."; sendingNotice: "جارٍ الإرسال…"; clearedNotice: "تم المسح محلياً."; autoTr: "ترجمة تلقائية"; themeSys: "النظام"; themeDark: "داكن"; themeLight: "فاتح"; link: "فتح الرابط"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    fa { online: n => "${n} آنلاین"; offline: "آفلاین"; connecting: "در حال اتصال…"; connected: "زنده"; connect: "اتصال"; disconnect: "قطع"; openChat: "باز کردن"; users: "اعضا"; back: "بازگشت"; send: "ارسال"; save: "ذخیره"; cancel: "لغو"; paste: "چسباندن"; change: "نام"; reply: "پاسخ"; edit: "ویرایش"; del: "حذف"; copy: "کپی"; older: "بارگذاری قدیمی"; empty: "هنوز پیامی نیست."; placeholder: r => "پیام #${r}…"; nickPlaceholder: "نام مستعار"; roomPlaceholder: "فیلتر / +اتاق"; imgPlaceholder: "https://… تصویر"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "زبان"; edited: "(ویرایش)"; deleted: "[حذف شد]"; offlineNotice: "آفلاین. اتصال را بزنید."; sentNotice: "ارسال شد."; sendingNotice: "در حال ارسال…"; clearedNotice: "به‌صورت محلی پاک شد."; autoTr: "ترجمه خودکار"; themeSys: "سیستم"; themeDark: "تاریک"; themeLight: "روشن"; link: "باز کردن لینک"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    he { online: n => "${n} מחובר"; offline: "מנותק"; connecting: "מתחבר…"; connected: "חי"; connect: "חיבור"; disconnect: "ניתוק"; openChat: "פתח"; users: "משתמשים"; back: "חזור"; send: "שלח"; save: "שמור"; cancel: "ביטול"; paste: "הדבק"; change: "כינוי"; reply: "השב"; edit: "ערוך"; del: "מחק"; copy: "העתק"; older: "טען ישנים"; empty: "אין הודעות עדיין."; placeholder: r => "הודעה #${r}…"; nickPlaceholder: "כינוי"; roomPlaceholder: "סינון / +חדר"; imgPlaceholder: "https://… תמונה"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "שפה"; edited: "(נערך)"; deleted: "[נמחק]"; offlineNotice: "מנותק. הקש חיבור."; sentNotice: "נשלח."; sendingNotice: "שולח…"; clearedNotice: "נוקה מקומית."; autoTr: "תרגום אוטומטי"; themeSys: "מערכת"; themeDark: "כהה"; themeLight: "בהיר"; link: "פתח קישור"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    sw { online: n => "${n} mtandaoni"; offline: "nje ya mtandao"; connecting: "inaunganisha…"; connected: "moja kwa moja"; connect: "UNGANISHA"; disconnect: "KATA"; openChat: "fungua"; users: "WATU"; back: "NYUMA"; send: "TUMA"; save: "HIFADHI"; cancel: "GHAIRI"; paste: "BANDIKA"; change: "jina"; reply: "JIBU"; edit: "HARIRI"; del: "FUTA"; copy: "NAKILI"; older: "Pakia za zamani"; empty: "Hakuna ujumbe bado."; placeholder: r => "Ujumbe #${r}…"; nickPlaceholder: "Jina la utani"; roomPlaceholder: "chujio / +chumba"; imgPlaceholder: "https://… picha"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Lugha"; edited: "(imehaririwa)"; deleted: "[imefutwa]"; offlineNotice: "Nje ya mtandao. Gusa UNGANISHA."; sentNotice: "Imetumwa."; sendingNotice: "Inatuma…"; clearedNotice: "Imefutwa hapa."; autoTr: "Tafsiri oto"; themeSys: "Mfumo"; themeDark: "Giza"; themeLight: "Mwanga"; link: "kiungo"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+    ca { online: n => "${n} en línia"; offline: "desconnectat"; connecting: "connectant…"; connected: "en directe"; connect: "CONNECTA"; disconnect: "DESCON."; openChat: "obre"; users: "USUARIS"; back: "ENRERE"; send: "ENVIA"; save: "DESA"; cancel: "CANCEL·LA"; paste: "ENGANXA"; change: "àlies"; reply: "RESP."; edit: "EDIT."; del: "ESB."; copy: "COPIA"; older: "Més antics"; empty: "Encara sense missatges."; placeholder: r => "Missatge #${r}…"; nickPlaceholder: "Àlies"; roomPlaceholder: "filtre / +sala"; imgPlaceholder: "https://… imatge"; uploadPhoto: "Upload photo"; uploadHint: "Opens web upload page (gallery/camera)."; langTitle: "Idioma"; edited: "(editat)"; deleted: "[esborrat]"; offlineNotice: "Desconnectat. Toca CONNECTA."; sentNotice: "Enviat."; sendingNotice: "Enviant…"; clearedNotice: "Netejat localment."; autoTr: "Autotraducció"; themeSys: "Sistema"; themeDark: "Fosc"; themeLight: "Clar"; link: "obre enllaç"; block: "BLOCK"; unblock: "UNBLOCK"; report: "REPORT"; showImage: "Show image"; hideImage: "Hide image"; blocked: "Blocked."; reported: "Report copied and saved on the server (no automatic action). Email fserg37@gmail.com."; privacy: "Messages go through owlchat.omch.workers.dev. History stored until removed by author/admin. Auto-translate: Google Translate / Workers AI."; trPrivate: "Translate private"; privWarn: "Private messages are private only inside this chat (not end-to-end encrypted). Auto-translate sends unencrypted text to Google Translate / Workers AI."; privTrEnabled: "Private auto-translate ON: text is sent to Google Translate / Workers AI." }
+  }
+
+  source now = clock every 1s
+
+  // Theme selection
+  state themeId = "system" persist
+  state showThemes = false
+  let themeList = [
+    {id: "system", name: "System", mode: "dark", bg: background, panel: dark_background, fg: foreground, muted: muted, border: border, accent: accent, ok: green, warn: yellow, bad: red, info: cyan, mentionBg: alpha(accent, 0.22), chipBg: surface},
+    {id: "graphite_light", name: "Graphite Light", mode: "light", bg: "#f3f3f3", panel: "#ffffff", fg: "#1f1f1f", muted: "#666666", border: "#d4d4d4", accent: "#4a4a4a", ok: "#4f8a57", warn: "#b07a1f", bad: "#c94f4f", info: "#4f7fb8", mentionBg: "#e7e7e7", chipBg: "#ececec"},
+    {id: "graphite_dark", name: "Graphite Dark", mode: "dark", bg: "#141414", panel: "#1d1d1d", fg: "#f1f1f1", muted: "#b0b0b0", border: "#3a3a3a", accent: "#d0d0d0", ok: "#7fd19a", warn: "#e0c06a", bad: "#e07a7a", info: "#a8c7ff", mentionBg: "#333333", chipBg: "#2a2a2a"},
+    {id: "blue_light", name: "Blue Light", mode: "light", bg: "#f3f7ff", panel: "#ffffff", fg: "#1d2a44", muted: "#64748b", border: "#cdd9ee", accent: "#2563eb", ok: "#1f9d55", warn: "#c58a1a", bad: "#dc4a5a", info: "#2b8ed1", mentionBg: "#dbeafe", chipBg: "#eaf1ff"},
+    {id: "blue_dark", name: "Blue Dark", mode: "dark", bg: "#0a1220", panel: "#121c30", fg: "#e8efff", muted: "#9aaac7", border: "#273454", accent: "#5b9dff", ok: "#6ee7a0", warn: "#f2c14e", bad: "#ff6b7a", info: "#7dcfff", mentionBg: "#1a2a52", chipBg: "#18223a"},
+    {id: "ocean_light", name: "Ocean Light", mode: "light", bg: "#f1f9ff", panel: "#ffffff", fg: "#16324a", muted: "#5f7d93", border: "#cfe3f2", accent: "#0ea5d8", ok: "#1f9d63", warn: "#d39a1f", bad: "#dc4f66", info: "#2aa7d6", mentionBg: "#dbf2ff", chipBg: "#e8f6ff"},
+    {id: "ocean_dark", name: "Ocean Dark", mode: "dark", bg: "#07131d", panel: "#0f2030", fg: "#e6f4ff", muted: "#8fb0c7", border: "#1f3a52", accent: "#38bdf8", ok: "#4ade80", warn: "#fbbf24", bad: "#fb7185", info: "#7dd3fc", mentionBg: "#12324a", chipBg: "#13283a"},
+    {id: "teal_light", name: "Teal Light", mode: "light", bg: "#f1fbfa", panel: "#ffffff", fg: "#163b3a", muted: "#5f7f7d", border: "#cde7e4", accent: "#0f9a8c", ok: "#239a63", warn: "#c98f1f", bad: "#d9535f", info: "#2aa7a0", mentionBg: "#dff5f2", chipBg: "#e8f8f6"},
+    {id: "teal_dark", name: "Teal Dark", mode: "dark", bg: "#081716", panel: "#102423", fg: "#e7f7f5", muted: "#93b8b4", border: "#1f4442", accent: "#2dd4bf", ok: "#5ee6a0", warn: "#f2c14e", bad: "#ff6f7f", info: "#7ee7df", mentionBg: "#163a38", chipBg: "#142d2c"},
+    {id: "mint_light", name: "Mint Light", mode: "light", bg: "#f2fbf8", panel: "#ffffff", fg: "#1f3b35", muted: "#5f7f77", border: "#cfe7df", accent: "#1aa37a", ok: "#2f9e63", warn: "#cc8a1a", bad: "#d95c5c", info: "#2a9db0", mentionBg: "#dff5ee", chipBg: "#e8f6f2"},
+    {id: "mint_dark", name: "Mint Dark", mode: "dark", bg: "#0b1714", panel: "#122320", fg: "#e8f6f2", muted: "#96b7ad", border: "#21423b", accent: "#43d9a3", ok: "#7ee2a8", warn: "#f0c45a", bad: "#ff6f7a", info: "#7de3cf", mentionBg: "#173a33", chipBg: "#162c28"},
+    {id: "green_light", name: "Green Light", mode: "light", bg: "#f3faf4", panel: "#ffffff", fg: "#1f3a27", muted: "#65806b", border: "#d1e6d5", accent: "#2f9e5f", ok: "#3aa86a", warn: "#c9961f", bad: "#d95a5a", info: "#4aa6a0", mentionBg: "#dff3e3", chipBg: "#eaf7ed"},
+    {id: "green_dark", name: "Green Dark", mode: "dark", bg: "#0c1610", panel: "#14221a", fg: "#eaf6ec", muted: "#98b39e", border: "#264233", accent: "#57d18a", ok: "#7ee2a8", warn: "#f0c45a", bad: "#ff6f7a", info: "#7fdcc0", mentionBg: "#1a3a2a", chipBg: "#183024"},
+    {id: "forest_light", name: "Forest Light", mode: "light", bg: "#f3f8f4", panel: "#ffffff", fg: "#21362a", muted: "#667d6d", border: "#d2e3d6", accent: "#3f8f62", ok: "#4aa86a", warn: "#c9961f", bad: "#d95a5a", info: "#5aa6a0", mentionBg: "#e0efe4", chipBg: "#ebf6ee"},
+    {id: "forest_dark", name: "Forest Dark", mode: "dark", bg: "#0f1712", panel: "#17231b", fg: "#e8f3ea", muted: "#9ab3a1", border: "#294033", accent: "#4caf7d", ok: "#7ee2a8", warn: "#e3b341", bad: "#ff6b6b", info: "#7fd7b0", mentionBg: "#1d3a2b", chipBg: "#1a2d22"},
+    {id: "olive_light", name: "Olive Light", mode: "light", bg: "#f7f8f1", panel: "#ffffff", fg: "#34381f", muted: "#747a62", border: "#dde2cc", accent: "#7a8f2a", ok: "#5ea04a", warn: "#c89a1f", bad: "#d9645a", info: "#7ea86a", mentionBg: "#ecefdd", chipBg: "#f2f4e8"},
+    {id: "olive_dark", name: "Olive Dark", mode: "dark", bg: "#14160d", panel: "#1d2114", fg: "#f1f4e6", muted: "#aeb79a", border: "#3a4226", accent: "#b7d35a", ok: "#8ee08a", warn: "#f0c45a", bad: "#ff7a6a", info: "#b8e08a", mentionBg: "#2f3a1c", chipBg: "#262d18"},
+    {id: "lime_light", name: "Lime Light", mode: "light", bg: "#f7fbef", panel: "#ffffff", fg: "#2f3a1b", muted: "#6f7d5f", border: "#dde8c8", accent: "#7ab317", ok: "#62a83a", warn: "#d0a21f", bad: "#d9645a", info: "#6fb07a", mentionBg: "#edf6d8", chipBg: "#f4fae8"},
+    {id: "lime_dark", name: "Lime Dark", mode: "dark", bg: "#12160b", panel: "#1b2212", fg: "#f0f7e2", muted: "#aab89a", border: "#344222", accent: "#a6e22e", ok: "#8ee08a", warn: "#f3cc5a", bad: "#ff7a6a", info: "#b8f08a", mentionBg: "#2d3b18", chipBg: "#242f15"},
+    {id: "yellow_light", name: "Yellow Light", mode: "light", bg: "#fffbee", panel: "#ffffff", fg: "#3a3318", muted: "#7a7358", border: "#efe4b8", accent: "#d4a300", ok: "#6aa84f", warn: "#d39a1f", bad: "#d9645a", info: "#74a8d8", mentionBg: "#fff3c9", chipBg: "#fff8df"},
+    {id: "yellow_dark", name: "Yellow Dark", mode: "dark", bg: "#18150a", panel: "#232012", fg: "#fff8df", muted: "#c9c09a", border: "#4a4220", accent: "#ffd84a", ok: "#8ee08a", warn: "#ffd166", bad: "#ff7a6a", info: "#8fd3ff", mentionBg: "#3f3818", chipBg: "#302b14"},
+    {id: "amber_light", name: "Amber Light", mode: "light", bg: "#fff9f0", panel: "#ffffff", fg: "#3d2f18", muted: "#7f6f5a", border: "#f0dfc2", accent: "#e09a1f", ok: "#6aa85a", warn: "#e0a82f", bad: "#d9645a", info: "#74a8d8", mentionBg: "#fff0d6", chipBg: "#fff7ea"},
+    {id: "amber_dark", name: "Amber Dark", mode: "dark", bg: "#191309", panel: "#241b10", fg: "#fff3df", muted: "#ccb89a", border: "#4f3d20", accent: "#ffbf47", ok: "#8ee08a", warn: "#ffd166", bad: "#ff7a6a", info: "#8fd3ff", mentionBg: "#46361a", chipBg: "#352912"},
+    {id: "orange_light", name: "Orange Light", mode: "light", bg: "#fff7f1", panel: "#ffffff", fg: "#3f2a1a", muted: "#826a5a", border: "#f1dccb", accent: "#f97316", ok: "#62a85a", warn: "#e0a02f", bad: "#e05a5a", info: "#74a8d8", mentionBg: "#ffe8d8", chipBg: "#fff2e9"},
+    {id: "orange_dark", name: "Orange Dark", mode: "dark", bg: "#18110c", panel: "#241814", fg: "#fff0e6", muted: "#cdb09f", border: "#533424", accent: "#ff9a4a", ok: "#8ee08a", warn: "#ffcc66", bad: "#ff6f6f", info: "#8fd3ff", mentionBg: "#4a2d1d", chipBg: "#382218"},
+    {id: "black_orange_light", name: "Black Orange Light", mode: "light", bg: "#fff8f2", panel: "#ffffff", fg: "#3a2616", muted: "#7f6758", border: "#efdac8", accent: "#ff7a1a", ok: "#5fa86a", warn: "#e3a52f", bad: "#e05a5a", info: "#74a8d8", mentionBg: "#ffe9d6", chipBg: "#fff3ea"},
+    {id: "black_orange_dark", name: "Black Orange Dark", mode: "dark", bg: "#121212", panel: "#1c1c1c", fg: "#f5f5f5", muted: "#b0b0b0", border: "#3a2a1a", accent: "#ff8a00", ok: "#7bd88f", warn: "#ffb347", bad: "#ff5c5c", info: "#ffb067", mentionBg: "#3a2408", chipBg: "#26211c"},
+    {id: "coral_light", name: "Coral Light", mode: "light", bg: "#fff6f4", panel: "#ffffff", fg: "#402825", muted: "#856766", border: "#f1d8d4", accent: "#f06a5a", ok: "#5fa86a", warn: "#e0a03a", bad: "#e0525a", info: "#74a8d8", mentionBg: "#ffe3df", chipBg: "#fff0ee"},
+    {id: "coral_dark", name: "Coral Dark", mode: "dark", bg: "#191110", panel: "#251817", fg: "#fff0ee", muted: "#d0b1ad", border: "#55312f", accent: "#ff7f72", ok: "#8ee08a", warn: "#ffcc66", bad: "#ff6f7a", info: "#8fd3ff", mentionBg: "#4a2827", chipBg: "#38201f"},
+    {id: "red_light", name: "Red Light", mode: "light", bg: "#fff5f5", panel: "#ffffff", fg: "#3f2326", muted: "#846667", border: "#f1d5d7", accent: "#e04646", ok: "#5fa86a", warn: "#e0a03a", bad: "#e04646", info: "#74a8d8", mentionBg: "#ffe1e3", chipBg: "#fff0f0"},
+    {id: "red_dark", name: "Red Dark", mode: "dark", bg: "#180f10", panel: "#241516", fg: "#fdeeee", muted: "#d0aeaf", border: "#552a2d", accent: "#ff5f6d", ok: "#8ee08a", warn: "#ffcc66", bad: "#ff6f7a", info: "#8fd3ff", mentionBg: "#4a2327", chipBg: "#391d20"},
+    {id: "crimson_light", name: "Crimson Light", mode: "light", bg: "#fff5f7", panel: "#ffffff", fg: "#3f2028", muted: "#84646d", border: "#f1d3da", accent: "#dc2f55", ok: "#5fa86a", warn: "#e0a03a", bad: "#dc2f55", info: "#74a8d8", mentionBg: "#ffdfe7", chipBg: "#fff0f3"},
+    {id: "crimson_dark", name: "Crimson Dark", mode: "dark", bg: "#170d10", panel: "#221216", fg: "#fbeff1", muted: "#cda8b0", border: "#4a242d", accent: "#e63956", ok: "#7bd88f", warn: "#f0b35a", bad: "#ff5c7a", info: "#ff7b93", mentionBg: "#451c26", chipBg: "#2d171c"},
+    {id: "rose_light", name: "Rose Light", mode: "light", bg: "#fff5f8", panel: "#ffffff", fg: "#3f2230", muted: "#85656f", border: "#f1d5df", accent: "#e03f7a", ok: "#5fa86a", warn: "#e0a03a", bad: "#dc3f6a", info: "#74a8d8", mentionBg: "#ffe1eb", chipBg: "#fff0f5"},
+    {id: "rose_dark", name: "Rose Dark", mode: "dark", bg: "#180e13", panel: "#24141b", fg: "#fceef3", muted: "#d0aeb9", border: "#522838", accent: "#ff5fa2", ok: "#7ee2a8", warn: "#ffcc66", bad: "#ff6b7a", info: "#ff9bd0", mentionBg: "#4a1f35", chipBg: "#341a26"},
+    {id: "pink_light", name: "Pink Light", mode: "light", bg: "#fff6fa", panel: "#ffffff", fg: "#3d2433", muted: "#846874", border: "#f0d8e4", accent: "#e14f95", ok: "#5fa86a", warn: "#e0a03a", bad: "#dc4f7a", info: "#74a8d8", mentionBg: "#ffe5f0", chipBg: "#fff1f7"},
+    {id: "pink_dark", name: "Pink Dark", mode: "dark", bg: "#181016", panel: "#241721", fg: "#fdeff6", muted: "#d2a9bf", border: "#4f2a3f", accent: "#ff6fb1", ok: "#7ee2a8", warn: "#ffcc66", bad: "#ff6f8a", info: "#ff9fd3", mentionBg: "#4a1f3a", chipBg: "#351a2a"},
+    {id: "sakura_light", name: "Sakura Light", mode: "light", bg: "#fff7fa", panel: "#ffffff", fg: "#3b2430", muted: "#8a6474", border: "#f0d6e2", accent: "#e85d9a", ok: "#5fa86a", warn: "#d08a2e", bad: "#d94862", info: "#9a7ad8", mentionBg: "#fde8f1", chipBg: "#fff1f6"},
+    {id: "sakura_dark", name: "Sakura Dark", mode: "dark", bg: "#191015", panel: "#25171e", fg: "#fdeff5", muted: "#d3afbe", border: "#4f2a3b", accent: "#ff79b3", ok: "#7ee2a8", warn: "#ffcc66", bad: "#ff6f8a", info: "#f0a0df", mentionBg: "#4a2038", chipBg: "#351a29"},
+    {id: "magenta_light", name: "Magenta Light", mode: "light", bg: "#fff5fb", panel: "#ffffff", fg: "#3d2138", muted: "#84657a", border: "#f0d5ea", accent: "#d83fa8", ok: "#5fa86a", warn: "#e0a03a", bad: "#dc4f7a", info: "#8a7ad8", mentionBg: "#ffe3f6", chipBg: "#fff0fa"},
+    {id: "magenta_dark", name: "Magenta Dark", mode: "dark", bg: "#180f17", panel: "#241523", fg: "#fdeef9", muted: "#d2aaca", border: "#51284a", accent: "#ff5fd0", ok: "#7ee2a8", warn: "#ffcc66", bad: "#ff6f8a", info: "#e6a0ff", mentionBg: "#4a1f45", chipBg: "#361a32"},
+    {id: "fuchsia_light", name: "Fuchsia Light", mode: "light", bg: "#fcf5ff", panel: "#ffffff", fg: "#3a2140", muted: "#806582", border: "#ead5f0", accent: "#c026d3", ok: "#5fa86a", warn: "#e0a03a", bad: "#dc4f7a", info: "#8a7ad8", mentionBg: "#f7e3ff", chipBg: "#fbf0ff"},
+    {id: "fuchsia_dark", name: "Fuchsia Dark", mode: "dark", bg: "#170f19", panel: "#231528", fg: "#faefff", muted: "#cfaed6", border: "#4c2854", accent: "#e879f9", ok: "#7ee2a8", warn: "#ffcc66", bad: "#ff6f8a", info: "#e6a0ff", mentionBg: "#451f52", chipBg: "#321a3a"},
+    {id: "purple_light", name: "Purple Light", mode: "light", bg: "#f8f5ff", panel: "#ffffff", fg: "#2f2342", muted: "#726784", border: "#e2d8f2", accent: "#8b5cf6", ok: "#4fa86a", warn: "#d8a03a", bad: "#dc5f7a", info: "#7a8fe8", mentionBg: "#ebe4ff", chipBg: "#f3efff"},
+    {id: "purple_dark", name: "Purple Dark", mode: "dark", bg: "#120f1b", panel: "#1b1628", fg: "#f1edff", muted: "#b5a8ce", border: "#3f2f5f", accent: "#a78bfa", ok: "#7ee2a8", warn: "#f0c45a", bad: "#ff6f8a", info: "#b8a8ff", mentionBg: "#342255", chipBg: "#271d3d"},
+    {id: "lavender_light", name: "Lavender Light", mode: "light", bg: "#f6f3ff", panel: "#ffffff", fg: "#241a3a", muted: "#6d5f86", border: "#d9cff2", accent: "#7c5cff", ok: "#2f9e63", warn: "#c58a1a", bad: "#d94862", info: "#6b7cff", mentionBg: "#ebe4ff", chipBg: "#efe9fb"},
+    {id: "lavender_dark", name: "Lavender Dark", mode: "dark", bg: "#120f1a", panel: "#1b1628", fg: "#f0ecff", muted: "#b3a7ca", border: "#3a2f5a", accent: "#a08bff", ok: "#7ee2a8", warn: "#f0c45a", bad: "#ff6f8a", info: "#b0a0ff", mentionBg: "#2f2352", chipBg: "#251d3a"},
+    {id: "violet_light", name: "Violet Light", mode: "light", bg: "#f7f4ff", panel: "#ffffff", fg: "#2d2042", muted: "#716482", border: "#e0d6f2", accent: "#7c4dff", ok: "#4fa86a", warn: "#d8a03a", bad: "#dc5f7a", info: "#7a8fe8", mentionBg: "#ece5ff", chipBg: "#f4f0ff"},
+    {id: "violet_dark", name: "Violet Dark", mode: "dark", bg: "#120e1b", panel: "#1a1528", fg: "#f2eeff", muted: "#b4a7ce", border: "#3d2d60", accent: "#9f7aea", ok: "#7ee2a8", warn: "#f0c45a", bad: "#ff6f8a", info: "#b8a8ff", mentionBg: "#332255", chipBg: "#271d3d"},
+    {id: "indigo_light", name: "Indigo Light", mode: "light", bg: "#f4f6ff", panel: "#ffffff", fg: "#242a46", muted: "#6a7188", border: "#d6dcf2", accent: "#5b6ee8", ok: "#4fa86a", warn: "#d8a03a", bad: "#dc5f7a", info: "#6aa8f0", mentionBg: "#e3e8ff", chipBg: "#eef1ff"},
+    {id: "indigo_dark", name: "Indigo Dark", mode: "dark", bg: "#0d1020", panel: "#151a30", fg: "#edf0ff", muted: "#a8b0cc", border: "#2f3760", accent: "#7c8cff", ok: "#7ee2a8", warn: "#f0c45a", bad: "#ff6f8a", info: "#9db8ff", mentionBg: "#232a55", chipBg: "#1c2240"},
+    {id: "slate_blue_light", name: "Slate Blue Light", mode: "light", bg: "#f4f6fb", panel: "#ffffff", fg: "#273043", muted: "#6a7385", border: "#d6dceb", accent: "#5a78c8", ok: "#4fa86a", warn: "#d0a03a", bad: "#dc5f7a", info: "#6aa8f0", mentionBg: "#e3e8f5", chipBg: "#edf1f8"},
+    {id: "slate_blue_dark", name: "Slate Blue Dark", mode: "dark", bg: "#0f131b", panel: "#171d29", fg: "#edf1fa", muted: "#a8b2c5", border: "#2f3b52", accent: "#7ea0f0", ok: "#7ee2a8", warn: "#f0c45a", bad: "#ff6f8a", info: "#9dc0ff", mentionBg: "#22314d", chipBg: "#1d2738"},
+    {id: "sky_light", name: "Sky Light", mode: "light", bg: "#f2f9ff", panel: "#ffffff", fg: "#1b3348", muted: "#607b90", border: "#cfe3f3", accent: "#2a93e8", ok: "#3fae72", warn: "#d0a03a", bad: "#dc5f7a", info: "#4cb0f0", mentionBg: "#dbf0ff", chipBg: "#eaf6ff"},
+    {id: "sky_dark", name: "Sky Dark", mode: "dark", bg: "#08131d", panel: "#102033", fg: "#eaf5ff", muted: "#95afc8", border: "#1f3c58", accent: "#57b8ff", ok: "#7ee2a8", warn: "#f2c45a", bad: "#ff6f8a", info: "#8fd3ff", mentionBg: "#163650", chipBg: "#14293d"},
+    {id: "cyan_light", name: "Cyan Light", mode: "light", bg: "#f1fbff", panel: "#ffffff", fg: "#163842", muted: "#5f7d86", border: "#cde7ee", accent: "#06a6c8", ok: "#3fae72", warn: "#d0a03a", bad: "#dc5f7a", info: "#35b8d8", mentionBg: "#dcf5fb", chipBg: "#eafaff"},
+    {id: "cyan_dark", name: "Cyan Dark", mode: "dark", bg: "#07161a", panel: "#0f2329", fg: "#e8f9fd", muted: "#93b7c1", border: "#1e4550", accent: "#45d3f0", ok: "#7ee2a8", warn: "#f2c45a", bad: "#ff6f8a", info: "#8fe9ff", mentionBg: "#16414d", chipBg: "#13333a"},
+    {id: "aqua_light", name: "Aqua Light", mode: "light", bg: "#f1fcfb", panel: "#ffffff", fg: "#163a3a", muted: "#5f7f7d", border: "#cce8e6", accent: "#00a7a0", ok: "#3fae72", warn: "#d0a03a", bad: "#dc5f7a", info: "#35b8c0", mentionBg: "#dcf6f4", chipBg: "#eafaf9"},
+    {id: "aqua_dark", name: "Aqua Dark", mode: "dark", bg: "#071716", panel: "#102423", fg: "#e8f8f7", muted: "#93b8b6", border: "#1e4544", accent: "#4ae0d8", ok: "#7ee2a8", warn: "#f2c45a", bad: "#ff6f8a", info: "#8ff0ea", mentionBg: "#164241", chipBg: "#133332"},
+    {id: "turquoise_light", name: "Turquoise Light", mode: "light", bg: "#f1fbf9", panel: "#ffffff", fg: "#173a36", muted: "#5f7f78", border: "#cde7e1", accent: "#14a38e", ok: "#3fae72", warn: "#d0a03a", bad: "#dc5f7a", info: "#35b8a8", mentionBg: "#ddf6f1", chipBg: "#eafaf6"},
+    {id: "turquoise_dark", name: "Turquoise Dark", mode: "dark", bg: "#081715", panel: "#102422", fg: "#e8f7f4", muted: "#93b8b1", border: "#1f4540", accent: "#44d9c2", ok: "#7ee2a8", warn: "#f2c45a", bad: "#ff6f8a", info: "#8ff0df", mentionBg: "#16423d", chipBg: "#133331"},
+    {id: "emerald_light", name: "Emerald Light", mode: "light", bg: "#f2faf6", panel: "#ffffff", fg: "#1a3a2c", muted: "#62806f", border: "#d0e6d9", accent: "#1f9d6a", ok: "#3fb87a", warn: "#d0a03a", bad: "#dc5f7a", info: "#35b89a", mentionBg: "#def5ea", chipBg: "#ebf9f3"},
+    {id: "emerald_dark", name: "Emerald Dark", mode: "dark", bg: "#0a1612", panel: "#12231c", fg: "#e9f7f1", muted: "#97b7a8", border: "#224438", accent: "#4fd9a0", ok: "#7ee2a8", warn: "#f2c45a", bad: "#ff6f8a", info: "#8fe8c8", mentionBg: "#184034", chipBg: "#153028"},
+    {id: "jade_light", name: "Jade Light", mode: "light", bg: "#f2faf7", panel: "#ffffff", fg: "#1c3a30", muted: "#648075", border: "#d1e6dd", accent: "#1f9a76", ok: "#3fb87a", warn: "#d0a03a", bad: "#dc5f7a", info: "#35b89a", mentionBg: "#dff5ec", chipBg: "#ecf9f4"},
+    {id: "jade_dark", name: "Jade Dark", mode: "dark", bg: "#0a1613", panel: "#12231e", fg: "#eaf7f2", muted: "#98b7aa", border: "#23453b", accent: "#4fd9ad", ok: "#7ee2a8", warn: "#f2c45a", bad: "#ff6f8a", info: "#8fe8cc", mentionBg: "#194137", chipBg: "#16312a"},
+    {id: "seafoam_light", name: "Seafoam Light", mode: "light", bg: "#f3fbf9", panel: "#ffffff", fg: "#1f3a36", muted: "#66807b", border: "#d3e7e3", accent: "#2aa68f", ok: "#45b07a", warn: "#d0a03a", bad: "#dc5f7a", info: "#45b8aa", mentionBg: "#e1f5f1", chipBg: "#edf9f7"},
+    {id: "seafoam_dark", name: "Seafoam Dark", mode: "dark", bg: "#0b1715", panel: "#132321", fg: "#ebf7f5", muted: "#9ab7b3", border: "#254542", accent: "#5fe0c7", ok: "#7ee2a8", warn: "#f2c45a", bad: "#ff6f8a", info: "#98efe0", mentionBg: "#1b403d", chipBg: "#173230"},
+    {id: "pistachio_light", name: "Pistachio Light", mode: "light", bg: "#f6faf2", panel: "#ffffff", fg: "#2e3a24", muted: "#6f7d66", border: "#dce6d0", accent: "#7aa83a", ok: "#5fb06a", warn: "#d0a03a", bad: "#dc5f7a", info: "#6ab89a", mentionBg: "#ebf4de", chipBg: "#f3f8ea"},
+    {id: "pistachio_dark", name: "Pistachio Dark", mode: "dark", bg: "#12160e", panel: "#1c2316", fg: "#f0f6e8", muted: "#aab79c", border: "#364429", accent: "#a8d96a", ok: "#8ee08a", warn: "#f2c45a", bad: "#ff7a6a", info: "#b8e8b0", mentionBg: "#2c3a1d", chipBg: "#232f18"},
+    {id: "sand_light", name: "Sand Light", mode: "light", bg: "#fbf8f2", panel: "#ffffff", fg: "#3a3326", muted: "#7a7264", border: "#e8dfcf", accent: "#c49a52", ok: "#6aa86a", warn: "#d0a03a", bad: "#dc5f7a", info: "#7aa8c8", mentionBg: "#f5ecdc", chipBg: "#faf6ef"},
+    {id: "sand_dark", name: "Sand Dark", mode: "dark", bg: "#18140f", panel: "#23201a", fg: "#f8f2e8", muted: "#c8bfae", border: "#4a4030", accent: "#e0bf7a", ok: "#8ee08a", warn: "#ffd166", bad: "#ff7a6a", info: "#a8d0f0", mentionBg: "#3f3628", chipBg: "#332c20"},
+    {id: "sepia_light", name: "Sepia Light", mode: "light", bg: "#faf6f0", panel: "#ffffff", fg: "#3d3227", muted: "#7e7164", border: "#e8dccb", accent: "#b8874a", ok: "#6aa86a", warn: "#d0a03a", bad: "#dc5f7a", info: "#7aa8c8", mentionBg: "#f5eadc", chipBg: "#faf4ec"},
+    {id: "sepia_dark", name: "Sepia Dark", mode: "dark", bg: "#18130e", panel: "#231c16", fg: "#f8f0e6", muted: "#c9bca9", border: "#4d3e2f", accent: "#e0ae72", ok: "#8ee08a", warn: "#ffd166", bad: "#ff7a6a", info: "#a8d0f0", mentionBg: "#433628", chipBg: "#362c20"},
+    {id: "brown_light", name: "Brown Light", mode: "light", bg: "#f9f6f2", panel: "#ffffff", fg: "#3a2f28", muted: "#786d65", border: "#e5d9d0", accent: "#a86a45", ok: "#6aa86a", warn: "#d0a03a", bad: "#dc5f7a", info: "#7aa8c8", mentionBg: "#f2e8df", chipBg: "#f8f3ef"},
+    {id: "brown_dark", name: "Brown Dark", mode: "dark", bg: "#171210", panel: "#221b18", fg: "#f6efe9", muted: "#c8bbb1", border: "#4a3a31", accent: "#d08a63", ok: "#8ee08a", warn: "#ffd166", bad: "#ff7a6a", info: "#a8d0f0", mentionBg: "#3f3028", chipBg: "#332722"},
+    {id: "coffee_light", name: "Coffee Light", mode: "light", bg: "#f7f2ec", panel: "#ffffff", fg: "#3a2d24", muted: "#7a6a5f", border: "#ddd0c2", accent: "#a86a3d", ok: "#5a9a63", warn: "#c98a2a", bad: "#c85a4a", info: "#8a7ad8", mentionBg: "#efe2d6", chipBg: "#f2e8dd"},
+    {id: "coffee_dark", name: "Coffee Dark", mode: "dark", bg: "#16110e", panel: "#211916", fg: "#f6eee7", muted: "#c9b8aa", border: "#4a372d", accent: "#d08a5a", ok: "#8ee08a", warn: "#ffcc66", bad: "#ff7a6a", info: "#b8a8ff", mentionBg: "#3f2d24", chipBg: "#33251e"},
+    {id: "mocha_light", name: "Mocha Light", mode: "light", bg: "#f8f3ef", panel: "#ffffff", fg: "#3b2f29", muted: "#7a6d66", border: "#e2d5cc", accent: "#9a6a52", ok: "#6aa86a", warn: "#d0a03a", bad: "#dc5f7a", info: "#8a8ad8", mentionBg: "#f1e6de", chipBg: "#f7f1ed"},
+    {id: "mocha_dark", name: "Mocha Dark", mode: "dark", bg: "#161211", panel: "#211a18", fg: "#f6efea", muted: "#c9bdb4", border: "#4a3b34", accent: "#c88f72", ok: "#8ee08a", warn: "#ffd166", bad: "#ff7a6a", info: "#b8b0ff", mentionBg: "#3f312b", chipBg: "#342824"},
+    {id: "copper_light", name: "Copper Light", mode: "light", bg: "#fbf5f1", panel: "#ffffff", fg: "#402d24", muted: "#826d62", border: "#eadacc", accent: "#c46a3a", ok: "#6aa86a", warn: "#d0a03a", bad: "#dc5f7a", info: "#8a8ad8", mentionBg: "#f7e8dd", chipBg: "#fbf1eb"},
+    {id: "copper_dark", name: "Copper Dark", mode: "dark", bg: "#18110e", panel: "#251917", fg: "#faeee7", muted: "#d0b8aa", border: "#56382c", accent: "#ff8a5a", ok: "#8ee08a", warn: "#ffd166", bad: "#ff7a6a", info: "#b8b0ff", mentionBg: "#4a2f24", chipBg: "#3a251d"},
+    {id: "terracotta_light", name: "Terracotta Light", mode: "light", bg: "#fbf5f3", panel: "#ffffff", fg: "#402a27", muted: "#826966", border: "#ead8d4", accent: "#c85a44", ok: "#6aa86a", warn: "#d0a03a", bad: "#dc5f7a", info: "#8a8ad8", mentionBg: "#f7e6e3", chipBg: "#fbf1ef"},
+    {id: "terracotta_dark", name: "Terracotta Dark", mode: "dark", bg: "#181110", panel: "#251817", fg: "#faeeec", muted: "#d0b7b3", border: "#563331", accent: "#ff7a63", ok: "#8ee08a", warn: "#ffd166", bad: "#ff7a6a", info: "#b8b0ff", mentionBg: "#4a2b29", chipBg: "#3a2221"},
+    {id: "burgundy_light", name: "Burgundy Light", mode: "light", bg: "#fbf4f6", panel: "#ffffff", fg: "#3f252b", muted: "#82666d", border: "#ead6dc", accent: "#a83a58", ok: "#6aa86a", warn: "#d0a03a", bad: "#d95a6a", info: "#8a8ad8", mentionBg: "#f7e5ea", chipBg: "#fbf0f3"},
+    {id: "burgundy_dark", name: "Burgundy Dark", mode: "dark", bg: "#170f12", panel: "#231518", fg: "#faeef1", muted: "#d0b3ba", border: "#512c36", accent: "#e05a7a", ok: "#8ee08a", warn: "#ffd166", bad: "#ff7a8a", info: "#b8b0ff", mentionBg: "#47232d", chipBg: "#371c24"},
+    {id: "mauve_light", name: "Mauve Light", mode: "light", bg: "#f9f5f8", panel: "#ffffff", fg: "#3a2a36", muted: "#7a6a76", border: "#e4d7e1", accent: "#a45a8a", ok: "#6aa86a", warn: "#d0a03a", bad: "#dc5f7a", info: "#8a8ad8", mentionBg: "#f2e7ef", chipBg: "#f8f1f6"},
+    {id: "mauve_dark", name: "Mauve Dark", mode: "dark", bg: "#161115", panel: "#211920", fg: "#f7eff5", muted: "#cbbac6", border: "#4a3345", accent: "#d07ab5", ok: "#8ee08a", warn: "#ffd166", bad: "#ff7a9a", info: "#c0b0ff", mentionBg: "#402a3a", chipBg: "#332232"},
+    {id: "plum_light", name: "Plum Light", mode: "light", bg: "#f8f4fa", panel: "#ffffff", fg: "#35263f", muted: "#76687f", border: "#dfd5e8", accent: "#8a4fc0", ok: "#6aa86a", warn: "#d0a03a", bad: "#dc5f7a", info: "#8a8ad8", mentionBg: "#eee6f7", chipBg: "#f6f1fa"},
+    {id: "plum_dark", name: "Plum Dark", mode: "dark", bg: "#140f18", panel: "#1f1726", fg: "#f4eefb", muted: "#c3b2d2", border: "#452f5a", accent: "#b07aff", ok: "#8ee08a", warn: "#ffd166", bad: "#ff7a9a", info: "#c0b0ff", mentionBg: "#3a2352", chipBg: "#2d1c3d"},
+    {id: "orchid_light", name: "Orchid Light", mode: "light", bg: "#faf4fb", panel: "#ffffff", fg: "#3a2640", muted: "#7a6880", border: "#e6d6ea", accent: "#b04fc0", ok: "#6aa86a", warn: "#d0a03a", bad: "#dc5f7a", info: "#8a8ad8", mentionBg: "#f3e7f7", chipBg: "#f9f1fa"},
+    {id: "orchid_dark", name: "Orchid Dark", mode: "dark", bg: "#160f18", panel: "#221526", fg: "#f8effa", muted: "#ccb4d4", border: "#4f2f5a", accent: "#d07aff", ok: "#8ee08a", warn: "#ffd166", bad: "#ff7a9a", info: "#d0b0ff", mentionBg: "#432552", chipBg: "#331d3f"},
+    {id: "lilac_light", name: "Lilac Light", mode: "light", bg: "#f8f5fc", panel: "#ffffff", fg: "#332a44", muted: "#746b84", border: "#ddd7ea", accent: "#8a6ad8", ok: "#6aa86a", warn: "#d0a03a", bad: "#dc5f7a", info: "#8a9af0", mentionBg: "#ece7f8", chipBg: "#f5f2fb"},
+    {id: "lilac_dark", name: "Lilac Dark", mode: "dark", bg: "#130f1a", panel: "#1d1728", fg: "#f3f0fb", muted: "#bdb2d0", border: "#3f3360", accent: "#b09aff", ok: "#8ee08a", warn: "#ffd166", bad: "#ff7a9a", info: "#c8c0ff", mentionBg: "#34285a", chipBg: "#292040"},
+    {id: "periwinkle_light", name: "Periwinkle Light", mode: "light", bg: "#f4f6ff", panel: "#ffffff", fg: "#2a2f4a", muted: "#6d7390", border: "#d8ddf2", accent: "#6a74e8", ok: "#6aa86a", warn: "#d0a03a", bad: "#dc5f7a", info: "#7aa8f0", mentionBg: "#e5e9ff", chipBg: "#f0f3ff"},
+    {id: "periwinkle_dark", name: "Periwinkle Dark", mode: "dark", bg: "#0e1020", panel: "#161a30", fg: "#f0f2ff", muted: "#aeb6d4", border: "#343a66", accent: "#98a2ff", ok: "#8ee08a", warn: "#ffd166", bad: "#ff7a9a", info: "#b0c8ff", mentionBg: "#282e5c", chipBg: "#20264a"},
+    {id: "steel_light", name: "Steel Light", mode: "light", bg: "#f5f7fa", panel: "#ffffff", fg: "#2a323d", muted: "#6d7682", border: "#d8dee6", accent: "#5f7f9f", ok: "#6aa86a", warn: "#d0a03a", bad: "#dc5f7a", info: "#6aa8d8", mentionBg: "#e6ebf1", chipBg: "#f0f4f8"},
+    {id: "steel_dark", name: "Steel Dark", mode: "dark", bg: "#101418", panel: "#191f27", fg: "#eef3f8", muted: "#aeb8c4", border: "#34414f", accent: "#8fb0d0", ok: "#8ee08a", warn: "#ffd166", bad: "#ff7a8a", info: "#a8d0f0", mentionBg: "#263544", chipBg: "#1f2b36"},
+    {id: "slate_light", name: "Slate Light", mode: "light", bg: "#f5f7f9", panel: "#ffffff", fg: "#28313a", muted: "#6b747d", border: "#d7dde3", accent: "#607080", ok: "#6aa86a", warn: "#d0a03a", bad: "#dc5f7a", info: "#6aa8d8", mentionBg: "#e5eaee", chipBg: "#f0f3f6"},
+    {id: "slate_dark", name: "Slate Dark", mode: "dark", bg: "#101316", panel: "#181d22", fg: "#edf1f4", muted: "#adb5bf", border: "#333d47", accent: "#9aafc2", ok: "#8ee08a", warn: "#ffd166", bad: "#ff7a8a", info: "#a8d0f0", mentionBg: "#26313b", chipBg: "#1f2830"},
+    {id: "storm_light", name: "Storm Light", mode: "light", bg: "#f4f6f8", panel: "#ffffff", fg: "#252d36", muted: "#69727d", border: "#d5dbe2", accent: "#55708a", ok: "#6aa86a", warn: "#d0a03a", bad: "#dc5f7a", info: "#6aa8d8", mentionBg: "#e3e8ee", chipBg: "#eef2f6"},
+    {id: "storm_dark", name: "Storm Dark", mode: "dark", bg: "#0f1317", panel: "#171c22", fg: "#eceff3", muted: "#aab3bd", border: "#313b47", accent: "#86a7c6", ok: "#8ee08a", warn: "#ffd166", bad: "#ff7a8a", info: "#a8d0f0", mentionBg: "#24303c", chipBg: "#1d2731"}
+  ]
+  let themeIdResolved = themeId == "dark" ? "graphite_dark" : themeId == "light" ? "graphite_light" : themeId == "black_orange" ? "black_orange_dark" : themeId == "lavender" ? "lavender_light" : themeId == "dark_pink" ? "rose_dark" : themeId == "sakura" ? "sakura_light" : themeId == "ocean" ? "ocean_dark" : themeId == "forest" ? "forest_dark" : themeId == "mint" ? "mint_light" : themeId == "sunset" ? "orange_dark" : themeId == "crimson" ? "crimson_dark" : themeId == "midnight" ? "navy_dark" : themeId == "coffee" ? "coffee_light" : themeId == "graphite" ? "graphite_dark" : themeId == "contrast" ? "graphite_dark" : themeId
+  let selectedThemeRows = themeList.filter(t => t.id == themeIdResolved)
+  let selectedTheme = first(selectedThemeRows) ?? themeList[0]
+  let pal = selectedTheme
+  let nickLum = selectedTheme.mode == "light" ? 0.36 : 0.72
+  let btnFg = selectedTheme.mode == "light" ? "#ffffff" : pal.bg
+
+  let reportContact = "fserg37@gmail.com"
+
+  // Connection & rooms
+  state showAbout = false
+  state autoConnect = false persist
   state connectionRequested = false
-  // Native initial-join deadline only; never persisted or rearmed on socket loss.
+  state room = "general" persist
+  state serverRooms = ["general", "dev", "random", "ru"]
+  state savedRooms = [] persist
+  state roomFilterOpen = false
+  state roomQuery = ""
+  state topic = ""
   state initialJoinDeadline = 0
   state initialJoinTimedOut = false
-  source now = clock every 1s
-  // Fixed URL/headers: nickname changes never reconnect the socket.
-  source chat = ws(connectionRequested ? "wss://chat.omachat.workers.dev/ws" : null, {Origin: "https://chat.omachat.workers.dev"}) json status
-  state nick = ""
-  state nickDraft = "guest"
-  state nickSubmitCount = 0
-  state editingNick = false
-  state draft = ""
-  state submitCount = 0
-  state notice = "Offline. Press CONNECT to join."
-  // Per-runtime random namespace plus a monotonic counter: ASCII IDs under 64 chars.
-  state deliveryPrefix = "owl_${random(1000000000)}_${random(1000000000)}_${random(1000000000)}_${random(1000000000)}"
-  state deliverySequence = 0
-  state pendingDeliveries = {}
-  state deliveryConfirmed = false
-  state deliveryFailure = ""
   state ready = false
-  state restoreAttempted = false
+  state restoreDone = false
   state serverSession = ""
   state latestId = 0
-  // Only confirmed preferences and the local clear boundary survive restarts.
+  state hasMore = false
+
+  let appVersion = "1.4.2"
+  let serverUrl = "https://owlchat.omch.workers.dev"
+  let wsUrl = "wss://owlchat.omch.workers.dev/ws?room=${enc(room)}"
+
+  source chat = ws(
+    connectionRequested ? "wss://owlchat.omch.workers.dev/ws?room=${enc(room)}" : null,
+    {Origin: "https://owlchat.omch.workers.dev"}
+  ) json status
+
+  // Moderation / privacy
+  state blockedNicks = [] persist
+  state reportDraft = ""
+
+  // Translation & native language
+  let langList = [
+    {c: "en", n: "English"}, {c: "ru", n: "Русский"}, {c: "kk", n: "Қазақша"}, {c: "uk", n: "Українська"},
+    {c: "be", n: "Беларуская"}, {c: "uz", n: "Oʻzbek"}, {c: "ky", n: "Кыргызча"}, {c: "az", n: "Azərbaycan"},
+    {c: "hy", n: "Հայերեն"}, {c: "ka", n: "ქართული"}, {c: "tr", n: "Türkçe"}, {c: "de", n: "Deutsch"},
+    {c: "fr", n: "Français"}, {c: "es", n: "Español"}, {c: "pt", n: "Português"}, {c: "it", n: "Italiano"},
+    {c: "nl", n: "Nederlands"}, {c: "pl", n: "Polski"}, {c: "cs", n: "Čeština"}, {c: "sk", n: "Slovenčina"},
+    {c: "ro", n: "Română"}, {c: "bg", n: "Български"}, {c: "sr", n: "Српски"}, {c: "hr", n: "Hrvatski"},
+    {c: "sl", n: "Slovenščina"}, {c: "hu", n: "Magyar"}, {c: "el", n: "Ελληνικά"}, {c: "sv", n: "Svenska"},
+    {c: "no", n: "Norsk"}, {c: "da", n: "Dansk"}, {c: "fi", n: "Suomi"}, {c: "et", n: "Eesti"},
+    {c: "lv", n: "Latviešu"}, {c: "lt", n: "Lietuvių"}, {c: "zh", n: "中文"}, {c: "ja", n: "日本語"},
+    {c: "ko", n: "한국어"}, {c: "vi", n: "Tiếng Việt"}, {c: "th", n: "ไทย"}, {c: "id", n: "Bahasa Indonesia"},
+    {c: "ms", n: "Bahasa Melayu"}, {c: "tl", n: "Filipino"}, {c: "hi", n: "हिन्दी"}, {c: "bn", n: "বাংলা"},
+    {c: "ur", n: "اردو"}, {c: "ar", n: "العربية"}, {c: "fa", n: "فارسی"}, {c: "he", n: "עברית"},
+    {c: "sw", n: "Kiswahili"}, {c: "ca", n: "Català"}
+  ]
+  state targetLang = lang() persist
+  state autoTranslate = false persist
+  state translatePrivate = false persist
+  state showPrivTrWarn = false
+  state showLangs = false
+  state langQuery = ""
+  state translations = {}
+
+  // Identity & encrypted tokens
+  state nick = ""
   state preferredNick = "" persist
-  state moderationResumeToken = null secret
-  state clearMark = {session: "", cutoff: 0} persist
+  state nickDraft = ""
+  state editingNick = false
+  state nickSubmitCount = 0
+  state nickQuietUntil = 0
+  state authorToken = null secret
+  state resumeToken = null secret
+  state clearMarks = {} persist
+
+  // Composer, attachments, scroll & UI
+  state draft = ""
+  state imgBarOpen = false
+  state imgDraft = ""
+  state openImages = []
+  state clip = ""
+  state submitCount = 0
+  state replyToId = null
+  state replyToNick = ""
+  state replyToPreview = ""
+  state privateTo = ""
+  state editMessageId = null
+  state selectedId = null
+  state showUsers = false
+  state notice = ""
+
+  // Delivery tracking & room data
+  state clientPrefix = "owl_${random(100000000)}_${random(100000000)}"
+  state clientSeq = 0
+  state pending = {}
+  state deliveryText = ""
   state events = []
   state serverNotices = []
   state users = []
-  state showingUsers = false
-  let connected = connectionRequested && chat.open && ready
-  let validNick = connected ? trim(nickDraft) != "" : len(match(trim(nickDraft), "^([^\\s\\p{Cc}]+)$")) > 0
-  let deliveryFeedback = len(keys(pendingDeliveries)) > 0 ? (deliveryFailure == "" ? "Sending..." : "Sending... ${deliveryFailure}") : (deliveryFailure != "" ? deliveryFailure : deliveryConfirmed ? "Message sent." : "")
-  let statusText = initialJoinTimedOut && notice == "Connection timed out. Press CONNECT to retry." ? notice : deliveryFeedback != "" ? deliveryFeedback : notice
-  // Retain at most 100 server events and expire them at 24 hours.
-  // Server times are JavaScript milliseconds; OWL formatting uses seconds.
-  let messages = (events + serverNotices).filter(e => e.time / 1000 >= now - 86400).sortBy(e => -e.time).map(e => {
-    id: e.id,
-    time: fmtTime(e.time / 1000, "HH:mm"),
-    nick: e.nick ?? "",
-    body: e.kind == "action" ? "* ${e.nick} ${e.text}" : e.text,
-    kind: e.kind == "message" ? "chat" : e.kind == "action" ? "action" : "system"
-  })
+  state typingUsers = []
 
-  // Changing/cancelling this deadline cancels OWL's previous native timer wait.
+
+  let connected = connectionRequested && chat.open && ready
+  let roomCutoff = get(clearMarks, "${serverSession}:${room}", 0)
+  let othersTyping = typingUsers.filter(u => u != nick)
+  let allRooms = unique(serverRooms + savedRooms + [room])
+  let cleanRoomQuery = replace(lower(trim(roomQuery)), "#", "")
+  let filteredRooms = cleanRoomQuery == "" ? allRooms : allRooms.filter(r => contains(r, cleanRoomQuery))
+  let canCreateRoom = len(cleanRoomQuery) > 0 && len(match(cleanRoomQuery, "^[a-z0-9][a-z0-9_-]{0,23}$")) > 0 && !contains(allRooms, cleanRoomQuery)
+  let cmdMenu = [
+    {cmd: "/help", desc: "help", now: true},
+    {cmd: "/nick", desc: "<name>", now: false},
+    {cmd: "/me", desc: "<action>", now: false},
+    {cmd: "/join", desc: "<room>", now: false},
+    {cmd: "/w", desc: "<nick> <msg>", now: false},
+    {cmd: "/lang", desc: "<code>", now: false},
+    {cmd: "/users", desc: "online", now: true},
+    {cmd: "/rooms", desc: "list", now: true},
+    {cmd: "/topic", desc: "[text]", now: false},
+    {cmd: "/auth", desc: "<token>", now: false},
+    {cmd: "/ping", desc: "ping", now: true},
+    {cmd: "/clear", desc: "clear", now: true}
+  ]
+  let showCmdMenu = startsWith(draft, "/") && !contains(draft, " ")
+  let matchedCmds = showCmdMenu ? cmdMenu.filter(c => startsWith(c.cmd, lower(draft))) : []
+  let filteredLangs = trim(langQuery) == "" ? langList : langList.filter(l => contains(lower(l.c), lower(trim(langQuery))) || contains(lower(l.n), lower(trim(langQuery))))
+
+  let messages = (events + serverNotices)
+    .filter(e => e.id == 0 || e.id > roomCutoff)
+    .filter(e => (e.nick ?? "") == "" || !contains(blockedNicks, lower(e.nick ?? "")))
+    .sortBy(e => e.id == 0 ? -(e.time + 1) : -e.time)
+    .map(e => {
+      id: e.id ?? 0,
+      time: fmtTime((e.time ?? now * 1000) / 1000, "HH:mm"),
+      nick: e.nick ?? "",
+      text: e.deleted ? str.deleted : (e.text ?? ""),
+      imageUrl: (!e.deleted && e.imageUrl != null && startsWith(e.imageUrl, "https://")) ? e.imageUrl : "",
+      linkUrl: (!e.deleted) ? (first(split(replace(replace(e.text ?? "", "\n", " "), "\t", " "), " ").filter(p => startsWith(p, "https://") || startsWith(p, "http://"))) ?? "") : "",
+      isMention: (e.kind == "message" && nick != "" && e.nick != nick && contains(lower(e.text ?? ""), "@${lower(nick)}")),
+      trText: (!e.deleted && autoTranslate) ? (get(translations, str(e.id), "")) : "",
+      kind: e.kind ?? "message",
+      replyTo: e.replyTo,
+      replyNick: e.replyNick ?? "",
+      replyPreview: e.replyPreview ?? "",
+      private: e.private == true,
+      privateToNick: e.privateToNick ?? "",
+      edited: e.editedAt != null && !e.deleted,
+      deleted: e.deleted == true,
+      mine: e.mine == true,
+      pending: e.pending == true,
+      clientId: e.clientId ?? "",
+      reactions: e.reactions ?? {}
+    })
+
+  let statusLine = len(keys(pending)) > 0 ? str.sendingNotice : deliveryText != "" ? deliveryText : notice != "" ? notice : (connected ? topic : str.offlineNotice)
+
+  when autoConnect && !connectionRequested && !initialJoinTimedOut {
+    connectionRequested = true
+  }
+
   at initialJoinDeadline {
     if initialJoinDeadline > 0 && connectionRequested && !connected {
       initialJoinTimedOut = true
       initialJoinDeadline = 0
       connectionRequested = false
-      notice = "Connection timed out. Press CONNECT to retry."
+      notice = str.offlineNotice
     }
   }
 
@@ -68,219 +373,321 @@ widget "OmaChat" {
     if value {
       initialJoinTimedOut = false
       initialJoinDeadline = connected ? 0 : now + 15
+      notice = str.connecting
     } else {
       initialJoinDeadline = 0
-      if len(keys(pendingDeliveries)) > 0 {
-        deliveryFailure = "Connection lost. Message not confirmed."
-        pendingDeliveries = {}
-      }
-      deliveryConfirmed = false
       ready = false
-      restoreAttempted = false
+      restoreDone = false
       users = []
-      notice = initialJoinTimedOut ? "Connection timed out. Press CONNECT to retry." : "Offline. Press CONNECT to join."
+      typingUsers = []
+      pending = {}
+      if !initialJoinTimedOut {
+        notice = str.offlineNotice
+      }
     }
   }
 
   on chat.open first {
     if !value {
-      if len(keys(pendingDeliveries)) > 0 {
-        deliveryFailure = "Connection lost. Message not confirmed."
-        pendingDeliveries = {}
-      }
-      deliveryConfirmed = false
       ready = false
-      restoreAttempted = false
+      restoreDone = false
       users = []
-      notice = connectionRequested ? "Offline. Reconnecting; messages are not queued." : initialJoinTimedOut ? "Connection timed out. Press CONNECT to retry." : "Offline. Press CONNECT to join."
+      typingUsers = []
+      if len(keys(pending)) > 0 {
+        pending = {}
+        deliveryText = "offline"
+      }
+      if connectionRequested {
+        notice = chat.err != "" ? chat.err : str.connecting
+      }
+    }
+  }
+
+  on room {
+    events = []
+    translations = {}
+    serverNotices = []
+    users = []
+    typingUsers = []
+    pending = {}
+    replyToId = null
+    privateTo = ""
+    editMessageId = null
+    selectedId = null
+    hasMore = false
+    ready = false
+    restoreDone = false
+    deliveryText = ""
+    if connectionRequested {
+      initialJoinDeadline = now + 15
+      notice = str.connecting
+    }
+  }
+
+  every 10s {
+    if connected && now > nickQuietUntil && preferredNick != "" && preferredNick != nick && !editingNick {
+      send(chat, {type: "restore_nick", nick: preferredNick})
     }
   }
 
   on chat each {
-    // Ignore packets already queued when the user explicitly disconnected.
     if connectionRequested {
       if value.type == "hello" {
-        // A new greeting must never carry uncertain sends into a new connection.
-        if len(keys(pendingDeliveries)) > 0 {
-          deliveryFailure = "Connection lost. Message not confirmed."
-          pendingDeliveries = {}
-          deliveryConfirmed = false
-        }
         ready = false
-        users = []
-        serverSession = value.session
-        if clearMark.session != serverSession {
-          clearMark = {session: serverSession, cutoff: 0}
+        serverSession = value.session ?? ""
+        topic = value.topic ?? ""
+        latestId = value.latestId ?? 0
+        serverRooms = value.rooms ?? serverRooms
+        users = value.users ?? []
+        nick = value.nick ?? ""
+        if !editingNick {
+          nickDraft = preferredNick != "" ? preferredNick : nick
         }
-        latestId = value.latestId
-        // Replace history on every hello; deduplicate its IDs within this session.
-        let historyById = reduce(value.history ?? [], (acc, item) => set(acc, str(item.id), item), {})
-        events = values(historyById).filter(e => e.id > clearMark.cutoff && e.time / 1000 >= now - 86400).sortBy(e => -e.id).take(100)
+        let cutoffNow = get(clearMarks, "${serverSession}:${room}", 0)
+        let dedup = reduce(value.history ?? [], (acc, it) => set(acc, str(it.id), it), {})
+        events = values(dedup).filter(e => e.id > cutoffNow).sortBy(e => -e.id).take(150)
+        hasMore = len(value.history ?? []) >= 50
         serverNotices = []
-        nick = value.nick
-        nickDraft = preferredNick != "" ? preferredNick : value.nick
-        notice = "Connected to #general. URLs stay plain text."
-        // First client input after hello; repeated hellos never retry this connection.
-        // Keep the saved preference until the existing nick acknowledgement confirms it.
-        if !restoreAttempted {
-          restoreAttempted = true
-          if preferredNick != "" {
-            send(chat, {type: "restore_nick", nick: preferredNick})
+        translations = {}
+        pending = {}
+        deliveryText = ""
+        notice = ""
+        if !restoreDone {
+          restoreDone = true
+          if authorToken != null {
+            send(chat, {type: "restore_auth", token: authorToken})
+          } else if value.authorToken != null {
+            authorToken = value.authorToken
           }
-          // Match the deployed browser's moderation continuity across connections.
-          // Send the previous token before replacing it; never display the token.
           if value.resumeToken != null {
-            if moderationResumeToken != null {
-              send(chat, {type: "resume_moderation", token: moderationResumeToken})
+            if resumeToken != null {
+              send(chat, {type: "resume_moderation", token: resumeToken})
             }
-            moderationResumeToken = value.resumeToken
+            resumeToken = value.resumeToken
           }
+          if autoTranslate && targetLang != "" {
+            send(chat, {type: "set_lang", lang: targetLang, translatePrivate: translatePrivate})
+          }
+        }
+        if !editingNick && now > nickQuietUntil && preferredNick != "" && preferredNick != nick {
+          send(chat, {type: "restore_nick", nick: preferredNick})
         }
         ready = true
         initialJoinDeadline = 0
-      } else if value.type == "ack" && ready {
-        // Private ACKs affect delivery feedback only, never transcript/history IDs.
-        let pendingSession = get(pendingDeliveries, value.clientId)
-        if pendingSession != null && pendingSession == serverSession && (value.status == "accepted" || value.status == "rejected") {
-          pendingDeliveries = remove(pendingDeliveries, value.clientId)
-          if value.status == "accepted" {
-            deliveryConfirmed = true
-          } else {
-            let rejection = lower(trim(str(value.reason ?? "")))
-            deliveryFailure = rejection == "muted" ? "Message not sent. You are muted." : rejection == "rate_limited" ? "Message not sent. Please slow down." : rejection == "too_long" ? "Message not sent. Your message is too long." : rejection == "" ? "Message not sent." : "Message not sent. ${capitalize(replace(rejection, "_", " "))}"
-          }
+      } else if value.type == "history_page" && ready {
+        if value.replace == true {
+          events = (value.items ?? []).sortBy(e => -e.id).take(150)
+        } else {
+          let existing = reduce(events, (acc, it) => set(acc, str(it.id), it), {})
+          let merged = reduce(value.items ?? [], (acc, it) => get(acc, str(it.id)) == null ? set(acc, str(it.id), it) : acc, existing)
+          events = values(merged).sortBy(e => -e.id).take(250)
         }
+        hasMore = value.hasMore == true
       } else if value.type == "event" && ready {
-        // IDs increase on this ordered connection. A new session resets latestId.
-        if value.id > latestId {
-          latestId = value.id
-          if value.id > clearMark.cutoff {
-            events = ([value] + events).filter(e => e.time / 1000 >= now - 86400).take(100)
+        if (value.id ?? 0) > latestId { latestId = value.id }
+        let cleaned = value.clientId != null ? events.filter(e => e.clientId != value.clientId) : events
+        if value.clientId != null {
+          pending = remove(pending, value.clientId)
+        }
+        let cutoffNow = get(clearMarks, "${serverSession}:${room}", 0)
+        if (value.id ?? 0) > cutoffNow {
+          events = ([value] + cleaned.filter(e => e.id != value.id)).take(250)
+        } else {
+          events = cleaned
+        }
+        let senderNick = lower(value.nick ?? "")
+        if value.kind == "message" && value.mine != true && nick != "" && value.nick != nick && !contains(blockedNicks, senderNick) && contains(lower(value.text ?? ""), "@${lower(nick)}") {
+          notify("OmaChat #${room} • ${value.nick}", value.text)
+        }
+      } else if value.type == "translation" && ready {
+        if value.lang == targetLang && value.id != null && value.text != null {
+          translations = set(translations, str(value.id), value.text)
+        }
+      } else if value.type == "ack" && ready {
+        if value.clientId != null && get(pending, value.clientId) != null {
+          pending = remove(pending, value.clientId)
+          if value.status == "accepted" {
+            deliveryText = str.sentNotice
+          } else {
+            events = events.filter(e => e.clientId != value.clientId)
+            deliveryText = value.reason ?? "error"
           }
         }
+      } else if value.type == "reaction" && ready {
+        events = events.map(e => e.id == value.messageId ? merge(e, {reactions: value.reactions ?? {}}) : e)
+      } else if value.type == "message_updated" && ready {
+        events = events.map(e => e.id == value.id ? merge(e, {text: value.text, editedAt: value.editedAt}) : e)
+        translations = remove(translations, str(value.id))
+      } else if value.type == "message_deleted" && ready {
+        events = events.map(e => e.id == value.id ? merge(e, {deleted: true, text: "[deleted]", imageUrl: null, reactions: {}}) : e)
+        translations = remove(translations, str(value.id))
       } else if value.type == "nick" && ready {
-        nick = value.nick
-        nickDraft = value.nick
-        preferredNick = value.nick
-        editingNick = false
-        notice = "Nickname confirmed by server."
+        nick = value.nick ?? nick
+        if !editingNick {
+          nickDraft = nick
+          preferredNick = nick
+        }
       } else if value.type == "presence" && ready {
         users = value.users ?? []
+      } else if value.type == "typing" && ready {
+        typingUsers = value.users ?? []
+      } else if value.type == "topic" && ready {
+        topic = value.topic ?? ""
+      } else if value.type == "switch_room" && ready {
+        if !contains(allRooms, value.room) { savedRooms = (savedRooms + [value.room]).take(20) }
+        room = value.room
       } else if value.type == "notice" && ready {
-        serverNotices = ([{time: value.time, kind: "notice", nick: "", text: value.text}] + serverNotices).take(10)
+        serverNotices = ([{id: 0, kind: "notice", nick: "", text: value.text, time: value.time ?? now * 1000}] + serverNotices).take(10)
         notice = value.text
       } else if value.type == "clear" && ready {
-        clearMark = {session: serverSession, cutoff: latestId}
+        clearMarks = set(clearMarks, "${serverSession}:${room}", latestId)
         events = []
         serverNotices = []
-        notice = "Chat cleared on this device only."
+        notice = str.clearedNotice
       }
     }
   }
 
   on nickSubmitCount {
-    if len(keys(pendingDeliveries)) == 0 {
-      deliveryConfirmed = false
-      deliveryFailure = ""
-    }
     let wanted = trim(nickDraft)
-    if !connected {
-      if wanted == "" {
-        notice = "Enter a nickname."
-      } else if len(match(wanted, "^([^\\s\\p{Cc}]+)$")) == 0 {
-        notice = "Use a single nickname without spaces or control characters."
-      } else {
-        preferredNick = wanted
-        nickDraft = wanted
-        editingNick = false
-        notice = "Nickname saved."
-      }
-    } else if wanted == "" {
-      notice = "Enter a nickname. The server validates it."
-    } else if wanted == nick {
-      editingNick = false
-      notice = "Nickname unchanged."
+    if wanted == "" || len(wanted) > 24 || contains(wanted, " ") || contains(wanted, "\t") || contains(wanted, "\n") || contains(wanted, "\r") {
+      notice = str.nickPlaceholder
     } else {
-      send(chat, {type: "input", text: "/nick ${wanted}"})
-      notice = "Nickname requested; awaiting server confirmation."
+      preferredNick = wanted
+      nickDraft = wanted
+      editingNick = false
+      nickQuietUntil = now + 3
+      if connected {
+        if wanted != nick {
+          send(chat, {type: "input", text: "/nick ${wanted}"})
+          notice = "nick -> ${wanted}"
+        } else {
+          notice = ""
+        }
+      } else {
+        notice = "nick saved"
+      }
+      haptic("light")
     }
   }
 
-  // Button and keyboard submission share one path; no optimistic insert or retry.
   on submitCount {
     let line = trim(draft)
-    if len(keys(pendingDeliveries)) == 0 {
-      deliveryConfirmed = false
-      deliveryFailure = ""
-    }
-    if line == "" {
-      notice = "Type a message or /help."
+    let img = (startsWith(trim(imgDraft), "https://")) ? trim(imgDraft) : ""
+    deliveryText = ""
+    if line == "" && img == "" {
+      notice = str.placeholder(room)
+    } else if editMessageId != null && connected {
+      send(chat, {type: "edit", messageId: editMessageId, text: line})
+      editMessageId = null
+      draft = ""
+      haptic("light")
     } else if lower(line) == "/clear" {
-      // Match the browser: /clear changes this client's cutoff, not the server.
-      clearMark = {session: serverSession, cutoff: latestId}
+      clearMarks = set(clearMarks, "${serverSession}:${room}", latestId)
       events = []
       serverNotices = []
       draft = ""
-      notice = "Chat cleared on this device only."
+      notice = str.clearedNotice
     } else if !connected {
-      notice = "Offline. Draft kept; nothing was sent."
+      notice = str.offlineNotice
     } else {
-      // Only ordinary messages and nonempty /me actions participate in ACK delivery.
-      let needsAck = !startsWith(line, "/") || (lower(first(words(line))) == "/me" && len(words(line)) > 1)
-      if needsAck {
-        deliverySequence = deliverySequence + 1
-        let clientId = "${deliveryPrefix}_${deliverySequence}"
-        pendingDeliveries = set(pendingDeliveries, clientId, serverSession)
-        // Register before sending so even an immediate ACK can be matched.
-        send(chat, {type: "input", text: line, clientId: clientId})
-      } else {
+      let isAction = startsWith(lower(line), "/me ") && len(line) > 4
+      let isWhisperCmd = (startsWith(lower(line), "/w ") || startsWith(lower(line), "/pm "))
+      let isBangWhisper = startsWith(line, "!@")
+      let isCmd = startsWith(line, "/") && !isAction && !isWhisperCmd && img == ""
+      if isCmd {
         send(chat, {type: "input", text: line})
-        notice = "Command sent."
+      } else {
+        clientSeq = clientSeq + 1
+        let cid = "${clientPrefix}_${clientSeq}"
+        let body = line != "" ? line : img
+        let isPrivOpt = privateTo != "" || isBangWhisper || isWhisperCmd
+        let opt = {
+          id: -(clientSeq),
+          clientId: cid,
+          pending: true,
+          kind: isAction ? "action" : "message",
+          nick: nick,
+          text: isAction ? sub(body, 4) : body,
+          imageUrl: img != "" ? img : null,
+          time: now * 1000,
+          mine: true,
+          private: isPrivOpt,
+          privateToNick: privateTo,
+          replyTo: replyToId,
+          replyNick: replyToNick,
+          replyPreview: replyToPreview,
+          reactions: {}
+        }
+        pending = set(pending, cid, true)
+        events = ([opt] + events).take(250)
+        if privateTo != "" && img != "" && replyToId != null {
+          send(chat, {type: "input", text: body, imageUrl: img, clientId: cid, replyTo: replyToId, privateTo: privateTo})
+        } else if privateTo != "" && img != "" {
+          send(chat, {type: "input", text: body, imageUrl: img, clientId: cid, privateTo: privateTo})
+        } else if privateTo != "" && replyToId != null {
+          send(chat, {type: "input", text: body, clientId: cid, replyTo: replyToId, privateTo: privateTo})
+        } else if privateTo != "" {
+          send(chat, {type: "input", text: body, clientId: cid, privateTo: privateTo})
+        } else if img != "" && replyToId != null {
+          send(chat, {type: "input", text: body, imageUrl: img, clientId: cid, replyTo: replyToId})
+        } else if img != "" {
+          send(chat, {type: "input", text: body, imageUrl: img, clientId: cid})
+        } else if replyToId != null {
+          send(chat, {type: "input", text: body, clientId: cid, replyTo: replyToId})
+        } else {
+          send(chat, {type: "input", text: body, clientId: cid})
+        }
+        replyToId = null
+        replyToNick = ""
+        replyToPreview = ""
+        privateTo = ""
+        imgDraft = ""
+        imgBarOpen = false
+        haptic("light")
       }
       draft = ""
     }
   }
 
-  component TerminalText(label, tint = green, pointSize = 12) {
-    Text { text: label; font: mono; fontSize: pointSize; color: tint }
-  }
-
+  // Home screen tile
   Column {
     fill: true
     gap: 4
     padding: 6
     border: 1
-    borderColor: green
+    borderColor: pal.ok
     radius: 0
     Row {
       gap: 3
       align: center
-      Text { text: "OMACHAT // #general"; font: mono; fontSize: 12; color: accent; maxLines: 1; weight: 1 }
+      Text { text: "OMACHAT // #${room}"; font: mono; fontSize: 12; color: pal.accent; maxLines: 1; weight: 1 }
     }
-    Box { fill: width; height: 1; background: green }
+    Box { fill: width; height: 1; background: pal.ok }
     Row {
       fill: width
       gap: 4
       align: center
-      Text { text: connected ? "CONNECTED" : "OFFLINE"; font: mono; fontSize: 9.5; color: cyan; maxLines: 1; weight: 1 }
+      Text { text: connected ? "CONNECTED" : connectionRequested ? "CONNECTING" : "OFFLINE"; font: mono; fontSize: 9.5; color: pal.info; maxLines: 1; weight: 1 }
       if connected {
-        Text { text: "${len(users)} ONLINE"; font: mono; fontSize: 9.5; color: cyan; maxLines: 1 }
+        Text { text: "${len(users)} ONLINE"; font: mono; fontSize: 9.5; color: pal.info; maxLines: 1 }
       }
     }
     Column {
       gap: 3
       weight: 1
       // Take the latest entries, then restore oldest-to-newest display order.
-      for message in messages.filter(m => m.kind != "system").take(3).reverse() {
+      for message in messages.filter(m => m.kind != "system" && m.kind != "notice").take(3).reverse() {
         Text {
           font: mono
           fontSize: 11.5
-          color: green
+          color: pal.ok
           maxLines: 1
+          background: message.isMention ? pal.mentionBg : transparent
           spans: [
-            {text: "[${message.time}] ", color: cyan},
-            {text: message.kind == "chat" ? "${message.nick}: " : "", color: message.nick == "pixel" ? yellow : message.nick == "tux" ? magenta : accent},
-            {text: message.body, color: green}
+            {text: "[${message.time}] ", color: pal.info},
+            {text: message.kind == "action" ? "* ${message.nick} " : (message.private ? "🔒 ${message.nick}: " : "${message.nick}: "), color: message.private ? pal.warn : pal.accent},
+            {text: message.trText != "" ? message.trText : message.text, color: message.pending ? pal.muted : pal.ok}
           ]
         }
       }
@@ -288,183 +695,1151 @@ widget "OmaChat" {
     Row {
       gap: 4
       align: center
-      Text { text: "> █"; font: mono; fontSize: 11.5; color: accent; weight: 1; maxLines: 1 }
-      Text { text: "[ open chat ]"; font: mono; fontSize: 10.5; color: accent; maxLines: 1 }
+      Text { text: "> █"; font: mono; fontSize: 11.5; color: pal.accent; weight: 1; maxLines: 1 }
+      Text { text: "[ open chat ]"; font: mono; fontSize: 10.5; color: pal.accent; maxLines: 1 }
     }
   }
 
+  // Full-screen view
   screen {
-    // The launcher supplies the single title row and working X button.
-    title: "OMACHAT // #general"
+    title: "OMACHAT // #${room}"
     Column {
       fill: true
-      background: #000000
-      padding: 6
+      background: pal.bg
+      padding: 8
       gap: 5
-      Box { fill: width; height: 1; background: green }
+
+      // Connection, nick, theme & language controls
       Flow {
-        gap: 6
+        gap: 5
         align: center
-        Text { text: connected ? "[CONNECTED]" : "[OFFLINE]"; font: mono; fontSize: 11; color: cyan }
-        // Transparent tap padding surrounds a small filled terminal label.
-        Row {
-          radius: 0
-          ripple: false
-          padding: [6, 8]
+        Text {
+          text: connected ? "● ${str.connected}" : connectionRequested ? "◌ ${str.connecting}" : "○ ${str.offline}"
+          font: mono
+          fontSize: 10.5
+          color: connected ? pal.ok : connectionRequested ? pal.warn : pal.muted
+        }
+        Text {
+          text: connectionRequested ? str.disconnect : str.connect
+          font: mono
+          fontSize: 10
+          bold: true
+          color: btnFg
+          background: connectionRequested ? pal.bad : pal.ok
+          radius: 4 * corners
+          padding: [6, 3]
           onTap: {
+            haptic("light")
             if connectionRequested {
               connectionRequested = false
             } else {
-              ready = false
-              restoreAttempted = false
-              users = []
-              notice = "Connecting to OmaChat..."
+              initialJoinTimedOut = false
               connectionRequested = true
             }
           }
-          Text {
-            text: connectionRequested ? "[ DISCONNECT ]" : "[ CONNECT ]"
-            font: mono
-            fontSize: 11
-            color: #000000
-            background: green
-            radius: 0
-            padding: [3, 1]
-          }
+        }
+        Text {
+          text: showAbout ? "About ▴" : "About ▾"
+          font: mono
+          fontSize: 10
+          color: pal.accent
+          background: pal.chipBg
+          radius: 4 * corners
+          padding: [5, 2]
+          onTap: { showAbout = !showAbout }
         }
         if connected {
-          Text { text: "${len(users)} ONLINE"; font: mono; fontSize: 11; color: cyan }
+          Text { text: str.online(len(users)); font: mono; fontSize: 10; color: pal.info }
         }
-      }
-      Flow {
-        gap: 6
-        Text { text: connected ? "NICK: ${nick}" : "PREFERRED: ${preferredNick == "" ? "unset" : preferredNick}"; font: mono; fontSize: 12; color: accent }
         Text {
-          text: "[change]"
+          text: "${connected ? "@${nick}" : (preferredNick != "" ? "@${preferredNick}" : "@guest")} ▾"
           font: mono
           fontSize: 11
-          color: accent
-          padding: [3, 5]
-          onTap: { nickDraft = preferredNick != "" ? preferredNick : nick == "" ? "guest" : nick; editingNick = !editingNick }
+          bold: true
+          color: hsl(floor(hash(lower(connected ? nick : (preferredNick != "" ? preferredNick : "guest"))) * 360), 0.72, nickLum)
+          padding: [10, 7]
+          background: editingNick ? pal.mentionBg : pal.chipBg
+          border: 1
+          borderColor: editingNick ? pal.accent : pal.border
+          radius: 4 * corners
+          onTap: {
+            if !editingNick { nickDraft = preferredNick != "" ? preferredNick : nick }
+            editingNick = !editingNick
+            haptic("light")
+          }
+        }
+        Text {
+          text: "🌐 ${upper(targetLang)}${autoTranslate ? " ✓" : ""}"
+          font: mono
+          fontSize: 10
+          color: autoTranslate ? btnFg : pal.fg
+          background: autoTranslate ? pal.accent : pal.chipBg
+          border: 1
+          borderColor: autoTranslate ? pal.accent : pal.border
+          radius: 4 * corners
+          padding: [7, 4]
+          onTap: { showLangs = !showLangs; showUsers = false; showThemes = false; haptic("light") }
+        }
+        Text {
+          text: "🎨 ${selectedTheme.name}"
+          font: mono
+          fontSize: 10
+          color: pal.fg
+          background: pal.chipBg
+          border: 1
+          borderColor: pal.border
+          radius: 4 * corners
+          padding: [5, 2]
+          onTap: { showThemes = !showThemes; showLangs = false; showUsers = false; haptic("light") }
+        }
+        Text { text: "v${appVersion}"; font: mono; fontSize: 10; color: pal.muted }
+      }
+
+      if showAbout {
+        Column {
+          fill: width
+          gap: 3
+          padding: 6
+          background: pal.panel
+          Text { text: "OmaChat v${appVersion} • MIT"; font: mono; fontSize: 11; bold: true; color: pal.accent }
+          Text { text: "Original creator: Tarık Yolak"; font: mono; fontSize: 10; color: pal.fg }
+          Text { text: "Additional features: Rock (fserg37)"; font: mono; fontSize: 10; color: pal.fg }
         }
       }
-      if editingNick {
+
+      Text {
+        text: str.privacy
+        font: mono
+        fontSize: 9
+        color: pal.muted
+        maxLines: 3
+      }
+
+      // Rooms bar + quick filter / create toggle
+      Row {
+        fill: width
+        gap: 4
+        align: center
+        Text {
+          text: roomFilterOpen ? "✕" : "+"
+          font: mono
+          fontSize: 11
+          bold: true
+          color: pal.accent
+          background: pal.chipBg
+          border: 1
+          borderColor: pal.border
+          radius: 4 * corners
+          padding: [6, 3]
+          onTap: { roomFilterOpen = !roomFilterOpen; roomQuery = "" }
+        }
         Row {
-          align: center
+          weight: 1
+          scroll: true
           gap: 4
-          Input {
-            text: nickDraft
-            placeholder: "Guest nickname"
-            color: green
-            fontSize: 13
-            weight: 1
-            focus: editingNick
-            onChange: nickDraft = value
-            onSubmit: { nickDraft = value; nickSubmitCount = nickSubmitCount + 1 }
-          }
-          Text {
-            text: "[set]"
-            font: mono
-            fontSize: 12
-            color: validNick ? accent : muted
-            padding: [5, 10]
-            onTap: nickSubmitCount = nickSubmitCount + 1
-          }
-          if nick != "" {
-            Text { text: "[cancel]"; font: mono; fontSize: 11; color: cyan; padding: [3, 10]; onTap: editingNick = false }
+          for r in filteredRooms {
+            Text {
+              text: "#${r}"
+              font: mono
+              fontSize: 10.5
+              bold: r == room
+              color: r == room ? btnFg : pal.fg
+              background: r == room ? pal.accent : pal.chipBg
+              border: 1
+              borderColor: r == room ? pal.accent : pal.border
+              radius: 4 * corners
+              padding: [6, 3]
+              onTap: {
+                if r != room {
+                  haptic("light")
+                  room = r
+                }
+              }
+            }
           }
         }
       }
 
-      // Native reverse layout anchors the latest item at scroll position zero.
-      // Top arrangement keeps short conversations at the top, without a gap.
-      // OWL follows every list change; conditional following needs launcher support.
-      // Text/spans intentionally have no link handlers or URL actions.
-      // Keep the transcript mounted underneath this opaque users panel.
-      // Switching views does not recreate its native scrolling list.
+      if roomFilterOpen {
+        Row {
+          fill: width
+          gap: 5
+          align: center
+          Input {
+            text: roomQuery
+            placeholder: str.roomPlaceholder
+            color: pal.fg
+            font: mono
+            fontSize: 12
+            weight: 1
+            background: pal.panel
+            border: 1
+            borderColor: pal.border
+            radius: 4 * corners
+            padding: [7, 4]
+            underline: false
+            onChange: roomQuery = value
+            onSubmit: {
+              let slug = replace(lower(trim(value)), "#", "")
+              if len(match(slug, "^[a-z0-9][a-z0-9_-]{0,23}$")) > 0 {
+                if !contains(allRooms, slug) { savedRooms = (savedRooms + [slug]).take(20) }
+                room = slug
+                roomQuery = ""
+                roomFilterOpen = false
+              }
+            }
+          }
+          if canCreateRoom {
+            Text {
+              text: "+ #${cleanRoomQuery}"
+              font: mono
+              fontSize: 10.5
+              bold: true
+              color: btnFg
+              background: pal.accent
+              radius: 4 * corners
+              padding: [6, 4]
+              onTap: {
+                savedRooms = (savedRooms + [cleanRoomQuery]).take(20)
+                room = cleanRoomQuery
+                roomQuery = ""
+                roomFilterOpen = false
+                haptic("light")
+              }
+            }
+          }
+        }
+      }
+
+      if editingNick {
+        Row {
+          fill: width
+          gap: 6
+          align: center
+          Input {
+            text: nickDraft
+            placeholder: str.nickPlaceholder
+            color: pal.fg
+            font: mono
+            fontSize: 12.5
+            weight: 1
+            focus: editingNick
+            background: pal.panel
+            border: 1
+            borderColor: pal.border
+            radius: 4 * corners
+            padding: [7, 4]
+            underline: false
+            onChange: nickDraft = value
+            onSubmit: { nickDraft = value; nickSubmitCount = nickSubmitCount + 1 }
+          }
+          Text { text: str.save; font: mono; fontSize: 10.5; bold: true; color: btnFg; background: pal.accent; radius: 4 * corners; padding: [10, 7]; onTap: nickSubmitCount = nickSubmitCount + 1 }
+          Text { text: str.cancel; font: mono; fontSize: 10.5; color: pal.muted; padding: [7, 7]; onTap: editingNick = false }
+        }
+      }
+
+      // Transcript + overlays (users / language picker) + scroll controls
       Box {
         fill: width
         weight: 1
         Column {
           fill: true
           lazy: true
-          reverse: true
+          scroll: true
           justify: start
-          gap: 4
-          padding: 5
+          gap: 5
+          padding: 6
           border: 1
-          borderColor: green
-          radius: 0
-          for message in messages {
+          borderColor: pal.border
+          radius: 4 * corners
+          background: pal.panel
+
+          if len(messages) == 0 {
+            Text { text: connected ? str.empty : str.offlineNotice; font: mono; fontSize: 12; color: pal.muted }
+          }
+
+          for msg in messages.reverse() key (msg.id != 0 ? str(msg.id) : "${msg.clientId}_${msg.time}_${msg.text}") {
+            Column {
+              fill: width
+              gap: 3
+              padding: [5, 4]
+              background: msg.private ? alpha(pal.warn, 0.14) : (msg.isMention ? pal.mentionBg : (selectedId == msg.id && msg.id > 0 ? alpha(pal.accent, 0.14) : transparent))
+              border: (msg.private || msg.isMention) ? 1 : 0
+              borderColor: msg.private ? pal.warn : (msg.isMention ? pal.accent : transparent)
+              radius: 4 * corners
+              onTap: {
+                if msg.id > 0 && !msg.deleted && (msg.kind == "message" || msg.kind == "action") {
+                  selectedId = selectedId == msg.id ? null : msg.id
+                  haptic("light")
+                }
+              }
+              onLongPress: {
+                if msg.text != "" {
+                  copy(msg.text)
+                  haptic("medium")
+                }
+              }
+
+              if msg.private && !msg.deleted {
+                Text {
+                  text: "🔒 ${msg.nick} → @${msg.privateToNick}"
+                  font: mono
+                  fontSize: 9.5
+                  bold: true
+                  color: pal.warn
+                  maxLines: 1
+                }
+              }
+
+              if msg.replyTo != null && msg.replyNick != "" {
+                let replyBlocked = contains(blockedNicks, lower(msg.replyNick))
+                Text {
+                  text: replyBlocked ? "> [blocked]" : "> ${msg.replyNick}: ${msg.replyPreview}"
+                  font: mono
+                  fontSize: 10
+                  color: pal.muted
+                  maxLines: 1
+                }
+              }
+
+              Text {
+                font: mono
+                fontSize: 12.5
+                opacity: msg.pending ? 0.6 : 1
+                spans: [
+                  {text: "[${msg.time}] ", color: pal.muted, fontSize: 10},
+                  {
+                    text: msg.kind == "system" ? "*** " : msg.kind == "notice" ? "! " : msg.kind == "action" ? "* ${msg.nick} " : "${msg.nick}: ",
+                    color: msg.kind == "system" ? pal.warn : msg.kind == "notice" ? pal.info : hsl(floor(hash(lower(msg.nick)) * 360), 0.72, nickLum),
+                    bold: msg.kind == "message" || msg.kind == "action"
+                  },
+                  {
+                    text: msg.text,
+                    color: msg.deleted ? pal.muted : msg.kind == "system" ? pal.warn : msg.kind == "notice" ? pal.info : msg.isMention ? pal.accent : pal.fg,
+                    bold: msg.isMention,
+                    italic: msg.deleted || msg.kind == "action"
+                  },
+                  {text: msg.edited ? " ${str.edited}" : "", color: pal.muted, fontSize: 10}
+                ]
+              }
+
+              if msg.trText != "" && !msg.deleted {
+                Text {
+                  text: "🌐 [${upper(targetLang)}] ${msg.trText}"
+                  font: mono
+                  fontSize: 11.5
+                  color: pal.info
+                  background: alpha(pal.info, 0.08)
+                  radius: 3 * corners
+                  padding: [5, 2]
+                }
+              }
+
+              if msg.imageUrl != "" && !msg.deleted {
+                if contains(openImages, str(msg.id)) {
+                  Column {
+                    gap: 3
+                    Image {
+                      src: msg.imageUrl
+                      fill: width
+                      height: 150
+                      fit: contain
+                      radius: 4 * corners
+                      background: pal.bg
+                      onTap: url(msg.imageUrl)
+                    }
+                    Text {
+                      text: str.hideImage
+                      font: mono
+                      fontSize: 9.5
+                      color: pal.muted
+                      onTap: { openImages = openImages.filter(x => x != str(msg.id)); haptic("light") }
+                    }
+                  }
+                } else {
+                  Text {
+                    text: "🖼 ${str.showImage}"
+                    font: mono
+                    fontSize: 10.5
+                    color: pal.info
+                    background: alpha(pal.info, 0.08)
+                    border: 1
+                    borderColor: pal.border
+                    radius: 4 * corners
+                    padding: [6, 4]
+                    onTap: { openImages = (openImages + [str(msg.id)]).take(60); haptic("light") }
+                  }
+                }
+              }
+
+              if msg.linkUrl != "" && !msg.deleted && msg.linkUrl != msg.imageUrl {
+                Text {
+                  text: "↗ ${str.link}: ${take(msg.linkUrl, 42)}"
+                  font: mono
+                  fontSize: 10
+                  color: pal.info
+                  maxLines: 1
+                  onTap: url(msg.linkUrl)
+                }
+              }
+
+              if len(keys(msg.reactions)) > 0 && !msg.deleted {
+                Flow {
+                  gap: 4
+                  for emoji in keys(msg.reactions) {
+                    Text {
+                      text: "${emoji} ${len(get(msg.reactions, emoji, []))}"
+                      font: mono
+                      fontSize: 10.5
+                      color: contains(get(msg.reactions, emoji, []), nick) ? pal.accent : pal.fg
+                      background: contains(get(msg.reactions, emoji, []), nick) ? pal.mentionBg : pal.bg
+                      border: 1
+                      borderColor: contains(get(msg.reactions, emoji, []), nick) ? pal.accent : pal.border
+                      radius: 4 * corners
+                      padding: [5, 2]
+                      onTap: {
+                        if connected && msg.id > 0 {
+                          send(chat, {type: "react", messageId: msg.id, emoji: emoji})
+                          haptic("light")
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+
+              if selectedId == msg.id && msg.id > 0 && !msg.deleted {
+                Flow {
+                  gap: 5
+                  padding: [0, 2]
+                  Text {
+                    text: str.reply
+                    font: mono
+                    fontSize: 10
+                    color: pal.accent
+                    border: 1
+                    borderColor: pal.accent
+                    radius: 3 * corners
+                    padding: [5, 2]
+                    onTap: {
+                      editMessageId = null
+                      replyToId = msg.id
+                      replyToNick = msg.nick
+                      replyToPreview = take(msg.text, 55)
+                      if msg.private {
+                        privateTo = msg.mine ? msg.privateToNick : msg.nick
+                      } else {
+                        privateTo = ""
+                      }
+                      selectedId = null
+                    }
+                  }
+                  if !msg.mine && msg.nick != "" {
+                    Text {
+                      text: "🔒"
+                      font: mono
+                      fontSize: 10
+                      color: pal.warn
+                      border: 1
+                      borderColor: pal.warn
+                      radius: 3 * corners
+                      padding: [5, 2]
+                      onTap: {
+                        editMessageId = null
+                        replyToId = msg.id
+                        replyToNick = msg.nick
+                        replyToPreview = take(msg.text, 55)
+                        privateTo = msg.nick
+                        selectedId = null
+                        haptic("light")
+                      }
+                    }
+                  }
+                  for emoji in ["👍", "❤️", "😂", "🔥", "👀"] {
+                    Text {
+                      text: emoji
+                      font: mono
+                      fontSize: 10
+                      color: pal.fg
+                      background: pal.bg
+                      border: 1
+                      borderColor: pal.border
+                      radius: 3 * corners
+                      padding: [5, 2]
+                      onTap: {
+                        if connected {
+                          send(chat, {type: "react", messageId: msg.id, emoji: emoji})
+                          selectedId = null
+                          haptic("light")
+                        }
+                      }
+                    }
+                  }
+                  Text {
+                    text: str.copy
+                    font: mono
+                    fontSize: 10
+                    color: pal.muted
+                    border: 1
+                    borderColor: pal.border
+                    radius: 3 * corners
+                    padding: [5, 2]
+                    onTap: { copy(msg.text); selectedId = null; haptic("light") }
+                  }
+                  if msg.mine && connected {
+                    Text {
+                      text: str.edit
+                      font: mono
+                      fontSize: 10
+                      color: pal.warn
+                      border: 1
+                      borderColor: pal.warn
+                      radius: 3 * corners
+                      padding: [5, 2]
+                      onTap: {
+                        replyToId = null
+                        editMessageId = msg.id
+                        draft = msg.text
+                        selectedId = null
+                      }
+                    }
+                    Text {
+                      text: str.del
+                      font: mono
+                      fontSize: 10
+                      color: pal.bad
+                      border: 1
+                      borderColor: pal.bad
+                      radius: 3 * corners
+                      padding: [5, 2]
+                      onTap: {
+                        send(chat, {type: "delete", messageId: msg.id})
+                        selectedId = null
+                        haptic("medium")
+                      }
+                    }
+                  }
+                  if !msg.mine && msg.nick != "" {
+                    Text {
+                      text: contains(blockedNicks, lower(msg.nick)) ? str.unblock : str.block
+                      font: mono
+                      fontSize: 10
+                      color: pal.warn
+                      border: 1
+                      borderColor: pal.warn
+                      radius: 3 * corners
+                      padding: [5, 2]
+                      onTap: {
+                        let target = lower(msg.nick)
+                        let next = contains(blockedNicks, target) ? blockedNicks.filter(x => x != target) : (blockedNicks + [target]).take(200)
+                        blockedNicks = next
+                        selectedId = null
+                        notice = contains(next, target) ? str.blocked : ""
+                        haptic("medium")
+                      }
+                    }
+                    Text {
+                      text: str.report
+                      font: mono
+                      fontSize: 10
+                      color: pal.bad
+                      border: 1
+                      borderColor: pal.bad
+                      radius: 3 * corners
+                      padding: [5, 2]
+                      onTap: {
+                        reportDraft = "OmaChat report\nroom: #${room}\nmsgId: ${msg.id}\nfrom: ${msg.nick}\ntime: ${msg.time}\ntext: ${msg.text}"
+                        copy(reportDraft)
+                        if connected {
+                          send(chat, {type: "report", messageId: msg.id, reason: "abuse"})
+                        }
+                        notice = str.reported
+                        selectedId = null
+                        haptic("medium")
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          if hasMore && connected && len(events) > 0 {
             Text {
-              onLongPress: copy(message.body)
+              text: "[ ${str.older} ]"
               font: mono
-              fontSize: 13
-              color: green
-              spans: [
-                {text: "[${message.time}] ", color: cyan, fontSize: 10.4},
-                {text: message.kind == "system" ? "*** " : message.kind == "action" ? "* ${message.nick} " : "${message.nick}: ", color: message.kind == "system" ? yellow : green},
-                {text: message.kind == "action" ? sub(message.body, len(message.nick) + 3) : message.body, color: message.kind == "system" ? yellow : green}
-              ]
+              fontSize: 11
+              color: pal.accent
+              align: center
+              fill: width
+              padding: [4, 6]
+              onTap: {
+                let oldest = first(events.filter(e => (e.id ?? 0) > 0).sortBy(e => e.id))
+                if oldest != null {
+                  send(chat, {type: "history_before", beforeId: oldest.id, limit: 50})
+                }
+              }
             }
           }
         }
-        if showingUsers {
+
+        // Users overlay
+        if showUsers {
           Column {
             fill: true
-            background: #000000
+            background: pal.bg
             border: 1
-            borderColor: green
-            radius: 0
-            padding: 5
+            borderColor: pal.accent
+            radius: 4 * corners
+            padding: 8
             gap: 6
-            Text { text: connected ? "${len(users)} USERS ONLINE" : "USERS"; font: mono; fontSize: 13; color: accent }
-            Box { fill: width; height: 1; background: green }
+            Row {
+              fill: width
+              align: center
+              Text { text: str.online(len(users)); font: mono; fontSize: 12; bold: true; color: pal.accent; weight: 1 }
+              Text { text: "[ ${str.back} ]"; font: mono; fontSize: 11; color: pal.muted; onTap: showUsers = false }
+            }
+            Box { fill: width; height: 1; background: pal.border }
             Column {
               fill: width
               weight: 1
               lazy: true
-              gap: 6
-              for onlineNick in (connected ? users : []) key onlineNick {
-                Text {
-                  text: "● ${onlineNick}${onlineNick == nick ? " (you)" : ""}"
-                  font: mono
-                  fontSize: 13
-                  color: onlineNick == nick ? accent : green
+              gap: 5
+              if !connected {
+                Text { text: str.offlineNotice; font: mono; fontSize: 12; color: pal.muted }
+              }
+              for u in (connected ? users : []) key u {
+                Row {
+                  fill: width
+                  align: center
+                  gap: 6
+                  Text {
+                    text: "● ${u}${u == nick ? " (you)" : ""}"
+                    font: mono
+                    fontSize: 12.5
+                    color: hsl(floor(hash(lower(u)) * 360), 0.72, nickLum)
+                    weight: 1
+                    onTap: {
+                      draft = draft == "" ? "@${u} " : "${draft} @${u} "
+                      showUsers = false
+                    }
+                  }
+                  if u != nick {
+                    Text {
+                      text: "🔒"
+                      fontSize: 12
+                      color: pal.warn
+                      background: pal.chipBg
+                      border: 1
+                      borderColor: pal.warn
+                      radius: 4 * corners
+                      padding: [6, 3]
+                      onTap: {
+                        editMessageId = null
+                        replyToId = null
+                        privateTo = u
+                        showUsers = false
+                        haptic("light")
+                      }
+                    }
+                  }
+                }
+                if len(blockedNicks) > 0 {
+                  Text { text: "${str.block} (${len(blockedNicks)})"; font: mono; fontSize: 10; bold: true; color: pal.warn }
+                  for bn in blockedNicks key bn {
+                    Row {
+                      fill: width
+                      align: center
+                      gap: 5
+                      Text { text: bn; font: mono; fontSize: 10.5; color: pal.muted; weight: 1; maxLines: 1 }
+                      Text {
+                        text: str.unblock
+                        font: mono
+                        fontSize: 9
+                        color: pal.warn
+                        border: 1
+                        borderColor: pal.warn
+                        radius: 3 * corners
+                        padding: [4, 2]
+                        onTap: {
+                          blockedNicks = blockedNicks.filter(x => x != bn)
+                          haptic("light")
+                        }
+                      }
+                    }
+                  }
                 }
               }
-              if !connected {
-                Text { text: "Offline — connect to see online users."; font: mono; fontSize: 13; color: cyan }
+            }
+          }
+        }
+
+        // Theme picker overlay
+        if showThemes {
+          Column {
+            fill: true
+            background: pal.bg
+            border: 1
+            borderColor: pal.accent
+            radius: 4 * corners
+            padding: 8
+            gap: 6
+            Row {
+              fill: width
+              align: center
+              gap: 6
+              Column { gap: 1; weight: 1
+                Text { text: "🎨 Theme"; font: mono; fontSize: 12; bold: true; color: pal.accent }
+                Text { text: "50 light + 50 dark"; font: mono; fontSize: 9; color: pal.muted }
+              }
+              Text { text: "[ ${str.back} ]"; font: mono; fontSize: 10.5; color: pal.muted; onTap: showThemes = false }
+            }
+            Column {
+              weight: 1
+              fill: width
+              scroll: true
+              gap: 4
+                for th in themeList key th.id {
+                  Row {
+                    fill: width
+                    align: center
+                    gap: 8
+                    padding: [7, 5]
+                    background: themeId == th.id ? pal.mentionBg : pal.panel
+                    border: 1
+                    borderColor: themeId == th.id ? pal.accent : pal.border
+                    radius: 4 * corners
+                    onTap: { themeId = th.id; showThemes = false; haptic("light") }
+                    Row {
+                      gap: 3
+                      Box { width: 14; height: 14; radius: 3; background: th.bg; border: 1; borderColor: th.border }
+                      Box { width: 14; height: 14; radius: 3; background: th.accent }
+                      Box { width: 14; height: 14; radius: 3; background: th.panel; border: 1; borderColor: th.border }
+                    }
+                    Text { text: th.name; font: mono; fontSize: 11; color: themeId == th.id ? pal.accent : pal.fg; weight: 1 }
+                    if themeId == th.id {
+                      Text { text: "✓"; font: mono; fontSize: 11; color: pal.ok; bold: true }
+                    }
+                  }
+                }
+            }
+          }
+        }
+
+        // 50-language picker + auto-translate toggle overlay
+        if showLangs {
+          Column {
+            fill: true
+            background: pal.bg
+            border: 1
+            borderColor: pal.accent
+            radius: 4 * corners
+            padding: 8
+            gap: 6
+            Row {
+              fill: width
+              align: center
+              gap: 6
+              Text { text: "🌐 ${str.langTitle}"; font: mono; fontSize: 12; bold: true; color: pal.accent; weight: 1 }
+              Text {
+                text: autoTranslate ? "${str.autoTr}: ON" : "${str.autoTr}: OFF"
+                font: mono
+                fontSize: 10.5
+                bold: true
+                color: autoTranslate ? btnFg : pal.fg
+                background: autoTranslate ? pal.ok : pal.chipBg
+                border: 1
+                borderColor: autoTranslate ? pal.ok : pal.border
+                radius: 4 * corners
+                padding: [6, 3]
+                onTap: {
+                  autoTranslate = !autoTranslate
+                  translations = {}
+                  if connected {
+                    send(chat, {type: "set_lang", lang: autoTranslate ? targetLang : "", translatePrivate: translatePrivate})
+                  }
+                  haptic("light")
+                }
+              }
+              Text { text: "[ ${str.back} ]"; font: mono; fontSize: 10.5; color: pal.muted; onTap: { showLangs = false; showPrivTrWarn = false } }
+            }
+            Column {
+              fill: width
+              gap: 4
+              padding: [7, 5]
+              background: alpha(pal.warn, 0.1)
+              border: 1
+              borderColor: translatePrivate ? pal.warn : pal.border
+              radius: 4 * corners
+              Row {
+                fill: width
+                align: center
+                gap: 6
+                Text { text: "🔒 ${str.trPrivate}"; font: mono; fontSize: 10.5; bold: true; color: pal.warn; weight: 1 }
+                Text {
+                  text: translatePrivate ? "ON" : "OFF"
+                  font: mono
+                  fontSize: 10
+                  bold: true
+                  color: translatePrivate ? btnFg : pal.fg
+                  background: translatePrivate ? pal.warn : pal.chipBg
+                  border: 1
+                  borderColor: translatePrivate ? pal.warn : pal.border
+                  radius: 4 * corners
+                  padding: [8, 3]
+                  onTap: {
+                    let next = !translatePrivate
+                    translatePrivate = next
+                    showPrivTrWarn = next
+                    translations = {}
+                    if next { notice = str.privTrEnabled }
+                    if connected && autoTranslate {
+                      send(chat, {type: "set_lang", lang: targetLang, translatePrivate: next})
+                    }
+                    haptic("medium")
+                  }
+                }
+              }
+              Text {
+                text: str.privWarn
+                font: mono
+                fontSize: 9
+                color: pal.muted
+                maxLines: 4
+              }
+              if showPrivTrWarn {
+                Row {
+                  fill: width
+                  align: center
+                  gap: 6
+                  padding: [6, 4]
+                  background: alpha(pal.warn, 0.22)
+                  border: 1
+                  borderColor: pal.warn
+                  radius: 3 * corners
+                  Text {
+                    text: "⚠ ${str.privTrEnabled}"
+                    font: mono
+                    fontSize: 9.5
+                    bold: true
+                    color: pal.warn
+                    weight: 1
+                    maxLines: 3
+                  }
+                  Text {
+                    text: "OK"
+                    font: mono
+                    fontSize: 9.5
+                    bold: true
+                    color: btnFg
+                    background: pal.warn
+                    radius: 3 * corners
+                    padding: [6, 2]
+                    onTap: showPrivTrWarn = false
+                  }
+                }
               }
             }
-            Text { text: "[ BACK TO CHAT ]"; font: mono; fontSize: 12; color: accent; padding: [6, 10]; onTap: showingUsers = false }
+            Input {
+              text: langQuery
+              placeholder: "en / ru / kk / ..."
+              color: pal.fg
+              font: mono
+              fontSize: 12
+              background: pal.panel
+              border: 1
+              borderColor: pal.border
+              radius: 4 * corners
+              padding: [7, 4]
+              underline: false
+              onChange: langQuery = value
+            }
+            Column {
+              fill: width
+              weight: 1
+              lazy: true
+              gap: 4
+              for l in filteredLangs key l.c {
+                Row {
+                  fill: width
+                  align: center
+                  padding: [6, 5]
+                  background: l.c == targetLang ? pal.mentionBg : pal.panel
+                  border: 1
+                  borderColor: l.c == targetLang ? pal.accent : pal.border
+                  radius: 4 * corners
+                  onTap: {
+                    targetLang = l.c
+                    translations = {}
+                    if connected && autoTranslate {
+                      send(chat, {type: "set_lang", lang: targetLang, translatePrivate: translatePrivate})
+                    }
+                    showLangs = false
+                    showPrivTrWarn = false
+                    haptic("light")
+                  }
+                  Text { text: l.c; font: mono; fontSize: 11.5; bold: true; color: pal.accent; width: 34 }
+                  Text { text: l.n; font: mono; fontSize: 12; color: pal.fg; weight: 1 }
+                  if l.c == targetLang {
+                    Text { text: "✓"; font: mono; fontSize: 12; bold: true; color: pal.ok }
+                  }
+                }
+              }
+            }
           }
         }
       }
+
+      // Status, typing, scroll buttons & users toggle
       Row {
+        fill: width
+        align: center
+        gap: 6
+        Text {
+          text: len(othersTyping) > 0 ? "${join(othersTyping, ", ")}…" : statusLine
+          font: mono
+          fontSize: 10
+          color: len(othersTyping) > 0 ? pal.accent : pal.muted
+          maxLines: 1
+          weight: 1
+        }
+
+        Text {
+          text: "[ ${str.users} ]"
+          font: mono
+          fontSize: 10.5
+          color: pal.accent
+          onTap: { showUsers = !showUsers; showLangs = false }
+        }
+      }
+
+      // Reply / Private / Edit banner
+      if editMessageId != null || replyToId != null || privateTo != "" {
+        Row {
+          fill: width
+          align: center
+          gap: 6
+          padding: [6, 3]
+          background: privateTo != "" ? alpha(pal.warn, 0.16) : pal.mentionBg
+          border: privateTo != "" ? 1 : 0
+          borderColor: privateTo != "" ? pal.warn : transparent
+          radius: 4 * corners
+          Text {
+            text: editMessageId != null ? "EDIT #${editMessageId}" : (privateTo != "" ? "🔒 → @${privateTo}" : "RE: ${replyToNick}")
+            font: mono
+            fontSize: 10.5
+            bold: privateTo != ""
+            color: privateTo != "" ? pal.warn : pal.accent
+            weight: 1
+            maxLines: 1
+          }
+          if editMessageId == null && (replyToNick != "" || privateTo != "") {
+            Text {
+              text: privateTo != "" ? "🔒 ON" : "🔒"
+              font: mono
+              fontSize: 10
+              bold: privateTo != ""
+              color: privateTo != "" ? btnFg : pal.warn
+              background: privateTo != "" ? pal.warn : pal.chipBg
+              border: 1
+              borderColor: pal.warn
+              radius: 3 * corners
+              padding: [6, 2]
+              onTap: {
+                privateTo = privateTo != "" ? "" : replyToNick
+                haptic("light")
+              }
+            }
+          }
+          Text {
+            text: "✕"
+            font: mono
+            fontSize: 11
+            color: pal.bad
+            padding: [4, 2]
+            onTap: { editMessageId = null; replyToId = null; replyToNick = ""; replyToPreview = ""; privateTo = "" }
+          }
+        }
+      }
+
+      // Optional image attachment bar (URL or web upload page)
+      if imgBarOpen {
+        Column {
+          fill: width
+          gap: 4
+          Row {
+            fill: width
+            align: center
+            gap: 5
+            Input {
+              text: imgDraft
+              placeholder: str.imgPlaceholder
+              color: pal.fg
+              font: mono
+              fontSize: 11.5
+              weight: 1
+              background: pal.panel
+              border: 1
+              borderColor: pal.border
+              radius: 4 * corners
+              padding: [7, 4]
+              underline: false
+              onChange: imgDraft = value
+            }
+            Text {
+              text: str.paste
+              font: mono
+              fontSize: 9.5
+              color: pal.accent
+              padding: [5, 4]
+              onTap: {
+                clip = paste()
+                let p = clip
+                clip = ""
+                if p != "" { imgDraft = p; haptic("light") }
+              }
+            }
+            Text { text: "✕"; font: mono; fontSize: 11; color: pal.bad; padding: [4, 2]; onTap: { imgDraft = ""; imgBarOpen = false } }
+          }
+          Row {
+            fill: width
+            align: center
+            gap: 6
+            Text {
+              text: privateTo != "" ? "🔒 ${str.uploadPhoto}" : str.uploadPhoto
+              font: mono
+              fontSize: 10
+              bold: true
+              color: privateTo != "" ? btnFg : pal.accent
+              background: privateTo != "" ? pal.warn : pal.chipBg
+              border: 1
+              borderColor: privateTo != "" ? pal.warn : pal.accent
+              radius: 4 * corners
+              padding: [6, 4]
+              onTap: url(privateTo != "" ? "https://owlchat.omch.workers.dev/?room=${enc(room)}&nick=${enc(nick)}&upload=1&private=1" : "https://owlchat.omch.workers.dev/?room=${enc(room)}&nick=${enc(nick)}&upload=1")
+            }
+            Text {
+              text: str.uploadHint
+              font: mono
+              fontSize: 9
+              color: pal.muted
+              weight: 1
+              maxLines: 2
+            }
+          }
+        }
+      }
+
+      // Slash command autocomplete menu
+      if len(matchedCmds) > 0 {
+        Flow {
+          fill: width
+          gap: 4
+          padding: [6, 4]
+          background: pal.panel
+          border: 1
+          borderColor: pal.border
+          radius: 4 * corners
+          for c in matchedCmds key c.cmd {
+            Text {
+              text: "${c.cmd} ${c.desc}"
+              font: mono
+              fontSize: 10
+              color: pal.accent
+              background: pal.chipBg
+              border: 1
+              borderColor: pal.border
+              radius: 3 * corners
+              padding: [6, 3]
+              onTap: {
+                if c.now {
+                  draft = c.cmd
+                  submitCount = submitCount + 1
+                } else {
+                  draft = "${c.cmd} "
+                }
+                haptic("light")
+              }
+            }
+          }
+        }
+      }
+
+      // Composer
+      Row {
+        fill: width
         gap: 6
         align: center
-        Text { text: connected ? statusText : "${statusText} History is not live."; font: mono; fontSize: 10; color: cyan; weight: 1 }
-        Text { text: "[ USERS ]"; font: mono; fontSize: 11; color: accent; padding: [4, 8]; onTap: showingUsers = !showingUsers }
-      }
-      Text { text: "/nick /me /users /help /clear"; font: mono; fontSize: 10; color: cyan }
-      Box { fill: width; height: 1; background: green }
-      // Outside the transcript so the input stays above the keyboard.
-      Row {
-        gap: 4
-        align: center
-        TerminalText { label: ">"; tint: accent; pointSize: 14 }
         Input {
           text: draft
-          placeholder: "Message #general..."
-          color: green
-          fontSize: 14
-          weight: 1
+          placeholder: str.placeholder(room)
+          color: pal.fg
+          font: mono
+          fontSize: 13.5
+          lines: 4
           underline: false
+          weight: 1
+          background: pal.panel
+          border: 1
+          borderColor: pal.border
+          radius: 4 * corners
+          padding: [8, 6]
           onChange: draft = value
           onSubmit: { draft = value; submitCount = submitCount + 1 }
         }
-        Text { text: "[ SEND ]"; font: mono; fontSize: 12; color: connected ? accent : muted; padding: [4, 12]; onTap: submitCount = submitCount + 1 }
+        Column {
+          gap: 3
+          align: center
+          Text {
+            text: str.send
+            font: mono
+            fontSize: 10.5
+            bold: true
+            color: btnFg
+            background: connected ? pal.accent : pal.muted
+            radius: 4 * corners
+            padding: [8, 5]
+            onTap: submitCount = submitCount + 1
+          }
+          Row {
+            gap: 4
+            Text {
+              text: "📷"
+              fontSize: 13
+              padding: [2, 2]
+              onTap: url(privateTo != "" ? "https://owlchat.omch.workers.dev/?room=${enc(room)}&upload=1&private=1" : "https://owlchat.omch.workers.dev/?room=${enc(room)}&upload=1")
+            }
+            Text {
+              text: "🖼"
+              fontSize: 13
+              padding: [2, 2]
+              onTap: imgBarOpen = !imgBarOpen
+            }
+            Text {
+              text: str.paste
+              font: mono
+              fontSize: 9
+              color: pal.muted
+              padding: [3, 2]
+              onTap: {
+                clip = paste()
+                let pasted = clip
+                clip = ""
+                if pasted != "" {
+                  draft = draft == "" ? pasted : "${draft} ${pasted}"
+                  haptic("light")
+                }
+              }
+            }
+          }
+        }
+      }
+
+      Row {
+        fill: width
+        align: center
+        Text { text: "/nick /me /lang /join /rooms /users /ping /clear /help"; font: mono; fontSize: 9; color: pal.muted; weight: 1; maxLines: 1 }
+        Text { text: "${len(draft)}/1000"; font: mono; fontSize: 9; color: len(draft) > 1000 ? pal.bad : pal.muted }
       }
     }
   }
