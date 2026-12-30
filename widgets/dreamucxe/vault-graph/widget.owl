@@ -8,13 +8,15 @@ widget "Vault Graph" {
   lock: touching
   fps: touching || mode != "free" ? 30 : modes.saver ? 5 : 14
 
-  meta { owl: 23; description: "Set your Obsidian vault folder; notes become dots and wikilinks threads in a spinning 3D sphere, rebuilt automatically and with ↻. Drag to spin; tap a dot to focus it."; version: "1.1"; license: "MIT"; category: "productivity" }
+  meta { owl: 23; description: "Set your Obsidian vault folder; notes become dots and wikilinks threads in a spinning 3D sphere, rebuilt automatically and with ↻. Drag to spin; tap a dot to focus it."; version: "1.1.1"; license: "MIT"; category: "productivity" }
 
   requires { pacman: ["python"] }
 
   // The vault builder runs inside the widget, so there is no script to install or run by hand.
   // It reads Markdown notes read-only and writes only what the widget draws to graph.json.
   state vault = "" persist
+  // What is typed so far; the vault changes on Enter or ↻, so half a path is never scanned.
+  state draft = null
   let builder = """#!/usr/bin/env python3
 import json
 import math
@@ -25,6 +27,9 @@ import sys
 VAULT = os.path.expanduser((sys.argv[1] if len(sys.argv) > 1 else "").strip())
 OUT = os.path.expanduser("~/.local/share/dream-graph/graph.json")
 SKIP = {"CLAUDE", "AGENTS"}
+# What a widget can draw in one frame; a larger vault shows its most linked notes.
+MAX_NOTES = 400
+MAX_LINKS = 600
 
 if not VAULT:
     print("Set your Obsidian vault folder above")
@@ -84,21 +89,26 @@ for a, b in edges:
     deg[b] += 1
 order = sorted(range(N), key=lambda i: (-deg[i], notes[i]["name"].lower()))
 hubs = set(order[:9])
-sphere_order = sorted(range(N), key=lambda i: (notes[i]["path"].lower(), notes[i]["name"].lower()))
+shown = set(order[:MAX_NOTES])
+sphere_order = sorted(shown, key=lambda i: (notes[i]["path"].lower(), notes[i]["name"].lower()))
 sphere_pos = {}
 for k, i in enumerate(sphere_order):
-    sy = 1 - 2 * (k + 0.5) / N
+    sy = 1 - 2 * (k + 0.5) / len(shown)
     sr = math.sqrt(max(0.0, 1 - sy * sy))
     st = k * 2.399963229728653
     sphere_pos[i] = (round(math.cos(st) * sr, 4), round(sy, 4), round(math.sin(st) * sr, 4))
 
 out_nodes = []
+index = {}
 for n in notes:
     i = n["i"]
+    if i not in shown:
+        continue
+    index[i] = len(out_nodes)
     sx, sy, sz = sphere_pos[i]
     label = n["name"] if len(n["name"]) <= 20 else n["name"][:19].rstrip() + "…"
     out_nodes.append({
-        "i": i,
+        "i": index[i],
         "name": n["name"],
         "label": label,
         "r": round(1.9 + 1.08 * math.sqrt(deg[i]), 2),
@@ -108,12 +118,14 @@ for n in notes:
         "sy": sy,
         "sz": sz,
     })
+drawn = [(a, b) for a, b in edges if a in shown and b in shown]
+drawn.sort(key=lambda e: -min(deg[e[0]], deg[e[1]]))
 out_edges = []
-for idx, (a, b) in enumerate(edges):
+for idx, (a, b) in enumerate(drawn[:MAX_LINKS]):
     out_edges.append({
         "i": idx,
-        "a": a,
-        "b": b,
+        "a": index[a],
+        "b": index[b],
         "ph": round((idx * 0.61803398875) % 1.0, 3),
         "sp": round(0.055 + 0.04 * ((idx * 17) % 7) / 6.0, 4),
     })
@@ -161,7 +173,7 @@ print(f"Built {N} notes, {len(edges)} links")
   let emptyMsg = vaultPath == "" ? "Enter your Obsidian vault folder above to build the graph" : build == null ? "Building graph…" : build.ok ? (buildOut != "" ? buildOut : "Tap refresh to build the graph") : "Could not read that folder. Check the path and tap refresh"
   let cw = tileWidth ?? 200
   let ch = tileHeight ?? 200
-  let top = 34
+  let top = 40
   let bottom = 32
   let cx = cw / 2
   let avail = max(80, ch - top - bottom)
@@ -369,24 +381,28 @@ print(f"Built {N} notes, {len(edges)} links")
       gap: 4
       padding: [8, 5, 8, 0]
       Input {
-        text: vault
+        text: draft ?? vault
         placeholder: "Obsidian vault folder"
         fontSize: 10
         weight: 1
-        height: 24
+        height: 30
         underline: false
         background: alpha(foreground, 0.06)
         radius: 5 * corners
         padding: [6, 3]
-        onChange: vault = value
-        onSubmit: { vault = trim(value); refresh() }
+        onChange: draft = value
+        onSubmit: { vault = trim(value); draft = null; refresh() }
       }
       Text {
         text: "↻"
         fontSize: 18
         color: muted
         padding: [5, 1]
-        onTap: { refresh(); haptic("light") }
+        onTap: {
+          if draft != null { vault = trim(draft); draft = null }
+          refresh()
+          haptic("light")
+        }
       }
     }
 

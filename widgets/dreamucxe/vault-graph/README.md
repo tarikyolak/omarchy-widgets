@@ -2,7 +2,7 @@
 
 A 3×3 Omalauncher home-screen widget that turns your Obsidian vault into a spinning 3D neural sphere. Set your vault folder in the widget's field at the top; notes become dots, `[[wikilinks]]` become threads, and the note at the front gets a ring with its name and link count. Drag to turn the sphere with momentum, tap a dot to bring it to the front, and tap empty space to open the companion app if one is installed.
 
-The graph builder is built into the widget: there is no separate script to save or run. Enter the vault folder path, press Enter or tap the refresh button, and the widget builds the graph. It remembers the folder across restarts, rebuilds automatically every 10 minutes while the tile is on screen, and rebuilds immediately when the folder changes or you tap refresh.
+The graph builder is built into the widget: there is no separate script to save or run. Enter the vault folder path, press Enter or tap the refresh button, and the widget builds the graph. It remembers the folder across restarts, rebuilds automatically every 10 minutes while the tile is on screen, and rebuilds immediately when you enter another folder or tap refresh. A vault with more than 400 notes or 600 links shows its most linked ones.
 
 - **Store category:** productivity
 - **Needs:** Omalauncher with OWL 23+, Python 3 on the Linux side (`python` package)
@@ -53,3 +53,7 @@ While there is no graph yet, the tile shows a short message: enter a vault folde
 The widget runs an embedded Python builder locally, using only the standard library. It reads `.md` files inside the folder you entered (read-only, skipping `.obsidian`, hidden files/folders, and notes named `CLAUDE` or `AGENTS`), never modifies or deletes them, and writes a single local file at `~/.local/share/dream-graph/graph.json`.
 
 `graph.json` contains only what the widget needs: note display names and shortened labels, link counts, hub flags, 3D sphere positions, link edges with animation values, and counts. It does **not** contain note bodies, summaries, or note paths. The widget itself reads that file plus the launcher's standard theme/mode values and installed-app drawer names (to find its optional companion app). It makes no network requests.
+
+## Credits
+
+The globe's rotation and flick handling are based on [magic-globe](https://github.com/SimonSchubert/omarchy-widgets/tree/main/widgets/jeboaa/magic-globe) by jeboaa (MIT).
