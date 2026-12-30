@@ -4,7 +4,7 @@ widget "sun" {
   size: 3x4
   minSize: 3x3
   fps: 10
-  meta { owl: 19; description: "Solar activity in pixel art: sunspots, flares, solar wind flow toward Earth and geomagnetic storms"; version: "1.0.1"; license: "MIT"; category: "world" }
+  meta { owl: 19; description: "Solar activity in pixel art: sunspots, flares, solar wind flow toward Earth and geomagnetic storms"; version: "1.1"; license: "MIT"; category: "world" }
   requires { pacman: [] }
 
   strings {
@@ -21,12 +21,6 @@ widget "sun" {
       g1: "G1 minor"
       active: "active"
       quiet: "quiet"
-      spots: (n, a) => "Spots: ${n} (${a} regions)"
-      flare: c => "Flare: ${c}"
-      wind: v => "Wind: ${v} km/s"
-      bz: v => "Bz: ${v} nT"
-      bt: v => "${v} nT"
-      storm: l => "Storm ${l}"
       magneticQuiet: "Magn.: quiet"
       screenTitle: "Sun"
       heading: "Solar activity"
@@ -34,18 +28,29 @@ widget "sun" {
       flow: "Flow"
       kpIndex: "Kp index"
       stormLabel: "Geomagnetic storm"
-      gScale: "NOAA G-scale"
+      gScale: "G-scale"
       windSpeed: "Wind speed"
       bzLabel: "Bz (IMF)"
       btLabel: "Bt (IMF)"
       currentFlare: "Current flare"
-      maxFlare: "Max flare (event)"
+      maxFlare: "Max flare (2 days)"
       spotsAreas: "Spots / regions"
       totalArea: "Total area"
       activeRegions: "Active regions"
       noSpots: "No sunspots on the visible side"
-      spotsInfo: (loc, n, area) => "${loc}  spots:${n}  S:${area}"
-      credit: "Data: NOAA SWPC. Updates automatically."
+      credit: "Data: NOAA SWPC, xras.ru (IKI RAS / ISTP SB RAS). Updates automatically."
+      language: "language"
+      auto: "auto"
+      spotsShort: "Spots"
+      windShort: "Wind"
+      flareShort: "Flare"
+      stormShort: "Storm"
+      regionsShort: "reg."
+      windUnit: "km/s"
+      ntUnit: "nT"
+      spotsWord: "spots"
+      russian: "Russian"
+      english: "English"
     }
     ru {
       title: "СОЛНЦЕ"
@@ -60,12 +65,6 @@ widget "sun" {
       g1: "G1 слабая"
       active: "возмущение"
       quiet: "спокойно"
-      spots: (n, a) => "Пятна: ${n} (${a} обл.)"
-      flare: c => "Вспышка: ${c}"
-      wind: v => "Ветер: ${v} км/с"
-      bz: v => "Bz: ${v} нТл"
-      bt: v => "${v} нТл"
-      storm: l => "Буря ${l}"
       magneticQuiet: "Магн.: спокойно"
       screenTitle: "Солнце"
       heading: "Солнечная активность"
@@ -73,65 +72,186 @@ widget "sun" {
       flow: "Поток"
       kpIndex: "Kp-индекс"
       stormLabel: "Магнитная буря"
-      gScale: "G-шкала NOAA"
+      gScale: "G-шкала"
       windSpeed: "Скорость ветра"
       bzLabel: "Bz (IMF)"
       btLabel: "Bt (IMF)"
       currentFlare: "Текущая вспышка"
-      maxFlare: "Макс. вспышка (событие)"
+      maxFlare: "Макс. вспышка (2 сут.)"
       spotsAreas: "Пятна / области"
       totalArea: "Суммарная площадь"
       activeRegions: "Активные области"
       noSpots: "Нет пятен на видимой стороне"
-      spotsInfo: (loc, n, area) => "${loc}  пятен:${n}  S:${area}"
-      credit: "Данные: NOAA SWPC. Обновление автоматически."
+      credit: "Данные: NOAA SWPC, xras.ru (ИКИ РАН / ИСЗФ СО РАН). Обновление автоматически."
+      language: "язык"
+      auto: "авто"
+      spotsShort: "Пятна"
+      windShort: "Ветер"
+      flareShort: "Вспышка"
+      stormShort: "Буря"
+      regionsShort: "обл."
+      windUnit: "км/с"
+      ntUnit: "нТл"
+      spotsWord: "пятен"
+      russian: "Русский"
+      english: "English"
     }
   }
 
-  // --- данные (NOAA SWPC, без ключа) ---
+  // Manual language switch: "auto" keeps the phone's language (any set above), ru/en force the widget's own texts.
+  state langMode = "auto" persist
+  let autoLang = langMode == "auto"
+  let en = {
+    title: "SUN"
+    earth: "Earth"
+    flowToward: "flow toward Earth"
+    flowNear: "flow near"
+    flowPast: "flow past"
+    g5: "G5 extreme"
+    g4: "G4 severe"
+    g3: "G3 strong"
+    g2: "G2 moderate"
+    g1: "G1 minor"
+    active: "active"
+    quiet: "quiet"
+    magneticQuiet: "Magn.: quiet"
+    screenTitle: "Sun"
+    heading: "Solar activity"
+    now: "Current conditions"
+    flow: "Flow"
+    kpIndex: "Kp index"
+    stormLabel: "Geomagnetic storm"
+    gScale: "G-scale"
+    windSpeed: "Wind speed"
+    bzLabel: "Bz (IMF)"
+    btLabel: "Bt (IMF)"
+    currentFlare: "Current flare"
+    maxFlare: "Max flare (2 days)"
+    spotsAreas: "Spots / regions"
+    totalArea: "Total area"
+    activeRegions: "Active regions"
+    noSpots: "No sunspots on the visible side"
+    credit: "Data: NOAA SWPC, xras.ru (IKI RAS / ISTP SB RAS). Updates automatically."
+    language: "language"
+    auto: "auto"
+    spotsShort: "Spots"
+    windShort: "Wind"
+    flareShort: "Flare"
+    stormShort: "Storm"
+    regionsShort: "reg."
+    windUnit: "km/s"
+    ntUnit: "nT"
+    spotsWord: "spots"
+    russian: "Russian"
+    english: "English"
+  }
+  let ru = {
+    title: "СОЛНЦЕ"
+    earth: "Земля"
+    flowToward: "поток к Земле"
+    flowNear: "поток рядом"
+    flowPast: "поток мимо"
+    g5: "G5 экстремальная"
+    g4: "G4 сильная"
+    g3: "G3 сильная"
+    g2: "G2 умеренная"
+    g1: "G1 слабая"
+    active: "возмущение"
+    quiet: "спокойно"
+    magneticQuiet: "Магн.: спокойно"
+    screenTitle: "Солнце"
+    heading: "Солнечная активность"
+    now: "Состояние сейчас"
+    flow: "Поток"
+    kpIndex: "Kp-индекс"
+    stormLabel: "Магнитная буря"
+    gScale: "G-шкала"
+    windSpeed: "Скорость ветра"
+    bzLabel: "Bz (IMF)"
+    btLabel: "Bt (IMF)"
+    currentFlare: "Текущая вспышка"
+    maxFlare: "Макс. вспышка (2 сут.)"
+    spotsAreas: "Пятна / области"
+    totalArea: "Суммарная площадь"
+    activeRegions: "Активные области"
+    noSpots: "Нет пятен на видимой стороне"
+    credit: "Данные: NOAA SWPC, xras.ru (ИКИ РАН / ИСЗФ СО РАН). Обновление автоматически."
+    language: "язык"
+    auto: "авто"
+    spotsShort: "Пятна"
+    windShort: "Ветер"
+    flareShort: "Вспышка"
+    stormShort: "Буря"
+    regionsShort: "обл."
+    windUnit: "км/с"
+    ntUnit: "нТл"
+    spotsWord: "пятен"
+    russian: "Русский"
+    english: "English"
+  }
+  let T = langMode == "ru" ? ru : en
+
+  // --- данные: NOAA SWPC (пятна) и xras.ru (Kp, солнечный ветер, рентген) ---
   source regions = http("https://services.swpc.noaa.gov/json/solar_regions.json") every 30m json
-  source flare = http("https://services.swpc.noaa.gov/json/goes/primary/xray-flares-latest.json") every 5m json
-  source kp1m = http("https://services.swpc.noaa.gov/json/planetary_k_index_1m.json") every 5m json
-  source scales = http("https://services.swpc.noaa.gov/products/noaa-scales.json") every 10m json
-  source wind = http("https://services.swpc.noaa.gov/products/summary/solar-wind-speed.json") every 5m json
-  source mag = http("https://services.swpc.noaa.gov/products/summary/solar-wind-mag-field.json") every 5m json
+  source kp = http("https://xras.ru/txt/kp_UP03.json") every 5m json
+  source swv = http("https://xras.ru/txt/swv_UP03.json") every 5m json
+  source swbt = http("https://xras.ru/txt/swbt_UP03.json") every 5m json
+  source swbz = http("https://xras.ru/txt/swbz_UP03.json") every 5m json
+  source xray = http("https://xras.ru/txt/xray_UP03.json") every 5m json
 
   // --- Kp и магнитная буря ---
-  let kpLast = last(kp1m ?? [])
-  let kpVal = kpLast.estimated_kp ?? kpLast.kp_index ?? 0
+  let kpDay = first(kp.data ?? []) ?? {}
+  let kpSlots = [kpDay.h21, kpDay.h18, kpDay.h15, kpDay.h12, kpDay.h09, kpDay.h06, kpDay.h03, kpDay.h00]
+  let kpNow = first(filter(kpSlots, v => v != null && v != "null"))
+  let kpKnown = kp != null && (kpNow != null || kpDay.max_kp != null)
+  let kpVal = num(kpNow ?? kpDay.max_kp) ?? 0
   let kpInt = round(kpVal)
-  let gScale = num(get(get(scales, "0", {}), "G", {}).Scale ?? 0)
+  let gScale = kpVal >= 9 ? 5 : kpVal >= 8 ? 4 : kpVal >= 7 ? 3 : kpVal >= 6 ? 2 : kpVal >= 5 ? 1 : 0
   let storm = gScale >= 1 || kpVal >= 5
-  let stormLabel = gScale >= 5 ? str.g5 : gScale >= 4 ? str.g4 : gScale >= 3 ? str.g3 : gScale >= 2 ? str.g2 : gScale >= 1 ? str.g1 : kpVal >= 5 ? str.active : str.quiet
+  let kpText = kpKnown ? fixed(kpVal, 1) : "—"
+  let kpText2 = kpKnown ? fixed(kpVal, 2) : "—"
+  let gScaleText = kpKnown ? "G${gScale}" : "—"
+  let stormLevel = gScale >= 5 ? (autoLang ? str.g5 : T.g5) : gScale >= 4 ? (autoLang ? str.g4 : T.g4) : gScale >= 3 ? (autoLang ? str.g3 : T.g3) : gScale >= 2 ? (autoLang ? str.g2 : T.g2) : gScale >= 1 ? (autoLang ? str.g1 : T.g1) : kpVal >= 5 ? (autoLang ? str.active : T.active) : (autoLang ? str.quiet : T.quiet)
 
   // --- солнечный ветер / направление потока ---
-  let windSpeed = (first(wind) ?? {}).WindSpeed ?? (first(wind) ?? {}).proton_speed ?? 0
-  let bz = (first(mag) ?? {}).Bz ?? (first(mag) ?? {}).bz_gsm ?? 0
-  let bt = (first(mag) ?? {}).Bt ?? (first(mag) ?? {}).bt ?? 0
-  // Красный = поток к Земле (геоэффективный): южный Bz, буря/высокий Kp
-  // Оранжевый = рядом/скользящий
-  // Синий = мимо/спокойно
+  let swvLast = first(filter(swv.data ?? [], r => r.v != null && r.v != "null")) ?? {}
+  let windKnown = swv != null && swvLast.v != null
+  let windSpeed = num(swvLast.v) ?? 0
+  let windUnit = autoLang ? str.windUnit : T.windUnit
+  let windShort = autoLang ? str.windShort : T.windShort
+  let windText = windKnown ? "${round(windSpeed)} ${windUnit}" : "—"
+  let windLine = "${windShort} ${windText}"
+  let swbzLast = first(filter(swbz.data ?? [], r => r.bz != null && r.bz != "null")) ?? {}
+  let bzKnown = swbz != null && swbzLast.bz != null
+  let bz = num(swbzLast.bz) ?? 0
+  let ntUnit = autoLang ? str.ntUnit : T.ntUnit
+  let bzText = bzKnown ? "${fixed(bz, 1)} ${ntUnit}" : "—"
+  let swbtLast = first(filter(swbt.data ?? [], r => r.bt != null && r.bt != "null")) ?? {}
+  let btKnown = swbt != null && swbtLast.bt != null
+  let bt = num(swbtLast.bt) ?? 0
+  let btText = btKnown ? "${fixed(bt, 1)} ${ntUnit}" : "—"
   let toward = (bz < -5) || (gScale >= 2) || (kpVal >= 5)
   let near = !toward && ((bz < -1) || (gScale >= 1) || (kpVal >= 4) || (windSpeed > 550))
   let haloColor = toward ? "#ff3b30" : near ? "#ff9f0a" : "#4da6ff"
-  let kpText = kp1m == null ? "—" : fixed(kpVal, 1)
-  let windText = str.wind(wind == null ? "—" : round(windSpeed))
-  let bzText = str.bz(mag == null ? "—" : fixed(bz, 1))
-  let stormText = kp1m == null && scales == null ? "—" : storm ? str.storm(stormLabel) : str.magneticQuiet
-  let haloName = kp1m == null && mag == null ? "—" : toward ? str.flowToward : near ? str.flowNear : str.flowPast
+  let haloName = kp == null && swbz == null ? "—" : toward ? (autoLang ? str.flowToward : T.flowToward) : near ? (autoLang ? str.flowNear : T.flowNear) : (autoLang ? str.flowPast : T.flowPast)
   let haloGlow = toward ? "#ff6b6b" : near ? "#ffbf66" : "#7fc0ff"
 
-  // --- вспышки ---
-  let fl = first(flare) ?? {}
-  let flareClass = fl.current_class ?? fl.max_class ?? "—"
-  let flareMax = fl.max_class ?? flareClass
-  // сила вспышки для анимации (A/B/C/M/X)
-  let fLetter = upper(sub(flareMax ?? "B0", 0, 1))
-  let fNum = num(sub(flareMax ?? "B0", 1)) ?? 1
+  // --- вспышки по рентгеновскому потоку ---
+  let xrayRows = filter(xray.data ?? [], r => r.long != null && r.long != "null")
+  let xrayLast = first(xrayRows) ?? {}
+  let flux = num(xrayLast.long) ?? 0
+  let fluxMax = max(map(xrayRows, r => num(r.long) ?? 0)) ?? 0
+  let flLetter = flux >= 0.0001 ? "X" : flux >= 0.00001 ? "M" : flux >= 0.000001 ? "C" : flux >= 0.0000001 ? "B" : "A"
+  let flScale = flux >= 0.0001 ? 0.0001 : flux >= 0.00001 ? 0.00001 : flux >= 0.000001 ? 0.000001 : flux >= 0.0000001 ? 0.0000001 : 0.00000001
+  let flareClass = flux > 0 ? "${flLetter}${fixed(flux / flScale, 1)}" : "—"
+  let fmLetter = fluxMax >= 0.0001 ? "X" : fluxMax >= 0.00001 ? "M" : fluxMax >= 0.000001 ? "C" : fluxMax >= 0.0000001 ? "B" : "A"
+  let fmScale = fluxMax >= 0.0001 ? 0.0001 : fluxMax >= 0.00001 ? 0.00001 : fluxMax >= 0.000001 ? 0.000001 : fluxMax >= 0.0000001 ? 0.0000001 : 0.00000001
+  let flareMax = fluxMax > 0 ? "${fmLetter}${fixed(fluxMax / fmScale, 1)}" : "—"
+  let fLetter = flLetter
+  let hasFlare = flux >= 0.000001
   let flarePower = fLetter == "X" ? 5 : fLetter == "M" ? 4 : fLetter == "C" ? 3 : fLetter == "B" ? 2 : 1
-  let hasFlare = fLetter == "M" || fLetter == "X" || (fLetter == "C" && fNum >= 1)
 
-  // --- солнечные пятна (последняя дата наблюдения) ---
+  // --- солнечные пятна (NOAA SWPC, последняя дата наблюдения) ---
   // NOAA lists the newest day first.
   let obsDate = (first(regions ?? []) ?? {}).observed_date ?? ""
   let todayRegs = filter(regions ?? [], r => r.observed_date == obsDate)
@@ -139,22 +259,24 @@ widget "sun" {
   let spotCount = sum(map(spots, r => r.number_spots ?? 0))
   let spotAreas = sum(map(spots, r => r.area ?? 0))
   let activeCount = len(spots)
-  let spotsText = regions == null ? "—" : str.spots(spotCount, activeCount)
+  let spotsText = regions == null ? "—" : "${autoLang ? str.spotsShort : T.spotsShort} ${spotCount} (${activeCount} ${autoLang ? str.regionsShort : T.regionsShort})"
+  let areaText = regions == null ? "" : "S=${spotAreas}"
 
   // активные регионы с вероятностью вспышек / недавними вспышками -> для отрисовки вспышек
   let flareRegions = filter(todayRegs, r => (r.c_xray_events ?? 0) + (r.m_xray_events ?? 0) + (r.x_xray_events ?? 0) > 0 || (r.m_flare_probability ?? 0) > 10 || (r.c_flare_probability ?? 0) > 30)
 
-  // --- цвета пиксель-арта ---
-  let bg = "#0b0e1a"
+  // --- цвета ---
   // The ground is dark in every theme, so the text is light in every theme.
+  let bg = "#080b16"
   let ink = "#e6e9f5"
   let faint = "#9aa3bd"
+  let sunWhite = "#fff6cc"
   let sunCore = "#ffe066"
-  let sunMid = "#ffb300"
-  let sunEdge = "#ff7a00"
-  let sunDark = "#cc4a00"
+  let sunGold = "#ffc233"
+  let sunMid = "#ff9d1c"
+  let sunEdge = "#ff6a00"
+  let sunLimb = "#c93c00"
   let spotCol = "#5a2a00"
-  let spotLite = "#7a3a10"
 
   // Two values share a line, so the text is smaller on a narrow tile.
   let infoSize = (tileWidth ?? 200) < 240 ? 10 : 12
@@ -168,154 +290,167 @@ widget "sun" {
     radius: 8 * corners
 
     Row {
+      fill: width
       align: center
-      fill: width; justify: spaceBetween
-      Text { text: str.title; style: label; color: "#ffd166"; font: mono; bold: true }
+      justify: spaceBetween
+      gap: 6
+      Text { text: autoLang ? str.title : T.title; style: label; color: "#ffd166"; font: mono; bold: true; maxLines: 1 }
       Row {
         gap: 4
         align: center
         Box { width: 6; height: 6; radius: 3; background: toward ? "#ff3b30" : near ? "#ff9f0a" : "#4da6ff" }
-        Text { text: "Kp ${kpText}"; style: small; color: toward ? "#ff8a80" : near ? "#ffd080" : "#9fd0ff"; font: mono }
+        Text { text: "Kp ${kpText}"; style: small; fontSize: infoSize; color: toward ? "#ff8a80" : near ? "#ffd080" : "#9fd0ff"; font: mono; maxLines: 1 }
       }
     }
 
-    // пиксель-арт сцена
+    // пиксель-арт сцена: ступенчатая корона, слоистый диск и текущая плазма
     Canvas {
       fill: true
       weight: 1
 
       let cx = width / 2
       let cy = height / 2 - 6
-      let r = min(width, height) * 0.28
-      let px = max(floor(r / 10), 2)
+      let r = min(width, height) * 0.27
+      let px = clamp(floor(r / 11), 3, 5)
+      let step = px
 
       // звёзды (пиксельные, мерцают)
-      for i in range(28) {
-        let sx = (hash(i, 11) * (width - 4)) + 2
-        let sy = (hash(i, 23) * (height - 4)) + 2
+      for i in range(30) {
+        let sx = floor((hash(i, 11) * (width - 2 * px)) / px) * px + px
+        let sy = floor((hash(i, 23) * (height - 2 * px)) / px) * px + px
         let tw = (sin(time * (1.2 + hash(i, 7) * 2) + i * 1.7) + 1) / 2
-        let sc = tw > 0.75 ? "#fff6c0" : "#44506a"
-        rect(floor(sx / px) * px, floor(sy / px) * px, px, px, fill: sc)
+        let sc = tw > 0.72 ? "#fff6c0" : "#3d4a66"
+        rect(sx, sy, px, px, fill: sc)
       }
 
-      // ореол потока (красный/оранжевый/синий) вокруг солнца
-      let pulse = (sin(time * 2.2) + 1) / 2
-      let haloR = r + px * (3 + pulse * 2)
-      let haloR2 = r + px * (5 + pulse * 3)
-      // внешний мягкий ореол
-      circle(cx, cy, haloR2, stroke: haloGlow, width: px)
-      circle(cx, cy, haloR, stroke: haloColor, width: px * 1.5)
-      // пиксельные "искры" ореола
-      for i in range(16) {
-        let a = rad(i * 22.5 + time * 18)
-        let wob = sin(time * 3 + i) * px * 2
-        let ax = cx + cos(a) * (haloR + wob)
-        let ay = cy + sin(a) * (haloR + wob)
-        let on = (sin(time * 2.5 + i * 1.3) + 1) / 2 > 0.35
-        if on {
-          rect(floor(ax / px) * px, floor(ay / px) * px, px, px, fill: haloColor)
+      // пиксельная корона: лучи-ступеньки, окрашенные в цвет потока
+      let rayN = 24
+      for i in range(rayN) {
+        let a = rad(i * (360 / rayN) + time * 6)
+        let anim = (sin(time * 3.2 + i * 1.4) + 1) / 2
+        let long = i % 4 == 0
+        let extra = hasFlare ? (long ? flarePower : floor(flarePower / 2)) : 0
+        let n = (long ? 4 + round(anim * 3) : 2 + round(anim * 2)) + extra
+        for k in range(n) {
+          let rr = r + px * (1.4 + k)
+          let rx = floor((cx + cos(a) * rr) / px) * px
+          let ry = floor((cy + sin(a) * rr) / px) * px
+          let rc = k == 0 ? haloGlow : (i % 4 == 0 ? haloColor : alpha(haloColor, 0.55))
+          rect(rx, ry, px, px, fill: rc)
         }
       }
 
-      // корона / лучи при вспышках
-      let rayN = 12
-      for i in range(rayN) {
-        let a = rad(i * (360 / rayN) + time * 10)
-        let baseLen = r + px * 2
-        let flareBoost = hasFlare ? (flarePower * px * 1.5) : 0
-        let anim = (sin(time * 4 + i * 0.9) + 1) / 2
-        let len2 = baseLen + px * 2 + anim * px * 3 + flareBoost * anim
-        let x1 = cx + cos(a) * (r - px)
-        let y1 = cy + sin(a) * (r - px)
-        let x2 = cx + cos(a) * len2
-        let y2 = cy + sin(a) * len2
-        let rc = hasFlare ? (i % 2 == 0 ? "#fff2a8" : "#ffcc55") : (i % 2 == 0 ? "#ffb347" : "#ff8c2b")
-        line(x1, y1, x2, y2, stroke: rc, width: max(px - 1, 1), cap: butt)
+      // искры ореола
+      for i in range(10) {
+        let a = rad(hash(i, 5) * 360 + time * (6 + hash(i, 3) * 8))
+        let rr = r + px * (3 + hash(i, 9) * 4)
+        let on = (sin(time * 2.4 + i * 1.7) + 1) / 2 > 0.3
+        if on {
+          let hx = floor((cx + cos(a) * rr) / px) * px
+          let hy = floor((cy + sin(a) * rr) / px) * px
+          rect(hx, hy, px, px, fill: i % 2 == 0 ? haloGlow : haloColor)
+        }
       }
 
-      // диск солнца (пиксельный по кругу)
-      let step = px
+      // слоистый пиксельный диск: тёмный лимб, оранжевая корона, золотая середина, светлое ядро
+      let bandR = [1.0, 0.92, 0.82, 0.68, 0.52, 0.32]
+      let bandC = [sunLimb, sunEdge, sunMid, sunGold, sunCore, sunWhite]
+      let rowsN = ceil((r * 2) / step) + 1
       let y0 = floor((cy - r) / step) * step
-      let rowsN = floor((r * 2) / step) + 2
       for row in range(rowsN) {
         let py = y0 + row * step
-        let dy = (py + step / 2) - cy
-        let dxMax = sqrt(max(r * r - dy * dy, 0))
-        if dxMax > 0 {
-          let xLeft = floor((cx - dxMax) / step) * step
-          let colsN = floor((dxMax * 2) / step) + 1
-          for col in range(colsN) {
-            let pxx = xLeft + col * step
-            let ddx = (pxx + step / 2) - cx
-            let d = sqrt(ddx * ddx + dy * dy)
-            let t = d / r
-            let colr = t > 0.85 ? sunEdge : t > 0.6 ? sunMid : sunCore
-            // лёгкая пиксельная "текстура"
-            let tex = hash(floor(pxx / step), floor(py / step) + 100)
-            let col2 = tex > 0.92 ? sunMid : tex < 0.06 && t < 0.7 ? "#fff3a0" : colr
-            rect(pxx, py, step, step, fill: col2)
+        for bi in range(6) {
+          let br = r * bandR[bi]
+          let bx = cx - r * 0.05 * (bi / 5)
+          let by = cy - r * 0.065 * (bi / 5)
+          let dy = (py + step / 2) - by
+          if abs(dy) < br {
+            let half = sqrt(max(br * br - dy * dy, 0))
+            let xl = floor((bx - half) / step) * step
+            let xr = ceil((bx + half) / step) * step
+            if xr > xl {
+              rect(xl, py, xr - xl, step, fill: bandC[bi])
+            }
           }
         }
       }
 
-      // солнечные пятна
-      for s, si in spots {
+      // текущая плазма: пиксельные гранулы, медленно дрейфующие по диску
+      for i in range(52) {
+        let dir = i % 2 == 0 ? 1 : -1
+        let a = rad(hash(i, 31) * 360 + time * (10 + hash(i, 7) * 16) * dir)
+        let rr = r * (0.14 + hash(i, 53) * 0.7)
+        let gx = floor((cx + cos(a) * rr) / step) * step
+        let gy = floor((cy + sin(a) * rr) / step) * step
+        let hot = hash(i, 17) > 0.45
+        let gc = hot ? alpha("#fffbe0", 0.30) : alpha("#b83200", 0.24)
+        rect(gx, gy, step, step, fill: gc)
+      }
+
+      // солнечные пятна (NOAA SWPC)
+      for s in spots {
         let lon = s.longitude ?? 0
         let lat = s.latitude ?? 0
-        // проекция на видимый диск (простая)
         let sx2 = cx + (lon / 90) * r * 0.78
         let sy2 = cy - (lat / 90) * r * 0.78
         let area = s.area ?? (s.number_spots ?? 1) * 20
-        let sr = max(px * 1.2, min(r * 0.28, sqrt(area) * r * 0.012))
-        // не рисовать за лимбом
+        let sr = max(step * 1.4, min(r * 0.26, sqrt(area) * r * 0.013))
         let dd = sqrt((sx2 - cx) * (sx2 - cx) + (sy2 - cy) * (sy2 - cy))
-        if dd + sr < r - px {
-          // пятно пиксельное
-          rect(floor((sx2 - sr) / px) * px, floor((sy2 - sr * 0.7) / px) * px, max(px * 2, floor(sr * 1.6 / px) * px), max(px * 2, floor(sr * 1.2 / px) * px), fill: spotCol)
-          rect(floor((sx2 - sr * 0.4) / px) * px, floor((sy2 - sr * 0.25) / px) * px, max(px, floor(sr * 0.8 / px) * px), max(px, floor(sr * 0.5 / px) * px), fill: spotLite)
+        if dd + sr < r - step {
+          // полутень, тень и тёмное ядро пятна
+          let sw = max(step * 2, floor(sr * 1.8 / step) * step)
+          let sh = max(step * 2, floor(sr * 1.15 / step) * step)
+          let px0 = floor((sx2 - sw / 2) / step) * step
+          let py0 = floor((sy2 - sh / 2) / step) * step
+          rect(px0, py0, sw, sh, fill: "#9e3600")
+          rect(px0 + step, py0 + step, max(step, sw - step * 2), max(step, sh - step * 2), fill: spotCol)
+          if sw >= step * 4 && sh >= step * 3 {
+            rect(px0 + step * 2, py0 + step * 2, max(step, sw - step * 4), max(step, sh - step * 4), fill: "#241000")
+          }
         }
       }
 
-      // вспышки на диске (в активных регионах) — анимированные языки пламени
+      // вспышки в активных областях
       for fr, fi in flareRegions {
         let lon = fr.longitude ?? 0
         let lat = fr.latitude ?? 0
         let fx = cx + (lon / 90) * r * 0.78
         let fy = cy - (lat / 90) * r * 0.78
         let dd = sqrt((fx - cx) * (fx - cx) + (fy - cy) * (fy - cy))
-        if dd < r - px * 2 {
+        if dd < r - step * 2 {
           let power = (fr.m_xray_events ?? 0) > 0 || (fr.x_xray_events ?? 0) > 0 ? 3 : 2
-          let flick = (sin(time * 6 + fi * 2.1) + 1) / 2
-          let h = px * (2 + power * 2) * (0.6 + flick * 0.6)
-          // направление "наружу" от центра солнца
           let ang = atan2(fy - cy, fx - cx)
           let nx = cos(ang)
           let ny = sin(ang)
-          // язычок вспышки
-          line(fx - nx * px, fy - ny * px, fx + nx * h, fy + ny * h, stroke: "#fff6a0", width: max(px, 2), cap: butt)
-          line(fx - nx * px + px * 0.5, fy - ny * px, fx + nx * h * 0.7, fy + ny * h * 0.7, stroke: "#ff7a30", width: max(px - 1, 1), cap: butt)
-          rect(floor((fx + nx * h - px / 2) / px) * px, floor((fy + ny * h - px / 2) / px) * px, px, px, fill: "#ffffff")
+          let flick = (sin(time * 5.5 + fi * 2.1) + 1) / 2
+          let h = step * (2.5 + flick * 2.5 + power * 0.8)
+          let nSteps = floor(h / step)
+          for k in range(nSteps) {
+            let fx2 = floor((fx + nx * (k + 1) * step) / step) * step
+            let fy2 = floor((fy + ny * (k + 1) * step) / step) * step
+            let fc = k < 1 ? "#ffffff" : k < nSteps * 0.5 ? "#fff3a0" : "#ff8a30"
+            rect(fx2 - step / 2, fy2 - step / 2, step, step, fill: fc)
+          }
         }
       }
 
       // Земля (маленькая, справа внизу) + индикатор бури
-      let ex = width - 18
-      let ey = height - 16
+      let ex = width - 16
+      let ey = height - 14
       let er = 7
       // линия потока от солнца к Земле
       let flowCol = haloColor
       let dashN = 8
       for i in range(dashN) {
         let t = i / dashN
-        let px1 = cx + r + 6 + (ex - cx - r - 14) * t
+        let px1 = cx + r + px * 2 + (ex - cx - r - px * 2 - 8) * t
         let py1 = cy + (ey - cy) * t * 0.6
         let phase = (t * 10 - time * 2) % 1
         let on = phase > 0.35
         if on {
-          rect(floor(px1 / 2) * 2, floor(py1 / 2) * 2, 2, 2, fill: flowCol)
+          rect(floor(px1 / 3) * 3, floor(py1 / 3) * 3, 3, 3, fill: flowCol)
         }
       }
-      // магнитная буря: кольца/дрожание вокруг Земли
       if storm {
         let shake = sin(time * 18) * 1.5
         circle(ex + shake, ey, er + 4 + (sin(time * 4) + 1), stroke: "#a060ff", width: 1)
@@ -323,42 +458,46 @@ widget "sun" {
       } else {
         circle(ex, ey, er + 2 + (sin(time * 2) + 1) * 0.5, stroke: "#2a4a6a", width: 1)
       }
-      // сама Земля (пиксельная)
       circle(ex, ey, er, fill: "#2e7dd6")
       rect(floor((ex - 3) / 2) * 2, floor((ey - 3) / 2) * 2, 4, 3, fill: "#5ab85a")
       rect(floor((ex + 1) / 2) * 2, floor((ey) / 2) * 2, 3, 2, fill: "#5ab85a")
-      // подпись
-      text(str.earth, ex, ey - er - 6, size: 7, align: center, color: storm ? "#d0a0ff" : "#7a9ab8", font: mono)
+      text(autoLang ? str.earth : T.earth, ex, ey - er - 6, size: 7, align: center, color: storm ? "#d0a0ff" : "#7a9ab8", font: mono)
     }
 
     // инфо
     Column {
       gap: 2
-      Text { text: haloName; style: small; color: haloColor; font: mono; bold: true }
+      Text { text: haloName; style: small; color: haloColor; font: mono; bold: true; maxLines: 1 }
       Row {
-        fill: width; gap: 6
-        Text { text: spotsText; style: small; fontSize: infoSize; maxLines: 1; color: "#d8c8a0"; font: mono }
-        Text { text: regions == null ? "" : "S=${spotAreas}"; style: small; fontSize: infoSize; maxLines: 1; weight: 1; align: end; color: faint; font: mono }
+        fill: width
+        gap: 6
+        justify: spaceBetween
+        Text { text: spotsText; style: small; fontSize: infoSize; color: "#d8c8a0"; font: mono; maxLines: 1 }
+        Text { text: areaText; style: small; fontSize: infoSize; color: faint; font: mono; maxLines: 1 }
       }
       Row {
-        fill: width; gap: 6
-        Text { text: str.flare(flareMax); style: small; fontSize: infoSize; maxLines: 1; color: fLetter == "X" ? "#ff5a5a" : fLetter == "M" ? "#ffb060" : "#b8d8a0"; font: mono }
-        Text { text: windText; style: small; fontSize: infoSize; maxLines: 1; weight: 1; align: end; color: faint; font: mono }
+        fill: width
+        gap: 6
+        justify: spaceBetween
+        Text { text: "${autoLang ? str.flareShort : T.flareShort} ${flareMax}"; style: small; fontSize: infoSize; color: fmLetter == "X" ? "#ff5a5a" : fmLetter == "M" ? "#ffb060" : "#b8d8a0"; font: mono; maxLines: 1 }
+        Text { text: windLine; style: small; fontSize: infoSize; color: faint; font: mono; maxLines: 1 }
       }
       Row {
-        fill: width; gap: 6
-        Text { text: bzText; style: small; fontSize: infoSize; maxLines: 1; color: bz < -5 ? "#ff8a80" : bz < 0 ? "#ffd080" : "#9fd0ff"; font: mono }
-        Text { text: stormText; style: small; fontSize: infoSize; maxLines: 1; weight: 1; align: end; color: storm ? "#d0a0ff" : "#88a8a0"; font: mono }
+        fill: width
+        gap: 6
+        justify: spaceBetween
+        Text { text: "Bz ${bzText}"; style: small; fontSize: infoSize; color: bz < -5 ? "#ff8a80" : bz < 0 ? "#ffd080" : "#9fd0ff"; font: mono; maxLines: 1 }
+        Text { text: kpKnown ? (storm ? "${autoLang ? str.stormShort : T.stormShort} ${gScale >= 1 ? "G${gScale}" : autoLang ? str.active : T.active}" : autoLang ? str.quiet : T.quiet) : "—"; style: small; fontSize: infoSize; color: storm ? "#d0a0ff" : "#88a8a0"; font: mono; maxLines: 1 }
       }
     }
   }
 
   // экран с подробностями
   screen {
-    title: str.screenTitle
+    title: autoLang ? str.screenTitle : T.screenTitle
     Box {
       fill: true
-      background: "#0b0e1a"
+      background: bg
       Column {
         padding: 16
         gap: 10
@@ -367,52 +506,61 @@ widget "sun" {
           align: center
           gap: 8
           Button { text: "‹"; onTap: close() }
-          Text { text: str.heading; style: title; color: "#ffd166"; font: mono }
+          Text { text: autoLang ? str.heading : T.heading; style: title; color: "#ffd166"; font: mono }
         }
 
-      Box {
-        background: "#141a2a"
-        radius: 12
-        padding: 12
-        Column {
-          gap: 8
-          Text { text: str.now; style: label; color: faint }
-          Row { fill: width; justify: spaceBetween; Text { text: str.flow; color: ink } Text { text: haloName; color: haloColor; bold: true } }
-          Row { fill: width; justify: spaceBetween; Text { text: str.kpIndex; color: ink } Text { text: "${fixed(kpVal, 2)} (${kpLast.kp ?? "—"})"; color: toward ? "#ff8a80" : near ? "#ffd080" : "#9fd0ff" } }
-          Row { fill: width; justify: spaceBetween; Text { text: str.stormLabel; color: ink } Text { text: stormLabel; color: storm ? "#d0a0ff" : "#9fd0ff" } }
-          Row { fill: width; justify: spaceBetween; Text { text: str.gScale; color: ink } Text { text: "G${gScale}"; color: gScale > 0 ? "#ffb060" : ink } }
-          Row { fill: width; justify: spaceBetween; Text { text: str.windSpeed; color: ink } Text { text: windText; color: windSpeed > 600 ? "#ffb060" : ink } }
-          Row { fill: width; justify: spaceBetween; Text { text: str.bzLabel; color: ink } Text { text: bzText; color: bz < -5 ? "#ff8a80" : bz < 0 ? "#ffd080" : "#9fd0ff" } }
-          Row { fill: width; justify: spaceBetween; Text { text: str.btLabel; color: ink } Text { text: str.bt(fixed(bt, 1)); color: ink } }
-          Row { fill: width; justify: spaceBetween; Text { text: str.currentFlare; color: ink } Text { text: flareClass; color: fLetter == "X" ? "#ff5a5a" : fLetter == "M" ? "#ffb060" : ink } }
-          Row { fill: width; justify: spaceBetween; Text { text: str.maxFlare; color: ink } Text { text: flareMax; color: ink } }
-          Row { fill: width; justify: spaceBetween; Text { text: str.spotsAreas; color: ink } Text { text: "${spotCount} / ${activeCount}"; color: ink } }
-          Row { fill: width; justify: spaceBetween; Text { text: str.totalArea; color: ink } Text { text: "${spotAreas}"; color: ink } }
-        }
-      }
-
-      Box {
-        background: "#141a2a"
-        radius: 12
-        padding: 12
-        Column {
+        Text { text: autoLang ? str.language : T.language; style: label; color: faint }
+        Row {
           gap: 6
-          Text { text: str.activeRegions; style: label; color: faint }
-          if len(spots) == 0 {
-            Text { text: str.noSpots; color: faint }
+          Button { text: autoLang ? str.auto : T.auto; color: langMode == "auto" ? "#ffd166" : faint; onTap: langMode = "auto" }
+          Button { text: autoLang ? str.russian : T.russian; color: langMode == "ru" ? "#ffd166" : faint; onTap: langMode = "ru" }
+          Button { text: autoLang ? str.english : T.english; color: langMode == "en" ? "#ffd166" : faint; onTap: langMode = "en" }
+        }
+
+        Box {
+          background: "#141a2a"
+          radius: 12
+          padding: 12
+          Column {
+            gap: 8
+            Text { text: autoLang ? str.now : T.now; style: label; color: faint }
+            Row { fill: width; gap: 8; justify: spaceBetween; Text { text: autoLang ? str.flow : T.flow; color: ink } Text { text: haloName; color: haloColor; bold: true } }
+            Row { fill: width; gap: 8; justify: spaceBetween; Text { text: autoLang ? str.kpIndex : T.kpIndex; color: ink } Text { text: kpText2; color: toward ? "#ff8a80" : near ? "#ffd080" : "#9fd0ff" } }
+            Row { fill: width; gap: 8; justify: spaceBetween; Text { text: autoLang ? str.stormLabel : T.stormLabel; color: ink } Text { text: kpKnown ? stormLevel : "—"; color: storm ? "#d0a0ff" : "#9fd0ff" } }
+            Row { fill: width; gap: 8; justify: spaceBetween; Text { text: autoLang ? str.gScale : T.gScale; color: ink } Text { text: gScaleText; color: gScale > 0 ? "#ffb060" : ink } }
+            Row { fill: width; gap: 8; justify: spaceBetween; Text { text: autoLang ? str.windSpeed : T.windSpeed; color: ink } Text { text: windText; color: windSpeed > 600 ? "#ffb060" : ink } }
+            Row { fill: width; gap: 8; justify: spaceBetween; Text { text: autoLang ? str.bzLabel : T.bzLabel; color: ink } Text { text: bzText; color: bz < -5 ? "#ff8a80" : bz < 0 ? "#ffd080" : "#9fd0ff" } }
+            Row { fill: width; gap: 8; justify: spaceBetween; Text { text: autoLang ? str.btLabel : T.btLabel; color: ink } Text { text: btText; color: ink } }
+            Row { fill: width; gap: 8; justify: spaceBetween; Text { text: autoLang ? str.currentFlare : T.currentFlare; color: ink } Text { text: xray == null ? "—" : flareClass; color: flLetter == "X" ? "#ff5a5a" : flLetter == "M" ? "#ffb060" : ink } }
+            Row { fill: width; gap: 8; justify: spaceBetween; Text { text: autoLang ? str.maxFlare : T.maxFlare; color: ink } Text { text: xray == null ? "—" : flareMax; color: ink } }
+            Row { fill: width; gap: 8; justify: spaceBetween; Text { text: autoLang ? str.spotsAreas : T.spotsAreas; color: ink } Text { text: regions == null ? "—" : "${spotCount} / ${activeCount}"; color: ink } }
+            Row { fill: width; gap: 8; justify: spaceBetween; Text { text: autoLang ? str.totalArea : T.totalArea; color: ink } Text { text: regions == null ? "—" : "${spotAreas}"; color: ink } }
           }
-          for s in spots {
-            Row {
-              fill: width; justify: spaceBetween
-              gap: 8
-              Text { text: "AR ${s.region}"; color: "#ffd166"; font: mono }
-              Text { text: str.spotsInfo(s.location ?? "—", s.number_spots ?? 0, s.area ?? 0); color: faint; style: small; font: mono }
+        }
+
+        Box {
+          background: "#141a2a"
+          radius: 12
+          padding: 12
+          Column {
+            gap: 6
+            Text { text: autoLang ? str.activeRegions : T.activeRegions; style: label; color: faint }
+            if len(spots) == 0 {
+              Text { text: regions == null ? "—" : autoLang ? str.noSpots : T.noSpots; color: faint }
+            }
+            for s in spots {
+              Row {
+                fill: width
+                justify: spaceBetween
+                gap: 8
+                Text { text: "AR ${s.region}"; color: "#ffd166"; font: mono; maxLines: 1 }
+                Text { text: "${s.location ?? "—"} · ${autoLang ? str.spotsWord : T.spotsWord}:${s.number_spots ?? 0} · S:${s.area ?? 0}"; color: faint; style: small; font: mono; maxLines: 1 }
+              }
             }
           }
         }
-      }
 
-      Text { text: str.credit; style: small; color: faint }
+        Text { text: autoLang ? str.credit : T.credit; style: small; color: faint }
       }
     }
   }
