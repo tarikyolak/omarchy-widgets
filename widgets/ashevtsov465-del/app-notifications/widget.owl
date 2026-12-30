@@ -1,0 +1,904 @@
+widget "app-notifications" {
+  page: 3
+  order: 9
+  size: 6x5
+  minSize: 4x3
+  meta { description: "Phone notifications grouped by app into cards. Tap a card to expand, tap a note to open, reply or act; swipe twice to dismiss; clear all needs a second tap. Needs notification access."; version: "1.0"; license: "MIT"; category: "productivity"; owl: 16 }
+
+  strings {
+    en {
+      title: "notifications"; now: "now"; minutes: n => "${n}m"; hours: n => "${n}h"; days: n => "${n}d"
+      allow: "Allow notification access to see them here. Tap to open the setting."
+      loading: "loading…"; caughtUp: "all caught up"
+      clearAll: "clear all"; clearConfirm: "tap again"; work: "work"; clone: "clone"
+    }
+    ru {
+      title: "уведомления"; now: "сейчас"; minutes: n => "${n} мин"; hours: n => "${n} ч"; days: n => "${n} д"
+      allow: "Разрешите доступ к уведомлениям, чтобы видеть их здесь. Нажмите, чтобы открыть настройки."
+      loading: "загрузка…"; caughtUp: "всё прочитано"
+      clearAll: "очистить всё"; clearConfirm: "нажмите ещё раз"; work: "работа"; clone: "клон"
+    }
+    uk {
+      title: "сповіщення"; now: "зараз"; minutes: n => "${n} хв"; hours: n => "${n} год"; days: n => "${n} дн"
+      allow: "Надайте доступ до сповіщень, щоб бачити їх тут. Торкніться, щоб відкрити налаштування."
+      loading: "завантаження…"; caughtUp: "усе прочитано"
+      clearAll: "очистити все"; clearConfirm: "торкніться ще раз"; work: "робота"; clone: "клон"
+    }
+  }
+
+  source n = android.notifications
+  source now = clock every 1m
+
+  let items = n.items ?? []
+  let allowed = n == null || n.available != false
+
+  // Group once: newest-first notes per app and profile; apps ordered by their newest notification.
+  let apps = values(groupBy(items, i => (i.package ?? i.app) + ":" + (i.profile ?? ""))).map(g => {
+    app: g[0].app,
+    key: (g[0].package ?? g[0].app) + ":" + (g[0].profile ?? ""),
+    profile: g[0].profile,
+    icon: g[0].icon,
+    notes: sortBy(g, x => 0 - (x.time ?? 0))
+  }).sortBy(a => 0 - (first(a.notes).time ?? 0))
+
+  state openApp = ""
+  state down = ""
+  state appSwipeDx = 0
+  state appSwipeKey = ""
+  state appRevealApp = ""
+  state appRevealDir = 0
+  state noteSwipeDx = 0
+  state noteSwipeKey = ""
+  state noteRevealKey = ""
+  state noteRevealDir = 0
+  state clearKeys = []
+  state replyDrafts = {}
+  state flashApp = ""
+  state flashTicks = 0
+  state countPop = false
+  state countPopTicks = 0
+  state clearArmed = false
+  state clearArmedTicks = 0
+  state clearShift = false
+  state clearShiftTicks = 0
+  state frozen = []
+  state sendDownKey = ""
+  state sendPulseKey = ""
+  state cycle = 0
+  state cycleFlip = false
+  state noteLeaveKey = ""
+  state noteLeaveStart = 0
+  state appLeaveKey = ""
+  state appLeaveDir = 0
+  state appLeaveStart = 0
+  state appLeaveKeys = []
+  state noteDrainKeys = []
+  state noteDrainAt = 0
+  state appDrainKeys = []
+  state appDrainAt = 0
+
+  // Hide swiped notes once their exit animation has handed them to Android's dismiss,
+  // without waiting for the source to catch up: otherwise the list and the clear-all
+  // button linger for a second after the last notification goes.
+  let shownItems = items.filter(i => !any(noteDrainKeys, k => k == i.key)
+    && !any(appDrainKeys, k => k == i.key))
+  let shownApps = apps.map(a => {
+    app: a.app,
+    key: a.key,
+    profile: a.profile,
+    icon: a.icon,
+    notes: a.notes.filter(x => !any(noteDrainKeys, k => k == x.key)
+      && !any(appDrainKeys, k => k == x.key))
+  }).filter(a => len(a.notes) > 0)
+  let canClear = any(shownItems, i => i.clearable == true)
+  let badgeTotal = n == null ? 0 : max((n.count ?? len(items)) - (len(items) - len(shownItems)), 0)
+
+  let noShown = len(shownApps) == 0
+  let clearRemaining = any(items, i => i.clearable != true)
+  let clearSlide = clearShift && !clearRemaining
+  let emptyVisible = noShown || clearSlide
+  let listedApps = clearSlide && len(frozen) > 0 ? frozen : shownApps
+  let listShown = !noShown || clearSlide
+
+  // Reset expanded app when it disappears.
+  when openApp != "" && !any(apps, a => a.key == openApp) { openApp = "" }
+  when noteRevealKey != "" && !any(items, i => i.key == noteRevealKey) { noteRevealKey = ""; noteRevealDir = 0; noteSwipeDx = 0; noteSwipeKey = "" }
+  when appRevealApp != "" && !any(apps, a => a.key == appRevealApp) { appRevealApp = ""; appRevealDir = 0; appSwipeDx = 0; appSwipeKey = "" }
+  when clearArmed && !canClear { clearArmed = false; clearArmedTicks = 0 }
+  when len(replyDrafts) > 0 && any(keys(replyDrafts), k => !any(items, i => i.key == k)) {
+    replyDrafts = reduce(keys(replyDrafts), (m, k) => any(items, i => i.key == k) ? m : remove(m, k), replyDrafts)
+  }
+
+  // Slide a dismissed notification out, then dismiss it; keep it hidden until the source catches up.
+  when noteLeaveKey != "" && time - noteLeaveStart >= 0.28 {
+    let k = noteLeaveKey
+    if !any(noteDrainKeys, x => x == k) { noteDrainKeys = noteDrainKeys + [k] }
+    noteDrainAt = time
+    notification("dismiss", k)
+    noteLeaveKey = ""
+    noteLeaveStart = 0
+    if noteRevealKey == k {
+      noteRevealKey = ""
+      noteRevealDir = 0
+      noteSwipeDx = 0
+      noteSwipeKey = ""
+    }
+  }
+  // Slide a dismissed card out, then dismiss its notifications; hide the card while the rest drain.
+  when appLeaveKey != "" && time - appLeaveStart >= 0.30 {
+    let ks = appLeaveKeys
+    if len(ks) > 0 { notification("dismiss", ks[0]) }
+    if len(ks) > 1 { notification("dismiss", ks[1]) }
+    if len(ks) > 2 { notification("dismiss", ks[2]) }
+    if len(ks) > 3 { notification("dismiss", ks[3]) }
+    if len(ks) > 4 { clearKeys = clearKeys + drop(ks, 4) }
+    appDrainKeys = appDrainKeys + ks
+    appDrainAt = time
+    if openApp == appLeaveKey { openApp = "" }
+    appLeaveKey = ""
+    appLeaveDir = 0
+    appLeaveStart = 0
+    appLeaveKeys = []
+    appRevealApp = ""
+    appRevealDir = 0
+    appSwipeDx = 0
+    appSwipeKey = ""
+    down = ""
+  }
+  on n {
+    let c = value.count ?? 0
+    let was = old.count ?? 0
+    let newest = first(value.items ?? [])
+    let prev = first(old.items ?? [])
+    let arrived = newest != null && (c > was || (c == was && (prev == null
+      || newest.key != prev.key || newest.time != prev.time
+      || newest.title != prev.title || newest.text != prev.text)))
+    if arrived {
+      flashApp = (newest.package ?? newest.app) + ":" + (newest.profile ?? "")
+      flashTicks = 2
+    }
+    if c > was {
+      countPop = true
+      countPopTicks = 1
+    }
+  }
+
+  every 1s {
+    if len(clearKeys) > 0 {
+      clearKeys = clearKeys.filter(k => any(items, i => i.key == k))
+      if len(clearKeys) > 0 {
+        if len(appDrainKeys) > 0 { appDrainAt = time }
+        if any(clearKeys, c => any(noteDrainKeys, k => k == c)) { noteDrainAt = time }
+        notification("dismiss", first(clearKeys))
+        clearKeys = drop(clearKeys, 1)
+      }
+      if len(clearKeys) > 0 {
+        notification("dismiss", first(clearKeys))
+        clearKeys = drop(clearKeys, 1)
+      }
+      if len(clearKeys) > 0 {
+        notification("dismiss", first(clearKeys))
+        clearKeys = drop(clearKeys, 1)
+      }
+    }
+    if len(noteDrainKeys) > 0 {
+      let live = noteDrainKeys.filter(k => any(items, i => i.key == k))
+      if len(live) == 0 || time - noteDrainAt >= 5 {
+        noteDrainKeys = []
+      } else if len(live) != len(noteDrainKeys) {
+        noteDrainKeys = live
+      }
+    }
+    if len(appDrainKeys) > 0 {
+      let live = appDrainKeys.filter(k => any(items, i => i.key == k))
+      let queued = any(clearKeys, c => any(appDrainKeys, k => k == c))
+      if len(live) == 0 || (!queued && time - appDrainAt >= 5) {
+        appDrainKeys = []
+      } else if len(live) != len(appDrainKeys) {
+        appDrainKeys = live
+      }
+    }
+    if flashTicks > 0 {
+      flashTicks = flashTicks - 1
+      if flashTicks == 0 { flashApp = "" }
+    }
+    if countPopTicks > 0 {
+      countPopTicks = countPopTicks - 1
+      if countPopTicks == 0 { countPop = false }
+    }
+    if clearArmedTicks > 0 {
+      clearArmedTicks = clearArmedTicks - 1
+      if clearArmedTicks == 0 { clearArmed = false }
+    }
+    if clearShiftTicks > 0 {
+      clearShiftTicks = clearShiftTicks - 1
+      if clearShiftTicks == 0 {
+        clearShift = false
+        frozen = []
+      }
+    }
+    if sendPulseKey != "" {
+      sendPulseKey = ""
+    }
+  }
+
+  every 8s {
+    if any(shownApps, a => len(a.notes) > 1) && openApp == "" && down == ""
+      && appLeaveKey == "" && noteLeaveKey == "" && appRevealApp == "" && noteRevealKey == "" && !clearShift {
+      cycle = cycle + 1
+      cycleFlip = !cycleFlip
+    }
+  }
+
+  component Ago(t) {
+    let age = now - t
+    Text {
+      text: age < 60 ? str.now
+        : age < 3600 ? str.minutes(floor(age / 60))
+        : age < 86400 ? str.hours(floor(age / 3600))
+        : str.days(floor(age / 86400))
+      fontSize: 10
+      color: muted
+      fill: false
+      maxLines: 1
+    }
+  }
+
+  component ActionBlock(note) {
+    let acts = note.actions ?? []
+    let replyAct = find(acts, act => act.title != "" && act.reply == true)
+    let draft = get(replyDrafts, note.key, "")
+    Column {
+      fill: width
+      gap: 8
+      if replyAct != null {
+        Row {
+          fill: width
+          align: center
+          gap: 8
+          Box {
+            weight: 1
+            height: 36
+            radius: 8
+            background: alpha(foreground, 0.06)
+            clip: true
+            Row {
+              fill: true
+              align: center
+              padding: [10, 0]
+              Input {
+                fill: width
+                text: draft
+                placeholder: replyAct.title
+                fontSize: 14
+                underline: false
+                background: transparent
+                padding: [0, 0]
+                onChange: replyDrafts = set(replyDrafts, note.key, value)
+                onSubmit: {
+                  if value != "" {
+                    haptic()
+                    notification("reply", note.key, value)
+                    replyDrafts = remove(replyDrafts, note.key)
+                    sendPulseKey = note.key
+                  }
+                }
+              }
+            }
+          }
+          Box {
+            width: 36
+            height: 36
+            radius: 9 * corners
+            background: draft == "" ? alpha(foreground, 0.06) : alpha(accent, 0.18)
+            scale: sendDownKey == note.key ? 0.92 : sendPulseKey == note.key ? 1.07 : 1
+            animate scale: spring(0.55, 320)
+            animate background: tween(260ms, "ease")
+            onPress: sendDownKey = note.key
+            onRelease: sendDownKey = ""
+            onTap: {
+              sendDownKey = ""
+              if draft != "" {
+                haptic()
+                notification("reply", note.key, draft)
+                replyDrafts = remove(replyDrafts, note.key)
+                sendPulseKey = note.key
+              }
+            }
+            Column {
+              fill: true
+              align: center
+              justify: center
+              Canvas {
+                width: 18
+                height: 18
+                scale: sendPulseKey == note.key ? 1.25 : (draft == "" ? 0.92 : 1)
+                animate scale: spring(0.55, 320)
+                let c = draft == "" ? muted : accent
+                path([[17, 9], [2, 2], [6, 9], [2, 16]], closed: true, fill: c)
+              }
+            }
+          }
+        }
+      }
+      if any(acts, a => a.title != "" && a.reply != true) {
+        Flow {
+          fill: width
+          gap: 8
+          for act, ai in acts {
+            if act.title != "" && act.reply != true {
+              Text {
+                text: lower(act.title)
+                fontSize: 12.5
+                color: accent
+                background: alpha(accent, 0.14)
+                padding: [10, 6]
+                radius: 9 * corners
+                maxLines: 1
+                onTap: {
+                  haptic()
+                  notification("action", note.key, ai)
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  component NoteRow(note) {
+    let revealDir = noteRevealKey == note.key ? noteRevealDir : 0
+    let swipeDx = noteSwipeKey == note.key ? noteSwipeDx : 0
+    let hasActs = any(note.actions ?? [], a => a.title != "")
+    let sender = note.title ?? ""
+    let body = note.text ?? ""
+    let canDelete = note.clearable == true
+    let leaving = noteLeaveKey == note.key
+
+    Box {
+      fill: width
+      clip: true
+      radius: 10 * corners
+      opacity: leaving ? 0 : 1
+      scale: leaving ? 0.97 : 1
+      animate opacity: tween(220ms, "ease")
+      animate scale: tween(240ms, "ease")
+
+      Box {
+        fill: width
+        clip: true
+        radius: 10 * corners
+        background: revealDir != 0 ? alpha(red, 0.20) : transparent
+        border: 1
+        borderColor: revealDir != 0 ? alpha(red, 0.65) : alpha(border, 0.45)
+        offset: [swipeDx, 0]
+        animate offset: spring(0.82, 220)
+        animate background: tween(180ms, "ease")
+        drag: horizontal
+        onDrag: {
+          if canDelete && noteLeaveKey == "" {
+            if noteSwipeKey != note.key {
+              noteSwipeKey = note.key
+              noteSwipeDx = 0
+              noteRevealKey = ""
+              noteRevealDir = 0
+            }
+            noteSwipeDx = clamp(noteSwipeDx + dx, -100, 100)
+          }
+        }
+        onDragEnd: {
+          if canDelete && noteLeaveKey == "" {
+            let cur = noteSwipeDx
+            let dir = cur > 0 ? 1 : -1
+            let opened = (cur > 65 || cur < -65)
+            if revealDir != 0 && dir == revealDir && (dir == 1 ? (cur > 75 || vx > 450) : (cur < -75 || vx < -450)) {
+              haptic()
+              noteLeaveKey = note.key
+              noteLeaveStart = time
+              noteRevealKey = note.key
+              noteRevealDir = dir
+              noteSwipeKey = note.key
+              noteSwipeDx = dir * 560
+            } else if revealDir == 0 && opened {
+              haptic()
+              noteRevealKey = note.key
+              noteRevealDir = dir
+              noteSwipeDx = dir * 64
+              noteSwipeKey = note.key
+            } else {
+              noteRevealKey = ""
+              noteRevealDir = 0
+              noteSwipeDx = 0
+              noteSwipeKey = ""
+            }
+          }
+        }
+        Column {
+          fill: width
+          padding: [10, 8]
+          gap: 4
+          onTap: {
+            if noteLeaveKey != note.key {
+              appRevealApp = ""
+              appRevealDir = 0
+              appSwipeDx = 0
+              appSwipeKey = ""
+              if revealDir != 0 {
+                haptic()
+                noteRevealKey = ""
+                noteRevealDir = 0
+                noteSwipeDx = 0
+                noteSwipeKey = ""
+              } else {
+                haptic()
+                noteRevealKey = ""
+                noteRevealDir = 0
+                noteSwipeDx = 0
+                noteSwipeKey = ""
+                notification("open", note.key)
+              }
+            }
+          }
+          Row {
+            fill: width
+            align: top
+            gap: 8
+            if sender != "" {
+              Text { text: sender; fontSize: 13; bold: true; color: foreground; weight: 1; maxLines: 2 }
+            } else {
+              Spacer { weight: 1 }
+            }
+            Ago { t: note.time }
+          }
+          if body != "" {
+            Text { text: body; fontSize: 12; color: muted; maxLines: 8 }
+          }
+          if hasActs {
+            ActionBlock { note: note }
+          }
+        }
+      }
+    }
+  }
+
+  component Tile(a) {
+    let notes = a.notes ?? []
+    let nCount = len(notes)
+    let idx = cycle % nCount
+    let prevIdx = (cycle + nCount - 1) % nCount
+    let noteA = notes[cycleFlip ? prevIdx : idx]
+    let noteB = notes[cycleFlip ? idx : prevIdx]
+    let openedHere = openApp == a.key
+    let revealDir = appRevealApp == a.key ? appRevealDir : 0
+    let swipeDx = appSwipeKey == a.key ? appSwipeDx : 0
+    let clearableKeys = notes.filter(x => x.clearable == true).map(x => x.key)
+    let canDeleteApp = len(clearableKeys) > 0
+    let allClearable = len(clearableKeys) == nCount
+    let leaving = appLeaveKey == a.key
+    let appName = lower(a.app)
+    let appMax = 18 - (a.profile != null ? 5 : 0) - (nCount > 1 ? 2 : 0)
+    let appLabel = len(appName) > appMax ? take(appName, appMax - 1) + "…" : appName
+
+    Column {
+      fill: width
+      gap: 0
+      offset: [leaving ? appLeaveDir * 560 : 0, 0]
+      opacity: leaving ? 0 : 1
+      scale: leaving ? 0.96 : 1
+      animate offset: tween(250ms, "ease")
+      animate opacity: tween(220ms, "ease")
+      animate scale: tween(250ms, "ease")
+
+      Box {
+        fill: width
+        clip: true
+        radius: 12 * corners
+
+        Box {
+          fill: width
+          clip: true
+          radius: 12 * corners
+          background: revealDir != 0 ? alpha(red, 0.20)
+            : flashApp == a.key ? alpha(accent, 0.12)
+            : openedHere ? alpha(accent, 0.05)
+            : transparent
+          animate background: tween(220ms, "ease")
+          border: 1
+          borderColor: revealDir != 0 ? alpha(red, 0.65)
+            : flashApp == a.key ? accent
+            : (openedHere ? alpha(accent, 0.55) : alpha(border, 0.55))
+          offset: [swipeDx, 0]
+          animate offset: spring(0.82, 220)
+          scale: down == a.key ? 0.985 : flashApp == a.key ? 1.012 : 1
+          animate scale: down == a.key ? tween(140ms, "ease") : spring(0.8, 220)
+          drag: horizontal
+          onDrag: {
+            if canDeleteApp && appLeaveKey == "" {
+              if appSwipeKey != a.key {
+                appSwipeKey = a.key
+                appSwipeDx = 0
+                appRevealApp = ""
+                appRevealDir = 0
+              }
+              appSwipeDx = clamp(appSwipeDx + dx, -110, 110)
+            }
+          }
+          onDragEnd: {
+            down = ""
+            if canDeleteApp && appLeaveKey == "" {
+              let cur = appSwipeDx
+              let dir = cur > 0 ? 1 : -1
+              let opened = (cur > 70 || cur < -70)
+              if revealDir != 0 && dir == revealDir && (dir == 1 ? (cur > 80 || vx > 450) : (cur < -80 || vx < -450)) {
+                haptic()
+                if allClearable {
+                  appLeaveKey = a.key
+                  appLeaveDir = dir
+                  appLeaveStart = time
+                  appLeaveKeys = clearableKeys
+                } else {
+                  let newKeys = clearableKeys.filter(k => !any(clearKeys, c => c == k) && !any(noteDrainKeys, d => d == k))
+                  if len(newKeys) > 0 {
+                    noteDrainKeys = noteDrainKeys + newKeys
+                    noteDrainAt = time
+                    notification("dismiss", first(newKeys))
+                    clearKeys = clearKeys + drop(newKeys, 1)
+                  }
+                  appRevealApp = ""
+                  appRevealDir = 0
+                  appSwipeDx = 0
+                  appSwipeKey = ""
+                }
+              } else if revealDir == 0 && opened && canDeleteApp {
+                haptic()
+                appRevealApp = a.key
+                appRevealDir = dir
+                appSwipeDx = dir * 72
+                appSwipeKey = a.key
+              } else {
+                appRevealApp = ""
+                appRevealDir = 0
+                appSwipeDx = 0
+                appSwipeKey = ""
+              }
+            }
+          }
+          onPress: if appLeaveKey != a.key { down = a.key }
+          onRelease: { down = "" }
+          onTap: {
+            if appLeaveKey != a.key {
+              down = ""
+              haptic()
+              if revealDir != 0 {
+                appRevealApp = ""
+                appRevealDir = 0
+                appSwipeDx = 0
+                appSwipeKey = ""
+              } else {
+                appRevealApp = ""
+                appRevealDir = 0
+                appSwipeDx = 0
+                appSwipeKey = ""
+                noteRevealKey = ""
+                noteRevealDir = 0
+                noteSwipeDx = 0
+                noteSwipeKey = ""
+                openApp = openedHere ? "" : a.key
+              }
+            }
+          }
+
+          Column {
+            fill: width
+            gap: 0
+
+            Row {
+              fill: width
+              align: center
+              gap: 8
+              padding: openedHere ? [12, 10, 10, 10] : [10, 8]
+              Image { src: a.icon; size: openedHere ? 28 : 20 }
+              Column {
+                weight: 1
+                gap: 1
+                Row {
+                  fill: width
+                  align: center
+                  gap: 4
+                  Text { text: appLabel; fontSize: openedHere ? 12 : 11; color: muted; maxLines: 1 }
+                  Box {
+                    width: 8
+                    height: 8
+                    rotation: openedHere ? 180 : 0
+                    animate rotation: tween(300ms, "ease")
+                    Canvas {
+                      fill: true
+                      opacity: openedHere ? 1 : 0
+                      animate opacity: tween(300ms, "ease")
+                      path([[1.5, 2.9], [4, 5.2], [6.5, 2.9]], stroke: accent, width: 1.15, cap: round)
+                    }
+                    Canvas {
+                      fill: true
+                      opacity: openedHere ? 0 : 1
+                      animate opacity: tween(300ms, "ease")
+                      path([[1.5, 2.9], [4, 5.2], [6.5, 2.9]], stroke: muted, width: 1.15, cap: round)
+                    }
+                  }
+                  if nCount > 1 {
+                    Text {
+                      text: "${nCount}"
+                      fontSize: 9
+                      bold: true
+                      color: accent
+                      background: alpha(accent, 0.16)
+                      padding: [5, 1]
+                      radius: 6
+                      maxLines: 1
+                    }
+                  }
+                  if a.profile != null {
+                    Text {
+                      text: a.profile == "work" ? str.work : str.clone
+                      fontSize: 9
+                      color: muted
+                      background: alpha(foreground, 0.08)
+                      padding: [5, 1]
+                      radius: 6
+                      maxLines: 1
+                    }
+                  }
+                  Spacer { weight: 1 }
+                  if !openedHere {
+                    Box {
+                      height: 12
+                      clip: true
+                      Box {
+                        opacity: (cycleFlip && nCount > 1) ? 0 : 1
+                        animate opacity: tween(350ms, "ease")
+                        Ago { t: noteA.time }
+                      }
+                      Box {
+                        opacity: (cycleFlip && nCount > 1) ? 1 : 0
+                        animate opacity: tween(350ms, "ease")
+                        Ago { t: noteB.time }
+                      }
+                    }
+                  }
+                  if openedHere {
+                    Ago { t: first(notes).time }
+                  }
+                }
+                if !openedHere {
+                  Box {
+                    fill: width
+                    clip: true
+                    height: 36
+                    Column {
+                      fill: width
+                      gap: 1
+                      opacity: (cycleFlip && nCount > 1) ? 0 : 1
+                      offset: (cycleFlip && nCount > 1) ? [-6, 0] : [0, 0]
+                      animate opacity: tween(350ms, "ease")
+                      animate offset: tween(350ms, "ease")
+                      if (noteA.title ?? "") != "" {
+                        Text { text: noteA.title ?? ""; fontSize: 12.5; bold: true; color: foreground; maxLines: 1 }
+                      }
+                      if (noteA.text ?? "") != "" {
+                        Text { text: noteA.text ?? ""; fontSize: 11; color: muted; maxLines: 1 }
+                      }
+                    }
+                    Column {
+                      fill: width
+                      gap: 1
+                      opacity: (cycleFlip && nCount > 1) ? 1 : 0
+                      offset: (cycleFlip && nCount > 1) ? [0, 0] : [6, 0]
+                      animate opacity: tween(350ms, "ease")
+                      animate offset: tween(350ms, "ease")
+                      if (noteB.title ?? "") != "" {
+                        Text { text: noteB.title ?? ""; fontSize: 12.5; bold: true; color: foreground; maxLines: 1 }
+                      }
+                      if (noteB.text ?? "") != "" {
+                        Text { text: noteB.text ?? ""; fontSize: 11; color: muted; maxLines: 1 }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+
+            if openedHere {
+              Column {
+                fill: width
+                padding: [0, 10, 10, 10]
+                gap: 8
+                for item in notes key item.key {
+                  NoteRow { note: item }
+                }
+              }
+            }
+          }
+        }
+      }
+
+
+    }
+  }
+
+
+  Column {
+    fill: true
+    gap: 4
+    padding: [6, 0, 6, 0]
+    background: transparent
+
+    Box {
+      fill: width
+      Text {
+        text: str.title
+        style: muted
+        maxLines: 1
+        align: center
+        fill: width
+      }
+      Row {
+        fill: width
+        align: center
+        justify: end
+        if badgeTotal > 0 {
+          Text {
+            text: "${badgeTotal}"
+            fontSize: 10
+            bold: true
+            color: accent
+            background: alpha(accent, 0.2)
+            padding: [6, 1]
+            radius: 7
+            maxLines: 1
+            scale: countPop ? 1.18 : 1
+            animate scale: spring(0.6, 340)
+          }
+        }
+      }
+    }
+
+    Box {
+      fill: width
+      weight: 1
+      clip: true
+      if !allowed {
+        Text { text: str.allow; style: small; maxLines: 4; onTap: notification("open", "") }
+      } else if n == null {
+        Text { text: str.loading; style: small; color: muted }
+      } else {
+        Column {
+          fill: true
+          align: center
+          justify: center
+          gap: 10
+          opacity: emptyVisible ? 1 : 0
+          scale: emptyVisible ? 1 : 0.94
+          offset: [0, emptyVisible ? 0 : 8]
+          animate opacity: tween(420ms, "ease")
+          animate scale: tween(520ms, "ease")
+          animate offset: tween(520ms, "ease")
+
+          Box {
+            width: 76
+            height: 64
+            align: center
+
+            Box {
+              width: 62
+              height: 42
+              radius: 8 * corners
+              background: alpha(accent, 0.08)
+              border: 1.5
+              borderColor: alpha(accent, 0.58)
+              Canvas {
+                fill: true
+                path([[width * 0.05, height * 0.9], [width * 0.5, height * 0.5], [width * 0.95, height * 0.9]], stroke: alpha(accent, 0.32), width: 1.4, cap: round)
+              }
+            }
+
+            Box {
+              width: 56
+              height: 22
+              offset: [0, emptyVisible ? -8 : -26]
+              rotation: emptyVisible ? 0 : 180
+              animate rotation: tween(560ms, "ease")
+              animate offset: tween(560ms, "ease")
+              Canvas {
+                fill: true
+                path([[1, 1], [width * 0.5, height - 2], [width - 1, 1]], closed: true, fill: alpha(accent, 0.22), stroke: accent, width: 1.5)
+              }
+            }
+
+            Box {
+              width: 20
+              height: 20
+              radius: 10
+              background: accent
+              border: 2
+              borderColor: background
+              offset: [0, 3]
+              opacity: emptyVisible ? 1 : 0
+              scale: emptyVisible ? 1 : 0.35
+              animate opacity: tween(280ms, "ease")
+              animate scale: spring(0.68, 210)
+              Canvas {
+                fill: true
+                path([[width * 0.24, height * 0.52], [width * 0.43, height * 0.72], [width * 0.77, height * 0.32]], stroke: background, width: 2.2, cap: round)
+              }
+            }
+          }
+
+          Text {
+            text: str.caughtUp
+            fontSize: 13
+            bold: true
+            color: foreground
+            align: center
+            offset: [0, emptyVisible ? 0 : 6]
+            animate offset: tween(520ms, "ease")
+          }
+        }
+        if listShown {
+          Column {
+            fill: true
+            scroll: true
+            gap: 4
+            clip: true
+            offset: [clearSlide ? 560 : 0, 0]
+            opacity: clearSlide ? 0 : 1
+            animate offset: tween(clearSlide ? 900ms : 220ms, "ease")
+            animate opacity: tween(clearSlide ? 900ms : 220ms, "ease")
+            for a in listedApps key a.key {
+              Tile { a: a }
+            }
+            if canClear || clearSlide {
+              Text {
+                text: clearArmed ? str.clearConfirm : str.clearAll
+                fontSize: 12
+                color: clearArmed ? red : muted
+                align: center
+                fill: width
+                padding: [12, 10]
+                border: 1
+                borderColor: clearArmed ? alpha(red, 0.65) : alpha(border, 0.55)
+                background: clearArmed ? alpha(red, 0.10) : transparent
+                radius: 10 * corners
+                scale: clearArmed ? 0.97 : 1
+                animate color: tween(160ms, "ease")
+                animate background: tween(160ms, "ease")
+                animate scale: tween(160ms, "ease")
+                onTap: {
+                  if !clearShift {
+                    haptic()
+                    if clearArmed {
+                      clearArmed = false
+                      clearArmedTicks = 0
+                      frozen = listedApps
+                      let clearableNow = items.filter(i => i.clearable == true).map(i => i.key)
+                      let freshKeys = clearableNow.filter(k => !any(noteDrainKeys, d => d == k))
+                      if len(freshKeys) > 0 {
+                        noteDrainKeys = noteDrainKeys + freshKeys
+                        noteDrainAt = time
+                      }
+                      clearShift = true
+                      clearShiftTicks = 2
+                      notification("clear")
+                    } else {
+                      clearArmed = true
+                      clearArmedTicks = 3
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
