@@ -1,0 +1,403 @@
+widget "Vault Graph" {
+  page: 2
+  order: 20
+  size: 3x3
+  minSize: 2x2
+  padding: 0
+  // Hold home still while a finger is on the tile, so dragging never turns the page.
+  lock: touching
+  fps: touching || mode != "free" ? 30 : modes.saver ? 5 : 14
+
+  meta { owl: 23; description: "Set your Obsidian vault folder; notes become dots and wikilinks threads in a spinning 3D sphere, rebuilt automatically and with ↻. Drag to spin; tap a dot to focus it."; version: "1.1"; license: "MIT"; category: "productivity" }
+
+  requires { pacman: ["python"] }
+
+  // The vault builder runs inside the widget, so there is no script to install or run by hand.
+  // It reads Markdown notes read-only and writes only what the widget draws to graph.json.
+  state vault = "" persist
+  let builder = """#!/usr/bin/env python3
+import json
+import math
+import os
+import re
+import sys
+
+VAULT = os.path.expanduser((sys.argv[1] if len(sys.argv) > 1 else "").strip())
+OUT = os.path.expanduser("~/.local/share/dream-graph/graph.json")
+SKIP = {"CLAUDE", "AGENTS"}
+
+if not VAULT:
+    print("Set your Obsidian vault folder above")
+    sys.exit(0)
+if not os.path.isdir(VAULT):
+    print("Vault folder not found")
+    sys.exit(0)
+
+notes = []
+by_name = {}
+for root, dirs, files in os.walk(VAULT):
+    dirs[:] = sorted(d for d in dirs if d != ".obsidian" and not d.startswith("."))
+    for fn in sorted(files):
+        if not fn.endswith(".md") or fn.startswith("."):
+            continue
+        name = fn[:-3]
+        if name in SKIP:
+            continue
+        p = os.path.join(root, fn)
+        try:
+            with open(p, encoding="utf-8", errors="replace") as f:
+                text = f.read()
+        except OSError:
+            continue
+        rel = os.path.relpath(p, VAULT)
+        rec = {"i": len(notes), "name": name, "path": rel, "text": text}
+        notes.append(rec)
+        old = by_name.get(name)
+        if old is None or rel.count("/") < old["path"].count("/"):
+            by_name[name] = rec
+
+if not notes:
+    print("No Markdown notes in that folder")
+    sys.exit(0)
+
+edge_set = set()
+link_re = re.compile(r"\[\[([^\]\n]+?)\]\]")
+for n in notes:
+    for raw in link_re.findall(n["text"]):
+        target = raw.split("|", 1)[0].split("#", 1)[0].strip()
+        if not target:
+            continue
+        m = by_name.get(target)
+        if not m:
+            t = target[:-3] if target.endswith(".md") else target
+            m = by_name.get(os.path.basename(t))
+        if not m or m["i"] == n["i"]:
+            continue
+        a, b = sorted((n["i"], m["i"]))
+        edge_set.add((a, b))
+
+edges = sorted(edge_set)
+N = len(notes)
+deg = [0] * N
+for a, b in edges:
+    deg[a] += 1
+    deg[b] += 1
+order = sorted(range(N), key=lambda i: (-deg[i], notes[i]["name"].lower()))
+hubs = set(order[:9])
+sphere_order = sorted(range(N), key=lambda i: (notes[i]["path"].lower(), notes[i]["name"].lower()))
+sphere_pos = {}
+for k, i in enumerate(sphere_order):
+    sy = 1 - 2 * (k + 0.5) / N
+    sr = math.sqrt(max(0.0, 1 - sy * sy))
+    st = k * 2.399963229728653
+    sphere_pos[i] = (round(math.cos(st) * sr, 4), round(sy, 4), round(math.sin(st) * sr, 4))
+
+out_nodes = []
+for n in notes:
+    i = n["i"]
+    sx, sy, sz = sphere_pos[i]
+    label = n["name"] if len(n["name"]) <= 20 else n["name"][:19].rstrip() + "…"
+    out_nodes.append({
+        "i": i,
+        "name": n["name"],
+        "label": label,
+        "r": round(1.9 + 1.08 * math.sqrt(deg[i]), 2),
+        "deg": deg[i],
+        "hub": i in hubs,
+        "sx": sx,
+        "sy": sy,
+        "sz": sz,
+    })
+out_edges = []
+for idx, (a, b) in enumerate(edges):
+    out_edges.append({
+        "i": idx,
+        "a": a,
+        "b": b,
+        "ph": round((idx * 0.61803398875) % 1.0, 3),
+        "sp": round(0.055 + 0.04 * ((idx * 17) % 7) / 6.0, 4),
+    })
+data = {
+    "stats": {"notes": N, "links": len(edges)},
+    "nodes": out_nodes,
+    "edges": out_edges,
+}
+try:
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    tmp = OUT + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, OUT)
+except OSError:
+    print("Could not write the graph file")
+    sys.exit(0)
+print(f"Built {N} notes, {len(edges)} links")
+"""
+  let vaultPath = trim(vault)
+  // Rebuilds when the vault changes, every 10 minutes, and when refresh() runs.
+  source build = cmd("python3 -I -c ${sh(builder)} ${sh(vaultPath)}") every 10m timeout 30s status
+  source graph = file("~/.local/share/dream-graph/graph.json") json
+  source modes = android.modes
+  source drawer = android.drawer
+
+  state touching = false
+  // free: turns by itself · snap: the chosen note turns to the front · hold: it waits in front · fling: thrown with momentum
+  state mode = "free"
+  state target = -1
+  state holdLeft = 0
+  // Angular speed (radians/second) after a flick.
+  state wx = 0
+  state wy = 0
+  state caught = false
+  // The sphere's rotation: a 3x3 matrix, row by row.
+  state rot = [1, 0, 0, 0, 1, 0, 0, 0, 1]
+
+  let nodes = graph.nodes ?? []
+  let edges = graph.edges ?? []
+  let stats = graph.stats ?? {notes: 0, links: 0}
+  let count = len(nodes)
+  let appKey = ((drawer.apps ?? []).find(a => a.kind == "owl" && (a.name == "Vault Graph" || a.name == "Dream Vault")) ?? {}).key
+  let buildOut = build == null ? "" : (build.out ?? "")
+  let emptyMsg = vaultPath == "" ? "Enter your Obsidian vault folder above to build the graph" : build == null ? "Building graph…" : build.ok ? (buildOut != "" ? buildOut : "Tap refresh to build the graph") : "Could not read that folder. Check the path and tap refresh"
+  let cw = tileWidth ?? 200
+  let ch = tileHeight ?? 200
+  let top = 34
+  let bottom = 32
+  let cx = cw / 2
+  let avail = max(80, ch - top - bottom)
+  let cy = top + avail / 2
+  let rad0 = max(24, min(cw - 20, avail) / 2 - 12)
+
+  let pts = nodes.map(n => {
+    x: rot[0] * n.sx + rot[1] * n.sy + rot[2] * n.sz,
+    y: rot[3] * n.sx + rot[4] * n.sy + rot[5] * n.sz,
+    z: rot[6] * n.sx + rot[7] * n.sy + rot[8] * n.sz,
+    n: n
+  })
+  let order = pts.sortBy(p => p.z)
+  let front = len(order) > 0 ? last(order) : null
+  let focus = mode == "free" ? front : (find(pts, p => p.n.i == target) ?? front)
+  let focusLinks = focus == null ? [] : edges.filter(e => e.a == focus.n.i || e.b == focus.n.i)
+
+  every frame {
+    if mode == "snap" {
+      // Turn the target note to the front (0, 0, 1), about the axis p × z.
+      let p = find(pts, q => q.n.i == target)
+      if p == null {
+        mode = "free"
+      } else {
+        let L = sqrt(p.x * p.x + p.y * p.y)
+        let ang = acos(clamp(p.z, -1, 1))
+        if ang < 0.01 || L < 0.0001 {
+          mode = "hold"
+          holdLeft = 3
+          haptic("light")
+        } else {
+          let th = ang * min(1, dt * 7) + min(ang, dt * 0.3)
+          let kx = p.y / L
+          let ky = -p.x / L
+          let s = sin(th)
+          let c1 = 1 - cos(th)
+          let m = [1 + c1 * (kx * kx - 1), c1 * kx * ky, s * ky, c1 * kx * ky, 1 + c1 * (ky * ky - 1), -s * kx, -s * ky, s * kx, 1 - c1]
+          let r = rot
+          rot = range(9).map(k => m[floor(k / 3) * 3] * r[k % 3] + m[floor(k / 3) * 3 + 1] * r[3 + k % 3] + m[floor(k / 3) * 3 + 2] * r[6 + k % 3])
+        }
+      }
+    } else if mode == "fling" {
+      // Spins fast, slows with friction; once slow, the front note comes to the middle.
+      let f = pow(0.15, dt)
+      wx = wx * f
+      wy = wy * f
+      if sqrt(wx * wx + wy * wy) < 0.8 {
+        if front != null { target = front.n.i; mode = "snap" } else { mode = "free" }
+      } else {
+        let a = wx * dt
+        let b = wy * dt
+        let ca = cos(a)
+        let sa = sin(a)
+        let cb = cos(b)
+        let sb = sin(b)
+        let m = [ca, 0, sa, -sb * sa, cb, sb * ca, -cb * sa, -sb, cb * ca]
+        let r = rot
+        rot = range(9).map(k => m[floor(k / 3) * 3] * r[k % 3] + m[floor(k / 3) * 3 + 1] * r[3 + k % 3] + m[floor(k / 3) * 3 + 2] * r[6 + k % 3])
+      }
+    } else if mode == "hold" {
+      holdLeft = holdLeft - dt
+      if holdLeft <= 0 { mode = "free"; holdLeft = 0 }
+    } else if !touching && count > 0 {
+      // With no finger on it, turns slowly by itself.
+      let a = dt * 0.25
+      let ca = cos(a)
+      let sa = sin(a)
+      rot = range(9).map(k => k < 3 ? ca * rot[k] + sa * rot[6 + k] : (k < 6 ? rot[k] : -sa * rot[k - 6] + ca * rot[k]))
+    }
+  }
+
+  Box {
+    fill: true
+    align: topStart
+
+    Canvas {
+      fill: true
+      clip: true
+      ripple: false
+
+      onPress: {
+        touching = true
+        // A touch while it spins stops the sphere; the next tap or drag acts on what is shown.
+        caught = mode == "fling"
+        if caught { mode = "free" }
+      }
+      onRelease: touching = false
+      onDrag: {
+        mode = "free"
+        let a = dx / max(rad0, 40)
+        let b = dy / max(rad0, 40)
+        let ca = cos(a)
+        let sa = sin(a)
+        let cb = cos(b)
+        let sb = sin(b)
+        // M = Rx(b) · Ry(a); rot = M · rot
+        let m = [ca, 0, sa, -sb * sa, cb, sb * ca, -cb * sa, -sb, cb * ca]
+        let r = rot
+        rot = range(9).map(k => m[floor(k / 3) * 3] * r[k % 3] + m[floor(k / 3) * 3 + 1] * r[3 + k % 3] + m[floor(k / 3) * 3 + 2] * r[6 + k % 3])
+      }
+      onDragEnd: {
+        touching = false
+        let r = max(rad0, 40)
+        let speed = sqrt(vx * vx + vy * vy)
+        if speed > 350 {
+          let k = min(1, 18 * r / speed)
+          wx = vx / r * k
+          wy = vy / r * k
+          mode = "fling"
+        } else if front != null {
+          target = front.n.i
+          mode = "snap"
+        }
+      }
+      onTap: {
+        touching = false
+        if caught {
+          caught = false
+          if front != null { target = front.n.i; mode = "snap" }
+        } else {
+          let near = first(pts.filter(p => p.z > -0.2).sortBy(p => pow(cx + p.x * rad0 - x, 2) + pow(cy + p.y * rad0 - y, 2)))
+          let hitR = max(18, rad0 * 0.2)
+          if near != null && pow(cx + near.x * rad0 - x, 2) + pow(cy + near.y * rad0 - y, 2) <= hitR * hitR {
+            if mode == "hold" && near.n.i == target {
+              // Second tap on the note already held at the front opens the companion app when installed.
+              if appKey != null { open(appKey) }
+            } else {
+              haptic("light")
+              target = near.n.i
+              mode = "snap"
+            }
+          } else {
+            // Tap on empty space opens the companion app when installed.
+            if appKey != null && count > 0 { open(appKey) }
+          }
+        }
+      }
+
+      if count > 0 {
+        // Thin circle outline and soft glassy fill; no tile background, so the wallpaper shows through.
+        circle(cx, cy, rad0 + 12, fill: radial(cx, cy - rad0 * 0.4, rad0 * 1.6, [alpha(foreground, 0.07), alpha(foreground, 0.012)]))
+        circle(cx, cy, rad0 + 12, stroke: alpha(foreground, 0.55), width: 1)
+
+        // All vault links rotate with the sphere; the farther back, the fainter.
+        for e in edges {
+          let p = pts[e.a]
+          let q = pts[e.b]
+          let z = (p.z + q.z) / 2
+          let ax = cx + p.x * rad0
+          let ay = cy + p.y * rad0
+          let bx = cx + q.x * rad0
+          let by = cy + q.y * rad0
+          let al = 0.035 + 0.11 * max(0, (z + 1) / 2)
+          line(ax, ay, bx, by, stroke: alpha(foreground, al), width: 0.7)
+          if e.i % 5 == 0 {
+            let pt = (time * e.sp + e.ph) % 1
+            circle(ax + (bx - ax) * pt, ay + (by - ay) * pt, 0.9, fill: alpha(foreground, al * 1.8))
+          }
+        }
+
+        // The front note's own links are brighter, with slow pulses.
+        for e in focusLinks {
+          let p = pts[e.a]
+          let q = pts[e.b]
+          let ax = cx + p.x * rad0
+          let ay = cy + p.y * rad0
+          let bx = cx + q.x * rad0
+          let by = cy + q.y * rad0
+          line(ax, ay, bx, by, stroke: alpha(foreground, 0.65), width: 1.1)
+          let pt = (time * e.sp + e.ph) % 1
+          circle(ax + (bx - ax) * pt, ay + (by - ay) * pt, 1.5, fill: alpha(foreground, 0.9))
+        }
+
+        // Dots back to front: front dots larger and brighter, back dots smaller and faded.
+        for p in order {
+          let isFocus = focus != null && p.n.i == focus.n.i
+          let d = (p.z + 1) / 2
+          let px = cx + p.x * rad0
+          let py = cy + p.y * rad0
+          let rr = max(1.15, p.n.r * (rad0 / 168)) * (0.42 + 0.58 * d) * (isFocus ? 1.22 : 1)
+          layer(mode == "hold" && !isFocus ? 0.2 + 0.4 * d : 0.22 + 0.78 * d) {
+            if isFocus {
+              let ringR = max(7, rr * 2.3)
+              circle(px, py, ringR, stroke: alpha(foreground, 0.22), width: 3)
+              if mode == "hold" {
+                arc(px, py, ringR, 0, 360 * holdLeft / 3, stroke: foreground, width: 3, cap: round)
+              } else {
+                circle(px, py, ringR, stroke: foreground, width: 2)
+              }
+            }
+            if p.n.hub { circle(px, py, rr * 2.5, fill: alpha(foreground, d * 0.14)) }
+            circle(px, py, rr, fill: foreground)
+          }
+        }
+
+        text("${stats.notes ?? 0} notes", 9, ch - 8, size: 8, color: muted)
+        if focus != null {
+          text(focus.n.label ?? focus.n.name, cx, ch - 21, align: center, size: 11, bold: true, color: foreground)
+          text("${focus.n.deg} links", cx, ch - 8, align: center, size: 8, color: muted)
+        }
+      }
+    }
+
+    Row {
+      gap: 4
+      padding: [8, 5, 8, 0]
+      Input {
+        text: vault
+        placeholder: "Obsidian vault folder"
+        fontSize: 10
+        weight: 1
+        height: 24
+        underline: false
+        background: alpha(foreground, 0.06)
+        radius: 5 * corners
+        padding: [6, 3]
+        onChange: vault = value
+        onSubmit: { vault = trim(value); refresh() }
+      }
+      Text {
+        text: "↻"
+        fontSize: 18
+        color: muted
+        padding: [5, 1]
+        onTap: { refresh(); haptic("light") }
+      }
+    }
+
+    if count == 0 {
+      Column {
+        fill: true
+        align: center
+        justify: center
+        padding: [20, top, 20, 12]
+        Text { text: emptyMsg; align: center; fontSize: 11; color: muted; maxLines: 4 }
+      }
+    }
+  }
+}
