@@ -1,7 +1,7 @@
 face "tamil" {
   // A full-screen Tamil Nadu face: a page left of home, reached by swiping right from home.
   // Placed by home/layout.toml ([[page]] face = "tamil.owl"); no gesture in style.toml.
-  meta { owl: 33; description: "Tamil Nadu at a glance: the daily Thirukkural with its adhigaram, photos of your district's landmark (all 38 districts), Tamil calendar, battery, storage, alarm and music"; version: "1.0"; license: "MIT"; category: "system" }
+  meta { owl: 33; description: "Tamil Nadu at a glance: the daily Thirukkural with its adhigaram, photos of your district's landmark (all 38 districts), Tamil calendar, battery, storage, alarm and music"; version: "1.0.1"; license: "MIT"; category: "system" }
   statusBar: false
   padding: 0
   // Faces draw on the wallpaper; the theme's background, opaque, as the panel had behind it,
@@ -10,7 +10,7 @@ face "tamil" {
 
   source now = clock every 30s
   source here = android.location
-  source geo = http(here.available ? "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${fixed(here.lat, 3)}&longitude=${fixed(here.lon, 3)}&localityLanguage=en" : null) every 1h json timeout 10s
+  source geo = http(here.available ? "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${fixed(here.lat, 2)}&longitude=${fixed(here.lon, 2)}&localityLanguage=en" : null) every 1h json timeout 10s
   source wx = http(here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : null) every 30m json timeout 10s
   source bat = android.battery
   source pwr = android.power
@@ -19,11 +19,7 @@ face "tamil" {
   source modes = android.modes
   source vol = android.volume
   source md = android.media
-  source notif = android.notifications
   source cal = android.calendar
-  source step = android.steps
-  source sim = android.sim
-  source net = android.network every 10s
   // A real photo of the actual city/country for places we don't have a curated landmark photo for.
   source dyn = http(here.available && geo != null && (geo.countryName ?? "") != "India"
     ? "https://en.wikipedia.org/api/rest_v1/page/summary/${enc(replace(trim(geo.city ?? geo.locality ?? geo.countryName ?? ""), " ", "_"))}"
@@ -34,6 +30,9 @@ face "tamil" {
   state gallery = -1
   state chennaiView = 0
   state showCal = true
+
+  // The gold of the titles, toned with the theme so it reads on light ones too.
+  let gold = mix(#f0b53c, foreground, 0.45)
 
   let PAL = {
     D: "#1b1420", R: "#c94534", r: "#8f2a23", G: "#f0b53c", g: "#b98324",
@@ -125,8 +124,8 @@ face "tamil" {
     chennai_corporation: {"ta": "சென்னை மாநகராட்சி", "en": "Chennai Corporation · Ripon"},
     vadapalani: {"ta": "வடபழனி முருகன் கோயில்", "en": "Vadapalani Murugan Temple"},
     tiruvallur: {"ta": "திருவள்ளூர் வீரராகவர் கோயில்", "en": "Veera Raghava Temple"},
-    kancheepuram: {"ta": "காஞ்சிபுரம் ஏகாம்பரேசுவரர்", "en": "Ekambareswarar Temple"},
-    chengalpattu: {"ta": "திருக்கழுக்குன்றம்", "en": "Thirukazhukundram"},
+    kancheepuram: {"ta": "காஞ்சிபுரம் கைலாசநாதர் கோயில்", "en": "Kailasanathar Temple"},
+    chengalpattu: {"ta": "வேடந்தாங்கல் ஏரி", "en": "Vedanthangal Lake"},
     vellore_fort: {"ta": "வேலூர் கோட்டை", "en": "Vellore Fort"},
     ranipet: {"ta": "ஆற்காடு அரண்மனை", "en": "Arcot Palace"},
     tirupattur: {"ta": "ஜவாது மலைகள்", "en": "Javadhu Hills"},
@@ -138,14 +137,14 @@ face "tamil" {
     erode: {"ta": "பவானி சங்கமேசுவரர்", "en": "Sangameswarar Temple"},
     kallakurichi: {"ta": "திருக்கோவிலூர் கோயில்", "en": "Thirukovilur Temple"},
     kanyakumari: {"ta": "விவேகானந்தர் பாறை", "en": "Vivekananda Rock"},
-    karur: {"ta": "கரூர் காவிரிப் பாலம்", "en": "Karur Kaveri Bridge"},
+    karur: {"ta": "கரூர் நகரம்", "en": "Karur City"},
     krishnagiri: {"ta": "கிருஷ்ணகிரி மலைக்கோட்டை", "en": "Krishnagiri Fort"},
     madurai: {"ta": "மீனாட்சி அம்மன் கோயில்", "en": "Meenakshi Amman Temple"},
     mayiladuthurai: {"ta": "மயிலாடுதுறை மயூரநாதர்", "en": "Mayuranathaswami Temple"},
     nagore: {"ta": "நாகூர் தர்கா", "en": "Nagore Dargah"},
-    namakkal: {"ta": "நாமக்கல் அஞ்சனேயர்", "en": "Namakkal Anjaneyar"},
+    namakkal: {"ta": "நாமக்கல் நரசிம்மர் கோயில்", "en": "Namakkal Narasimhar Temple"},
     nilgiris_train: {"ta": "நீலகிரி மலைப்பாதை", "en": "Nilgiri Mountain Railway"},
-    perambalur: {"ta": "ரங்கநாதசுவாமி கோயில்", "en": "Ranganathaswami Temple"},
+    perambalur: {"ta": "வாலிகண்டபுரம் கோயில்", "en": "Valikandapuram Temple"},
     pudukkottai: {"ta": "சித்தன்னவாசல் குகைக்கோயில்", "en": "Sithannavasal Caves"},
     rameswaram: {"ta": "ராமேசுவரம் கோயில்", "en": "Rameswaram Temple"},
     salem_yercaud: {"ta": "யேர்காட் ஏரி", "en": "Yercaud Lake"},
@@ -153,12 +152,12 @@ face "tamil" {
     tenkasi: {"ta": "குற்றாலம் அருவி", "en": "Courtallam Falls"},
     thanjavur: {"ta": "பிரம்மாண்டப் பெருவுடையார்", "en": "Brihadeeswarar Temple"},
     theni: {"ta": "மேகமலை மலைகள்", "en": "Megamalai Hills"},
-    thoothukudi: {"ta": "தூத்துக்குடி துறைமுகம்", "en": "Thoothukudi Harbour"},
+    thoothukudi: {"ta": "திருச்செந்தூர்", "en": "Thiruchendur"},
     trichy_rockfort: {"ta": "திருச்சி மலைக்கோட்டை", "en": "Tiruchirappalli Rockfort"},
     tirunelveli: {"ta": "நெல்லையப்பர் கோயில்", "en": "Nellaiappar Temple"},
     arunachala: {"ta": "அருணாசலம் · கார்த்திகை தீபம்", "en": "Arunachala · Karthigai Deepam"},
     tiruvarur_chariot: {"ta": "திருவாரூர் தேர்த்திருவிழா", "en": "Thyagarajar Chariot"},
-    tiruppur: {"ta": "திருப்பூர் செய்யும் தொழிற்சாலை", "en": "Tiruppur Textile Mills"},
+    tiruppur: {"ta": "திருப்பூர் நொய்யல் ஆறு", "en": "Noyyal River, Tiruppur"},
     viluppuram: {"ta": "விழுப்புரம் கோயில் குளம்", "en": "Viluppuram Temple Tank"},
     virudhunagar: {"ta": "விருதுநகர் கந்தசாமி கோயில்", "en": "Kandaswamy Temple"},
     india_ashoka: {"ta": "இந்தியா · அசோக தூண்", "en": "India · Ashoka Pillar"},
@@ -262,6 +261,7 @@ face "tamil" {
     {k: "germany", art: "brandenburg"},
     {k: "moscow", art: "st_basil"},
     {k: "russia", art: "st_basil"},
+    {k: "russian federation", art: "st_basil"},
     {k: "cairo", art: "pyramids"},
     {k: "giza", art: "pyramids"},
     {k: "egypt", art: "pyramids"},
@@ -278,8 +278,8 @@ face "tamil" {
     {k: "switzerland", art: "alps"},
     {k: "alps", art: "alps"},
     {k: "matterhorn", art: "alps"},
-    {k: "united states", art: "skyline"},
-    {k: "america", art: "skyline"},
+    {k: "united states", art: "liberty"},
+    {k: "america", art: "liberty"},
     {k: "antarctica", art: "igloo"}
   ]
   let INDIA_MATCH = [
@@ -397,11 +397,11 @@ face "tamil" {
   let nearest = DISTRICTS.sortBy(dist2)[0]
   let cityHit = DISTRICTS.find(d => contains(" " + city + " ", " " + lower(d.en) + " "))
   let hit = cityHit ?? nearest
-  let worldHit = WORLD_MATCH.find(w => contains(placeWords, w.k))
-  let indiaHit = INDIA_MATCH.find(w => contains(placeWords, w.k))
+  let worldHit = WORLD_MATCH.find(w => contains(" ${placeWords} ", " ${w.k} "))
+  let indiaHit = INDIA_MATCH.find(w => contains(" ${placeWords} ", " ${w.k} "))
   let climateArt = cont == "africa" ? (abs(lat) < 28 ? "acacia" : "pyramids")
     : cont == "europe" ? "castle"
-    : cont == "north america" ? "skyline"
+    : cont == "north america" ? "liberty"
     : cont == "south america" ? "christ_redeemer"
     : cont == "oceania" ? "sydney_opera"
     : cont == "asia" ? "pagoda"
@@ -424,8 +424,8 @@ face "tamil" {
   let headlineTa = bIdx >= 0 ? info.ta : placeTa
   let headlineEn = bIdx >= 0 ? info.en : placeEn
   let caption = bIdx >= 0 ? "படங்கள் ${bIdx + 1}/${len(galleryKeys)} · ${info.en}"
-    : here.available ? (inTN ? "${get(ART_INFO, artKey, {ta: "", en: ""}).en} · ${fixed(lat, 2)}°N ${fixed(lon, 2)}°E"
-      : "${fixed(lat, 2)}°, ${fixed(lon, 2)} · ${get(ART_INFO, artKey, {ta: "", en: ""}).en}")
+    : here.available ? (inTN ? info.en
+      : info.en)
     : "உங்கள் இடத்திற்கான படத்தைக் காட்ட ⌖ அழுத்தவும்"
   let isWater = contains(WATER_ARTS, artKey)
   let hour = num(fmtTime(now, "H"))
@@ -529,7 +529,7 @@ face "tamil" {
       Row { fill: width; align: center; gap: 12
         Column { gap: 0
           Text { text: "நேரம் · Now"; style: label; color: muted }
-          Text { text: fmtTime(now, "HH:mm"); fontSize: 32; bold: true; color: #f0b53c }
+          Text { text: fmtTime(now, "HH:mm"); fontSize: 32; bold: true; color: gold }
         }
         Column { gap: 0; weight: 1; align: end
           Text { text: fmtTime(now, "EEE d MMM"); style: small; color: accent; align: end; maxLines: 1 }
@@ -552,13 +552,13 @@ face "tamil" {
         }
         Column { gap: 2; align: start; weight: 1
           Row { gap: 6; align: center
-            Text { text: "திருக்குறள்"; fontSize: 12; bold: true; color: #f0b53c }
+            Text { text: "திருக்குறள்"; fontSize: 12; bold: true; color: gold }
             Text { text: "· தினசரி · daily · குறள் ${kural.n}"; fontSize: 10; color: muted }
           }
-          Text { text: "அதிகாரம் ${adh} · ${adhName}"; fontSize: 11; bold: true; color: #e7d1a6; maxLines: 1 }
-          Text { text: kural.ta1; fontSize: kSize; color: #ffe6a8; maxLines: 2 }
-          Text { text: kural.ta2; fontSize: kSize; color: #ffe6a8; maxLines: 2 }
-          Text { text: kural.en; fontSize: 10; color: muted; maxLines: 4 }
+          Text { text: "அதிகாரம் ${adh} · ${adhName}"; fontSize: 11; bold: true; color: foreground; maxLines: 1 }
+          Text { text: kural.ta1; fontSize: kSize; color: foreground; maxLines: 2 }
+          Text { text: kural.ta2; fontSize: kSize; color: foreground; maxLines: 2 }
+          Text { text: kural.en; fontSize: 11; color: alpha(foreground, 0.8); maxLines: 4 }
         }
       }
     }
@@ -566,11 +566,11 @@ face "tamil" {
     // ---- Header ----
     Row { fill: width; align: center; gap: 8
       Column { gap: 2; weight: 1
-        Text { text: "தமிழ்நாடு"; fontSize: 25; bold: true; color: #f0b53c; letterSpacing: 1 }
+        Text { text: "தமிழ்நாடு"; fontSize: 25; bold: true; color: gold; letterSpacing: 1 }
         Text { text: "தினசரி குறள் · இடம் · நாள்காட்டி"; style: label; color: muted }
       }
       Box { width: 40; height: 40; radius: 10 * corners; background: alpha(surface, 0.86); border: 1; borderColor: alpha(#f0b53c, 0.6); align: center; onTap: { haptic("light"); launcher("page:1") }
-        Text { text: "✕"; fontSize: 18; bold: true; color: #e7d1a6; align: center }
+        Text { text: "✕"; fontSize: 18; bold: true; color: foreground; align: center }
       }
     }
 
@@ -663,7 +663,7 @@ face "tamil" {
         }
       }
       Box { weight: 1; height: 30; radius: 8 * corners; background: alpha(surface, 0.86); border: 1; borderColor: alpha(border, 0.6); align: center
-        Text { text: here.available ? (inTN ? "⌖ தமிழ்நாடு · ${hit.ta}" : "⌖ ${placeEn}") : "⌖ Enable location · இடம்"; fontSize: 12; maxLines: 1; color: here.available ? foreground : #f0b53c; align: center
+        Text { text: here.available ? (inTN ? "⌖ தமிழ்நாடு · ${hit.ta}" : "⌖ ${placeEn}") : "⌖ Enable location · இடம்"; fontSize: 12; maxLines: 1; color: here.available ? foreground : gold; align: center
           onTap: location("request")
         }
       }
@@ -696,7 +696,7 @@ face "tamil" {
         Column { gap: 6
           Row { fill: width; align: center; gap: 6
             Column { gap: 0; weight: 1
-              Text { text: "${TA_MONTHS[vm - 1]} ${vy}"; fontSize: 18; bold: true; color: #f0b53c }
+              Text { text: "${TA_MONTHS[vm - 1]} ${vy}"; fontSize: 18; bold: true; color: gold }
               Text { text: "${EN_MONTHS[vm - 1]} ${vy} · ${TA_WDAYS_FULL[indexOf(WEEKDAYS_EN, fmtTime(firstTs, "EEE", null, "en"))] ?? ""}"; style: label; color: muted }
             }
             Box { width: 30; height: 30; radius: 8 * corners; background: alpha(foreground, 0.06); align: center
@@ -768,7 +768,7 @@ face "tamil" {
     Box { fill: width; padding: [12, 10]; radius: 10 * corners; background: alpha(surface, 0.86); border: 1; borderColor: alpha(border, 0.65)
       Column { gap: 1; onTap: { if al.app != null { androidApp(al.app) } else { settings("sound") } }
         Text { text: "அலாரம் · Next alarm"; style: label; color: muted }
-        Text { text: al.time != null ? fmtTime(al.time, "HH:mm") : "—"; fontSize: 21; bold: true; color: al.time != null ? #f0b53c : muted }
+        Text { text: al.time != null ? fmtTime(al.time, "HH:mm") : "—"; fontSize: 21; bold: true; color: al.time != null ? gold : muted }
         Text { text: al.time != null ? fmtTime(al.time, "EEE d MMM") + " · " + fmtAgo(al.time, now) : "அலாரம் இல்லை · none set"; style: label; color: muted; maxLines: 1 }
       }
     }
@@ -836,8 +836,8 @@ face "tamil" {
               }
             }
             Column { gap: 2; weight: 1
-              Text { text: md.title; fontSize: 15; bold: true; color: #f0b53c; maxLines: 1 }
-              Text { text: md.artist != null ? md.artist : (md.app ?? ""); style: small; color: #e7d1a6; maxLines: 1 }
+              Text { text: md.title; fontSize: 15; bold: true; color: gold; maxLines: 1 }
+              Text { text: md.artist != null ? md.artist : (md.app ?? ""); style: small; color: foreground; maxLines: 1 }
               Text { text: md.album ?? md.app ?? ""; style: label; color: muted; maxLines: 1 }
             }
           }
@@ -856,7 +856,7 @@ face "tamil" {
               Text { text: "⏮"; fontSize: 16; color: foreground; align: center }
             }
             Box { weight: 1; height: 34; radius: 8 * corners; background: alpha(accent, 0.25); border: 1; borderColor: accent; align: center; onTap: media("toggle")
-              Text { text: md.playing ? "⏸ நிறுத்து" : "▶ இயக்கு"; fontSize: 13; bold: true; color: #f0b53c; align: center; maxLines: 1 }
+              Text { text: md.playing ? "⏸ நிறுத்து" : "▶ இயக்கு"; fontSize: 13; bold: true; color: gold; align: center; maxLines: 1 }
             }
             Box { weight: 1; height: 34; radius: 8 * corners; background: alpha(foreground, 0.06); border: 1; borderColor: alpha(border, 0.6); align: center; onTap: media("next")
               Text { text: "⏭"; fontSize: 16; color: foreground; align: center }

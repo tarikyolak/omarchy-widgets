@@ -8,11 +8,15 @@ on a phone with this launcher). What it shows:
 - a **photo of the landmark** of the district the phone is in (all 38 districts of Tamil Nadu, plus
   India and world landmarks as fallbacks), with the weather
 - a **Tamil monthly calendar** with the day and events, the time and day progress
-- battery, storage, alarm, environment, steps, and a full **now-playing** card
+- battery, storage, alarm, quick switches, volume, and a full **now-playing** card
 
 It runs no shell commands and installs no packages. It reads only what its review lists: the
-phone's approximate location (for the district and weather), Android notifications (for the
-now-playing card), calendar events, and today's step count.
+phone's approximate location (for the district and weather), what's playing (which Android ties to
+notification access), and calendar events.
+
+The location, rounded to about 1 km, goes to [BigDataCloud](https://www.bigdatacloud.com) for the
+district's name and to [wttr.in](https://wttr.in) for the weather. Photos load from Wikimedia, and
+outside India the city's name goes to Wikipedia for its article's picture.
 
 ## Credits
 
