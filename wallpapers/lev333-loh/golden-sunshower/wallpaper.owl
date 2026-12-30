@@ -1,0 +1,528 @@
+wallpaper "golden sunshower" {
+  // Warm rain falling through golden sunbeams over a misty valley and rain-rippled lake,
+  // with raindrops landing and trickling down the glass, refracting the sun and ridges behind.
+  // Deepens gently at night, shifts with the phone's tilt, glows warmer while charging, and rests on battery saver.
+  meta { owl: 32; description: "Warm rain falling through golden sunbeams over a valley and rippled lake, with drops trickling down the glass"; version: "1.0.0"; license: "MIT"; category: "world" }
+
+  source modes = android.modes
+  source now = clock every 1m
+  source tilt = android.motion
+  source bat = android.battery
+
+  background: mix(background, #140b06, 0.6)
+  fps: modes.saver ? 0 : 30
+
+  // The hour with minutes (e.g. 17.5 at 5:30 PM).
+  let hour = num(fmtTime(now, "H"), 17) + num(fmtTime(now, "m"), 0) / 60
+  // Stays a warm golden sunshower around the clock: radiant by day, deeper amber dusk at night.
+  let daylight = hour < 12 ? clamp((hour - 5.5) / 2.5, 0, 1) : clamp((21.5 - hour) / 3.0, 0, 1)
+  let golden = max(
+    clamp(1 - abs(hour - 7.0) / 2.5, 0, 1),
+    clamp(1 - abs(hour - 17.8) / 3.0, 0, 1)
+  )
+
+  state leanX = 0
+  state leanY = 0
+  state charge = 0
+  every frame {
+    leanX = leanX + ((tilt.x ?? 0) - leanX) * min(1, dt * 3.5)
+    leanY = leanY + ((tilt.y ?? 0.6) - 0.6 - leanY) * min(1, dt * 3)
+    charge = charge + ((bat.charging ? 1 : 0) - charge) * min(1, dt * 1.5)
+  }
+
+  Shader {
+    fill: true
+    fallback: mix(background, #140b06, 0.6)
+    uniforms: {
+      base: background,
+      acc: accent,
+      sunCol: yellow,
+      warmCol: orange,
+      lean: [leanX, leanY],
+      daylight: daylight,
+      golden: golden,
+      charge: charge
+    }
+    code: """
+      uniform half4 base;
+      uniform half4 acc;
+      uniform half4 sunCol;
+      uniform half4 warmCol;
+      uniform float2 lean;
+      uniform float daylight;
+      uniform float golden;
+      uniform float charge;
+
+      float h11(float p) {
+        p = fract(p * 0.1031);
+        p *= p + 33.33;
+        p *= p + p;
+        return fract(p);
+      }
+
+      float h21(float2 p) {
+        float3 p3 = fract(float3(p.xyx) * 0.1031);
+        p3 += dot(p3, p3.yzx + 33.33);
+        return fract((p3.x + p3.y) * p3.z);
+      }
+
+      float vnoise(float2 x) {
+        float2 i = floor(x);
+        float2 f = fract(x);
+        f = f * f * (3.0 - 2.0 * f);
+        float a = h21(i);
+        float b = h21(i + float2(1.0, 0.0));
+        float c = h21(i + float2(0.0, 1.0));
+        float d = h21(i + float2(1.0, 1.0));
+        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+      }
+
+      // 3-octave FBM (3 loop turns)
+      float fbm3(float2 x) {
+        float v = 0.0;
+        float a = 0.5;
+        for (int i = 0; i < 3; i++) {
+          v += a * vnoise(x);
+          x = x * 2.05 + float2(13.7, 7.3);
+          a *= 0.5;
+        }
+        return v;
+      }
+
+      // Natural organic mountain ridge profile
+      float ridge(float x, float freq, float seed) {
+        return 0.50 * sin(x * freq + seed)
+             + 0.27 * sin(x * freq * 2.17 + seed * 1.6 + 1.2)
+             + 0.13 * sin(x * freq * 4.53 - seed * 0.9 + 2.4)
+             + 0.06 * sin(x * freq * 9.30 + seed * 2.3);
+      }
+
+      // Expanding concentric raindrop ripples across the golden lake surface (perspective-foreshortened)
+      float lakeRipplesLayer(float2 uv, float waterY, float t, float seed, float scaleX, float scaleY) {
+        float depth = clamp((uv.y - waterY) / max(1.0 - waterY, 0.01), 0.0, 1.0);
+        float perspY = pow(depth, 0.62) * scaleY;
+        float perspX = (uv.x - 0.5) / (0.30 + depth * 0.85) * scaleX + seed * 3.7;
+        float2 grid = float2(perspX, perspY);
+        float2 cell = floor(grid);
+        float2 f = fract(grid) - 0.5;
+
+        float rnd = h21(cell + seed * 41.7);
+        if (rnd < 0.44) {
+          return 0.0;
+        }
+
+        float cycle = fract(t * (0.48 + 0.36 * fract(rnd * 6.1)) + rnd * 17.3);
+        float2 c = float2(h21(cell + seed * 11.3) - 0.5, h21(cell + seed * 29.7) - 0.5) * 0.38;
+        float2 d = f - c;
+        // Foreshorten rings into delicate horizontal ellipses on water
+        float r = length(float2(d.x, d.y * 2.7));
+
+        float ringR = 0.05 + cycle * 0.42;
+        float ring1 = exp(-pow((r - ringR) * 24.0, 2.0));
+        float ring2 = exp(-pow((r - max(ringR - 0.10, 0.0)) * 28.0, 2.0)) * 0.45 * smoothstep(0.08, 0.16, ringR);
+        float env = smoothstep(0.0, 0.14, cycle) * pow(1.0 - cycle, 1.65);
+        float shoreFade = smoothstep(0.03, 0.18, depth);
+        return (ring1 + ring2) * env * shoreFade;
+      }
+
+      float lakeRipples(float2 uv, float waterY, float t) {
+        float r1 = lakeRipplesLayer(uv, waterY, t, 1.0, 5.4, 6.4);
+        float r2 = lakeRipplesLayer(uv + float2(0.13, 0.04), waterY, t, 2.0, 7.6, 8.8);
+        return clamp(r1 + r2 * 0.72, 0.0, 1.1);
+      }
+
+      // Evaluates the sunlit sky, backlit clouds, sunbeams, and layered ridges (above the water line)
+      float3 skyAndRidges(float2 uv, float scrAspect, float t, float waterY) {
+        float2 auv = float2(uv.x * scrAspect, uv.y);
+
+        float baseLum = dot(base.rgb, float3(0.299, 0.587, 0.114));
+        float isLight = smoothstep(0.45, 0.65, baseLum);
+
+        // Rich amber-gold core blended gently with the user's Omarchy theme colors
+        float3 goldCore = mix(float3(0.99, 0.62, 0.12), mix(acc.rgb, sunCol.rgb, 0.55), 0.30);
+        float3 honeyGlow = mix(float3(1.0, 0.87, 0.50), sunCol.rgb, 0.22);
+        float3 copperWarm = mix(float3(0.86, 0.39, 0.10), warmCol.rgb, 0.30);
+
+        // Warmth stays vibrant 24/7: deeper cozy amber dusk at night, blazing golden hour by day
+        float warmFactor = mix(0.68, 1.0, daylight);
+
+        // Sky gradient: deep warm zenith (great clock readability) -> rich amber -> glowing honey horizon
+        float3 zenithDark = mix(float3(0.10, 0.06, 0.05), base.rgb * 0.72, 0.32);
+        float3 zenithDay  = mix(float3(0.17, 0.11, 0.08), base.rgb * 0.55, 0.25);
+        float3 zenithLightTheme = mix(float3(0.28, 0.18, 0.12), base.rgb * 0.45, 0.25);
+        float3 zenith = mix(mix(zenithDark, zenithDay, daylight), zenithLightTheme, isLight * 0.55);
+
+        float3 midSky = mix(float3(0.46, 0.21, 0.08), mix(copperWarm, goldCore, 0.35), warmFactor);
+        float3 horizon = mix(float3(0.82, 0.46, 0.15), mix(goldCore, honeyGlow, 0.48 + 0.18 * golden), warmFactor);
+
+        float hNorm = clamp(uv.y / waterY, 0.0, 1.0);
+        float3 col = mix(zenith, midSky, smoothstep(0.05, 0.54, hNorm));
+        col = mix(col, horizon, smoothstep(0.42, 0.96, hNorm));
+
+        // Glowing low sun peeking through rain clouds on the right
+        float2 sunPos = float2(scrAspect * (0.74 + lean.x * 0.03), waterY * 0.42 + lean.y * 0.015);
+        float2 fromSun = auv - sunPos;
+        float sunDist = length(fromSun);
+
+        float sunBoost = (0.72 + 0.28 * daylight) * (1.0 + 0.16 * charge + 0.12 * golden);
+        float sunCore = exp(-sunDist * sunDist / 0.0014) * 1.35;
+        float sunInner = exp(-sunDist * 5.2) * 0.68;
+        float sunOuter = exp(-sunDist * 1.9) * 0.30;
+        col += mix(goldCore, float3(1.0, 0.96, 0.82), 0.72) * (sunCore + sunInner + sunOuter) * sunBoost;
+
+        // Layered backlit horizontal rain-cloud banks drifting right-to-left with molten gold rims
+        float2 cloudUv = float2(auv.x * 1.45 + t * 0.015 + lean.x * 0.032, uv.y * 7.4);
+        float c1 = fbm3(cloudUv);
+        float c2 = fbm3(cloudUv * 1.85 + float2(-t * 0.009, 4.2));
+        float cloudShape = smoothstep(0.42, 0.78, c1 * 0.65 + c2 * 0.35) * smoothstep(waterY * 0.90, waterY * 0.18, uv.y);
+
+        float nearSun = exp(-sunDist * 2.4);
+        float cloudRim = smoothstep(0.38, 0.60, c1) * (1.0 - smoothstep(0.58, 0.84, c1));
+        float3 cloudBelly = mix(midSky * 0.52, copperWarm * 0.48, 0.45);
+        float3 cloudEdge = mix(copperWarm, honeyGlow, clamp(0.48 + nearSun * 0.52, 0.0, 1.0));
+        float3 cloudCol = mix(cloudBelly, cloudEdge, clamp(cloudRim * 1.35 + nearSun * 0.70, 0.0, 1.0));
+        col = mix(col, cloudCol, cloudShape * 0.48);
+
+        // Volumetric diagonal sunbeams pouring down-left through the rain
+        float angle = atan(fromSun.y, -fromSun.x);
+        float beam1 = pow(0.5 + 0.5 * sin(angle * 9.0 + t * 0.16), 3.0);
+        float beam2 = pow(0.5 + 0.5 * sin(angle * 17.0 - t * 0.13 + 1.8), 4.0);
+        float beamMask = exp(-sunDist * 1.15) * smoothstep(-0.25, 0.45, fromSun.y);
+        float shafts = (beam1 * 0.62 + beam2 * 0.38) * beamMask;
+        col += mix(goldCore, honeyGlow, 0.60) * shafts * 0.30 * sunBoost;
+
+        // Layer 1: Distant hazy mountain range glowing in amber rain-mist
+        float rFar = waterY - 0.135 - 0.055 * ridge(auv.x + lean.x * 0.025, 4.1, 1.4);
+        if (uv.y > rFar - 0.008) {
+          float mFar = smoothstep(rFar - 0.0025, rFar + 0.0025, uv.y);
+          float sunEdge = exp(-abs(auv.x - sunPos.x) * 2.4);
+          float3 farCol = mix(float3(0.32, 0.16, 0.08), mix(copperWarm, goldCore, 0.45), 0.35 + 0.35 * sunEdge) * warmFactor;
+          // Atmospheric rain haze lifting toward the valley floor
+          farCol = mix(farCol, horizon * 0.82, smoothstep(rFar, waterY, uv.y) * 0.42);
+          col = mix(col, farCol, mFar * 0.88);
+        }
+
+        // Layer 2: Mid mountain ridge with warm golden crest rim-light
+        float rMid = waterY - 0.072 - 0.044 * ridge(auv.x + lean.x * 0.055, 5.6, 5.1);
+        if (uv.y > rMid - 0.008) {
+          float mMid = smoothstep(rMid - 0.002, rMid + 0.002, uv.y);
+          float crest = exp(-abs(uv.y - rMid) * 90.0) * (0.40 + 0.60 * exp(-abs(auv.x - sunPos.x) * 2.3));
+          float3 midCol = mix(float3(0.16, 0.08, 0.04), float3(0.24, 0.12, 0.06), warmFactor);
+          midCol = mix(midCol, horizon * 0.55, smoothstep(rMid, waterY, uv.y) * 0.30);
+          midCol += honeyGlow * crest * 0.42 * sunBoost;
+          col = mix(col, midCol, mMid * 0.96);
+        }
+
+        // Layer 3: Near shoreline wooded promontories framing the left & right edges of the lake
+        float shoreCurve = smoothstep(0.16, 0.46, abs(uv.x - 0.52));
+        float pines = 0.0055 * vnoise(float2(auv.x * 115.0 + 2.3, 1.7)) + 0.004 * vnoise(float2(auv.x * 260.0 + 7.1, 4.3));
+        float rNear = waterY - (0.010 + 0.044 * shoreCurve + 0.014 * ridge(auv.x + lean.x * 0.085, 7.2, 9.2) + pines * (0.35 + 1.15 * shoreCurve));
+        if (uv.y > rNear - 0.006) {
+          float mNear = smoothstep(rNear - 0.0018, rNear + 0.0018, uv.y);
+          float3 nearCol = float3(0.08, 0.045, 0.025);
+          float rim = exp(-abs(uv.y - rNear) * 110.0) * exp(-abs(auv.x - sunPos.x) * 2.0);
+          nearCol += goldCore * rim * 0.36 * sunBoost;
+          col = mix(col, nearCol, mNear);
+        }
+
+        // Soft glowing mist right along the lake horizon
+        float mist = exp(-pow((uv.y - waterY) / 0.038, 2.0)) * 0.26 * warmFactor;
+        col = mix(col, honeyGlow, mist);
+
+        return col;
+      }
+
+      // Full valley + rain-rippled reflective lake scene
+      float3 fullScene(float2 uv, float scrAspect, float t) {
+        float waterY = 0.695;
+        if (uv.y <= waterY) {
+          return skyAndRidges(uv, scrAspect, t, waterY);
+        }
+
+        // Below horizon: reflective golden lake disturbed by gentle breeze & raindrop ripples
+        float depth = clamp((uv.y - waterY) / max(1.0 - waterY, 0.01), 0.0, 1.0);
+        float ripples = lakeRipples(uv, waterY, t);
+
+        // Natural broken horizontal water ripples & shimmer (no regular sine zigzags)
+        float wNoise1 = vnoise(float2(uv.x * 26.0, uv.y * 155.0 - t * 2.4)) - 0.5;
+        float wNoise2 = vnoise(float2(uv.x * 58.0 - t * 0.6, uv.y * 290.0 - t * 4.2)) - 0.5;
+        float waveX = (wNoise1 * 0.7 + wNoise2 * 0.3) * (0.006 + 0.016 * depth);
+        float waveY = (wNoise2 * 0.6 + wNoise1 * 0.4) * (0.003 + 0.008 * depth);
+
+        float2 reflUv = float2(
+          clamp(uv.x + waveX + ripples * 0.010, 0.002, 0.998),
+          clamp(waterY - (uv.y - waterY) * 0.92 + waveY - ripples * 0.011, 0.01, waterY - 0.001)
+        );
+
+        float3 refl = skyAndRidges(reflUv, scrAspect, t, waterY);
+
+        // Water deepens gracefully toward the bottom foreground for crisp home-tile contrast
+        float3 waterTint = mix(float3(0.84, 0.72, 0.56), float3(0.24, 0.14, 0.08), pow(depth, 0.85));
+        float3 col = refl * waterTint;
+
+        // Organic broken golden sun-glitter path dancing horizontally across the lake ripples
+        float sunX = 0.74 + lean.x * 0.03;
+        float dxSun = abs(uv.x - sunX);
+        float sparkle1 = vnoise(float2(uv.x * 22.0 + t * 0.35, uv.y * 185.0 - t * 3.1));
+        float sparkle2 = vnoise(float2(uv.x * 48.0 - t * 0.55, uv.y * 340.0 - t * 5.2));
+        float glitter = smoothstep(0.46, 0.88, sparkle1 * 0.55 + sparkle2 * 0.45);
+        float sunSpread = 0.006 + depth * 0.044;
+        float sunPath = exp(-dxSun * dxSun / sunSpread) * (0.24 + 0.88 * glitter);
+        col += float3(1.0, 0.87, 0.48) * sunPath * (0.42 + 0.26 * daylight) * (1.0 - depth * 0.38);
+
+        // Delicate sunlit highlights catching the expanding raindrop ripple rings
+        float3 rippleTint = mix(float3(0.98, 0.68, 0.22), float3(1.0, 0.94, 0.72), exp(-dxSun * 2.5));
+        col += rippleTint * ripples * (0.34 + 0.20 * daylight);
+
+        // Crisp subtle horizon line glow
+        float shoreGlow = exp(-depth * 32.0) * 0.22;
+        col += float3(1.0, 0.84, 0.48) * shoreGlow;
+
+        return col;
+      }
+
+      // Organic glass trickle path x(y) strictly bounded inside [-0.22, 0.22] so drops never clip
+      float dropPathX(float yNorm, float baseX, float rnd) {
+        float w = sin(yNorm * 11.0 + rnd * 19.3) * 0.08 + sin(yNorm * 23.0 + rnd * 7.1) * 0.035;
+        return clamp(baseX + w, -0.22, 0.22);
+      }
+
+      // Realistic glass raindrop layer: drops land cleanly, trickle purely downward with
+      // sticky-slip gravity surges, and leave tiny glistening micro-beads along their path.
+      float4 glassTrickleLayer(float2 auv, float t, float cols, float rows, float speed, float seed, float sparsity, float radMin, float radMax) {
+        float2 cellCoord = float2(auv.x * cols, auv.y * rows);
+        float colId = floor(cellCoord.x);
+        cellCoord.y += h11(colId + seed * 37.3) * 7.1;
+
+        float2 id = floor(cellCoord);
+        float2 gv = fract(cellCoord) - 0.5;
+
+        float rndBase = h21(id + seed * 59.7);
+        float dropRate = speed * (0.72 + 0.56 * fract(rndBase * 4.13));
+        float rawCycle = t * dropRate + rndBase * 17.0;
+        float cycleId = floor(rawCycle);
+        float phase = fract(rawCycle);
+
+        float rnd = h21(id + float2(cycleId * 3.7, seed * 91.1));
+        if (rnd < sparsity) {
+          return float4(0.0);
+        }
+
+        // Monotonic sticky-slip downward trickle
+        float slip = phase - 0.045 * sin(phase * 12.56637);
+        float yDrop = mix(-0.36, 0.36, slip);
+        float baseX = (fract(rnd * 13.7) - 0.5) * 0.24;
+        float xDrop = dropPathX(yDrop, baseX, rnd);
+
+        float lifeEnv = smoothstep(0.0, 0.07, phase) * smoothstep(1.0, 0.86, phase);
+
+        // True square physical offset from drop center (zero stretching or cell clipping)
+        float2 physD = float2((gv.x - xDrop) / cols, (gv.y - yDrop) / rows);
+        float taper = 1.0 + clamp(-physD.y * 18.0, -0.18, 0.26);
+        float2 shapeD = float2(physD.x * taper, physD.y * 0.78);
+
+        float physRad = mix(radMin, radMax, fract(rnd * 17.9)) * (0.75 + 0.25 * lifeEnv);
+        float dist = length(shapeD);
+        float mainMask = smoothstep(physRad, physRad * 0.66, dist) * lifeEnv;
+
+        float2 mainNorm = float2(0.0);
+        if (mainMask > 0.001) {
+          mainNorm = (shapeD / max(physRad, 0.0005)) * mainMask;
+        }
+
+        // Tiny wet micro-beads clinging along the exact wavy path above the falling drop
+        float trailMask = 0.0;
+        float2 trailNorm = float2(0.0);
+        if (gv.y > -0.37 && gv.y < yDrop - 0.015) {
+          float pathX = dropPathX(gv.y, baseX, rnd);
+          float beads = 14.0;
+          float by = fract(gv.y * beads) - 0.5;
+          float bId = floor(gv.y * beads);
+          float bRnd = h21(float2(id.x * 19.0 + id.y + cycleId * 5.0, bId + seed * 23.0));
+          if (bRnd > 0.44) {
+            float bx = pathX + (bRnd - 0.5) * 0.032;
+            float2 bPhysD = float2((gv.x - bx) / cols, by / (rows * beads));
+            float behind = clamp((yDrop - gv.y) / 0.55, 0.0, 1.0);
+            float ageFade = (1.0 - behind) * smoothstep(0.0, 0.06, yDrop - gv.y);
+            float bRad = mix(0.0019, 0.0039, fract(bRnd * 9.7)) * (0.45 + 0.55 * ageFade) * lifeEnv;
+            float bDist = length(float2(bPhysD.x, bPhysD.y * 0.85));
+            float bm = smoothstep(bRad, bRad * 0.45, bDist) * ageFade;
+            trailMask = bm;
+            if (bm > 0.001) {
+              trailNorm = (bPhysD / max(bRad, 0.0005)) * bm;
+            }
+          }
+        }
+
+        float mask = max(mainMask, trailMask);
+        float2 norm = mainMask >= trailMask ? mainNorm : trailNorm * 0.72;
+        return float4(norm.x, norm.y, mask, mainMask);
+      }
+
+      // Sparse newly-landed micro-droplets clinging on the glass
+      float4 clingingBeads(float2 auv, float t, float scale, float seed, float sparsity) {
+        float2 q = auv * scale;
+        float2 id = floor(q);
+        float2 f = fract(q) - 0.5;
+        float rnd = h21(id + seed * 47.9);
+        if (rnd < sparsity) {
+          return float4(0.0);
+        }
+        float2 c = float2(h21(id + 3.1) - 0.5, h21(id + 8.7) - 0.5) * 0.48;
+        float2 physD = (f - c) / scale;
+        float life = fract(t * (0.07 + 0.06 * fract(rnd * 5.1)) + rnd * 17.0);
+        float env = smoothstep(0.0, 0.06, life) * smoothstep(1.0, 0.72, life);
+        float rad = mix(0.0024, 0.0048, fract(rnd * 11.3)) * env;
+        float dist = length(float2(physD.x, physD.y * 0.88));
+        float m = smoothstep(rad, rad * 0.55, dist) * env;
+        float2 n = m > 0.001 ? (physD / max(rad, 0.0005)) * m : float2(0.0);
+        return float4(n.x, n.y, m, m * 0.8);
+      }
+
+      // Aspect-true diagonal sunlit rain streak layer
+      float rainLayer(float2 auv, float cols, float rows, float speed, float slant, float t, float seed, float widthFrac, float lenMin, float lenMax, float density) {
+        float2 q = auv;
+        q.x += q.y * slant;
+
+        float colId = floor(q.x * cols);
+        float colX = fract(q.x * cols);
+
+        float rCol = h11(colId + seed * 17.3);
+        float rSpd = 0.82 + 0.40 * h11(colId + seed * 41.7);
+        float yScroll = q.y * rows - t * speed * rSpd - rCol * 23.0;
+
+        float rowId = floor(yScroll);
+        float cellY = fract(yScroll);
+
+        float cellRnd = h21(float2(colId, rowId) + seed * 53.1);
+        if (cellRnd < density) {
+          return 0.0;
+        }
+
+        float xCenter = 0.20 + 0.60 * h21(float2(colId + 7.1, rowId + seed * 13.7));
+        float dx = abs(colX - xCenter);
+
+        float streakLen = mix(lenMin, lenMax, fract(cellRnd * 7.13));
+        float startY = 0.12 + (0.86 - streakLen) * fract(cellRnd * 3.77);
+
+        float along = (cellY - startY) / max(streakLen, 0.001);
+        if (along < 0.0 || along > 1.0) {
+          return 0.0;
+        }
+
+        float profile = pow(along, 1.9) * smoothstep(1.0, 0.87, along);
+        float tip = exp(-pow((along - 0.91) / 0.09, 2.0)) * 0.65;
+
+        float w = widthFrac * (0.48 + 0.58 * along);
+        float line = smoothstep(w, w * 0.08, dx);
+
+        float glint = 0.62 + 0.48 * sin(t * 9.5 + cellRnd * 62.8 + auv.y * 14.0);
+        return line * (profile + tip) * glint;
+      }
+
+      // Floating warm sunlit mist motes & tiny star glints drifting in the breeze
+      float sparkleMotes(float2 auv, float scale, float t, float seed, float slant) {
+        float2 q = auv * scale;
+        q.x += t * (0.28 + 0.12 * seed) + auv.y * slant * scale * 0.45;
+        q.y -= t * (0.12 + 0.06 * seed);
+
+        float2 cell = floor(q);
+        float2 f = fract(q);
+
+        float rnd = h21(cell + seed * 91.3);
+        if (rnd < 0.81) {
+          return 0.0;
+        }
+
+        float2 c = float2(
+          0.25 + 0.50 * h21(cell + seed * 12.1 + 3.0),
+          0.25 + 0.50 * h21(cell + seed * 29.7 + 9.0)
+        );
+        float2 d = f - c;
+        float dist = length(d);
+
+        float rad = mix(0.055, 0.115, fract(rnd * 11.7));
+        float halo = smoothstep(rad, rad * 0.12, dist) * 0.34;
+        float core = exp(-dist * dist / (rad * rad * 0.09)) * 0.80;
+        float star = exp(-abs(d.x) * 44.0) * exp(-abs(d.y) * 9.0) + exp(-abs(d.y) * 44.0) * exp(-abs(d.x) * 9.0);
+        star *= step(0.93, rnd) * 0.42;
+
+        float twinkle = 0.40 + 0.60 * sin(t * (2.4 + 2.6 * fract(rnd * 5.3)) + rnd * 50.0);
+        return (halo + core + star) * twinkle;
+      }
+
+      half4 main(float2 p) {
+        float2 uv = p / size;
+        float scrAspect = size.x / max(size.y, 1.0);
+        float2 auv = float2(uv.x * scrAspect, uv.y);
+
+        // Glass raindrops: 2 trickling layers + sparse clinging micro-beads
+        float2 glassUv = auv + float2(lean.x * 0.010, 0.0);
+        float4 dHero  = glassTrickleLayer(glassUv, time, 11.5, 3.0, 0.13, 1.0, 0.50, 0.0068, 0.0112);
+        float4 dMid   = glassTrickleLayer(glassUv + float2(0.041, 0.17), time, 17.5, 4.4, 0.10, 2.0, 0.58, 0.0044, 0.0074);
+        float4 dCling = clingingBeads(glassUv + float2(0.023, 0.31), time, 28.0, 3.0, 0.80);
+
+        float dropMask = max(dHero.z, max(dMid.z, dCling.z));
+        float mainDrop = max(dHero.w, max(dMid.w, dCling.w));
+        float2 dropNorm = dHero.xy * 1.0 + dMid.xy * 0.82 + dCling.xy * 0.62;
+
+        // Refract the sunlit valley & lake cleanly inside each convex water droplet
+        float2 sampleUv = clamp(uv - dropNorm * float2(0.046, 0.032), float2(0.001), float2(0.999));
+        float3 col = fullScene(sampleUv, scrAspect, time);
+        float bgLum = dot(col, float3(0.299, 0.587, 0.114));
+
+        // 3 depth layers of diagonal golden rain falling down-left
+        float windSlant = 0.20 + clamp(lean.x * 0.11, -0.10, 0.10);
+        float rFar  = rainLayer(auv + float2(lean.x * 0.005, 0.0), 82.0, 7.2, 1.55, windSlant * 0.85, time, 1.0, 0.048, 0.34, 0.64, 0.44);
+        float rMid  = rainLayer(auv + float2(lean.x * 0.013, 0.0), 48.0, 5.0, 2.20, windSlant, time, 2.0, 0.060, 0.38, 0.70, 0.48);
+        float rNear = rainLayer(auv + float2(lean.x * 0.025, 0.0), 26.0, 3.4, 2.95, windSlant * 1.12, time, 3.0, 0.070, 0.42, 0.76, 0.56);
+
+        float rainEnergy = rFar * 0.26 + rMid * 0.52 + rNear * 0.70;
+
+        float sunLit = (0.72 + 0.28 * daylight) * clamp(0.55 + 0.55 * smoothstep(0.10, 0.88, uv.x), 0.48, 1.35);
+        float3 goldCore = mix(float3(0.99, 0.62, 0.12), mix(acc.rgb, sunCol.rgb, 0.55), 0.30);
+        float3 brightGold = float3(1.0, 0.95, 0.78);
+        float3 rainTint = mix(goldCore, brightGold, smoothstep(0.20, 0.80, sunLit * 0.75));
+
+        float shadowPop = mix(1.22, 0.74, smoothstep(0.20, 0.85, bgLum));
+        float3 rainLight = rainTint * rainEnergy * sunLit * shadowPop;
+
+        // Floating warm sunlit rain-mist motes
+        float motes1 = sparkleMotes(auv + float2(lean.x * 0.018, 0.0), 17.0, time, 1.0, windSlant);
+        float motes2 = sparkleMotes(auv + float2(lean.x * 0.032, 0.0), 11.0, time, 2.0, windSlant * 1.2);
+        float3 motesLight = mix(goldCore, brightGold, 0.65) * (motes1 * 0.52 + motes2 * 0.42) * (0.55 + 0.50 * sunLit) * (1.0 + 0.22 * charge);
+
+        // Filmic soft-screen composite
+        float3 totalLight = rainLight + motesLight;
+        col = 1.0 - (1.0 - col) * exp(-totalLight * 1.12);
+
+        // Crisp 3D optical shading on the glass raindrops
+        if (dropMask > 0.005) {
+          float nLen = clamp(length(dropNorm), 0.0, 1.0);
+          float nz = sqrt(max(0.0, 1.0 - nLen * nLen));
+          float3 N = normalize(float3(dropNorm.x, dropNorm.y, max(nz, 0.18)));
+          float3 L = normalize(float3(0.62, -0.68, 0.42));
+          float3 H = normalize(L + float3(0.0, 0.0, 1.0));
+
+          float spec = pow(max(dot(N, H), 0.0), 48.0) * 1.18;
+          float caustic = pow(max(dot(N, normalize(float3(-0.55, 0.68, 0.50))), 0.0), 5.0) * 0.38 * mainDrop;
+          float rimShadow = smoothstep(0.48, 0.98, nLen) * max(0.0, dot(normalize(dropNorm + 0.0001), normalize(float2(-0.55, 0.75))));
+
+          col *= (1.0 - rimShadow * 0.34 * dropMask);
+          col = mix(col, col * float3(1.06, 1.03, 0.97), dropMask * 0.28);
+          col += mix(goldCore, brightGold, 0.38) * caustic * dropMask;
+          col += float3(1.0, 0.98, 0.90) * spec * dropMask;
+        }
+
+        // Gentle top vignette so Android lock-screen clock stays crisp & legible
+        float topLegibility = smoothstep(0.0, 0.17, uv.y);
+        col *= mix(float3(0.74, 0.70, 0.66), float3(1.0), topLegibility);
+
+        // Micro-dither to prevent banding
+        col += (fract(sin(dot(floor(p), float2(12.9898, 78.233))) * 43758.5453) - 0.5) / 180.0;
+
+        return half4(clamp(col, 0.0, 1.0), 1.0);
+      }
+    """
+  }
+}
