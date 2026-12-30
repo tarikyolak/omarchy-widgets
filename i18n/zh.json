@@ -336,6 +336,14 @@
         "description": "Show a random photo from your Camera folder every 15 minutes. Tap for another."
       }
     },
+    "ashevtsov465-del/app-notifications": {
+      "name": "应用通知",
+      "description": "手机通知按应用分组为卡片。点按卡片展开，点按通知可打开、回复或操作；滑动两次移除，全部清除需再次点按。需要通知访问权限。",
+      "source": {
+        "name": "app-notifications",
+        "description": "Phone notifications grouped by app into cards. Tap a card to expand, tap a note to open, reply or act; swipe twice to dismiss; clear all needs a second tap. Needs notification access."
+      }
+    },
     "asphyksia/companion": {
       "name": "伙伴",
       "description": "拥有自己基因组的代理核心：派生种子决定其形态和颜色，使用会让它变化，稀有抽取会出现极光、日食或 1/4096 的闪光形态。",
@@ -886,6 +894,14 @@
       "source": {
         "name": "pins slideshow",
         "description": "A photo slideshow from a phone folder: random, in order or newest first, at the interval you choose. Tap for controls."
+      }
+    },
+    "dreamucxe/vault-graph": {
+      "name": "笔记库图谱",
+      "description": "设置 Obsidian 笔记库文件夹：笔记化为圆点，双向链接化为丝线，组成自动更新的旋转 3D 球体。拖动旋转，点按圆点聚焦。",
+      "source": {
+        "name": "Vault Graph",
+        "description": "Set your Obsidian vault folder; notes become dots and wikilinks threads in a spinning 3D sphere, rebuilt automatically and with ↻. Drag to spin; tap a dot to focus it."
       }
     },
     "edevsiv/artico-agentes": {
@@ -6468,6 +6484,14 @@
         "description": "A compact home dashboard with an overview clock, monthly calendar, and cards for battery, charging, storage, weather, music, memory, alarm and network"
       }
     },
+    "mechneerd/tamil": {
+      "name": "泰米尔",
+      "description": "泰米尔纳德邦一览：每日《蒂鲁古拉尔》及其章节、所在地区的地标照片（全部 38 个地区）、泰米尔日历、电池、存储、闹钟和音乐",
+      "source": {
+        "name": "tamil",
+        "description": "Tamil Nadu at a glance: the daily Thirukkural with its adhigaram, photos of your district's landmark (all 38 districts), Tamil calendar, battery, storage, alarm and music"
+      }
+    },
     "melzlord/network": {
       "name": "网络",
       "description": "查看 IP 地址、VPN 状态、Wi-Fi、移动数据和蓝牙音频，并可进行 ping 测试。公网 IP 来自 ipify.org。",
@@ -6892,6 +6916,14 @@
         "description": "A Christmas card: snow over a lit tree, the time and the countdown, the local weather, your most used apps and a place for notes"
       }
     },
+    "tcsenpai/comic-news": {
+      "name": "漫画新闻",
+      "description": "全屏显示 daily.dev 和 Hacker News，以斜切的赛博朋克漫画分格呈现",
+      "source": {
+        "name": "comic news",
+        "description": "daily.dev and Hacker News full screen, as diagonal cyberpunk comic panels"
+      }
+    },
     "thecloudranger/muslim-panel": {
       "name": "muslim-panel",
       "description": "时钟下方是礼拜时间；旁边是《穆斯林堡垒》（Hisnul Muslim）、《古兰经》和每日圣训，采用羊皮纸、墨色和栗色风格",
@@ -7294,6 +7326,14 @@
       "source": {
         "name": "japanese-ink",
         "description": "Sepia washi paper with living sumi-e ink: brush-painted mountains, black and vermilion koi, bamboo, sakura and birds"
+      }
+    },
+    "lev333-loh/golden-sunshower": {
+      "name": "金色太阳雨",
+      "description": "温暖的雨穿过金色阳光，落在山谷与泛起涟漪的湖面上，水珠沿玻璃滑落",
+      "source": {
+        "name": "golden sunshower",
+        "description": "Warm rain falling through golden sunbeams over a valley and rippled lake, with drops trickling down the glass"
       }
     },
     "shrekisss/alice-violet": {

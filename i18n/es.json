@@ -336,6 +336,14 @@
         "description": "Show a random photo from your Camera folder every 15 minutes. Tap for another."
       }
     },
+    "ashevtsov465-del/app-notifications": {
+      "name": "notificaciones por app",
+      "description": "Las notificaciones del móvil agrupadas por app en tarjetas. Toca una tarjeta para desplegarla y una nota para abrirla o responder; desliza dos veces para descartar. Requiere acceso a notificaciones.",
+      "source": {
+        "name": "app-notifications",
+        "description": "Phone notifications grouped by app into cards. Tap a card to expand, tap a note to open, reply or act; swipe twice to dismiss; clear all needs a second tap. Needs notification access."
+      }
+    },
     "asphyksia/companion": {
       "name": "compañero",
       "description": "Un núcleo de agente con su propio genoma: una semilla derivada define su forma y color, el uso lo moldea y las tiradas raras dan aurora, eclipse o un shiny de uno entre 4096.",
@@ -886,6 +894,14 @@
       "source": {
         "name": "pins slideshow",
         "description": "A photo slideshow from a phone folder: random, in order or newest first, at the interval you choose. Tap for controls."
+      }
+    },
+    "dreamucxe/vault-graph": {
+      "name": "grafo del vault",
+      "description": "Indica la carpeta de tu vault de Obsidian: las notas son puntos y los wikilinks, hilos de una esfera 3D giratoria que se actualiza sola. Arrastra para girarla; toca un punto para enfocarlo.",
+      "source": {
+        "name": "Vault Graph",
+        "description": "Set your Obsidian vault folder; notes become dots and wikilinks threads in a spinning 3D sphere, rebuilt automatically and with ↻. Drag to spin; tap a dot to focus it."
       }
     },
     "edevsiv/artico-agentes": {
@@ -6468,6 +6484,14 @@
         "description": "A compact home dashboard with an overview clock, monthly calendar, and cards for battery, charging, storage, weather, music, memory, alarm and network"
       }
     },
+    "mechneerd/tamil": {
+      "name": "tamil",
+      "description": "Tamil Nadu de un vistazo: el Thirukkural diario con su capítulo, fotos del lugar emblemático de tu distrito (los 38), calendario tamil, batería, almacenamiento, alarma y música",
+      "source": {
+        "name": "tamil",
+        "description": "Tamil Nadu at a glance: the daily Thirukkural with its adhigaram, photos of your district's landmark (all 38 districts), Tamil calendar, battery, storage, alarm and music"
+      }
+    },
     "melzlord/network": {
       "name": "Red",
       "description": "Consulta direcciones IP, estado de la VPN, wifi, datos móviles y audio Bluetooth, y haz pruebas de ping. La IP pública viene de ipify.org.",
@@ -6892,6 +6916,14 @@
         "description": "A Christmas card: snow over a lit tree, the time and the countdown, the local weather, your most used apps and a place for notes"
       }
     },
+    "tcsenpai/comic-news": {
+      "name": "noticias en cómic",
+      "description": "daily.dev y Hacker News a pantalla completa, en viñetas diagonales de cómic cyberpunk",
+      "source": {
+        "name": "comic news",
+        "description": "daily.dev and Hacker News full screen, as diagonal cyberpunk comic panels"
+      }
+    },
     "thecloudranger/muslim-panel": {
       "name": "muslim-panel",
       "description": "Horarios de oración bajo el reloj; Fortificación (Hisnul Muslim), el Corán y un hadiz diario al lado, en pergamino, tinta y granate",
@@ -7294,6 +7326,14 @@
       "source": {
         "name": "japanese-ink",
         "description": "Sepia washi paper with living sumi-e ink: brush-painted mountains, black and vermilion koi, bamboo, sakura and birds"
+      }
+    },
+    "lev333-loh/golden-sunshower": {
+      "name": "lluvia dorada",
+      "description": "Lluvia cálida entre rayos de sol dorados sobre un valle y un lago ondulado, con gotas que resbalan por el cristal",
+      "source": {
+        "name": "golden sunshower",
+        "description": "Warm rain falling through golden sunbeams over a valley and rippled lake, with drops trickling down the glass"
       }
     },
     "shrekisss/alice-violet": {

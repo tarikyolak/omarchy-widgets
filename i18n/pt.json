@@ -336,6 +336,14 @@
         "description": "Show a random photo from your Camera folder every 15 minutes. Tap for another."
       }
     },
+    "ashevtsov465-del/app-notifications": {
+      "name": "notificações por app",
+      "description": "Notificações do celular agrupadas por app em cartões. Toque num cartão para expandir e numa nota para abrir ou responder; deslize duas vezes para dispensar. Precisa de acesso às notificações.",
+      "source": {
+        "name": "app-notifications",
+        "description": "Phone notifications grouped by app into cards. Tap a card to expand, tap a note to open, reply or act; swipe twice to dismiss; clear all needs a second tap. Needs notification access."
+      }
+    },
     "asphyksia/companion": {
       "name": "companheiro",
       "description": "Um núcleo de agente com genoma próprio: uma semente derivada molda sua forma e cor, o uso a modifica, e sorteios raros dão aurora, eclipse ou um shiny de um em 4096.",
@@ -886,6 +894,14 @@
       "source": {
         "name": "pins slideshow",
         "description": "A photo slideshow from a phone folder: random, in order or newest first, at the interval you choose. Tap for controls."
+      }
+    },
+    "dreamucxe/vault-graph": {
+      "name": "grafo do vault",
+      "description": "Informe a pasta do seu vault do Obsidian: as notas viram pontos e os wikilinks, fios de uma esfera 3D giratória que se atualiza sozinha. Arraste para girar; toque num ponto para focar.",
+      "source": {
+        "name": "Vault Graph",
+        "description": "Set your Obsidian vault folder; notes become dots and wikilinks threads in a spinning 3D sphere, rebuilt automatically and with ↻. Drag to spin; tap a dot to focus it."
       }
     },
     "edevsiv/artico-agentes": {
@@ -6468,6 +6484,14 @@
         "description": "A compact home dashboard with an overview clock, monthly calendar, and cards for battery, charging, storage, weather, music, memory, alarm and network"
       }
     },
+    "mechneerd/tamil": {
+      "name": "tamil",
+      "description": "Tamil Nadu num relance: o Thirukkural diário com seu capítulo, fotos do marco do seu distrito (todos os 38), calendário tâmil, bateria, armazenamento, alarme e música",
+      "source": {
+        "name": "tamil",
+        "description": "Tamil Nadu at a glance: the daily Thirukkural with its adhigaram, photos of your district's landmark (all 38 districts), Tamil calendar, battery, storage, alarm and music"
+      }
+    },
     "melzlord/network": {
       "name": "Rede",
       "description": "Veja endereços IP, status da VPN, Wi-Fi, dados móveis e áudio Bluetooth, e faça testes de ping. O IP público vem do ipify.org.",
@@ -6892,6 +6916,14 @@
         "description": "A Christmas card: snow over a lit tree, the time and the countdown, the local weather, your most used apps and a place for notes"
       }
     },
+    "tcsenpai/comic-news": {
+      "name": "notícias em quadrinhos",
+      "description": "daily.dev e Hacker News em tela cheia, como quadrinhos cyberpunk em painéis diagonais",
+      "source": {
+        "name": "comic news",
+        "description": "daily.dev and Hacker News full screen, as diagonal cyberpunk comic panels"
+      }
+    },
     "thecloudranger/muslim-panel": {
       "name": "muslim-panel",
       "description": "Horários de oração sob o relógio; Fortificação (Hisnul Muslim), o Alcorão e um hadith diário ao lado, em pergaminho, tinta e bordô",
@@ -7294,6 +7326,14 @@
       "source": {
         "name": "japanese-ink",
         "description": "Sepia washi paper with living sumi-e ink: brush-painted mountains, black and vermilion koi, bamboo, sakura and birds"
+      }
+    },
+    "lev333-loh/golden-sunshower": {
+      "name": "chuva dourada",
+      "description": "Chuva morna entre raios de sol dourados sobre um vale e um lago ondulado, com gotas escorrendo pelo vidro",
+      "source": {
+        "name": "golden sunshower",
+        "description": "Warm rain falling through golden sunbeams over a valley and rippled lake, with drops trickling down the glass"
       }
     },
     "shrekisss/alice-violet": {

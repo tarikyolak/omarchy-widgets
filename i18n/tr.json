@@ -336,6 +336,14 @@
         "description": "Show a random photo from your Camera folder every 15 minutes. Tap for another."
       }
     },
+    "ashevtsov465-del/app-notifications": {
+      "name": "uygulama bildirimleri",
+      "description": "Telefon bildirimleri uygulamaya göre kartlarda. Açmak için karta, görmek veya yanıtlamak için bildirime dokunun; kapatmak için iki kez kaydırın. Bildirim erişimi gerekir.",
+      "source": {
+        "name": "app-notifications",
+        "description": "Phone notifications grouped by app into cards. Tap a card to expand, tap a note to open, reply or act; swipe twice to dismiss; clear all needs a second tap. Needs notification access."
+      }
+    },
     "asphyksia/companion": {
       "name": "yoldaş",
       "description": "Kendi genomu olan bir ajan çekirdeği: türetilmiş bir tohum biçimini ve rengini belirler, kullanım onu büker; nadir zarlar aurora, tutulma ya da 4096'da bir parlak verir.",
@@ -886,6 +894,14 @@
       "source": {
         "name": "pins slideshow",
         "description": "A photo slideshow from a phone folder: random, in order or newest first, at the interval you choose. Tap for controls."
+      }
+    },
+    "dreamucxe/vault-graph": {
+      "name": "kasa grafiği",
+      "description": "Obsidian kasanızın klasörünü girin: notlar nokta, wiki bağlantıları dönen 3D kürede iplik olur; küre kendini günceller. Döndürmek için sürükleyin, odaklamak için bir noktaya dokunun.",
+      "source": {
+        "name": "Vault Graph",
+        "description": "Set your Obsidian vault folder; notes become dots and wikilinks threads in a spinning 3D sphere, rebuilt automatically and with ↻. Drag to spin; tap a dot to focus it."
       }
     },
     "edevsiv/artico-agentes": {
@@ -6468,6 +6484,14 @@
         "description": "A compact home dashboard with an overview clock, monthly calendar, and cards for battery, charging, storage, weather, music, memory, alarm and network"
       }
     },
+    "mechneerd/tamil": {
+      "name": "tamil",
+      "description": "Bir bakışta Tamil Nadu: bölümüyle günlük Thirukkural, ilçenizin simge yerinin fotoğrafları (38 ilçenin tümü), Tamil takvimi, pil, depolama, alarm ve müzik",
+      "source": {
+        "name": "tamil",
+        "description": "Tamil Nadu at a glance: the daily Thirukkural with its adhigaram, photos of your district's landmark (all 38 districts), Tamil calendar, battery, storage, alarm and music"
+      }
+    },
     "melzlord/network": {
       "name": "Ağ",
       "description": "IP adreslerini, VPN durumunu, Wi-Fi, mobil veri ve Bluetooth sesini gör, ping testi yap. Genel IP ipify.org üzerinden alınır.",
@@ -6892,6 +6916,14 @@
         "description": "A Christmas card: snow over a lit tree, the time and the countdown, the local weather, your most used apps and a place for notes"
       }
     },
+    "tcsenpai/comic-news": {
+      "name": "çizgi roman haberler",
+      "description": "daily.dev ve Hacker News tam ekranda, çapraz siberpunk çizgi roman panelleri olarak",
+      "source": {
+        "name": "comic news",
+        "description": "daily.dev and Hacker News full screen, as diagonal cyberpunk comic panels"
+      }
+    },
     "thecloudranger/muslim-panel": {
       "name": "muslim-panel",
       "description": "Saatin altında namaz vakitleri; yanında Hisnü'l-Müslim, Kuran ve günlük bir hadis; parşömen, mürekkep ve bordo tonlarında",
@@ -7294,6 +7326,14 @@
       "source": {
         "name": "japanese-ink",
         "description": "Sepia washi paper with living sumi-e ink: brush-painted mountains, black and vermilion koi, bamboo, sakura and birds"
+      }
+    },
+    "lev333-loh/golden-sunshower": {
+      "name": "altın sağanak",
+      "description": "Bir vadi ve dalgalı göl üzerinde altın güneş ışınları arasından yağan ılık yağmur, camdan süzülen damlalar",
+      "source": {
+        "name": "golden sunshower",
+        "description": "Warm rain falling through golden sunbeams over a valley and rippled lake, with drops trickling down the glass"
       }
     },
     "shrekisss/alice-violet": {
