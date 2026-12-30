@@ -4,7 +4,7 @@ widget "sun" {
   size: 3x4
   minSize: 3x3
   fps: 10
-  meta { owl: 19; description: "Solar activity in pixel art: sunspots, flares, solar wind flow toward Earth and geomagnetic storms"; version: "1.1"; license: "MIT"; category: "world" }
+  meta { owl: 19; description: "Solar activity in pixel art: sunspots, flares, solar wind flow toward Earth and geomagnetic storms"; version: "1.1.1"; license: "MIT"; category: "world" }
   requires { pacman: [] }
 
   strings {
@@ -33,7 +33,7 @@ widget "sun" {
       bzLabel: "Bz (IMF)"
       btLabel: "Bt (IMF)"
       currentFlare: "Current flare"
-      maxFlare: "Max flare (2 days)"
+      maxFlare: "Max flare (event)"
       spotsAreas: "Spots / regions"
       totalArea: "Total area"
       activeRegions: "Active regions"
@@ -77,7 +77,7 @@ widget "sun" {
       bzLabel: "Bz (IMF)"
       btLabel: "Bt (IMF)"
       currentFlare: "Текущая вспышка"
-      maxFlare: "Макс. вспышка (2 сут.)"
+      maxFlare: "Макс. вспышка (событие)"
       spotsAreas: "Пятна / области"
       totalArea: "Суммарная площадь"
       activeRegions: "Активные области"
@@ -126,7 +126,7 @@ widget "sun" {
     bzLabel: "Bz (IMF)"
     btLabel: "Bt (IMF)"
     currentFlare: "Current flare"
-    maxFlare: "Max flare (2 days)"
+    maxFlare: "Max flare (event)"
     spotsAreas: "Spots / regions"
     totalArea: "Total area"
     activeRegions: "Active regions"
@@ -170,7 +170,7 @@ widget "sun" {
     bzLabel: "Bz (IMF)"
     btLabel: "Bt (IMF)"
     currentFlare: "Текущая вспышка"
-    maxFlare: "Макс. вспышка (2 сут.)"
+    maxFlare: "Макс. вспышка (событие)"
     spotsAreas: "Пятна / области"
     totalArea: "Суммарная площадь"
     activeRegions: "Активные области"
@@ -191,20 +191,19 @@ widget "sun" {
   }
   let T = langMode == "ru" ? ru : en
 
-  // --- данные: NOAA SWPC (пятна) и xras.ru (Kp, солнечный ветер, рентген) ---
+  // --- данные: NOAA SWPC (пятна, солнечный ветер, вспышки) и xras.ru (Kp) ---
   source regions = http("https://services.swpc.noaa.gov/json/solar_regions.json") every 30m json
   source kp = http("https://xras.ru/txt/kp_UP03.json") every 5m json
-  source swv = http("https://xras.ru/txt/swv_UP03.json") every 5m json
-  source swbt = http("https://xras.ru/txt/swbt_UP03.json") every 5m json
-  source swbz = http("https://xras.ru/txt/swbz_UP03.json") every 5m json
-  source xray = http("https://xras.ru/txt/xray_UP03.json") every 5m json
+  source wind = http("https://services.swpc.noaa.gov/products/summary/solar-wind-speed.json") every 5m json
+  source mag = http("https://services.swpc.noaa.gov/products/summary/solar-wind-mag-field.json") every 5m json
+  source flare = http("https://services.swpc.noaa.gov/json/goes/primary/xray-flares-latest.json") every 5m json
 
   // --- Kp и магнитная буря ---
-  let kpDay = first(kp.data ?? []) ?? {}
-  let kpSlots = [kpDay.h21, kpDay.h18, kpDay.h15, kpDay.h12, kpDay.h09, kpDay.h06, kpDay.h03, kpDay.h00]
+  // The newest day first; just after midnight only the day before has values.
+  let kpSlots = flatten(take(kp.data ?? [], 2).map(d => [d.h21, d.h18, d.h15, d.h12, d.h09, d.h06, d.h03, d.h00]))
   let kpNow = first(filter(kpSlots, v => v != null && v != "null"))
-  let kpKnown = kp != null && (kpNow != null || kpDay.max_kp != null)
-  let kpVal = num(kpNow ?? kpDay.max_kp) ?? 0
+  let kpKnown = kpNow != null
+  let kpVal = num(kpNow) ?? 0
   let kpInt = round(kpVal)
   let gScale = kpVal >= 9 ? 5 : kpVal >= 8 ? 4 : kpVal >= 7 ? 3 : kpVal >= 6 ? 2 : kpVal >= 5 ? 1 : 0
   let storm = gScale >= 1 || kpVal >= 5
@@ -214,41 +213,35 @@ widget "sun" {
   let stormLevel = gScale >= 5 ? (autoLang ? str.g5 : T.g5) : gScale >= 4 ? (autoLang ? str.g4 : T.g4) : gScale >= 3 ? (autoLang ? str.g3 : T.g3) : gScale >= 2 ? (autoLang ? str.g2 : T.g2) : gScale >= 1 ? (autoLang ? str.g1 : T.g1) : kpVal >= 5 ? (autoLang ? str.active : T.active) : (autoLang ? str.quiet : T.quiet)
 
   // --- солнечный ветер / направление потока ---
-  let swvLast = first(filter(swv.data ?? [], r => r.v != null && r.v != "null")) ?? {}
-  let windKnown = swv != null && swvLast.v != null
-  let windSpeed = num(swvLast.v) ?? 0
+  let windRow = first(wind ?? []) ?? {}
+  let windKnown = windRow.proton_speed != null
+  let windSpeed = num(windRow.proton_speed) ?? 0
   let windUnit = autoLang ? str.windUnit : T.windUnit
   let windShort = autoLang ? str.windShort : T.windShort
   let windText = windKnown ? "${round(windSpeed)} ${windUnit}" : "—"
   let windLine = "${windShort} ${windText}"
-  let swbzLast = first(filter(swbz.data ?? [], r => r.bz != null && r.bz != "null")) ?? {}
-  let bzKnown = swbz != null && swbzLast.bz != null
-  let bz = num(swbzLast.bz) ?? 0
+  let magRow = first(mag ?? []) ?? {}
+  let bzKnown = magRow.bz_gsm != null
+  let bz = num(magRow.bz_gsm) ?? 0
   let ntUnit = autoLang ? str.ntUnit : T.ntUnit
   let bzText = bzKnown ? "${fixed(bz, 1)} ${ntUnit}" : "—"
-  let swbtLast = first(filter(swbt.data ?? [], r => r.bt != null && r.bt != "null")) ?? {}
-  let btKnown = swbt != null && swbtLast.bt != null
-  let bt = num(swbtLast.bt) ?? 0
+  let btKnown = magRow.bt != null
+  let bt = num(magRow.bt) ?? 0
   let btText = btKnown ? "${fixed(bt, 1)} ${ntUnit}" : "—"
   let toward = (bz < -5) || (gScale >= 2) || (kpVal >= 5)
   let near = !toward && ((bz < -1) || (gScale >= 1) || (kpVal >= 4) || (windSpeed > 550))
   let haloColor = toward ? "#ff3b30" : near ? "#ff9f0a" : "#4da6ff"
-  let haloName = kp == null && swbz == null ? "—" : toward ? (autoLang ? str.flowToward : T.flowToward) : near ? (autoLang ? str.flowNear : T.flowNear) : (autoLang ? str.flowPast : T.flowPast)
+  let haloName = kp == null && mag == null ? "—" : toward ? (autoLang ? str.flowToward : T.flowToward) : near ? (autoLang ? str.flowNear : T.flowNear) : (autoLang ? str.flowPast : T.flowPast)
   let haloGlow = toward ? "#ff6b6b" : near ? "#ffbf66" : "#7fc0ff"
 
   // --- вспышки по рентгеновскому потоку ---
-  let xrayRows = filter(xray.data ?? [], r => r.long != null && r.long != "null")
-  let xrayLast = first(xrayRows) ?? {}
-  let flux = num(xrayLast.long) ?? 0
-  let fluxMax = max(map(xrayRows, r => num(r.long) ?? 0)) ?? 0
-  let flLetter = flux >= 0.0001 ? "X" : flux >= 0.00001 ? "M" : flux >= 0.000001 ? "C" : flux >= 0.0000001 ? "B" : "A"
-  let flScale = flux >= 0.0001 ? 0.0001 : flux >= 0.00001 ? 0.00001 : flux >= 0.000001 ? 0.000001 : flux >= 0.0000001 ? 0.0000001 : 0.00000001
-  let flareClass = flux > 0 ? "${flLetter}${fixed(flux / flScale, 1)}" : "—"
-  let fmLetter = fluxMax >= 0.0001 ? "X" : fluxMax >= 0.00001 ? "M" : fluxMax >= 0.000001 ? "C" : fluxMax >= 0.0000001 ? "B" : "A"
-  let fmScale = fluxMax >= 0.0001 ? 0.0001 : fluxMax >= 0.00001 ? 0.00001 : fluxMax >= 0.000001 ? 0.000001 : fluxMax >= 0.0000001 ? 0.0000001 : 0.00000001
-  let flareMax = fluxMax > 0 ? "${fmLetter}${fixed(fluxMax / fmScale, 1)}" : "—"
+  let fl = first(flare ?? []) ?? {}
+  let flareClass = fl.current_class ?? "—"
+  let flareMax = fl.max_class ?? flareClass
+  let flLetter = upper(sub(flareClass, 0, 1))
+  let fmLetter = upper(sub(flareMax, 0, 1))
   let fLetter = flLetter
-  let hasFlare = flux >= 0.000001
+  let hasFlare = flLetter == "C" || flLetter == "M" || flLetter == "X"
   let flarePower = fLetter == "X" ? 5 : fLetter == "M" ? 4 : fLetter == "C" ? 3 : fLetter == "B" ? 2 : 1
 
   // --- солнечные пятна (NOAA SWPC, последняя дата наблюдения) ---
@@ -531,8 +524,8 @@ widget "sun" {
             Row { fill: width; gap: 8; justify: spaceBetween; Text { text: autoLang ? str.windSpeed : T.windSpeed; color: ink } Text { text: windText; color: windSpeed > 600 ? "#ffb060" : ink } }
             Row { fill: width; gap: 8; justify: spaceBetween; Text { text: autoLang ? str.bzLabel : T.bzLabel; color: ink } Text { text: bzText; color: bz < -5 ? "#ff8a80" : bz < 0 ? "#ffd080" : "#9fd0ff" } }
             Row { fill: width; gap: 8; justify: spaceBetween; Text { text: autoLang ? str.btLabel : T.btLabel; color: ink } Text { text: btText; color: ink } }
-            Row { fill: width; gap: 8; justify: spaceBetween; Text { text: autoLang ? str.currentFlare : T.currentFlare; color: ink } Text { text: xray == null ? "—" : flareClass; color: flLetter == "X" ? "#ff5a5a" : flLetter == "M" ? "#ffb060" : ink } }
-            Row { fill: width; gap: 8; justify: spaceBetween; Text { text: autoLang ? str.maxFlare : T.maxFlare; color: ink } Text { text: xray == null ? "—" : flareMax; color: ink } }
+            Row { fill: width; gap: 8; justify: spaceBetween; Text { text: autoLang ? str.currentFlare : T.currentFlare; color: ink } Text { text: flareClass; color: flLetter == "X" ? "#ff5a5a" : flLetter == "M" ? "#ffb060" : ink } }
+            Row { fill: width; gap: 8; justify: spaceBetween; Text { text: autoLang ? str.maxFlare : T.maxFlare; color: ink } Text { text: flareMax; color: ink } }
             Row { fill: width; gap: 8; justify: spaceBetween; Text { text: autoLang ? str.spotsAreas : T.spotsAreas; color: ink } Text { text: regions == null ? "—" : "${spotCount} / ${activeCount}"; color: ink } }
             Row { fill: width; gap: 8; justify: spaceBetween; Text { text: autoLang ? str.totalArea : T.totalArea; color: ink } Text { text: regions == null ? "—" : "${spotAreas}"; color: ink } }
           }
