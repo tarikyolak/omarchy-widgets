@@ -3,7 +3,7 @@ face "unfold" {
   // Canvas drawn once, and turning the page only folds, moves and scales it. The table, the leaves and the grain of the paper
   // are three shaders. The shapes (g1, g2, ...) and the soft shadows (the sh_ pictures) were worked out beforehand by a small
   // script, so nothing is built while the phone runs. All words and numbers come from the block DATA.
-  meta { owl: 33; description: "Your phone is a pop-up book: turn the page with your thumb and the next paper scene stands up, with your day, letters, music, weather, apps and switches."; version: "1.0"; license: "MIT"; category: "home" }
+  meta { owl: 33; description: "Your phone is a pop-up book: turn the page with your thumb and the next paper scene stands up, with your day, letters, music, weather, apps and switches."; version: "1.1"; license: "MIT"; category: "home" }
   edge: true
   padding: 0
   fps: MV ? (kSaver ? 30 : 60) : 4
@@ -1807,12 +1807,12 @@ face "unfold" {
   let BT0 = clamp((D0 + 1) * LEAN, 0, LEAN)
   let BS0 = D0 < 0 ? 0.62 * (1 - BT0 / LEAN) : 0.30 * clamp(D0, 0, 1)
   let PP0 = clamp(BT0 / 45 - 0.35, 0, 1)
-  let W0 = [{w: 9.83, s: 1.0100, h: 509.9, b: 553, d: 0, g: 1, x: -405, y: 0}, {w: 6.58, s: 1.0067, h: 278.15, b: 552, d: 0.05, g: 1, x: 0, y: -56}, {w: 56.21, s: 1.0600, h: 405.66, b: 568, d: 0.12, g: 1, x: 0, y: -56}, {w: 95.71, s: 1.1067, h: 271.08, b: 582, d: 0.18, g: 1, x: 0, y: -56}, {w: 121.95, s: 1.1400, h: 219.3, b: 592, d: 0.22, g: 1, x: 0, y: -56}, {w: 170.07, s: 1.2067, h: 207.18, b: 612, d: 0.28, g: 1, x: 0, y: -56}, {w: 385.04, s: 1.6333, h: 67.35, b: 740, d: 0.36, g: 1, x: 440, y: -186}, {w: 506.24, s: 2.0400, h: 63.73, b: 862, d: 0.42, g: -1, x: -440, y: -306}].map(l => merge(l, {x: LAND ? l.x : 0, y: LAND ? l.y : 0, i: l.w / l.h, t: l.b - 250, f: l.g > 0 ? 1 : 0}))
+  let W0 = [{w: 9.83, s: 1.0100, h: 509.9, b: 553, d: 0, g: 1, x: -405, y: 0}, {w: 6.58, s: 1.0067, h: 278.15, b: 552, d: 0.05, g: 1, x: 0, y: -56}, {w: 56.21, s: 1.0600, h: 405.66, b: 568, d: 0.12, g: 1, x: 0, y: -56}, {w: 95.71, s: 1.1067, h: 271.08, b: 582, d: 0.18, g: 1, x: 0, y: -56}, {w: 121.95, s: 1.1400, h: 219.3, b: 592, d: 0.22, g: 1, x: 0, y: -56}, {w: 170.07, s: 1.2067, h: 207.18, b: 612, d: 0.28, g: 1, x: 0, y: -56}, {w: 385.04, s: 1.6333, h: 67.35, b: 740, d: 0.36, g: 1, x: 440, y: -186}, {w: 506.24, s: 2.0400, h: 63.73, b: 862, d: 0.42, g: -1, x: -440, y: -306}].map(l => merge(l, {x: LAND ? l.x : 0, y: LAND ? l.y : 0, i: l.w / l.h, t: l.b - 250, f: l.g > 0 ? 1 : 0, u: deg(asin(min(1, l.h / l.w)))}))
   let C0 = cos(rad(clamp(D0, 0, 1) * LEAN))
   let N0 = sin(rad(clamp(D0, 0, 1) * LEAN))
   let M0 = 1 - 0.2 * pow(clamp((D0 - 0.45) / 0.5, 0, 1), 2)
   let U0 = rad(D0 * LEAN + 90 + 90 * clamp(D0 * 1.6, 0, 1))
-  let AN0 = D0 >= 0 || D0 <= -1 ? [] : W0.map(l => rad(min(90 * clamp((D0 + 1) * 1.7 - l.d * 0.7, 0, 1), l.g > 0 ? BT0 + deg(asin(min(1, l.i * sin(rad(BT0))))) : BT0 >= 90 || l.i * sin(rad(BT0)) >= 1 ? 90 : max(0, deg(asin(l.i * sin(rad(BT0)))) - BT0))))
+  let AN0 = D0 >= 0 || D0 <= -1 ? [] : W0.map(l => rad(min(90 * clamp((D0 + 1) * 1.7 - l.d * 0.7, 0, 1), l.g > 0 ? BT0 + deg(asin(min(1, l.i * sin(rad(BT0))))) : BT0 >= l.u ? 90 - l.u + (BT0 - l.u) * 2.5 : max(0, deg(asin(min(1, l.i * sin(rad(BT0))))) - BT0))))
   let V0 = D0 <= -1 || D0 >= 1 ? [] : D0 >= 0 ? W0.map(l => {l: l, s: 993 / (993 - l.w * C0)}).map(m => {
     x: OX + K * Z * (cam * (1.15 - m.s) + m.l.x), k: K * Z * M0 * m.s / m.l.s, w: 1,
     y: OY + K * (ZY + Z * (m.l.y - 216.5 * (1 - M0 * m.s / m.l.s) - M0 * m.l.w * N0 * m.s)),
@@ -1821,32 +1821,32 @@ face "unfold" {
     x: OX + K * Z * (cam * (1.15 - l.s) + l.x), k: K * Z, y: OY + K * (ZY + Z * l.y), w: min(1.4, 993 / (993 - l.w - l.g * l.h / 2 * cos(AN0[i])) / l.s),
     q: (l.t + (l.h * sin(AN0[i]) - 300) * 993 / (993 - min(max(l.w, 500), l.w + l.g * l.h * cos(AN0[i])))) / (l.h * l.s)
   })
-  let Q0_0 = abs(V0[0].q - 1) < 0.004 ? UP : [V0[0].q, V0[0].w]
+  let Q0_0 = abs(V0[0].q - 1) < 0.004 && abs(V0[0].w - 1) < 0.004 ? UP : [V0[0].q, V0[0].w]
   let S0_0 = Q0_0[0] > 0.03 ? 1 : Q0_0[0] < -0.03 ? -1 : 0
-  let Q0_1 = abs(V0[1].q - 1) < 0.004 ? UP : [V0[1].q, V0[1].w]
+  let Q0_1 = abs(V0[1].q - 1) < 0.004 && abs(V0[1].w - 1) < 0.004 ? UP : [V0[1].q, V0[1].w]
   let S0_1 = Q0_1[0] > 0.03 ? 1 : Q0_1[0] < -0.03 ? -1 : 0
-  let Q0_2 = abs(V0[2].q - 1) < 0.004 ? UP : [V0[2].q, V0[2].w]
+  let Q0_2 = abs(V0[2].q - 1) < 0.004 && abs(V0[2].w - 1) < 0.004 ? UP : [V0[2].q, V0[2].w]
   let S0_2 = Q0_2[0] > 0.03 ? 1 : Q0_2[0] < -0.03 ? -1 : 0
-  let Q0_3 = abs(V0[3].q - 1) < 0.004 ? UP : [V0[3].q, V0[3].w]
+  let Q0_3 = abs(V0[3].q - 1) < 0.004 && abs(V0[3].w - 1) < 0.004 ? UP : [V0[3].q, V0[3].w]
   let S0_3 = Q0_3[0] > 0.03 ? 1 : Q0_3[0] < -0.03 ? -1 : 0
-  let Q0_4 = abs(V0[4].q - 1) < 0.004 ? UP : [V0[4].q, V0[4].w]
+  let Q0_4 = abs(V0[4].q - 1) < 0.004 && abs(V0[4].w - 1) < 0.004 ? UP : [V0[4].q, V0[4].w]
   let S0_4 = Q0_4[0] > 0.03 ? 1 : Q0_4[0] < -0.03 ? -1 : 0
-  let Q0_5 = abs(V0[5].q - 1) < 0.004 ? UP : [V0[5].q, V0[5].w]
+  let Q0_5 = abs(V0[5].q - 1) < 0.004 && abs(V0[5].w - 1) < 0.004 ? UP : [V0[5].q, V0[5].w]
   let S0_5 = Q0_5[0] > 0.03 ? 1 : Q0_5[0] < -0.03 ? -1 : 0
-  let Q0_6 = abs(V0[6].q - 1) < 0.004 ? UP : [V0[6].q, V0[6].w]
+  let Q0_6 = abs(V0[6].q - 1) < 0.004 && abs(V0[6].w - 1) < 0.004 ? UP : [V0[6].q, V0[6].w]
   let S0_6 = Q0_6[0] > 0.03 ? 1 : Q0_6[0] < -0.03 ? -1 : 0
-  let Q0_7 = abs(V0[7].q - 1) < 0.004 ? UP : [V0[7].q, V0[7].w]
+  let Q0_7 = abs(V0[7].q - 1) < 0.004 && abs(V0[7].w - 1) < 0.004 ? UP : [V0[7].q, V0[7].w]
   let S0_7 = Q0_7[0] > 0.03 ? 1 : Q0_7[0] < -0.03 ? -1 : 0
   let D1 = P - 1
   let BT1 = clamp((D1 + 1) * LEAN, 0, LEAN)
   let BS1 = D1 < 0 ? 0.62 * (1 - BT1 / LEAN) : 0.30 * clamp(D1, 0, 1)
   let PP1 = clamp(BT1 / 45 - 0.35, 0, 1)
-  let W1 = [{w: 9.83, s: 1.0100, h: 509.9, b: 553, d: 0, g: 1, x: -400, y: 0}, {w: 32.03, s: 1.0333, h: 164.52, b: 560, d: 0.06, g: 1, x: 0, y: 0}, {w: 251.96, s: 1.3400, h: 298.51, b: 652, d: 0.12, g: 1, x: 130, y: -96}, {w: 382.55, s: 1.6267, h: 184.43, b: 738, d: 0.2, g: -1, x: 225, y: -182}, {w: 475.81, s: 1.9200, h: 192.71, b: 826, d: 0.3, g: -1, x: 0, y: -270}, {w: 453.33, s: 1.8400, h: 76.09, b: 802, d: 0.26, g: 1, x: 405, y: -246}, {w: 507.82, s: 2.0467, h: 43.97, b: 864, d: 0.4, g: -1, x: -425, y: -308}].map(l => merge(l, {x: LAND ? l.x : 0, y: LAND ? l.y : 0, i: l.w / l.h, t: l.b - 250, f: l.g > 0 ? 1 : 0}))
+  let W1 = [{w: 9.83, s: 1.0100, h: 509.9, b: 553, d: 0, g: 1, x: -400, y: 0}, {w: 32.03, s: 1.0333, h: 164.52, b: 560, d: 0.06, g: 1, x: 0, y: 0}, {w: 251.96, s: 1.3400, h: 298.51, b: 652, d: 0.12, g: 1, x: 130, y: -96}, {w: 382.55, s: 1.6267, h: 184.43, b: 738, d: 0.2, g: -1, x: 225, y: -182}, {w: 475.81, s: 1.9200, h: 192.71, b: 826, d: 0.3, g: -1, x: 0, y: -270}, {w: 453.33, s: 1.8400, h: 76.09, b: 802, d: 0.26, g: 1, x: 405, y: -246}, {w: 507.82, s: 2.0467, h: 43.97, b: 864, d: 0.4, g: -1, x: -425, y: -308}].map(l => merge(l, {x: LAND ? l.x : 0, y: LAND ? l.y : 0, i: l.w / l.h, t: l.b - 250, f: l.g > 0 ? 1 : 0, u: deg(asin(min(1, l.h / l.w)))}))
   let C1 = cos(rad(clamp(D1, 0, 1) * LEAN))
   let N1 = sin(rad(clamp(D1, 0, 1) * LEAN))
   let M1 = 1 - 0.2 * pow(clamp((D1 - 0.45) / 0.5, 0, 1), 2)
   let U1 = rad(D1 * LEAN + 90 + 90 * clamp(D1 * 1.6, 0, 1))
-  let AN1 = D1 >= 0 || D1 <= -1 ? [] : W1.map(l => rad(min(90 * clamp((D1 + 1) * 1.7 - l.d * 0.7, 0, 1), l.g > 0 ? BT1 + deg(asin(min(1, l.i * sin(rad(BT1))))) : BT1 >= 90 || l.i * sin(rad(BT1)) >= 1 ? 90 : max(0, deg(asin(l.i * sin(rad(BT1)))) - BT1))))
+  let AN1 = D1 >= 0 || D1 <= -1 ? [] : W1.map(l => rad(min(90 * clamp((D1 + 1) * 1.7 - l.d * 0.7, 0, 1), l.g > 0 ? BT1 + deg(asin(min(1, l.i * sin(rad(BT1))))) : BT1 >= l.u ? 90 - l.u + (BT1 - l.u) * 2.5 : max(0, deg(asin(min(1, l.i * sin(rad(BT1))))) - BT1))))
   let V1 = D1 <= -1 || D1 >= 1 ? [] : D1 >= 0 ? W1.map(l => {l: l, s: 993 / (993 - l.w * C1)}).map(m => {
     x: OX + K * Z * (cam * (1.15 - m.s) + m.l.x), k: K * Z * M1 * m.s / m.l.s, w: 1,
     y: OY + K * (ZY + Z * (m.l.y - 216.5 * (1 - M1 * m.s / m.l.s) - M1 * m.l.w * N1 * m.s)),
@@ -1855,30 +1855,30 @@ face "unfold" {
     x: OX + K * Z * (cam * (1.15 - l.s) + l.x), k: K * Z, y: OY + K * (ZY + Z * l.y), w: min(1.4, 993 / (993 - l.w - l.g * l.h / 2 * cos(AN1[i])) / l.s),
     q: (l.t + (l.h * sin(AN1[i]) - 300) * 993 / (993 - min(max(l.w, 500), l.w + l.g * l.h * cos(AN1[i])))) / (l.h * l.s)
   })
-  let Q1_0 = abs(V1[0].q - 1) < 0.004 ? UP : [V1[0].q, V1[0].w]
+  let Q1_0 = abs(V1[0].q - 1) < 0.004 && abs(V1[0].w - 1) < 0.004 ? UP : [V1[0].q, V1[0].w]
   let S1_0 = Q1_0[0] > 0.03 ? 1 : Q1_0[0] < -0.03 ? -1 : 0
-  let Q1_1 = abs(V1[1].q - 1) < 0.004 ? UP : [V1[1].q, V1[1].w]
+  let Q1_1 = abs(V1[1].q - 1) < 0.004 && abs(V1[1].w - 1) < 0.004 ? UP : [V1[1].q, V1[1].w]
   let S1_1 = Q1_1[0] > 0.03 ? 1 : Q1_1[0] < -0.03 ? -1 : 0
-  let Q1_2 = abs(V1[2].q - 1) < 0.004 ? UP : [V1[2].q, V1[2].w]
+  let Q1_2 = abs(V1[2].q - 1) < 0.004 && abs(V1[2].w - 1) < 0.004 ? UP : [V1[2].q, V1[2].w]
   let S1_2 = Q1_2[0] > 0.03 ? 1 : Q1_2[0] < -0.03 ? -1 : 0
-  let Q1_3 = abs(V1[3].q - 1) < 0.004 ? UP : [V1[3].q, V1[3].w]
+  let Q1_3 = abs(V1[3].q - 1) < 0.004 && abs(V1[3].w - 1) < 0.004 ? UP : [V1[3].q, V1[3].w]
   let S1_3 = Q1_3[0] > 0.03 ? 1 : Q1_3[0] < -0.03 ? -1 : 0
-  let Q1_4 = abs(V1[4].q - 1) < 0.004 ? UP : [V1[4].q, V1[4].w]
+  let Q1_4 = abs(V1[4].q - 1) < 0.004 && abs(V1[4].w - 1) < 0.004 ? UP : [V1[4].q, V1[4].w]
   let S1_4 = Q1_4[0] > 0.03 ? 1 : Q1_4[0] < -0.03 ? -1 : 0
-  let Q1_5 = abs(V1[5].q - 1) < 0.004 ? UP : [V1[5].q, V1[5].w]
+  let Q1_5 = abs(V1[5].q - 1) < 0.004 && abs(V1[5].w - 1) < 0.004 ? UP : [V1[5].q, V1[5].w]
   let S1_5 = Q1_5[0] > 0.03 ? 1 : Q1_5[0] < -0.03 ? -1 : 0
-  let Q1_6 = abs(V1[6].q - 1) < 0.004 ? UP : [V1[6].q, V1[6].w]
+  let Q1_6 = abs(V1[6].q - 1) < 0.004 && abs(V1[6].w - 1) < 0.004 ? UP : [V1[6].q, V1[6].w]
   let S1_6 = Q1_6[0] > 0.03 ? 1 : Q1_6[0] < -0.03 ? -1 : 0
   let D2 = P - 2
   let BT2 = clamp((D2 + 1) * LEAN, 0, LEAN)
   let BS2 = D2 < 0 ? 0.62 * (1 - BT2 / LEAN) : 0.30 * clamp(D2, 0, 1)
   let PP2 = clamp(BT2 / 45 - 0.35, 0, 1)
-  let W2 = [{w: 9.83, s: 1.0100, h: 509.9, b: 553, d: 0, g: 1, x: -425, y: 0}, {w: 170.07, s: 1.2067, h: 364.64, b: 612, d: 0.1, g: 1, x: 375, y: -56}, {w: 382.55, s: 1.6267, h: 245.9, b: 738, d: 0.2, g: -1, x: 15, y: -182}, {w: 506.24, s: 2.0400, h: 181.37, b: 862, d: 0.32, g: -1, x: -425, y: -306}].map(l => merge(l, {x: LAND ? l.x : 0, y: LAND ? l.y : 0, i: l.w / l.h, t: l.b - 250, f: l.g > 0 ? 1 : 0}))
+  let W2 = [{w: 9.83, s: 1.0100, h: 509.9, b: 553, d: 0, g: 1, x: -425, y: 0}, {w: 170.07, s: 1.2067, h: 364.64, b: 612, d: 0.1, g: 1, x: 375, y: -56}, {w: 382.55, s: 1.6267, h: 245.9, b: 738, d: 0.2, g: -1, x: 15, y: -182}, {w: 506.24, s: 2.0400, h: 181.37, b: 862, d: 0.32, g: -1, x: -425, y: -306}].map(l => merge(l, {x: LAND ? l.x : 0, y: LAND ? l.y : 0, i: l.w / l.h, t: l.b - 250, f: l.g > 0 ? 1 : 0, u: deg(asin(min(1, l.h / l.w)))}))
   let C2 = cos(rad(clamp(D2, 0, 1) * LEAN))
   let N2 = sin(rad(clamp(D2, 0, 1) * LEAN))
   let M2 = 1 - 0.2 * pow(clamp((D2 - 0.45) / 0.5, 0, 1), 2)
   let U2 = rad(D2 * LEAN + 90 + 90 * clamp(D2 * 1.6, 0, 1))
-  let AN2 = D2 >= 0 || D2 <= -1 ? [] : W2.map(l => rad(min(90 * clamp((D2 + 1) * 1.7 - l.d * 0.7, 0, 1), l.g > 0 ? BT2 + deg(asin(min(1, l.i * sin(rad(BT2))))) : BT2 >= 90 || l.i * sin(rad(BT2)) >= 1 ? 90 : max(0, deg(asin(l.i * sin(rad(BT2)))) - BT2))))
+  let AN2 = D2 >= 0 || D2 <= -1 ? [] : W2.map(l => rad(min(90 * clamp((D2 + 1) * 1.7 - l.d * 0.7, 0, 1), l.g > 0 ? BT2 + deg(asin(min(1, l.i * sin(rad(BT2))))) : BT2 >= l.u ? 90 - l.u + (BT2 - l.u) * 2.5 : max(0, deg(asin(min(1, l.i * sin(rad(BT2))))) - BT2))))
   let V2 = D2 <= -1 || D2 >= 1 ? [] : D2 >= 0 ? W2.map(l => {l: l, s: 993 / (993 - l.w * C2)}).map(m => {
     x: OX + K * Z * (cam * (1.15 - m.s) + m.l.x), k: K * Z * M2 * m.s / m.l.s, w: 1,
     y: OY + K * (ZY + Z * (m.l.y - 216.5 * (1 - M2 * m.s / m.l.s) - M2 * m.l.w * N2 * m.s)),
@@ -1887,25 +1887,25 @@ face "unfold" {
     x: OX + K * Z * (cam * (1.15 - l.s) + l.x), k: K * Z, y: OY + K * (ZY + Z * l.y), w: min(1.4, 993 / (993 - l.w - l.g * l.h / 2 * cos(AN2[i])) / l.s),
     q: (l.t + (l.h * sin(AN2[i]) - 300) * 993 / (993 - min(max(l.w, 500), l.w + l.g * l.h * cos(AN2[i])))) / (l.h * l.s)
   })
-  let Q2_0 = abs(V2[0].q - 1) < 0.004 ? UP : [V2[0].q, V2[0].w]
+  let Q2_0 = abs(V2[0].q - 1) < 0.004 && abs(V2[0].w - 1) < 0.004 ? UP : [V2[0].q, V2[0].w]
   let S2_0 = Q2_0[0] > 0.03 ? 1 : Q2_0[0] < -0.03 ? -1 : 0
-  let Q2_1 = abs(V2[1].q - 1) < 0.004 ? UP : [V2[1].q, V2[1].w]
+  let Q2_1 = abs(V2[1].q - 1) < 0.004 && abs(V2[1].w - 1) < 0.004 ? UP : [V2[1].q, V2[1].w]
   let S2_1 = Q2_1[0] > 0.03 ? 1 : Q2_1[0] < -0.03 ? -1 : 0
-  let Q2_2 = abs(V2[2].q - 1) < 0.004 ? UP : [V2[2].q, V2[2].w]
+  let Q2_2 = abs(V2[2].q - 1) < 0.004 && abs(V2[2].w - 1) < 0.004 ? UP : [V2[2].q, V2[2].w]
   let S2_2 = Q2_2[0] > 0.03 ? 1 : Q2_2[0] < -0.03 ? -1 : 0
-  let Q2_3 = abs(V2[3].q - 1) < 0.004 ? UP : [V2[3].q, V2[3].w]
+  let Q2_3 = abs(V2[3].q - 1) < 0.004 && abs(V2[3].w - 1) < 0.004 ? UP : [V2[3].q, V2[3].w]
   let S2_3 = Q2_3[0] > 0.03 ? 1 : Q2_3[0] < -0.03 ? -1 : 0
   let D3 = P - 3
   let LV3 = D3 == 0 && Z == 1 && cam == 0
   let BT3 = clamp((D3 + 1) * LEAN, 0, LEAN)
   let BS3 = D3 < 0 ? 0.62 * (1 - BT3 / LEAN) : 0.30 * clamp(D3, 0, 1)
   let PP3 = clamp(BT3 / 45 - 0.35, 0, 1)
-  let W3 = [{w: 9.83, s: 1.0100, h: 509.9, b: 553, d: 0, g: 1, x: 0, y: 0}, {w: 50.28, s: 1.0533, h: 389.24, b: 566, d: 0.1, g: 1, x: 0, y: -24}, {w: 50.28, s: 1.0533, h: 389.24, b: 566, d: 0.1, g: 1, x: 0, y: -24}, {w: 67.84, s: 1.0733, h: 447.2, b: 572, d: 0.2, g: 1, x: 0, y: -24}, {w: 67.84, s: 1.0733, h: 447.2, b: 572, d: 0.2, g: 1, x: 0, y: -24}, {w: 183.49, s: 1.2267, h: 130.43, b: 618, d: 0.12, g: 1, x: 0, y: -180}, {w: 229.15, s: 1.3000, h: 153.85, b: 640, d: 0.3, g: 1, x: 0, y: -200}, {w: 293.7, s: 1.4200, h: 119.72, b: 676, d: 0.22, g: 1, x: 0, y: -214}, {w: 413.43, s: 1.7133, h: 99.22, b: 764, d: 0.3, g: 1, x: 0, y: -262}, {w: 507.82, s: 2.0467, h: 63.52, b: 864, d: 0.38, g: -1, x: 0, y: -308}].map(l => merge(l, {x: LAND ? l.x : 0, y: LAND ? l.y : 0, i: l.w / l.h, t: l.b - 250, f: l.g > 0 ? 1 : 0}))
+  let W3 = [{w: 9.83, s: 1.0100, h: 509.9, b: 553, d: 0, g: 1, x: 0, y: 0}, {w: 50.28, s: 1.0533, h: 389.24, b: 566, d: 0.1, g: 1, x: 0, y: -24}, {w: 50.28, s: 1.0533, h: 389.24, b: 566, d: 0.1, g: 1, x: 0, y: -24}, {w: 67.84, s: 1.0733, h: 447.2, b: 572, d: 0.2, g: 1, x: 0, y: -24}, {w: 67.84, s: 1.0733, h: 447.2, b: 572, d: 0.2, g: 1, x: 0, y: -24}, {w: 183.49, s: 1.2267, h: 130.43, b: 618, d: 0.12, g: 1, x: 0, y: -180}, {w: 229.15, s: 1.3000, h: 153.85, b: 640, d: 0.3, g: 1, x: 0, y: -200}, {w: 293.7, s: 1.4200, h: 119.72, b: 676, d: 0.22, g: 1, x: 0, y: -214}, {w: 413.43, s: 1.7133, h: 99.22, b: 764, d: 0.3, g: 1, x: 0, y: -262}, {w: 507.82, s: 2.0467, h: 63.52, b: 864, d: 0.38, g: -1, x: 0, y: -308}].map(l => merge(l, {x: LAND ? l.x : 0, y: LAND ? l.y : 0, i: l.w / l.h, t: l.b - 250, f: l.g > 0 ? 1 : 0, u: deg(asin(min(1, l.h / l.w)))}))
   let C3 = cos(rad(clamp(D3, 0, 1) * LEAN))
   let N3 = sin(rad(clamp(D3, 0, 1) * LEAN))
   let M3 = 1 - 0.2 * pow(clamp((D3 - 0.45) / 0.5, 0, 1), 2)
   let U3 = rad(D3 * LEAN + 90 + 90 * clamp(D3 * 1.6, 0, 1))
-  let AN3 = D3 >= 0 || D3 <= -1 ? [] : W3.map(l => rad(min(90 * clamp((D3 + 1) * 1.7 - l.d * 0.7, 0, 1), l.g > 0 ? BT3 + deg(asin(min(1, l.i * sin(rad(BT3))))) : BT3 >= 90 || l.i * sin(rad(BT3)) >= 1 ? 90 : max(0, deg(asin(l.i * sin(rad(BT3)))) - BT3))))
+  let AN3 = D3 >= 0 || D3 <= -1 ? [] : W3.map(l => rad(min(90 * clamp((D3 + 1) * 1.7 - l.d * 0.7, 0, 1), l.g > 0 ? BT3 + deg(asin(min(1, l.i * sin(rad(BT3))))) : BT3 >= l.u ? 90 - l.u + (BT3 - l.u) * 2.5 : max(0, deg(asin(min(1, l.i * sin(rad(BT3))))) - BT3))))
   let V3 = D3 <= -1 || D3 >= 1 ? [] : D3 >= 0 ? W3.map(l => {l: l, s: 993 / (993 - l.w * C3)}).map(m => {
     x: OX + K * Z * (cam * (1.15 - m.s) + m.l.x), k: K * Z * M3 * m.s / m.l.s, w: 1,
     y: OY + K * (ZY + Z * (m.l.y - 216.5 * (1 - M3 * m.s / m.l.s) - M3 * m.l.w * N3 * m.s)),
@@ -1914,68 +1914,68 @@ face "unfold" {
     x: OX + K * Z * (cam * (1.15 - l.s) + l.x), k: K * Z, y: OY + K * (ZY + Z * l.y), w: min(1.4, 993 / (993 - l.w - l.g * l.h / 2 * cos(AN3[i])) / l.s),
     q: (l.t + (l.h * sin(AN3[i]) - 300) * 993 / (993 - min(max(l.w, 500), l.w + l.g * l.h * cos(AN3[i])))) / (l.h * l.s)
   })
-  let Q3_0 = abs(V3[0].q - 1) < 0.004 ? UP : [V3[0].q, V3[0].w]
+  let Q3_0 = abs(V3[0].q - 1) < 0.004 && abs(V3[0].w - 1) < 0.004 ? UP : [V3[0].q, V3[0].w]
   let S3_0 = Q3_0[0] > 0.03 ? 1 : Q3_0[0] < -0.03 ? -1 : 0
-  let Q3_1 = abs(V3[1].q - 1) < 0.004 ? UP : [V3[1].q, V3[1].w]
+  let Q3_1 = abs(V3[1].q - 1) < 0.004 && abs(V3[1].w - 1) < 0.004 ? UP : [V3[1].q, V3[1].w]
   let S3_1 = Q3_1[0] > 0.03 ? 1 : Q3_1[0] < -0.03 ? -1 : 0
-  let Q3_2 = abs(V3[2].q - 1) < 0.004 ? UP : [V3[2].q, V3[2].w]
+  let Q3_2 = abs(V3[2].q - 1) < 0.004 && abs(V3[2].w - 1) < 0.004 ? UP : [V3[2].q, V3[2].w]
   let S3_2 = Q3_2[0] > 0.03 ? 1 : Q3_2[0] < -0.03 ? -1 : 0
-  let Q3_3 = abs(V3[3].q - 1) < 0.004 ? UP : [V3[3].q, V3[3].w]
+  let Q3_3 = abs(V3[3].q - 1) < 0.004 && abs(V3[3].w - 1) < 0.004 ? UP : [V3[3].q, V3[3].w]
   let S3_3 = Q3_3[0] > 0.03 ? 1 : Q3_3[0] < -0.03 ? -1 : 0
-  let Q3_4 = abs(V3[4].q - 1) < 0.004 ? UP : [V3[4].q, V3[4].w]
+  let Q3_4 = abs(V3[4].q - 1) < 0.004 && abs(V3[4].w - 1) < 0.004 ? UP : [V3[4].q, V3[4].w]
   let S3_4 = Q3_4[0] > 0.03 ? 1 : Q3_4[0] < -0.03 ? -1 : 0
-  let Q3_5 = abs(V3[5].q - 1) < 0.004 ? UP : [V3[5].q, V3[5].w]
+  let Q3_5 = abs(V3[5].q - 1) < 0.004 && abs(V3[5].w - 1) < 0.004 ? UP : [V3[5].q, V3[5].w]
   let S3_5 = Q3_5[0] > 0.03 ? 1 : Q3_5[0] < -0.03 ? -1 : 0
-  let Q3_6 = abs(V3[6].q - 1) < 0.004 ? UP : [V3[6].q, V3[6].w]
+  let Q3_6 = abs(V3[6].q - 1) < 0.004 && abs(V3[6].w - 1) < 0.004 ? UP : [V3[6].q, V3[6].w]
   let S3_6 = Q3_6[0] > 0.03 ? 1 : Q3_6[0] < -0.03 ? -1 : 0
-  let Q3_7 = abs(V3[7].q - 1) < 0.004 ? UP : [V3[7].q, V3[7].w]
+  let Q3_7 = abs(V3[7].q - 1) < 0.004 && abs(V3[7].w - 1) < 0.004 ? UP : [V3[7].q, V3[7].w]
   let S3_7 = Q3_7[0] > 0.03 ? 1 : Q3_7[0] < -0.03 ? -1 : 0
-  let Q3_8 = abs(V3[8].q - 1) < 0.004 ? UP : [V3[8].q, V3[8].w]
+  let Q3_8 = abs(V3[8].q - 1) < 0.004 && abs(V3[8].w - 1) < 0.004 ? UP : [V3[8].q, V3[8].w]
   let S3_8 = Q3_8[0] > 0.03 ? 1 : Q3_8[0] < -0.03 ? -1 : 0
-  let Q3_9 = abs(V3[9].q - 1) < 0.004 ? UP : [V3[9].q, V3[9].w]
+  let Q3_9 = abs(V3[9].q - 1) < 0.004 && abs(V3[9].w - 1) < 0.004 ? UP : [V3[9].q, V3[9].w]
   let S3_9 = Q3_9[0] > 0.03 ? 1 : Q3_9[0] < -0.03 ? -1 : 0
   let D4 = P - 4
   let BT4 = clamp((D4 + 1) * LEAN, 0, LEAN)
   let BS4 = D4 < 0 ? 0.62 * (1 - BT4 / LEAN) : 0.30 * clamp(D4, 0, 1)
   let PP4 = clamp(BT4 / 45 - 0.35, 0, 1)
-  let W4 = [{w: 9.83, s: 1.0100, h: 509.9, b: 553, d: 0, g: 1, x: -400, y: 0}, {w: 32.03, s: 1.0333, h: 425.81, b: 560, d: 0.05, g: 1, x: 430, y: 40}, {w: 67.84, s: 1.0733, h: 409.94, b: 572, d: 0.12, g: 1, x: -400, y: -20}, {w: 101.08, s: 1.1133, h: 323.35, b: 584, d: 0.18, g: 1, x: -400, y: -20}, {w: 141.86, s: 1.1667, h: 162.86, b: 600, d: 0.2, g: 1, x: 0, y: -20}, {w: 361.86, s: 1.5733, h: 152.54, b: 722, d: 0.28, g: 1, x: 60, y: -166}, {w: 506.24, s: 2.0400, h: 63.73, b: 862, d: 0.38, g: -1, x: 478, y: -306}].map(l => merge(l, {x: LAND ? l.x : 0, y: LAND ? l.y : 0, i: l.w / l.h, t: l.b - 250, f: l.g > 0 ? 1 : 0}))
+  let W4 = [{w: 9.83, s: 1.0100, h: 509.9, b: 553, d: 0, g: 1, x: -400, y: 0}, {w: 32.03, s: 1.0333, h: 425.81, b: 560, d: 0.05, g: 1, x: 430, y: 40}, {w: 67.84, s: 1.0733, h: 409.94, b: 572, d: 0.12, g: 1, x: -400, y: -20}, {w: 101.08, s: 1.1133, h: 323.35, b: 584, d: 0.18, g: 1, x: -400, y: -20, o: 58}, {w: 141.86, s: 1.1667, h: 162.86, b: 600, d: 0.2, g: 1, x: 0, y: -20}, {w: 361.86, s: 1.5733, h: 152.54, b: 722, d: 0.28, g: 1, x: 60, y: -166}, {w: 506.24, s: 2.0400, h: 63.73, b: 862, d: 0.38, g: -1, x: 478, y: -306}].map(l => merge(l, {x: LAND ? l.x : 0, y: LAND ? l.y : 0, i: l.w / l.h, t: l.b - 250, f: l.g > 0 ? 1 : 0, u: deg(asin(min(1, l.h / l.w)))}))
   let C4 = cos(rad(clamp(D4, 0, 1) * LEAN))
   let N4 = sin(rad(clamp(D4, 0, 1) * LEAN))
   let M4 = 1 - 0.2 * pow(clamp((D4 - 0.45) / 0.5, 0, 1), 2)
   let U4 = rad(D4 * LEAN + 90 + 90 * clamp(D4 * 1.6, 0, 1))
-  let AN4 = D4 >= 0 || D4 <= -1 ? [] : W4.map(l => rad(min(90 * clamp((D4 + 1) * 1.7 - l.d * 0.7, 0, 1), l.g > 0 ? BT4 + deg(asin(min(1, l.i * sin(rad(BT4))))) : BT4 >= 90 || l.i * sin(rad(BT4)) >= 1 ? 90 : max(0, deg(asin(l.i * sin(rad(BT4)))) - BT4))))
+  let AN4 = D4 >= 0 || D4 <= -1 ? [] : W4.map(l => rad(min(90 * clamp((D4 + 1) * 1.7 - l.d * 0.7, 0, 1), l.g > 0 ? BT4 + deg(asin(min(1, l.i * sin(rad(BT4))))) : BT4 >= l.u ? 90 - l.u + (BT4 - l.u) * 2.5 : max(0, deg(asin(min(1, l.i * sin(rad(BT4))))) - BT4))))
   let V4 = D4 <= -1 || D4 >= 1 ? [] : D4 >= 0 ? W4.map(l => {l: l, s: 993 / (993 - l.w * C4)}).map(m => {
-    x: OX + K * Z * (cam * (1.15 - m.s) + m.l.x), k: K * Z * M4 * m.s / m.l.s, w: 1,
+    x: OX + K * Z * (cam * (1.15 - m.s) + m.l.x - (LAND ? 0 : m.l.o ?? 0) * clamp((D4 - 0.15) / 0.3, 0, 1)), k: K * Z * M4 * m.s / m.l.s, w: 1,
     y: OY + K * (ZY + Z * (m.l.y - 216.5 * (1 - M4 * m.s / m.l.s) - M4 * m.l.w * N4 * m.s)),
     q: m.l.f == 1 ? 1 : ((m.l.w * N4 + m.l.h * sin(U4) - 300) * 993 / (993 - m.l.w * C4 - m.l.h * cos(U4)) - (m.l.w * N4 - 300) * m.s) / (m.l.h * m.s)
   }) : W4.map((l, i) => {
     x: OX + K * Z * (cam * (1.15 - l.s) + l.x), k: K * Z, y: OY + K * (ZY + Z * l.y), w: min(1.4, 993 / (993 - l.w - l.g * l.h / 2 * cos(AN4[i])) / l.s),
     q: (l.t + (l.h * sin(AN4[i]) - 300) * 993 / (993 - min(max(l.w, 500), l.w + l.g * l.h * cos(AN4[i])))) / (l.h * l.s)
   })
-  let Q4_0 = abs(V4[0].q - 1) < 0.004 ? UP : [V4[0].q, V4[0].w]
+  let Q4_0 = abs(V4[0].q - 1) < 0.004 && abs(V4[0].w - 1) < 0.004 ? UP : [V4[0].q, V4[0].w]
   let S4_0 = Q4_0[0] > 0.03 ? 1 : Q4_0[0] < -0.03 ? -1 : 0
-  let Q4_1 = abs(V4[1].q - 1) < 0.004 ? UP : [V4[1].q, V4[1].w]
+  let Q4_1 = abs(V4[1].q - 1) < 0.004 && abs(V4[1].w - 1) < 0.004 ? UP : [V4[1].q, V4[1].w]
   let S4_1 = Q4_1[0] > 0.03 ? 1 : Q4_1[0] < -0.03 ? -1 : 0
-  let Q4_2 = abs(V4[2].q - 1) < 0.004 ? UP : [V4[2].q, V4[2].w]
+  let Q4_2 = abs(V4[2].q - 1) < 0.004 && abs(V4[2].w - 1) < 0.004 ? UP : [V4[2].q, V4[2].w]
   let S4_2 = Q4_2[0] > 0.03 ? 1 : Q4_2[0] < -0.03 ? -1 : 0
-  let Q4_3 = abs(V4[3].q - 1) < 0.004 ? UP : [V4[3].q, V4[3].w]
+  let Q4_3 = abs(V4[3].q - 1) < 0.004 && abs(V4[3].w - 1) < 0.004 ? UP : [V4[3].q, V4[3].w]
   let S4_3 = Q4_3[0] > 0.03 ? 1 : Q4_3[0] < -0.03 ? -1 : 0
-  let Q4_4 = abs(V4[4].q - 1) < 0.004 ? UP : [V4[4].q, V4[4].w]
+  let Q4_4 = abs(V4[4].q - 1) < 0.004 && abs(V4[4].w - 1) < 0.004 ? UP : [V4[4].q, V4[4].w]
   let S4_4 = Q4_4[0] > 0.03 ? 1 : Q4_4[0] < -0.03 ? -1 : 0
-  let Q4_5 = abs(V4[5].q - 1) < 0.004 ? UP : [V4[5].q, V4[5].w]
+  let Q4_5 = abs(V4[5].q - 1) < 0.004 && abs(V4[5].w - 1) < 0.004 ? UP : [V4[5].q, V4[5].w]
   let S4_5 = Q4_5[0] > 0.03 ? 1 : Q4_5[0] < -0.03 ? -1 : 0
-  let Q4_6 = abs(V4[6].q - 1) < 0.004 ? UP : [V4[6].q, V4[6].w]
+  let Q4_6 = abs(V4[6].q - 1) < 0.004 && abs(V4[6].w - 1) < 0.004 ? UP : [V4[6].q, V4[6].w]
   let S4_6 = Q4_6[0] > 0.03 ? 1 : Q4_6[0] < -0.03 ? -1 : 0
   let D5 = P - 5
   let BT5 = clamp((D5 + 1) * LEAN, 0, LEAN)
   let BS5 = D5 < 0 ? 0.62 * (1 - BT5 / LEAN) : 0.30 * clamp(D5, 0, 1)
   let PP5 = clamp(BT5 / 45 - 0.35, 0, 1)
-  let W5 = [{w: 32.03, s: 1.0333, h: 464.52, b: 560, d: 0.08, g: 1, x: 0, y: -60}, {w: 50.28, s: 1.0533, h: 313.29, b: 566, d: 0.1, g: 1, x: -212, y: -58}, {w: 266.41, s: 1.3667, h: 207.8, b: 660, d: 0.18, g: -1, x: 212, y: -184}, {w: 404.26, s: 1.6867, h: 141.11, b: 756, d: 0.26, g: -1, x: -212, y: -200}, {w: 507.82, s: 2.0467, h: 97.72, b: 864, d: 0.34, g: -1, x: 212, y: -308}].map(l => merge(l, {x: LAND ? l.x : 0, y: LAND ? l.y : 0, i: l.w / l.h, t: l.b - 250, f: l.g > 0 ? 1 : 0}))
+  let W5 = [{w: 32.03, s: 1.0333, h: 464.52, b: 560, d: 0.08, g: 1, x: 0, y: -60}, {w: 50.28, s: 1.0533, h: 313.29, b: 566, d: 0.1, g: 1, x: -212, y: -58}, {w: 266.41, s: 1.3667, h: 207.8, b: 660, d: 0.18, g: -1, x: 212, y: -184}, {w: 404.26, s: 1.6867, h: 141.11, b: 756, d: 0.26, g: -1, x: -212, y: -200}, {w: 507.82, s: 2.0467, h: 97.72, b: 864, d: 0.34, g: -1, x: 212, y: -308}].map(l => merge(l, {x: LAND ? l.x : 0, y: LAND ? l.y : 0, i: l.w / l.h, t: l.b - 250, f: l.g > 0 ? 1 : 0, u: deg(asin(min(1, l.h / l.w)))}))
   let C5 = cos(rad(clamp(D5, 0, 1) * LEAN))
   let N5 = sin(rad(clamp(D5, 0, 1) * LEAN))
   let M5 = 1 - 0.2 * pow(clamp((D5 - 0.45) / 0.5, 0, 1), 2)
   let U5 = rad(D5 * LEAN + 90 + 90 * clamp(D5 * 1.6, 0, 1))
-  let AN5 = D5 >= 0 || D5 <= -1 ? [] : W5.map(l => rad(min(90 * clamp((D5 + 1) * 1.7 - l.d * 0.7, 0, 1), l.g > 0 ? BT5 + deg(asin(min(1, l.i * sin(rad(BT5))))) : BT5 >= 90 || l.i * sin(rad(BT5)) >= 1 ? 90 : max(0, deg(asin(l.i * sin(rad(BT5)))) - BT5))))
+  let AN5 = D5 >= 0 || D5 <= -1 ? [] : W5.map(l => rad(min(90 * clamp((D5 + 1) * 1.7 - l.d * 0.7, 0, 1), l.g > 0 ? BT5 + deg(asin(min(1, l.i * sin(rad(BT5))))) : BT5 >= l.u ? 90 - l.u + (BT5 - l.u) * 2.5 : max(0, deg(asin(min(1, l.i * sin(rad(BT5))))) - BT5))))
   let V5 = D5 <= -1 || D5 >= 1 ? [] : D5 >= 0 ? W5.map(l => {l: l, s: 993 / (993 - l.w * C5)}).map(m => {
     x: OX + K * Z * (cam * (1.15 - m.s) + m.l.x), k: K * Z * M5 * m.s / m.l.s, w: 1,
     y: OY + K * (ZY + Z * (m.l.y - 216.5 * (1 - M5 * m.s / m.l.s) - M5 * m.l.w * N5 * m.s)),
@@ -1984,26 +1984,26 @@ face "unfold" {
     x: OX + K * Z * (cam * (1.15 - l.s) + l.x), k: K * Z, y: OY + K * (ZY + Z * l.y), w: min(1.4, 993 / (993 - l.w - l.g * l.h / 2 * cos(AN5[i])) / l.s),
     q: (l.t + (l.h * sin(AN5[i]) - 300) * 993 / (993 - min(max(l.w, 500), l.w + l.g * l.h * cos(AN5[i])))) / (l.h * l.s)
   })
-  let Q5_0 = abs(V5[0].q - 1) < 0.004 ? UP : [V5[0].q, V5[0].w]
+  let Q5_0 = abs(V5[0].q - 1) < 0.004 && abs(V5[0].w - 1) < 0.004 ? UP : [V5[0].q, V5[0].w]
   let S5_0 = Q5_0[0] > 0.03 ? 1 : Q5_0[0] < -0.03 ? -1 : 0
-  let Q5_1 = abs(V5[1].q - 1) < 0.004 ? UP : [V5[1].q, V5[1].w]
+  let Q5_1 = abs(V5[1].q - 1) < 0.004 && abs(V5[1].w - 1) < 0.004 ? UP : [V5[1].q, V5[1].w]
   let S5_1 = Q5_1[0] > 0.03 ? 1 : Q5_1[0] < -0.03 ? -1 : 0
-  let Q5_2 = abs(V5[2].q - 1) < 0.004 ? UP : [V5[2].q, V5[2].w]
+  let Q5_2 = abs(V5[2].q - 1) < 0.004 && abs(V5[2].w - 1) < 0.004 ? UP : [V5[2].q, V5[2].w]
   let S5_2 = Q5_2[0] > 0.03 ? 1 : Q5_2[0] < -0.03 ? -1 : 0
-  let Q5_3 = abs(V5[3].q - 1) < 0.004 ? UP : [V5[3].q, V5[3].w]
+  let Q5_3 = abs(V5[3].q - 1) < 0.004 && abs(V5[3].w - 1) < 0.004 ? UP : [V5[3].q, V5[3].w]
   let S5_3 = Q5_3[0] > 0.03 ? 1 : Q5_3[0] < -0.03 ? -1 : 0
-  let Q5_4 = abs(V5[4].q - 1) < 0.004 ? UP : [V5[4].q, V5[4].w]
+  let Q5_4 = abs(V5[4].q - 1) < 0.004 && abs(V5[4].w - 1) < 0.004 ? UP : [V5[4].q, V5[4].w]
   let S5_4 = Q5_4[0] > 0.03 ? 1 : Q5_4[0] < -0.03 ? -1 : 0
   let D6 = P - 6
   let BT6 = clamp((D6 + 1) * LEAN, 0, LEAN)
   let BS6 = D6 < 0 ? 0.62 * (1 - BT6 / LEAN) : 0.30 * clamp(D6, 0, 1)
   let PP6 = clamp(BT6 / 45 - 0.35, 0, 1)
-  let W6 = [{w: 9.83, s: 1.0100, h: 509.9, b: 553, d: 0, g: 1, x: -400, y: 0}, {w: 9.83, s: 1.0100, h: 509.9, b: 553, d: 0, g: 1, x: -190, y: 0}, {w: 32.03, s: 1.0333, h: 445.16, b: 560, d: 0.06, g: 1, x: -190, y: 0}, {w: 79.2, s: 1.0867, h: 266.87, b: 576, d: 0.12, g: 1, x: -190, y: -20}, {w: 121.95, s: 1.1400, h: 359.65, b: 592, d: 0.2, g: 1, x: -370, y: -36}, {w: 209.05, s: 1.2667, h: 56.84, b: 630, d: 0.12, g: 1, x: 330, y: -308}, {w: 313.64, s: 1.4617, h: 49.26, b: 688.5, d: 0.18, g: 1, x: 330, y: -308}, {w: 393.6, s: 1.6567, h: 43.46, b: 747, d: 0.24, g: 1, x: 330, y: -308}, {w: 456.73, s: 1.8517, h: 38.88, b: 805.5, d: 0.3, g: 1, x: 330, y: -308}, {w: 507.82, s: 2.0467, h: 35.18, b: 864, d: 0.36, g: -1, x: 330, y: -308}].map(l => merge(l, {x: LAND ? l.x : 0, y: LAND ? l.y : 0, i: l.w / l.h, t: l.b - 250, f: l.g > 0 ? 1 : 0}))
+  let W6 = [{w: 9.83, s: 1.0100, h: 509.9, b: 553, d: 0, g: 1, x: -400, y: 0}, {w: 9.83, s: 1.0100, h: 509.9, b: 553, d: 0, g: 1, x: -190, y: 0}, {w: 32.03, s: 1.0333, h: 445.16, b: 560, d: 0.06, g: 1, x: -190, y: 0}, {w: 79.2, s: 1.0867, h: 266.87, b: 576, d: 0.12, g: 1, x: -190, y: -20}, {w: 121.95, s: 1.1400, h: 359.65, b: 592, d: 0.2, g: 1, x: -370, y: -36}, {w: 209.05, s: 1.2667, h: 56.84, b: 630, d: 0.12, g: 1, x: 330, y: -308}, {w: 313.64, s: 1.4617, h: 49.26, b: 688.5, d: 0.18, g: 1, x: 330, y: -308}, {w: 393.6, s: 1.6567, h: 43.46, b: 747, d: 0.24, g: 1, x: 330, y: -308}, {w: 456.73, s: 1.8517, h: 38.88, b: 805.5, d: 0.3, g: 1, x: 330, y: -308}, {w: 507.82, s: 2.0467, h: 35.18, b: 864, d: 0.36, g: -1, x: 330, y: -308}].map(l => merge(l, {x: LAND ? l.x : 0, y: LAND ? l.y : 0, i: l.w / l.h, t: l.b - 250, f: l.g > 0 ? 1 : 0, u: deg(asin(min(1, l.h / l.w)))}))
   let C6 = cos(rad(clamp(D6, 0, 1) * LEAN))
   let N6 = sin(rad(clamp(D6, 0, 1) * LEAN))
   let M6 = 1 - 0.2 * pow(clamp((D6 - 0.45) / 0.5, 0, 1), 2)
   let U6 = rad(D6 * LEAN + 90 + 90 * clamp(D6 * 1.6, 0, 1))
-  let AN6 = D6 >= 0 || D6 <= -1 ? [] : W6.map(l => rad(min(90 * clamp((D6 + 1) * 1.7 - l.d * 0.7, 0, 1), l.g > 0 ? BT6 + deg(asin(min(1, l.i * sin(rad(BT6))))) : BT6 >= 90 || l.i * sin(rad(BT6)) >= 1 ? 90 : max(0, deg(asin(l.i * sin(rad(BT6)))) - BT6))))
+  let AN6 = D6 >= 0 || D6 <= -1 ? [] : W6.map(l => rad(min(90 * clamp((D6 + 1) * 1.7 - l.d * 0.7, 0, 1), l.g > 0 ? BT6 + deg(asin(min(1, l.i * sin(rad(BT6))))) : BT6 >= l.u ? 90 - l.u + (BT6 - l.u) * 2.5 : max(0, deg(asin(min(1, l.i * sin(rad(BT6))))) - BT6))))
   let V6 = D6 <= -1 || D6 >= 1 ? [] : D6 >= 0 ? W6.map(l => {l: l, s: 993 / (993 - l.w * C6)}).map(m => {
     x: OX + K * Z * (cam * (1.15 - m.s) + m.l.x), k: K * Z * M6 * m.s / m.l.s, w: 1,
     y: OY + K * (ZY + Z * (m.l.y - 216.5 * (1 - M6 * m.s / m.l.s) - M6 * m.l.w * N6 * m.s)),
@@ -2012,25 +2012,25 @@ face "unfold" {
     x: OX + K * Z * (cam * (1.15 - l.s) + l.x), k: K * Z, y: OY + K * (ZY + Z * l.y), w: min(1.4, 993 / (993 - l.w - l.g * l.h / 2 * cos(AN6[i])) / l.s),
     q: (l.t + (l.h * sin(AN6[i]) - 300) * 993 / (993 - min(max(l.w, 500), l.w + l.g * l.h * cos(AN6[i])))) / (l.h * l.s)
   })
-  let Q6_0 = abs(V6[0].q - 1) < 0.004 ? UP : [V6[0].q, V6[0].w]
+  let Q6_0 = abs(V6[0].q - 1) < 0.004 && abs(V6[0].w - 1) < 0.004 ? UP : [V6[0].q, V6[0].w]
   let S6_0 = Q6_0[0] > 0.03 ? 1 : Q6_0[0] < -0.03 ? -1 : 0
-  let Q6_1 = abs(V6[1].q - 1) < 0.004 ? UP : [V6[1].q, V6[1].w]
+  let Q6_1 = abs(V6[1].q - 1) < 0.004 && abs(V6[1].w - 1) < 0.004 ? UP : [V6[1].q, V6[1].w]
   let S6_1 = Q6_1[0] > 0.03 ? 1 : Q6_1[0] < -0.03 ? -1 : 0
-  let Q6_2 = abs(V6[2].q - 1) < 0.004 ? UP : [V6[2].q, V6[2].w]
+  let Q6_2 = abs(V6[2].q - 1) < 0.004 && abs(V6[2].w - 1) < 0.004 ? UP : [V6[2].q, V6[2].w]
   let S6_2 = Q6_2[0] > 0.03 ? 1 : Q6_2[0] < -0.03 ? -1 : 0
-  let Q6_3 = abs(V6[3].q - 1) < 0.004 ? UP : [V6[3].q, V6[3].w]
+  let Q6_3 = abs(V6[3].q - 1) < 0.004 && abs(V6[3].w - 1) < 0.004 ? UP : [V6[3].q, V6[3].w]
   let S6_3 = Q6_3[0] > 0.03 ? 1 : Q6_3[0] < -0.03 ? -1 : 0
-  let Q6_4 = abs(V6[4].q - 1) < 0.004 ? UP : [V6[4].q, V6[4].w]
+  let Q6_4 = abs(V6[4].q - 1) < 0.004 && abs(V6[4].w - 1) < 0.004 ? UP : [V6[4].q, V6[4].w]
   let S6_4 = Q6_4[0] > 0.03 ? 1 : Q6_4[0] < -0.03 ? -1 : 0
-  let Q6_5 = abs(V6[5].q - 1) < 0.004 ? UP : [V6[5].q, V6[5].w]
+  let Q6_5 = abs(V6[5].q - 1) < 0.004 && abs(V6[5].w - 1) < 0.004 ? UP : [V6[5].q, V6[5].w]
   let S6_5 = Q6_5[0] > 0.03 ? 1 : Q6_5[0] < -0.03 ? -1 : 0
-  let Q6_6 = abs(V6[6].q - 1) < 0.004 ? UP : [V6[6].q, V6[6].w]
+  let Q6_6 = abs(V6[6].q - 1) < 0.004 && abs(V6[6].w - 1) < 0.004 ? UP : [V6[6].q, V6[6].w]
   let S6_6 = Q6_6[0] > 0.03 ? 1 : Q6_6[0] < -0.03 ? -1 : 0
-  let Q6_7 = abs(V6[7].q - 1) < 0.004 ? UP : [V6[7].q, V6[7].w]
+  let Q6_7 = abs(V6[7].q - 1) < 0.004 && abs(V6[7].w - 1) < 0.004 ? UP : [V6[7].q, V6[7].w]
   let S6_7 = Q6_7[0] > 0.03 ? 1 : Q6_7[0] < -0.03 ? -1 : 0
-  let Q6_8 = abs(V6[8].q - 1) < 0.004 ? UP : [V6[8].q, V6[8].w]
+  let Q6_8 = abs(V6[8].q - 1) < 0.004 && abs(V6[8].w - 1) < 0.004 ? UP : [V6[8].q, V6[8].w]
   let S6_8 = Q6_8[0] > 0.03 ? 1 : Q6_8[0] < -0.03 ? -1 : 0
-  let Q6_9 = abs(V6[9].q - 1) < 0.004 ? UP : [V6[9].q, V6[9].w]
+  let Q6_9 = abs(V6[9].q - 1) < 0.004 && abs(V6[9].w - 1) < 0.004 ? UP : [V6[9].q, V6[9].w]
   let S6_9 = Q6_9[0] > 0.03 ? 1 : Q6_9[0] < -0.03 ? -1 : 0
   let SB = """uniform float4 fr; uniform float hw; uniform float z;
 uniform float th; uniform float mv; uniform float shade; uniform float2 ctr;
@@ -2218,12 +2218,12 @@ half4 main(float2 p){
     half3 c=cloth.rgb*(1.0+0.16*(hh(floor(f*1.3))-0.5)); c=mix(c,half3(1.0),0.34*(1.0-smoothstep(1.0,2.0,d))); c*=1.0-0.45*smoothstep(15.0,6.0,d); c*=1.0-0.4*exp(-max(w,0.0)/20.0); col=mix(col,c,c2); }
   return half4(col,1.0);
 }"""
-  // One standing sheet: what's drawn on it, folded by q about its foot. `offset` and `scale` move a sheet that only travels, undrawn. A folding one reads
-  // `time` in its fold's own arguments: the launcher then keeps what's inside as a layer, and only the fold is worked out again.
+  // One standing sheet: what's drawn on it, folded by q about its foot. `offset` and `scale` move a sheet that only travels, undrawn; one that folds is drawn
+  // again. Nothing drawn here may read `time`: the launcher would keep it in layers, and a sheet is blank for one frame whenever it changes them.
   // sd: 1 its printed side shows, -1 its blank back.
   component Sheet(ls, v, q, sd, foot, bl = null, top = 0, gx = 0, gy = 0, gr = 0, px = 0, py = 0) {
     Canvas { width: W; height: H; offset: [v.x + (1 - v.k) * MX, v.y + (1 - v.k) * MY]; scale: v.k
-      scale(q[1], q[0] != 1 && MV ? q[0] + time * 0 : q[0], 210, foot) {
+      scale(q[1], q[0], 210, foot) {
         if sd < 0 { if bl != null { translate(gx, gy) { rotate(gr, px, py) { path(bl, closed: true, fill: linear(0, top, 0, foot, [cBack, mix(cBack, black, 0.34)])); path(bl, closed: true, stroke: alpha(black, 0.3), width: 1.4) } } } }
         else if sd > 0 { translate(gx, gy) { rotate(gr, px, py) { for s in ls {
           if s.k == 0 { path(s.p, closed: true, fill: s.f) }
@@ -2271,7 +2271,7 @@ half4 main(float2 p){
   // The numerals as thick card: gl is a row of {g: the numeral, x}, standing on the line `base`, sx and sy how much narrower and lower.
   component Numerals(gl, base, sx, sy, v, q, sd, foot) {
     Canvas { width: W; height: H; offset: [v.x + (1 - v.k) * MX, v.y + (1 - v.k) * MY]; scale: v.k
-      scale(q[1], q[0] != 1 && MV ? q[0] + time * 0 : q[0], 210, foot) {
+      scale(q[1], q[0], 210, foot) {
         if sd < 0 { for g in gl { translate(g.x, base) { scale(sx, sy, 0, 0) { path(g.g.o, closed: true, fill: mix(cBack, black, 0.16)) } } } }
         else if sd > 0 {
           for g in gl { translate(g.x, base) { scale(sx, sy, 0, 0) { for s in g.g.z { clip(s.x, s.y, s.w, s.h) { image(s.t, s.x - s.u, s.y - s.v, s.p, s.q) } } } } }
@@ -2354,8 +2354,8 @@ half4 main(float2 p){
   Sheet { ls: L_studio; v: V1[4]; q: Q1_4; sd: S1_4; foot: 826; bl: g675; top: 456 }
   Sheet { ls: L_street; v: V1[5]; q: Q1_5; sd: S1_5; foot: 802; bl: g676; top: 662 }
   Sheet { ls: L_week; v: V1[6]; q: Q1_6; sd: S1_6; foot: 864; bl: g677; top: 774 }
-  if D1 < 0 && D1 > -0.92 { Canvas { width: W; height: H; offset: CO; scale: CS
-    let o = 1 - BT1 / LEAN
+  if D1 < 0 && D1 > -1 { Canvas { width: W; height: H; offset: CO; scale: CS
+    let o = (1 - BT1 / LEAN) * clamp(BT1 / 16, 0, 1)
     rect(210 - HW * 2.14, 420, HW * 4.28, 440, fill: linear(0, 420, 0, 860, [alpha(black, 0), alpha(black, 0.44 * o), alpha(black, 0.3 * o), alpha(black, 0)]))
   } }
 }
@@ -2378,7 +2378,7 @@ half4 main(float2 p){
         let th = max(0.8, 5.5 * abs(cos(a)) * s1) * rise
         let tw = lerp(56, 49, u)
         let tx = lerp(8 + 0 * 58, 31.5 + 0 * 51, u) + cam * (1.15 - s1)
-        if y2 < y1 && BT0 < 68 { rect(xc - hw + 8, y1 - 46 - th, hw * 2 - 16, 46 + th, fill: linear(0, y1 - 46 - th, 0, y1, [alpha(black, 0), alpha(black, 0.5 * clamp((68 - BT0) / 24, 0, 1))])) }
+        if y2 < y1 && BT0 < 68 { rect(xc - hw + 8, y1 - 46 - th, hw * 2 - 16, 46 + th, fill: linear(0, y1 - 46 - th, 0, y1, [alpha(black, 0), alpha(black, 0.5 * clamp((BT0 - 16.8) / 12, 0, 1) * clamp((68 - BT0) / 24, 0, 1))])) }
         // it starts and ends just where the tabs at rest lie, below and above
         let ya = min(y1, y2) - 5.8 * c
         let yh = abs(y2 - y1) + 4.7 * c
@@ -2408,8 +2408,8 @@ half4 main(float2 p){
   Sheet { ls: L_library; v: V2[1]; q: Q2_1; sd: S2_1; foot: 612; bl: g678; top: 172 }
   Sheet { ls: L_mara; v: V2[2]; q: Q2_2; sd: S2_2; foot: 738; bl: g679; top: 338 }
   Sheet { ls: L_theo; v: V2[3]; q: Q2_3; sd: S2_3; foot: 862; bl: g680; top: 492 }
-  if D2 < 0 && D2 > -0.92 { Canvas { width: W; height: H; offset: CO; scale: CS
-    let o = 1 - BT2 / LEAN
+  if D2 < 0 && D2 > -1 { Canvas { width: W; height: H; offset: CO; scale: CS
+    let o = (1 - BT2 / LEAN) * clamp(BT2 / 16, 0, 1)
     rect(210 - HW * 2.14, 420, HW * 4.28, 440, fill: linear(0, 420, 0, 860, [alpha(black, 0), alpha(black, 0.44 * o), alpha(black, 0.3 * o), alpha(black, 0)]))
   } }
 }
@@ -2432,7 +2432,7 @@ half4 main(float2 p){
         let th = max(0.8, 5.5 * abs(cos(a)) * s1) * rise
         let tw = lerp(56, 49, u)
         let tx = lerp(8 + 1 * 58, 31.5 + 1 * 51, u) + cam * (1.15 - s1)
-        if y2 < y1 && BT1 < 68 { rect(xc - hw + 8, y1 - 46 - th, hw * 2 - 16, 46 + th, fill: linear(0, y1 - 46 - th, 0, y1, [alpha(black, 0), alpha(black, 0.5 * clamp((68 - BT1) / 24, 0, 1))])) }
+        if y2 < y1 && BT1 < 68 { rect(xc - hw + 8, y1 - 46 - th, hw * 2 - 16, 46 + th, fill: linear(0, y1 - 46 - th, 0, y1, [alpha(black, 0), alpha(black, 0.5 * clamp((BT1 - 16.8) / 12, 0, 1) * clamp((68 - BT1) / 24, 0, 1))])) }
         // it starts and ends just where the tabs at rest lie, below and above
         let ya = min(y1, y2) - 5.8 * c
         let yh = abs(y2 - y1) + 4.7 * c
@@ -2455,8 +2455,8 @@ half4 main(float2 p){
   Sheet { ls: L_studio; v: V1[4]; q: Q1_4; sd: S1_4; foot: 826; bl: g675; top: 456 }
   Sheet { ls: L_street; v: V1[5]; q: Q1_5; sd: S1_5; foot: 802; bl: g676; top: 662 }
   Sheet { ls: L_week; v: V1[6]; q: Q1_6; sd: S1_6; foot: 864; bl: g677; top: 774 }
-  if D1 < 0 && D1 > -0.92 { Canvas { width: W; height: H; offset: CO; scale: CS
-    let o = 1 - BT1 / LEAN
+  if D1 < 0 && D1 > -1 { Canvas { width: W; height: H; offset: CO; scale: CS
+    let o = (1 - BT1 / LEAN) * clamp(BT1 / 16, 0, 1)
     rect(210 - HW * 2.14, 420, HW * 4.28, 440, fill: linear(0, 420, 0, 860, [alpha(black, 0), alpha(black, 0.44 * o), alpha(black, 0.3 * o), alpha(black, 0)]))
   } }
   }
@@ -2474,8 +2474,8 @@ half4 main(float2 p){
   Sheet { ls: LV3 ? L_sea3w : L_sea3w + L_sea3l; v: V3[8]; q: Q3_8; sd: S3_8; foot: 764; bl: g686; top: 594 }
   if LV3 && len(L_sea3l) > 0 { Live { ls: L_sea3l; v: V3[8]; x: 340; y: 644; w: 170; h: 24 } }
   Sheet { ls: L_sea4w; v: V3[9]; q: Q3_9; sd: S3_9; foot: 864; bl: g687; top: 734 }
-  if D3 < 0 && D3 > -0.92 { Canvas { width: W; height: H; offset: CO; scale: CS
-    let o = 1 - BT3 / LEAN
+  if D3 < 0 && D3 > -1 { Canvas { width: W; height: H; offset: CO; scale: CS
+    let o = (1 - BT3 / LEAN) * clamp(BT3 / 16, 0, 1)
     rect(210 - HW * 2.14, 420, HW * 4.28, 440, fill: linear(0, 420, 0, 860, [alpha(black, 0), alpha(black, 0.44 * o), alpha(black, 0.3 * o), alpha(black, 0)]))
   } }
 }
@@ -2498,7 +2498,7 @@ half4 main(float2 p){
         let th = max(0.8, 5.5 * abs(cos(a)) * s1) * rise
         let tw = lerp(56, 49, u)
         let tx = lerp(8 + 2 * 58, 31.5 + 2 * 51, u) + cam * (1.15 - s1)
-        if y2 < y1 && BT2 < 68 { rect(xc - hw + 8, y1 - 46 - th, hw * 2 - 16, 46 + th, fill: linear(0, y1 - 46 - th, 0, y1, [alpha(black, 0), alpha(black, 0.5 * clamp((68 - BT2) / 24, 0, 1))])) }
+        if y2 < y1 && BT2 < 68 { rect(xc - hw + 8, y1 - 46 - th, hw * 2 - 16, 46 + th, fill: linear(0, y1 - 46 - th, 0, y1, [alpha(black, 0), alpha(black, 0.5 * clamp((BT2 - 16.8) / 12, 0, 1) * clamp((68 - BT2) / 24, 0, 1))])) }
         // it starts and ends just where the tabs at rest lie, below and above
         let ya = min(y1, y2) - 5.8 * c
         let yh = abs(y2 - y1) + 4.7 * c
@@ -2518,8 +2518,8 @@ half4 main(float2 p){
   Sheet { ls: L_library; v: V2[1]; q: Q2_1; sd: S2_1; foot: 612; bl: g678; top: 172 }
   Sheet { ls: L_mara; v: V2[2]; q: Q2_2; sd: S2_2; foot: 738; bl: g679; top: 338 }
   Sheet { ls: L_theo; v: V2[3]; q: Q2_3; sd: S2_3; foot: 862; bl: g680; top: 492 }
-  if D2 < 0 && D2 > -0.92 { Canvas { width: W; height: H; offset: CO; scale: CS
-    let o = 1 - BT2 / LEAN
+  if D2 < 0 && D2 > -1 { Canvas { width: W; height: H; offset: CO; scale: CS
+    let o = (1 - BT2 / LEAN) * clamp(BT2 / 16, 0, 1)
     rect(210 - HW * 2.14, 420, HW * 4.28, 440, fill: linear(0, 420, 0, 860, [alpha(black, 0), alpha(black, 0.44 * o), alpha(black, 0.3 * o), alpha(black, 0)]))
   } }
   }
@@ -2532,8 +2532,8 @@ half4 main(float2 p){
   Sheet { ls: L_khillw; v: V4[4]; q: Q4_4; sd: S4_4; foot: 600; bl: g690; top: 410 }
   Sheet { ls: L_khours; v: V4[5]; q: Q4_5; sd: S4_5; foot: 722 }
   Sheet { ls: L_kdays; v: V4[6]; q: Q4_6; sd: S4_6; foot: 862; bl: g691; top: 732 }
-  if D4 < 0 && D4 > -0.92 { Canvas { width: W; height: H; offset: CO; scale: CS
-    let o = 1 - BT4 / LEAN
+  if D4 < 0 && D4 > -1 { Canvas { width: W; height: H; offset: CO; scale: CS
+    let o = (1 - BT4 / LEAN) * clamp(BT4 / 16, 0, 1)
     rect(210 - HW * 2.14, 420, HW * 4.28, 440, fill: linear(0, 420, 0, 860, [alpha(black, 0), alpha(black, 0.44 * o), alpha(black, 0.3 * o), alpha(black, 0)]))
   } }
 }
@@ -2556,7 +2556,7 @@ half4 main(float2 p){
         let th = max(0.8, 5.5 * abs(cos(a)) * s1) * rise
         let tw = lerp(56, 49, u)
         let tx = lerp(8 + 3 * 58, 31.5 + 3 * 51, u) + cam * (1.15 - s1)
-        if y2 < y1 && BT3 < 68 { rect(xc - hw + 8, y1 - 46 - th, hw * 2 - 16, 46 + th, fill: linear(0, y1 - 46 - th, 0, y1, [alpha(black, 0), alpha(black, 0.5 * clamp((68 - BT3) / 24, 0, 1))])) }
+        if y2 < y1 && BT3 < 68 { rect(xc - hw + 8, y1 - 46 - th, hw * 2 - 16, 46 + th, fill: linear(0, y1 - 46 - th, 0, y1, [alpha(black, 0), alpha(black, 0.5 * clamp((BT3 - 16.8) / 12, 0, 1) * clamp((68 - BT3) / 24, 0, 1))])) }
         // it starts and ends just where the tabs at rest lie, below and above
         let ya = min(y1, y2) - 5.8 * c
         let yh = abs(y2 - y1) + 4.7 * c
@@ -2584,8 +2584,8 @@ half4 main(float2 p){
   Sheet { ls: LV3 ? L_sea3w : L_sea3w + L_sea3l; v: V3[8]; q: Q3_8; sd: S3_8; foot: 764; bl: g686; top: 594 }
   if LV3 && len(L_sea3l) > 0 { Live { ls: L_sea3l; v: V3[8]; x: 340; y: 644; w: 170; h: 24 } }
   Sheet { ls: L_sea4w; v: V3[9]; q: Q3_9; sd: S3_9; foot: 864; bl: g687; top: 734 }
-  if D3 < 0 && D3 > -0.92 { Canvas { width: W; height: H; offset: CO; scale: CS
-    let o = 1 - BT3 / LEAN
+  if D3 < 0 && D3 > -1 { Canvas { width: W; height: H; offset: CO; scale: CS
+    let o = (1 - BT3 / LEAN) * clamp(BT3 / 16, 0, 1)
     rect(210 - HW * 2.14, 420, HW * 4.28, 440, fill: linear(0, 420, 0, 860, [alpha(black, 0), alpha(black, 0.44 * o), alpha(black, 0.3 * o), alpha(black, 0)]))
   } }
   }
@@ -2596,8 +2596,8 @@ half4 main(float2 p){
   Sheet { ls: L_tier1; v: V5[2]; q: Q5_2; sd: S5_2; foot: 660; bl: g694; top: 376 }
   Sheet { ls: L_tier2; v: V5[3]; q: Q5_3; sd: S5_3; foot: 756; bl: g695; top: 518 }
   Sheet { ls: L_tier3; v: V5[4]; q: Q5_4; sd: S5_4; foot: 864; bl: g696; top: 664 }
-  if D5 < 0 && D5 > -0.92 { Canvas { width: W; height: H; offset: CO; scale: CS
-    let o = 1 - BT5 / LEAN
+  if D5 < 0 && D5 > -1 { Canvas { width: W; height: H; offset: CO; scale: CS
+    let o = (1 - BT5 / LEAN) * clamp(BT5 / 16, 0, 1)
     rect(210 - HW * 2.14, 420, HW * 4.28, 440, fill: linear(0, 420, 0, 860, [alpha(black, 0), alpha(black, 0.44 * o), alpha(black, 0.3 * o), alpha(black, 0)]))
   } }
 }
@@ -2620,7 +2620,7 @@ half4 main(float2 p){
         let th = max(0.8, 5.5 * abs(cos(a)) * s1) * rise
         let tw = lerp(56, 49, u)
         let tx = lerp(8 + 4 * 58, 31.5 + 4 * 51, u) + cam * (1.15 - s1)
-        if y2 < y1 && BT4 < 68 { rect(xc - hw + 8, y1 - 46 - th, hw * 2 - 16, 46 + th, fill: linear(0, y1 - 46 - th, 0, y1, [alpha(black, 0), alpha(black, 0.5 * clamp((68 - BT4) / 24, 0, 1))])) }
+        if y2 < y1 && BT4 < 68 { rect(xc - hw + 8, y1 - 46 - th, hw * 2 - 16, 46 + th, fill: linear(0, y1 - 46 - th, 0, y1, [alpha(black, 0), alpha(black, 0.5 * clamp((BT4 - 16.8) / 12, 0, 1) * clamp((68 - BT4) / 24, 0, 1))])) }
         // it starts and ends just where the tabs at rest lie, below and above
         let ya = min(y1, y2) - 5.8 * c
         let yh = abs(y2 - y1) + 4.7 * c
@@ -2643,8 +2643,8 @@ half4 main(float2 p){
   Sheet { ls: L_khillw; v: V4[4]; q: Q4_4; sd: S4_4; foot: 600; bl: g690; top: 410 }
   Sheet { ls: L_khours; v: V4[5]; q: Q4_5; sd: S4_5; foot: 722 }
   Sheet { ls: L_kdays; v: V4[6]; q: Q4_6; sd: S4_6; foot: 862; bl: g691; top: 732 }
-  if D4 < 0 && D4 > -0.92 { Canvas { width: W; height: H; offset: CO; scale: CS
-    let o = 1 - BT4 / LEAN
+  if D4 < 0 && D4 > -1 { Canvas { width: W; height: H; offset: CO; scale: CS
+    let o = (1 - BT4 / LEAN) * clamp(BT4 / 16, 0, 1)
     rect(210 - HW * 2.14, 420, HW * 4.28, 440, fill: linear(0, 420, 0, 860, [alpha(black, 0), alpha(black, 0.44 * o), alpha(black, 0.3 * o), alpha(black, 0)]))
   } }
   }
@@ -2660,8 +2660,8 @@ half4 main(float2 p){
   Sheet { ls: L_slv2; v: V6[7]; q: Q6_7; sd: S6_7; foot: 747; bl: g702; top: 675 }
   Sheet { ls: L_slv3; v: V6[8]; q: Q6_8; sd: S6_8; foot: 805.5; bl: g703; top: 733.5 }
   Sheet { ls: L_slv4; v: V6[9]; q: Q6_9; sd: S6_9; foot: 864; bl: g704; top: 792 }
-  if D6 < 0 && D6 > -0.92 { Canvas { width: W; height: H; offset: CO; scale: CS
-    let o = 1 - BT6 / LEAN
+  if D6 < 0 && D6 > -1 { Canvas { width: W; height: H; offset: CO; scale: CS
+    let o = (1 - BT6 / LEAN) * clamp(BT6 / 16, 0, 1)
     rect(210 - HW * 2.14, 420, HW * 4.28, 440, fill: linear(0, 420, 0, 860, [alpha(black, 0), alpha(black, 0.44 * o), alpha(black, 0.3 * o), alpha(black, 0)]))
   } }
 }
@@ -2684,7 +2684,7 @@ half4 main(float2 p){
         let th = max(0.8, 5.5 * abs(cos(a)) * s1) * rise
         let tw = lerp(56, 49, u)
         let tx = lerp(8 + 5 * 58, 31.5 + 5 * 51, u) + cam * (1.15 - s1)
-        if y2 < y1 && BT5 < 68 { rect(xc - hw + 8, y1 - 46 - th, hw * 2 - 16, 46 + th, fill: linear(0, y1 - 46 - th, 0, y1, [alpha(black, 0), alpha(black, 0.5 * clamp((68 - BT5) / 24, 0, 1))])) }
+        if y2 < y1 && BT5 < 68 { rect(xc - hw + 8, y1 - 46 - th, hw * 2 - 16, 46 + th, fill: linear(0, y1 - 46 - th, 0, y1, [alpha(black, 0), alpha(black, 0.5 * clamp((BT5 - 16.8) / 12, 0, 1) * clamp((68 - BT5) / 24, 0, 1))])) }
         // it starts and ends just where the tabs at rest lie, below and above
         let ya = min(y1, y2) - 5.8 * c
         let yh = abs(y2 - y1) + 4.7 * c
@@ -2705,8 +2705,8 @@ half4 main(float2 p){
   Sheet { ls: L_tier1; v: V5[2]; q: Q5_2; sd: S5_2; foot: 660; bl: g694; top: 376 }
   Sheet { ls: L_tier2; v: V5[3]; q: Q5_3; sd: S5_3; foot: 756; bl: g695; top: 518 }
   Sheet { ls: L_tier3; v: V5[4]; q: Q5_4; sd: S5_4; foot: 864; bl: g696; top: 664 }
-  if D5 < 0 && D5 > -0.92 { Canvas { width: W; height: H; offset: CO; scale: CS
-    let o = 1 - BT5 / LEAN
+  if D5 < 0 && D5 > -1 { Canvas { width: W; height: H; offset: CO; scale: CS
+    let o = (1 - BT5 / LEAN) * clamp(BT5 / 16, 0, 1)
     rect(210 - HW * 2.14, 420, HW * 4.28, 440, fill: linear(0, 420, 0, 860, [alpha(black, 0), alpha(black, 0.44 * o), alpha(black, 0.3 * o), alpha(black, 0)]))
   } }
   }
@@ -2730,7 +2730,7 @@ half4 main(float2 p){
         let th = max(0.8, 5.5 * abs(cos(a)) * s1) * rise
         let tw = lerp(56, 49, u)
         let tx = lerp(8 + 6 * 58, 31.5 + 6 * 51, u) + cam * (1.15 - s1)
-        if y2 < y1 && BT6 < 68 { rect(xc - hw + 8, y1 - 46 - th, hw * 2 - 16, 46 + th, fill: linear(0, y1 - 46 - th, 0, y1, [alpha(black, 0), alpha(black, 0.5 * clamp((68 - BT6) / 24, 0, 1))])) }
+        if y2 < y1 && BT6 < 68 { rect(xc - hw + 8, y1 - 46 - th, hw * 2 - 16, 46 + th, fill: linear(0, y1 - 46 - th, 0, y1, [alpha(black, 0), alpha(black, 0.5 * clamp((BT6 - 16.8) / 12, 0, 1) * clamp((68 - BT6) / 24, 0, 1))])) }
         // it starts and ends just where the tabs at rest lie, below and above
         let ya = min(y1, y2) - 5.8 * c
         let yh = abs(y2 - y1) + 4.7 * c
@@ -2756,8 +2756,8 @@ half4 main(float2 p){
   Sheet { ls: L_slv2; v: V6[7]; q: Q6_7; sd: S6_7; foot: 747; bl: g702; top: 675 }
   Sheet { ls: L_slv3; v: V6[8]; q: Q6_8; sd: S6_8; foot: 805.5; bl: g703; top: 733.5 }
   Sheet { ls: L_slv4; v: V6[9]; q: Q6_9; sd: S6_9; foot: 864; bl: g704; top: 792 }
-  if D6 < 0 && D6 > -0.92 { Canvas { width: W; height: H; offset: CO; scale: CS
-    let o = 1 - BT6 / LEAN
+  if D6 < 0 && D6 > -1 { Canvas { width: W; height: H; offset: CO; scale: CS
+    let o = (1 - BT6 / LEAN) * clamp(BT6 / 16, 0, 1)
     rect(210 - HW * 2.14, 420, HW * 4.28, 440, fill: linear(0, 420, 0, 860, [alpha(black, 0), alpha(black, 0.44 * o), alpha(black, 0.3 * o), alpha(black, 0)]))
   } }
   }
