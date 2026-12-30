@@ -26,7 +26,7 @@ to configure it. Each slot has its own:
  saved key is reversible before **SAVE** and persistent after it. **SAVE**
  updates the slot atomically.
 
- **LIST** loads the provider's model catalog. **CHECK** runs a confirmed full
+ **LOAD CATALOG** loads the provider's model catalog, and **REFRESH** loads it again. **CHECK** runs a confirmed full
 check of the current chat candidates. **CHECK SELECTED** checks only chosen
 models; **CHECK ALL** runs all ready slots. Requests stop when a provider
 returns an authentication or quota error; a rate-limited model is retried up to
@@ -51,7 +51,7 @@ three times.
 ## Requirements and privacy
 
 The widget declares `python`, `openssl` and `ca-certificates` in `requires`.
-Each LIST or CHECK action starts a short-lived local helper. It listens only on
+Each catalog load or CHECK starts a short-lived local helper. It listens only on
 `127.0.0.1` at port 18766, 18767 or 18768, creates a loopback certificate
 under the widget's cache directory, and accepts exactly one HTTPS handshake
 whose certificate pin is supplied to the widget. The listener is shut down
