@@ -1,0 +1,598 @@
+face "daily.dev" {
+  // style: 16-bit cyberpunk
+  // daily.dev and Hacker News as a comic page cut on the diagonal. A tap on a post opens it in the browser,
+  // "tl;dr" explains it here.
+  // The token (daily.dev/settings/api) is typed in on the phone and stays encrypted there, never in this file.
+  meta { description: "daily.dev and Hacker News full screen, as diagonal cyberpunk comic panels"; version: "3.1"; license: "MIT"; category: "news"; owl: 29 }
+
+  strings {
+    en {
+      forYou: "for you"; popular: "popular"; discussed: "discussed"
+      loading: "loading…"; none: "no posts"
+      hnDown: "Hacker News isn't answering, retrying soon"
+      badToken: "invalid token: sign out and enter it again"
+      denied: "daily.dev denies access to this token"
+      limit: "daily.dev request limit reached"
+      down: "daily.dev isn't answering, retrying soon"
+      access: "// sign in"
+      paste: "Paste your daily.dev API token. It stays encrypted on this phone."
+      newToken: "create a token"
+      comments: n => "${n} cmts"
+      posts: n => n == 1 ? "1 post" : "${n} posts"
+      cancel: "cancel"; confirmOut: "yes, remove the token"; out: "sign out"
+      read: m => "// tl;dr · ${m} min read"
+      open: "open article"; close: "close"
+    }
+    it {
+      forYou: "per te"; popular: "popolari"; discussed: "discussi"
+      loading: "carico…"; none: "nessun post"
+      hnDown: "Hacker News non risponde, riprovo tra poco"
+      badToken: "token non valido: esci e inseriscilo di nuovo"
+      denied: "daily.dev nega l'accesso a questo token"
+      limit: "limite di richieste di daily.dev raggiunto"
+      down: "daily.dev non risponde, riprovo tra poco"
+      access: "// accesso"
+      paste: "Incolla il tuo token API di daily.dev. Resta cifrato su questo telefono."
+      newToken: "crea un token"
+      comments: n => "${n} comm."
+      posts: n => "${n} post"
+      cancel: "annulla"; confirmOut: "sì, togli il token"; out: "esci"
+      read: m => "// tl;dr · ${m} min di lettura"
+      open: "apri l'articolo"; close: "chiudi"
+    }
+  }
+  edge: true
+  padding: 0
+  fps: modes.saver ? 2 : 5
+  background: ink
+
+  state token = null secret
+  state sezione = "daily" persist   // "daily" o "hn"
+  state feed = "foryou" persist     // il feed di daily.dev, resta quello anche mentre si legge Hacker News
+  state loading = false
+  state aperto = ""        // il post col riassunto aperto
+  state sicuro = false     // "esci" chiede conferma
+
+  source now = clock every 1m
+  source modes = android.modes
+  source res = http(token == null ? null : "https://api.daily.dev/public/v1/feeds/${enc(feed)}?limit=30", {Authorization: "Bearer ${token}", Accept: "application/json"}) every 1h timeout 20s json status
+
+  source hnRes = http("https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=20") every 15m timeout 15s json status
+
+  // I post condivisi senza titolo non dicono niente: restano fuori.
+  let daily = (res.ok == true ? res.out.data ?? [] : []).filter(p => trim(p.title ?? "") != "").map(p => {
+    id: p.id,
+    title: trim(p.title),
+    link: (p.url ?? "") != "" ? p.url : p.commentsPermalink,
+    talk: p.commentsPermalink,
+    image: p.image,
+    summary: p.summary ?? "",
+    source: p.source.name ?? "",
+    votes: p.numUpvotes ?? 0,
+    comments: p.numComments ?? 0,
+    read: p.readTime,
+    at: parseTime(p.publishedAt ?? p.createdAt)
+  })
+
+  let storie = (hnRes.ok == true ? hnRes.out.hits ?? [] : []).map(h => {
+    id: "hn${h.objectID}",
+    title: h.title ?? "",
+    link: h.url ?? "https://news.ycombinator.com/item?id=${h.objectID}",
+    talk: "https://news.ycombinator.com/item?id=${h.objectID}",
+    image: null,
+    summary: "",
+    source: split(match(h.url ?? "", "^https?://(?:www[.])?([^/]*)")[0] ?? "news.ycombinator.com", "/")[0],
+    votes: h.points ?? 0,
+    comments: h.num_comments ?? 0,
+    read: null,
+    at: h.created_at_i
+  })
+
+  let hn = sezione == "hn"
+  let posts = hn ? storie : daily
+  let esito = hn ? hnRes : res
+  let problem = esito == null ? str.loading
+    : esito.ok ? (len(posts) == 0 ? str.none : "")
+    : hn ? str.hnDown
+    : res.code == 401 ? str.badToken
+    : res.code == 403 ? str.denied
+    : res.code == 429 ? str.limit
+    : str.down
+
+  on res { loading = false }
+
+  // Le misure: `p` è il pixel di borgo (lo schermo ne è largo 172), `k` la pendenza di tutti i tagli.
+  let W = tileWidth ?? 411
+  let p = W / 172
+  let k = 0.22
+  let top = screenTop ?? 0
+  let headH = top + 38 * p
+  let cut = 14 * p
+  let ink = mix(background, black, 0.62)
+  let panel = mix(background, black, 0.25)
+  let soft = mix(muted, foreground, 0.5)
+  let tints = [cyan, magenta, accent, orange, green]
+  let skyTop = mix(background, black, 0.6)
+  let skyLow = mix(magenta, background, 0.62)
+
+  // Lo skyline di canale, con un altro seme
+  // In cielo: la berlina a turbine e il dirigibile d'ottone. Li rifà arte/veicoli.py
+  let spinnerArt = ["..............................................................", "...kkkkkk...............kkkkkkkkkk............................", "..kloooook...........kkkBBBBBBBBBBkkk.........................", "..kCCCCCk..........kkBBBBBBBBgggDBBBBkk.......................", "...kCCCCCk.......kkBBBggggggggggDghhhBBkk.....................", "....kDDDDk.....kkBBBBjjjjjjjkjjjDhhhjjjBBkk...................", ".....kDDDDkkkkkBBBBBjjjjjjjkkkjjDhhjjjjjjBBkk.................", "....kkkDDDBBBBBBCBCjjjjjjjjkkkjhDhjjjjjjjjjBBkkkk.............", "..kkBBBBDDDBBBBCBCCjjjjjjjjkkkhhDjjjjjjjjjjjjBBBBkkkk.........", ".kBBBBCBCBCBCBCCCCCCCCCCCCCCCCDCCCCCCCCCCCCCCBCBBBBBBkkk......", ".rrCCoooollllooooollllooooollllooooollllooooollllCBBBBBBkk....", ".rrEEEEEEEEEEEEEEEEEEFEEEEEEEEEEFEEEEEEEEEEEEEEEEooooollEEkk..", ".rrEEEEEEkkEkkEkkEkkEFEEEEEEEEEEFElllEEEEEEEEEEEEEEEEEEEwwwEk.", "..kkkFFFFFFFFFFFFFFFFFFFkFkFkFkFFFFFFFFFFFFFFFFFFFFFFFFyyyyFk.", ".....kkDDDDDDDDDDDFFFFFFFFFFFFFFFFFFFFFFFDDDDDDDDDDDFFFFFkkk..", ".....klllloooooooooFFFFFFFFFFFFFFFFFFFFFlllloooooooookkkk.....", "......kdddddddddddkkkkkkkkkkkkkkkkkkkkkkkdddddddddddk.........", ".......kwwwwwwwwwk.......................kwwwwwwwwwk..........", ".........ccccccc...........................ccccccc............", "..........c.c.c.............................c.c.c.............", ".............................................................."]
+  // Le tavolozze si calcolano una volta, non a ogni fotogramma
+  let spinnerCiano = {k: ink, B: mix(mix(cyan, background, 0.3), white, 0.42), C: mix(cyan, background, 0.34), D: mix(cyan, background, 0.54), E: mix(cyan, background, 0.72), F: mix(mix(cyan, background, 0.8), black, 0.3), g: mix(cyan, background, 0.45), h: mix(cyan, white, 0.55), j: mix(cyan, background, 0.72), o: mix(mix(yellow, orange, 0.45), background, 0.14), l: mix(mix(mix(yellow, orange, 0.45), background, 0.14), white, 0.4), d: mix(mix(mix(yellow, orange, 0.45), background, 0.14), black, 0.42), f: mix(magenta, white, 0.2), v: mix(green, background, 0.3), c: cyan, y: yellow, w: mix(foreground, white, 0.6), r: red, e: alpha(foreground, 0.35)}
+
+  // La città a 16 bit: una mappa di materiali, i colori li mette il tema. La rifà arte/costruisci.py
+  asset mappa = base64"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"
+  // La filigrana d'ottone: viticci, foglie e un ingranaggio che fa da fiore, nei quattro versi
+  let fregioTL = [".....ddd......................................", "......d.......................................", "..ddllllldd................ww.................", "..dlkfffkod.....ww.......ovvooooo.............", "..lfkkfkkfo....vv......oovv.....off...........", "d.lffcccffo.d.vv.....llo.....vv..fooll........", "ddlffcccffodd....ovvll........vv.....ll.......", "d.lkkccckko.dllllllvv..........ww.....l.......", "..lfffkffko.........ww...........ooo...l......", "..doffkffod..........d...........o.o...l......", "..ddooooodd..........dd.ff.......o....l.......", "......dl.............od.f........ol..ll.......", ".....ddd..............oo..........llll........", "......ll............dd.o......................", ".....ll.............ddoo......................", "....vv...............oo.......................", "....dvv.......................................", "...dd.ww......................................", "...d..........................................", "...dd...dd....................................", "....d..dddo...................................", "....od.dd.o...................................", ".....o....o...................................", ".....oo..oo...................................", "......oooo....................................", "..............................................", "..............................................", "..............................................", "..............................................", ".............................................."]
+  let fregioBR = ["..............................................", "..............................................", "..............................................", "..............................................", "..............................................", "....................................oooo......", "...................................oo..oo.....", "...................................o....o.....", "...................................o.dd.do....", "...................................oddd..d....", "....................................dd...dd...", "..........................................d...", "......................................ww.dd...", ".......................................vvd....", ".......................oo...............vv....", "......................oodd.............ll.....", "......................o.dd............ll......", "........llll..........oo..............ddd.....", ".......ll..lo........f.do.............ld......", ".......l....o.......ff.dd..........ddooooodd..", "......l...o.o...........d..........doffkffod..", "......l...ooo...........ww.........okffkfffl..", ".......l.....ww..........vvlllllld.okkccckkl.d", ".......ll.....vv........llvvo....ddoffcccffldd", "........lloof..vv.....oll.....vv.d.offcccffl.d", "...........ffo.....vvoo......vv....ofkkfkkfl..", ".............ooooovvo.......ww.....dokfffkld..", ".................ww................ddllllldd..", ".......................................d......", "......................................ddd....."]
+  let ottone = mix(mix(yellow, orange, 0.45), background, 0.14)
+  let filigrana = {l: mix(ottone, white, 0.4), o: ottone, d: mix(ottone, black, 0.42), v: mix(green, background, 0.35), w: mix(green, background, 0.62), f: mix(magenta, white, 0.12), c: cyan, k: mix(background, black, 0.6)}
+
+  // Il nome della fonte in pixel corsivi: ogni riga scivola a destra di un pixel salendo
+  let font = {
+    A: ["..xxxx..", ".xxxxxx.", "xx....xx", "xx....xx", "xxxxxxxx", "xxxxxxxx", "xxx..xxx", "xx....xx", "xx....xx", "xx....xx"], C: [".xxxxx", "xxxxxx", "xxx...", "xx....", "xx....", "xx....", "xx....", "xxx...", "xxxxxx", ".xxxxx"], D: [".xxxxx..", "xxxxxxx.", "xxx..xxx", "xx....xx", "xx....xx", "xx....xx", "xx....xx", "xxx..xxx", "xxxxxxx.", ".xxxxx.."],
+    E: [".xxxxx", "xxxxxx", "xx....", "xx....", "xxxx..", "xxxx..", "xx....", "xx....", "xxxxxx", ".xxxxx"], H: ["xx....xx", "xx....xx", "xx....xx", "xxx..xxx", "xxxxxxxx", "xxxxxxxx", "xxx..xxx", "xx....xx", "xx....xx", "xx....xx"], I: ["xx", "xx", "xx", "xx", "xx", "xx", "xx", "xx", "xx", "xx"],
+    K: ["xx....xx", "xx...xxx", "xx..xxx.", "xx..xx..", "xxxx....", "xxxx....", "xx..xx..", "xx..xxx.", "xx...xxx", "xx....xx"], L: ["xx....", "xx....", "xx....", "xx....", "xx....", "xx....", "xx....", "xxx...", "xxxxxx", ".xxxxx"], N: ["xx....xx", "xxx...xx", "xxxx..xx", "xxxx..xx", "xx..xxxx", "xx..xxxx", "xx...xxx", "xx....xx", "xx....xx", "xx....xx"],
+    R: [".xxxxx..", "xxxxxxx.", "xx....xx", "xx....xx", "xxxxx.x.", "xxxxxx..", "xx..xx..", "xx..xxx.", "xx...xxx", "xx....xx"], S: [".xxxxx", "xxxxxx", "xx....", "xx....", "xxxxx.", ".xxxxx", "....xx", "....xx", "xxxxxx", "xxxxx."], V: ["xx..xx", "xx..xx", "xx..xx", "xx..xx", "xx..xx", "xx..xx", "xx..xx", "xx..xx", ".xxxx.", "..xx.."],
+    W: ["xx......xx", "xx......xx", "xx......xx", "xx......xx", "xx..xx..xx", "xx..xx..xx", "xx..xx..xx", "xx..xx..xx", ".xxx..xxx.", "..xx..xx.."], Y: ["xx..xx", "xx..xx", "xx..xx", "xx..xx", ".xxxx.", "..xx..", "..xx..", "..xx..", "..xx..", "..xx.."], dot: ["..", "..", "..", "..", "..", "..", "..", "..", "xx", "xx"]
+  }
+  let nome = hn ? ["H", "A", "C", "K", "E", "R", "dot", "N", "E", "W", "S"] : ["D", "A", "I", "L", "Y", "dot", "D", "E", "V"]
+  let logo = range(10).map(r => join(nome.map(g => get(font, g)[r]), ".."))
+  let insegna = hn ? orange : magenta
+
+  component Tab(name, label, tint) {
+    let on = name == "hn" ? hn : !hn && feed == name
+    Box {
+      height: 34
+      fill: width
+      align: center
+      onTap: {
+        aperto = ""
+        if name == "hn" { sezione = "hn"; loading = false } else { sezione = "daily"; loading = feed != name; feed = name }
+      }
+      Canvas {
+        fill: true
+        let s = height * k
+        path([[s, 1], [width - 1, 1], [width - s, height - 1], [1, height - 1]], closed: true, fill: on ? tint : panel, stroke: on ? tint : alpha(tint, 0.5), width: 1.5)
+      }
+      Text { text: label; fontSize: 12; bold: true; align: center; maxLines: 1; color: on ? ink : mix(tint, foreground, 0.4) }
+    }
+  }
+
+  // Una targhetta obliqua da toccare
+  component Chip(label, tint, on = false) {
+    Box {
+      width: len(label) * 6.7 + 24
+      height: 27
+      align: center
+      Canvas {
+        fill: true
+        let s = height * k
+        path([[s, 1], [width - 1, 1], [width - s, height - 1], [1, height - 1]], closed: true, fill: mix(ink, tint, on ? 0.35 : 0.16), stroke: alpha(tint, 0.8), width: 1)
+      }
+      Text { text: label; fontSize: 11; color: mix(tint, white, 0.25); maxLines: 1; align: center }
+    }
+  }
+
+  // La gabbia: ogni tavola è una pagina di vignette storte che si incastrano. Angoli in senso orario
+  // dall'alto a sinistra: x da 0 a 1 della larghezza, y in dp. Le ultime tre servono per i post che avanzano.
+  let gabbie = [
+    {h: 700, v: [
+      [[0, 0], [1, 0], [1, 206], [0, 246]],
+      [[0, 255], [0.57, 232], [0.43, 540], [0, 556]],
+      [[0.595, 231], [1, 214], [1, 392], [0.517, 372]],
+      [[0.513, 381], [1, 401], [1, 519], [0.455, 539]],
+      [[0, 565], [1, 528], [1, 700], [0, 700]]]},
+    {h: 540, v: [
+      [[0, 0], [0.42, 0], [0.5, 196], [0, 212]],
+      [[0.445, 0], [1, 0], [1, 180], [0.525, 195]],
+      [[0, 221], [1, 189], [1, 372], [0, 348]],
+      [[0, 357], [0.62, 372], [0.52, 540], [0, 540]],
+      [[0.645, 372.6], [1, 381], [1, 540], [0.545, 540]]]},
+    {h: 520, v: [
+      [[0, 0], [0.54, 0], [0.47, 152], [0, 168]],
+      [[0.565, 0], [1, 0], [1, 346], [0.408, 326]],
+      [[0, 177], [0.466, 161], [0.391, 325], [0, 312]],
+      [[0, 321], [1, 355], [1, 520], [0, 520]]]},
+    {h: 150, v: [[[0, 0], [1, 0], [1, 130], [0, 150]]]},
+    {h: 190, v: [[[0, 0], [0.56, 0], [0.47, 190], [0, 190]], [[0.585, 0], [1, 0], [1, 190], [0.495, 190]]]},
+    {h: 360, v: [
+      [[0, 0], [0.42, 0], [0.5, 196], [0, 212]],
+      [[0.445, 0], [1, 0], [1, 180], [0.525, 195]],
+      [[0, 221], [1, 189], [1, 345], [0, 360]]]}
+  ].map(g => {h: g.h, v: g.v.map(q => q.map(c => [c[0] <= 0 ? -6 : c[0] >= 1 ? W + 6 : c[0] * W, c[1]]))})
+  // Quale gabbia tocca a quali post
+  let tavole = reduce(range(10), (l, i) =>
+    [len(posts) - sum(l, x => x.n)].map(resto => resto <= 0 ? l
+      : [resto >= 5 ? i % 3 : resto == 4 ? 2 : resto + 2].map(g => l + [{g: g, n: len(gabbie[g].v), da: len(posts) - resto}])[0])[0], [])
+
+  // Il filtro delle vignette. La foto diventa bicroma, dall'inchiostro al colore della vignetta, con un retino
+  // a pixel quadrati (la stessa grana di borgo) e un filo del colore vero. Senza foto: raggi, retino o pioggia.
+  let filtro = """
+    uniform half4 ink;
+    uniform half4 tint;
+    uniform half4 pale;
+    uniform float2 dim;
+    uniform float2 a;
+    uniform float2 b;
+    uniform float2 c;
+    uniform float2 e;
+    uniform float cell;
+    uniform float shade;
+    uniform float kind;
+    uniform float seed;
+    float h1(float n) { return fract(sin(n * 12.9898 + seed) * 43758.5453); }
+    float side(float2 q, float2 s, float2 t) {
+      float2 v = t - s;
+      return (v.x * (q.y - s.y) - v.y * (q.x - s.x)) / length(v);
+    }
+    float b2(float2 q) { q = mod(floor(q), 2.0); return mod(2.0 * q.x + 3.0 * q.y, 4.0); }
+    float bayer(float2 q) { return (4.0 * b2(q) + b2(q / 2.0) + 0.5) / 16.0; }
+    half3 inks(float l, float2 g) {
+      float s = clamp(l, 0.0, 1.0) * 3.0;
+      float n = floor(s) + step(bayer(g), fract(s));
+      half3 k1 = mix(ink.rgb, tint.rgb, 0.38);
+      half3 k2 = mix(ink.rgb, tint.rgb, 0.85);
+      return n < 0.5 ? ink.rgb : n < 1.5 ? k1 : n < 2.5 ? k2 : pale.rgb;
+    }
+    half4 frame(half3 col, float2 q) {
+      float d = min(min(side(q, a, b), side(q, b, c)), min(side(q, c, e), side(q, e, a)));
+      float y = q.y / dim.y;
+      col = mix(col, ink.rgb, half(0.93 * smoothstep(shade - 0.16, shade + 0.06, y)));
+      col += tint.rgb * half(0.3 * exp(-max(d, 0.0) / 7.0));
+      col = mix(tint.rgb, col, half(smoothstep(1.8, 2.6, d)));
+      half m = half(smoothstep(0.0, 0.8, d));
+      return half4(clamp(col, 0.0, 1.0) * m, m);
+    }
+  """
+  let conFoto = """
+    uniform shader img;
+    half4 main(float2 p) {
+      float2 q = p / size * dim;
+      float2 g = floor(q / cell);
+      float2 uv = (g + 0.5) * cell / dim - 0.5;
+      float r = dim.x / dim.y / 1.8;
+      uv *= r > 1.0 ? float2(1.0, 1.0 / r) : float2(r, 1.0);
+      half3 o = img.eval(clamp(uv + 0.5, 0.002, 0.998)).rgb;
+      float l = dot(float3(o), float3(0.3, 0.59, 0.11));
+      half3 col = inks(pow(smoothstep(0.0, 0.95, l), 0.8), g);
+      return frame(mix(col, o * half3(0.75), 0.22), q);
+    }
+  """
+  let senzaFoto = """
+    half4 main(float2 p) {
+      float2 q = p / size * dim;
+      float2 g = floor(q / cell);
+      float2 z = (g + 0.5) * cell;
+      float l = 0.0;
+      if (kind < 0.5) {
+        float2 v = z - dim * float2(0.62, 0.34);
+        float t = atan(v.y, v.x) / 6.2832 * 72.0;
+        float n = h1(floor(t));
+        float w = 1.0 - abs(fract(t) - 0.5) * 2.0;
+        l = step(0.35 + 0.3 * n, w) * clamp(length(v) / dim.y * 1.3 - 0.25 - 0.35 * n, 0.0, 0.75) + 0.08;
+      } else if (kind < 1.5) {
+        l = clamp(0.75 * z.x / dim.x + 0.35 - 0.9 * z.y / dim.y, 0.0, 0.72);
+      } else {
+        float n = h1(floor((z.x + z.y * 0.4) / 5.0));
+        l = step(0.45, n) * n * clamp(1.1 - z.y / dim.y - 0.5 * h1(n * 91.0), 0.0, 0.7) + 0.06;
+      }
+      return frame(inks(l, g), q);
+    }
+  """
+
+  // Una vignetta: `q` sono i suoi quattro angoli nella tavola
+  component Vignetta(post, n, q, tint) {
+    let x0 = max(min(q[0][0], q[3][0]), 0)
+    let y0 = min(q[0][1], q[1][1])
+    let w = min(max(q[1][0], q[2][0]), W) - x0
+    let h = max(q[2][1], q[3][1]) - y0
+    let wide = w > W * 0.9
+    let big = h > 170
+    // Il testo sta in basso, dentro i lati obliqui
+    let su = min(1, 105 / h)
+    let lx = max(q[3][0], lerp(q[3][0], q[0][0], su), 0) - x0 + 13
+    let rx = min(q[2][0], lerp(q[2][0], q[1][0], su), W) - x0 - 12
+    let by = lerp(min(q[2][1], q[3][1]), max(q[2][1], q[3][1]), wide && q[3][1] > q[2][1] ? 0.4 : 0) - y0 - 12
+    // Quanto occupa il titolo, a occhio: sotto quella riga la vignetta si scurisce
+    let corpo = n == 0 ? 18 : wide ? 16 : 13
+    let righe = min(wide ? 2 : big ? 4 : 3, ceil(len(post.title) * corpo * 0.6 / (rx - lx) + 0.2))
+    let u = {
+      ink: ink, tint: tint, pale: mix(tint, white, 0.62), dim: [w, h], cell: p / 2, kind: n % 3, seed: n * 7.3,
+      shade: clamp((by - 48 - righe * corpo * 1.25) / h, 0.05, 0.85),
+      a: [q[0][0] - x0, q[0][1] - y0], b: [q[1][0] - x0, q[1][1] - y0], c: [q[2][0] - x0, q[2][1] - y0], e: [q[3][0] - x0, q[3][1] - y0]
+    }
+    Box {
+      width: w
+      height: h
+      offset: [x0, y0]
+      align: topStart
+      onTap: url(post.link)
+      if post.image != null {
+        Shader { fill: true; fallback: panel; uniforms: merge(u, {img: post.image}); code: filtro + conFoto }
+      } else {
+        Shader { fill: true; fallback: panel; uniforms: u; code: filtro + senzaFoto }
+      }
+      Canvas {
+        fill: true
+        // Il numero, nell'angolo in alto
+        let nx = max(q[0][0], 0) - x0
+        let ny = q[0][1] - y0
+        let m = (q[1][1] - q[0][1]) / (q[1][0] - q[0][0])
+        let bw = n == 0 ? 92 : 36
+        let sl = (q[3][0] - q[0][0]) / (q[3][1] - q[0][1])
+        path([[nx, ny], [nx + bw, ny + bw * m], [nx + bw - 5, ny + bw * m + 22], [nx + 22 * sl, ny + 22]], closed: true, fill: tint)
+        text(n == 0 ? "01 // TOP" : pad(n + 1, 2, "0"), nx + bw / 2 - 1, ny + 11 + bw * m / 2, size: 12, bold: true, align: center, color: ink)
+        // Le storie di Hacker News gridano i punti, le vignette larghe hanno il loro rumore
+        let px = min(lerp(q[1][0], q[2][0], 60 / h), W) - x0 - (wide ? 20 : 16)
+        if hn && big {
+          text(str(post.votes), px + 3, wide ? 44 : 50, size: wide ? 58 : 38, bold: true, align: end, color: ink)
+          text(str(post.votes), px, wide ? 41 : 47, size: wide ? 58 : 38, bold: true, align: end, color: mix(tint, white, 0.5))
+        } else if wide && h > 190 {
+          rotate(-13, w - 70, 40) {
+            text(["ドドド", "ゴゴゴ", "バーン", "ザザッ"][n % 4], w - 24, 42, size: 34, bold: true, align: end, color: ink)
+            text(["ドドド", "ゴゴゴ", "バーン", "ザザッ"][n % 4], w - 27, 39, size: 34, bold: true, align: end, color: mix(tint, white, 0.5))
+          }
+        }
+      }
+      Column {
+        width: rx - lx
+        height: by
+        offset: [lx, 0]
+        justify: end
+        gap: 3
+        Text { text: post.title; fontSize: corpo; bold: true; maxLines: wide ? 2 : big ? 4 : 3; color: mix(foreground, white, 0.4) }
+        Text { text: "${post.source} · ${fmtAgo(post.at, now)}"; fontSize: 11; color: mix(tint, white, 0.2); maxLines: 1 }
+        Row {
+          gap: 3
+          align: center
+          if !(hn && big) { Text { text: "▲${fmtNum(post.votes, {compact: true})}"; fontSize: 12; bold: true; color: green; padding: [0, 0, 4, 0] } }
+          if post.summary != "" { Box { onTap: aperto = post.id; Chip { label: "tl;dr"; tint: tint } } }
+          Box { onTap: url(post.talk); Chip { label: str.comments(post.comments); tint: tint } }
+        }
+      }
+    }
+  }
+
+  let scelto = aperto == "" ? null : find(posts, x => x.id == aperto)
+
+  Box {
+    fill: true
+    align: bottomStart
+    Column {
+      fill: true
+      gap: 0
+
+      Box {
+        fill: width
+        height: headH
+        align: topStart
+        clip: true
+        onTap: url(hn ? "https://news.ycombinator.com" : "https://app.daily.dev")
+        // La città: ferma
+    Shader {
+      width: W
+      height: headH
+      offset: [0, 0]
+      fallback: skyLow
+      uniforms: { alto: skyTop, basso: skyLow, stella: foreground, notte: 1 }
+      code: """
+    float b2(float2 q) { q = mod(floor(q), 2.0); return mod(2.0 * q.x + 3.0 * q.y, 4.0); }
+    float bayer(float2 q) { return (4.0 * b2(q) + b2(q / 2.0) + 0.5) / 16.0; }
+    float caso(float2 q) { return fract(sin(dot(q, float2(12.9898, 78.233))) * 43758.5453); }
+
+    uniform half4 alto; uniform half4 basso; uniform half4 stella; uniform float notte;
+    half4 main(float2 p) {
+      float2 g = floor(p / (size.x / 344.0));
+      float y = clamp(g.y * size.x / 344.0 / size.y, 0.0, 1.0);
+      float l = clamp(floor(pow(y, 1.4) * 22.0 + bayer(g)) / 22.0, 0.0, 1.0);
+      half3 c = mix(alto.rgb, basso.rgb, half(l));
+      float h = caso(g);
+      float2 q = floor(g / 3.0); float2 r = g - q * 3.0 - 1.0; float k = caso(q + 7.0);
+      float s = h > 0.9982 ? 0.55 : 0.0;
+      if (k > 0.9985 && (r.x == 0.0 || r.y == 0.0)) { s = r.x == 0.0 && r.y == 0.0 ? 0.95 : 0.35; }
+      return half4(mix(c, stella.rgb, half(s * notte * (1.0 - smoothstep(0.35, 0.72, y)))), 1.0);
+    }
+      """
+    }
+        Shader {
+          width: W
+          height: 50 * p
+          offset: [0, headH - 54 * p]
+          fallback: transparent
+          uniforms: { mappa: mappa, righe: 100, giorno: 0, nebbia: 0.22, neve: 0, turno: 0.3, accese: 0.6, blu: blue, viola: magenta, ciano: cyan, giallo: yellow, tono: accent, rosso: red, fondo: background, nero: black, bianco: foreground, acciaio: mix(background, muted, 0.75), cielo: skyLow, tinta: magenta }
+          code: """
+    float b2(float2 q) { q = mod(floor(q), 2.0); return mod(2.0 * q.x + 3.0 * q.y, 4.0); }
+    float bayer(float2 q) { return (4.0 * b2(q) + b2(q / 2.0) + 0.5) / 16.0; }
+    float caso(float2 q) { return fract(sin(dot(q, float2(12.9898, 78.233))) * 43758.5453); }
+
+    uniform shader mappa;
+    uniform float righe; uniform float giorno; uniform float nebbia; uniform float neve; uniform float turno; uniform float accese;
+    uniform half4 blu; uniform half4 viola; uniform half4 ciano; uniform half4 giallo; uniform half4 tono; uniform half4 rosso;
+    uniform half4 fondo; uniform half4 nero; uniform half4 bianco; uniform half4 acciaio; uniform half4 cielo; uniform half4 tinta;
+    half3 luce(half3 c, float s, float quanto) {
+      return s > 0.5 ? mix(c, bianco.rgb, half((s - 0.5) * quanto)) : mix(c, nero.rgb, half((0.5 - s) * 2.0 * quanto));
+    }
+    half4 main(float2 p) {
+      float2 g = floor(p / (size.x / 344.0));
+      half4 t = mappa.eval((g + 0.5) / float2(344.0, righe));
+      float m = floor(float(t.r) * 255.0 / 12.0 + 0.5);
+      float s = float(t.g); float v = float(t.b);
+      float su = righe - g.y;
+      float foschia = clamp(floor(clamp(1.0 - su / 88.0, 0.0, 1.0) * 10.0 + bayer(g)) / 10.0, 0.0, 1.0) * nebbia;
+      if (m < 0.5) { return half4(tinta.rgb * half(foschia), half(foschia)); }
+      half3 lontano = mix(mix(blu.rgb, viola.rgb, half(v)), mix(fondo.rgb, cielo.rgb, half(0.35 * giorno)), half(0.78 - 0.1 * giorno));
+      half3 vicino = mix(mix(fondo.rgb, nero.rgb, half(0.28 + 0.2 * v)), cielo.rgb, half(0.22 * giorno));
+      float on = step(fract(v + turno), accese);
+      half3 c = vicino;
+      if (m < 1.5) { c = luce(lontano, s, 0.55); if (neve > 0.5 && s > 0.75) { c = bianco.rgb; } }
+      else if (m < 2.5) { c = luce(vicino, s, 0.6); }
+      else if (m < 3.5) { c = mix(lontano, ciano.rgb, half(s * (0.30 + 0.75 * on) * (1.0 - 0.6 * giorno))); }
+      else if (m > 11.5) { c = mix(lontano, viola.rgb, half(s * (0.30 + 0.9 * on) * (1.0 - 0.6 * giorno))); }
+      else if (m < 5.5) {
+        half3 k = m < 4.5 ? viola.rgb : giallo.rgb;
+        c = on > 0.5 ? luce(mix(vicino, k, half(0.85 - 0.5 * giorno)), s, 0.55) : mix(vicino, acciaio.rgb, half(0.1 + 0.25 * s));
+      }
+      else if (m < 8.5) { c = luce(m < 6.5 ? ciano.rgb : m < 7.5 ? viola.rgb : tono.rgb, s, 0.8); if (neve > 0.5) { c = bianco.rgb; } }
+      else if (m < 9.5) { c = luce(rosso.rgb, s, 0.6); }
+      else if (m < 10.5) { c = nero.rgb; }
+      else { c = luce(acciaio.rgb, s, 0.7); }
+      if (m < 1.5 || (m > 2.5 && m < 3.5) || m > 11.5) { c = mix(c, tinta.rgb, half(foschia)); }
+      return half4(c, 1.0);
+    }
+          """
+        }
+        Canvas {
+          fill: true
+          rect(158 * p, top + 2 * p, 11 * p, 18 * p, fill: ink)
+          rect(158 * p, top + 2 * p, p, 18 * p, fill: insegna)
+          rect(168 * p, top + 2 * p, p, 18 * p, fill: insegna)
+          text("新", 163.5 * p, top + 6.5 * p, size: 7 * p, align: center, bold: true, color: insegna)
+          text("聞", 163.5 * p, top + 15 * p, size: 7 * p, align: center, bold: true, color: insegna)
+        }
+        // Pioggia obliqua e un'auto in volo
+        Canvas {
+          fill: true
+          let gx = floor((time * 4 % 262 - 45) * 2) * p / 2
+          let gy = top - 6 * p - floor(gx / W * 6) * p / 2
+          // il fascio dei fari e la scia, poi la macchina
+          path([[gx + 29.5 * p, gy + 6 * p], [gx + 52 * p, gy + 4 * p], [gx + 52 * p, gy + 13 * p]], closed: true, fill: linear(gx + 29 * p, 0, gx + 52 * p, 0, [alpha(yellow, 0.26), alpha(yellow, 0)]))
+          rect(gx - 17 * p, gy + 5 * p, 17 * p, p, fill: linear(gx - 17 * p, 0, gx, 0, [alpha(red, 0), alpha(red, 0.5)]))
+          sprite(spinnerArt, gx, gy, p / 2, palette: spinnerCiano)
+          for i in range(14) {
+            let fall = (hash(i, 31) + time * (0.35 + 0.25 * hash(i, 32))) % 1
+            let rx = hash(i, 33) * (W + 40) - fall * headH * k
+            line(rx, fall * headH, rx - 9 * k, fall * headH + 9, stroke: alpha(mix(cyan, foreground, 0.3), 0.2 + 0.3 * hash(i, 34)), width: 1.2)
+          }
+        }
+        Canvas {
+          width: W
+          height: headH
+          sprite(fregioTL, p, top + 21 * p, p / 2, palette: filigrana)
+          sprite(fregioBR, 135 * p, top + 7.5 * p, p / 2, palette: filigrana)
+        }
+        // Il titolo e il taglio, davanti a tutto
+        Canvas {
+          fill: true
+          let q = 3 * p
+          let ty = top + 4 * p
+          for s in [[-p, insegna], [p, cyan], [0, mix(foreground, white, 0.2)]] {
+            for riga, i in logo { sprite([riga], 4 * p + (9 - i) * p / 2 + s[0], ty + i * q / 2, q / 2, fill: s[0] != 0 ? s[1] : i < 3 ? mix(foreground, white, 0.6) : i < 5 ? foreground : i == 5 ? mix(insegna, foreground, 0.35) : mix(insegna, white, 0.1 + 0.12 * (i - 5))) }
+          }
+          let y0 = headH - 2 * p
+          path([[0, y0], [W, y0 - cut], [W, headH], [0, headH]], closed: true, fill: ink)
+          // Strisce di pericolo lungo il taglio
+          let dy = cut / W
+          for i in range(24) {
+            let x = i * 8 * p - 4 * p
+            path([[x + 3 * p, y0 + p - (x + 3 * p) * dy], [x + 7 * p, y0 + p - (x + 7 * p) * dy], [x + 4 * p, y0 + 4 * p - (x + 4 * p) * dy], [x, y0 + 4 * p - x * dy]], closed: true, fill: mix(yellow, background, 0.15))
+          }
+          line(0, y0, W, y0 - cut, stroke: alpha(accent, 0.25), width: 8)
+          line(0, y0, W, y0 - cut, stroke: accent, width: 2.5)
+        }
+      }
+
+      Row {
+        gap: 0
+        padding: [10, 2, 10, 8]
+        Tab { name: "foryou"; label: str.forYou; tint: cyan; weight: 1 }
+        Tab { name: "popular"; label: str.popular; tint: magenta; weight: 1 }
+        Tab { name: "discussed"; label: str.discussed; tint: accent; weight: 1 }
+        Tab { name: "hn"; label: "hacker news"; tint: orange; weight: 1.2 }
+      }
+
+      if token == null && !hn {
+        Column {
+          gap: 10
+          padding: [20, 24]
+          Text { text: str.access; color: magenta; bold: true }
+          Text { text: str.paste; style: small }
+          Input { placeholder: "token"; password: true; onSubmit: token = trim(value) }
+          Button { text: str.newToken; onTap: url("https://daily.dev/settings/api") }
+        }
+      } else {
+        if problem != "" { Text { text: "// ${problem}"; color: yellow; fontSize: 13; padding: [16, 6] } }
+        Column {
+          lazy: true
+          weight: 1
+          gap: 9
+          opacity: loading ? 0.4 : 1
+          onPull: refresh()
+          for tav in tavole key posts[tav.da].id {
+            Box {
+              width: W
+              height: gabbie[tav.g].h
+              align: topStart
+              for q, j in gabbie[tav.g].v {
+                Vignetta { post: posts[tav.da + j]; n: tav.da + j; q: q; tint: tints[((tav.da + j) * 2 + floor(tav.da / 5)) % 5] }
+              }
+            }
+          }
+          Row {
+            padding: [16, 10]
+            Text { text: str.posts(len(posts)); fontSize: 12; color: soft; weight: 1; padding: [0, 8] }
+            if sicuro && !hn { Text { text: str.cancel; fontSize: 12; color: soft; padding: [12, 8]; onTap: sicuro = false } }
+            if !hn { Text { text: sicuro ? str.confirmOut : str.out; fontSize: 12; color: sicuro ? red : soft; padding: [0, 8]; onTap: { if sicuro { token = null; sicuro = false } else { sicuro = true } } } }
+          }
+          Spacer { height: (screenInset ?? 0) + 12 }
+        }
+      }
+    }
+    // Il riassunto: un foglio dal basso, col bordo alto in diagonale
+    if scelto != null {
+      Box { fill: true; background: alpha(ink, 0.7); ripple: false; onTap: aperto = "" }
+      Column {
+        fill: width
+        gap: 0
+        Canvas {
+          height: 44
+          fill: width
+          path([[0, 40], [width, 6], [width, 44], [0, 44]], closed: true, fill: panel)
+          line(0, 40, width, 6, stroke: alpha(cyan, 0.25), width: 8)
+          line(0, 40, width, 6, stroke: cyan, width: 2.5)
+        }
+        Column {
+          gap: 10
+          padding: [20, 4, 20, (screenInset ?? 0) + 20]
+          background: panel
+          radius: 0
+          Text { text: scelto.read == null ? "// tl;dr" : str.read(scelto.read); fontSize: 12; color: cyan; maxLines: 1 }
+          Text { text: scelto.title; fontSize: 17; bold: true; maxLines: 4 }
+          Text { text: scelto.summary; fontSize: 14; maxLines: 18 }
+          Row {
+            gap: 6
+            Box { onTap: url(scelto.link); Chip { label: str.open; tint: cyan; on: true } }
+            Box { onTap: url(scelto.talk); Chip { label: str.comments(scelto.comments); tint: magenta } }
+            Box { onTap: aperto = ""; Chip { label: str.close; tint: orange } }
+          }
+        }
+      }
+    }
+    // Il filtro comune: righe da tubo catodico, grana e un'ombra ai bordi, uguale su ogni pagina
+    Shader {
+      width: W
+      height: tileHeight ?? 910
+      offset: [0, 0]
+      fallback: transparent
+      uniforms: { freddo: cyan, caldo: magenta, bordo: 1 }
+      code: """
+    float b2(float2 q) { q = mod(floor(q), 2.0); return mod(2.0 * q.x + 3.0 * q.y, 4.0); }
+    float bayer(float2 q) { return (4.0 * b2(q) + b2(q / 2.0) + 0.5) / 16.0; }
+    float caso(float2 q) { return fract(sin(dot(q, float2(12.9898, 78.233))) * 43758.5453); }
+
+    uniform half4 freddo; uniform half4 caldo; uniform float bordo;
+    half4 main(float2 p) {
+      float2 g = floor(p / (size.x / 344.0));
+      float2 uv = p / size;
+      float riga = mod(g.y, 2.0) * 0.05;
+      float grana = (bayer(g) - 0.5) * 0.05;
+      float v = bordo * 0.3 * smoothstep(0.42, 0.95, length((uv - 0.5) * float2(1.15, 1.25)));
+      float buio = clamp(riga + grana + v, 0.0, 1.0);
+      half3 t = mix(freddo.rgb, caldo.rgb, half(uv.y));
+      return half4(t * 0.05, half(0.05 + buio * 0.95));
+    }
+      """
+    }
+  }
+}
