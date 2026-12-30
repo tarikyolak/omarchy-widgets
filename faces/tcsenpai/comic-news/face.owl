@@ -1,9 +1,9 @@
-face "daily.dev" {
+face "comic news" {
   // style: 16-bit cyberpunk
   // daily.dev and Hacker News as a comic page cut on the diagonal. A tap on a post opens it in the browser,
   // "tl;dr" explains it here.
   // The token (daily.dev/settings/api) is typed in on the phone and stays encrypted there, never in this file.
-  meta { description: "daily.dev and Hacker News full screen, as diagonal cyberpunk comic panels"; version: "3.1"; license: "MIT"; category: "news"; owl: 29 }
+  meta { description: "daily.dev and Hacker News full screen, as diagonal cyberpunk comic panels"; version: "3.1.1"; license: "MIT"; category: "news"; owl: 29 }
 
   strings {
     en {
@@ -108,9 +108,9 @@ face "daily.dev" {
   let top = screenTop ?? 0
   let headH = top + 38 * p
   let cut = 14 * p
-  let ink = mix(background, black, 0.62)
+  let ink = mix(background, black, 0.82)
   let panel = mix(background, black, 0.25)
-  let soft = mix(muted, foreground, 0.5)
+  let soft = mix(mix(muted, foreground, 0.5), white, 0.5)
   let tints = [cyan, magenta, accent, orange, green]
   let skyTop = mix(background, black, 0.6)
   let skyLow = mix(magenta, background, 0.62)
@@ -137,7 +137,7 @@ face "daily.dev" {
     R: [".xxxxx..", "xxxxxxx.", "xx....xx", "xx....xx", "xxxxx.x.", "xxxxxx..", "xx..xx..", "xx..xxx.", "xx...xxx", "xx....xx"], S: [".xxxxx", "xxxxxx", "xx....", "xx....", "xxxxx.", ".xxxxx", "....xx", "....xx", "xxxxxx", "xxxxx."], V: ["xx..xx", "xx..xx", "xx..xx", "xx..xx", "xx..xx", "xx..xx", "xx..xx", "xx..xx", ".xxxx.", "..xx.."],
     W: ["xx......xx", "xx......xx", "xx......xx", "xx......xx", "xx..xx..xx", "xx..xx..xx", "xx..xx..xx", "xx..xx..xx", ".xxx..xxx.", "..xx..xx.."], Y: ["xx..xx", "xx..xx", "xx..xx", "xx..xx", ".xxxx.", "..xx..", "..xx..", "..xx..", "..xx..", "..xx.."], dot: ["..", "..", "..", "..", "..", "..", "..", "..", "xx", "xx"]
   }
-  let nome = hn ? ["H", "A", "C", "K", "E", "R", "dot", "N", "E", "W", "S"] : ["D", "A", "I", "L", "Y", "dot", "D", "E", "V"]
+  let nome = hn ? ["H", "A", "C", "K", "E", "R", "dot", "N", "E", "W", "S"] : ["D", "E", "V", "dot", "N", "E", "W", "S"]
   let logo = range(10).map(r => join(nome.map(g => get(font, g)[r]), ".."))
   let insegna = hn ? orange : magenta
 
@@ -171,7 +171,7 @@ face "daily.dev" {
         let s = height * k
         path([[s, 1], [width - 1, 1], [width - s, height - 1], [1, height - 1]], closed: true, fill: mix(ink, tint, on ? 0.35 : 0.16), stroke: alpha(tint, 0.8), width: 1)
       }
-      Text { text: label; fontSize: 11; color: mix(tint, white, 0.25); maxLines: 1; align: center }
+      Text { text: label; fontSize: 11; color: mix(tint, white, 0.55); maxLines: 1; align: center }
     }
   }
 
@@ -342,12 +342,12 @@ face "daily.dev" {
         offset: [lx, 0]
         justify: end
         gap: 3
-        Text { text: post.title; fontSize: corpo; bold: true; maxLines: wide ? 2 : big ? 4 : 3; color: mix(foreground, white, 0.4) }
-        Text { text: "${post.source} · ${fmtAgo(post.at, now)}"; fontSize: 11; color: mix(tint, white, 0.2); maxLines: 1 }
+        Text { text: post.title; fontSize: corpo; bold: true; maxLines: wide ? 2 : big ? 4 : 3; color: mix(foreground, white, 0.8) }
+        Text { text: "${post.source} · ${fmtAgo(post.at, now)}"; fontSize: 11; color: mix(tint, white, 0.55); maxLines: 1 }
         Row {
           gap: 3
           align: center
-          if !(hn && big) { Text { text: "▲${fmtNum(post.votes, {compact: true})}"; fontSize: 12; bold: true; color: green; padding: [0, 0, 4, 0] } }
+          if !(hn && big) { Text { text: "▲${fmtNum(post.votes, {compact: true})}"; fontSize: 12; bold: true; color: mix(green, white, 0.4); padding: [0, 0, 4, 0] } }
           if post.summary != "" { Box { onTap: aperto = post.id; Chip { label: "tl;dr"; tint: tint } } }
           Box { onTap: url(post.talk); Chip { label: str.comments(post.comments); tint: tint } }
         }
@@ -507,7 +507,7 @@ face "daily.dev" {
           gap: 10
           padding: [20, 24]
           Text { text: str.access; color: magenta; bold: true }
-          Text { text: str.paste; style: small }
+          Text { text: str.paste; style: small; color: soft }
           Input { placeholder: "token"; password: true; onSubmit: token = trim(value) }
           Button { text: str.newToken; onTap: url("https://daily.dev/settings/api") }
         }
