@@ -6,7 +6,7 @@ and its full-screen view.
 
 ## Setup
 
-Open the full-screen view with **DETAILS**. Select a slot and open **SETTINGS**
+Tap the tile to open the full-screen view. Select a slot and open **SETTINGS**
 to configure it. Each slot has its own:
 
 - **Display name** — shown on the slot tab and status card;
@@ -68,7 +68,7 @@ hardcoded in the widget.
 
 ## Themes
 
- Tap the theme button on the tile or full-screen header to cycle through the
+ Tap the theme button in the slot's settings screen to cycle through the
  launcher's Standard theme, **Paper** (warm and light) and **Amber** (amber on
  black). The full-screen view runs at 24 fps during checks, connection tests
  and transient copy/notice feedback, slows to 8 fps when idle and 6 fps in
@@ -76,7 +76,25 @@ hardcoded in the widget.
 
  ## Changelog
 
- ### 1.3
+### 1.4
+
+- Expanded the coffee tip plaque with a network picker for TRON and Ethereum,
+  payment QR codes, copy feedback, a share action and wallet/explorer shortcuts.
+- Made the whole home tile open the full-screen view and let the TTFT chart use
+  the tile's free space; tightened the availability counters and action bar.
+- Combined the Models/Charts header with catalog age and a catalog refresh
+  action, added a compact filter/sort row, vector checkmarks in the model list,
+  a theme button in slot settings, and streamlined settings/confirmation actions.
+- Included the 1.3.1 fixes: keys saved before 1.3 keep working, and **SET UP**
+  opens Settings from the tile.
+
+### 1.3.1
+
+- Keys saved before 1.3 keep working, and **SET UP** opens Settings from the
+  tile.
+- Rate-limited models are retried up to three times.
+
+### 1.3
 
  - Reworked the home tile and full-screen view with a compact header, slot tabs,
    contextual actions, a status banner, temporary notices and Models/Charts

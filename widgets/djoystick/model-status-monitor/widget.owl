@@ -2,20 +2,22 @@ widget "model availability" {
   meta {
     owl: 19
     description: "Monitor availability and TTFT of models on up to three OpenAI-compatible API providers; each slot has its own Base URL, key and threads"
-    version: "1.3.1"
+    version: "1.4"
     license: "MIT"
     category: "dev"
   }
   size: 6x5
   background: evaTheme == 1 ? #f2ece0 : evaTheme == 2 ? #060405 : transparent
-  fps: modes.saver ? 6 : anyActive || anyTesting || tipCopied != "" || copiedModel != "" || notice != "" ? 24 : 8
+  fps: modes.saver ? 6 : anyActive || anyTesting || copiedModel != "" || notice != "" || tipCopied != "" || tipOpen != "" ? 24 : 8
   requires { pacman: ["python", "openssl", "ca-certificates"] }
+  // Donation QR codes: payment URIs as vector SVG, so they stay crisp at any density.
+  asset qrTron = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNyAzNyIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cmVjdCB3aWR0aD0iMzciIGhlaWdodD0iMzciIGZpbGw9IiNmZmYiLz48cGF0aCBmaWxsPSIjMDAwIiBkPSJNNCA0aDd2MWgtN3pNMTIgNGgxdjFoLTF6TTE3IDRoMnYxaC0yek0yNCA0aDF2MWgtMXpNMjYgNGg3djFoLTd6TTQgNWgxdjFoLTF6TTEwIDVoMXYxaC0xek0xMyA1aDF2MWgtMXpNMTcgNWgydjFoLTJ6TTIwIDVoMXYxaC0xek0yNCA1aDF2MWgtMXpNMjYgNWgxdjFoLTF6TTMyIDVoMXYxaC0xek00IDZoMXYxaC0xek02IDZoM3YxaC0zek0xMCA2aDF2MWgtMXpNMTIgNmgxdjFoLTF6TTE0IDZoOHYxaC04ek0yMyA2aDF2MWgtMXpNMjYgNmgxdjFoLTF6TTI4IDZoM3YxaC0zek0zMiA2aDF2MWgtMXpNNCA3aDF2MWgtMXpNNiA3aDN2MWgtM3pNMTAgN2gxdjFoLTF6TTEzIDdoMXYxaC0xek0xNSA3aDh2MWgtOHpNMjQgN2gxdjFoLTF6TTI2IDdoMXYxaC0xek0yOCA3aDN2MWgtM3pNMzIgN2gxdjFoLTF6TTQgOGgxdjFoLTF6TTYgOGgzdjFoLTN6TTEwIDhoMXYxaC0xek0xMyA4aDF2MWgtMXpNMTUgOGgxdjFoLTF6TTE4IDhoMXYxaC0xek0yMiA4aDF2MWgtMXpNMjYgOGgxdjFoLTF6TTI4IDhoM3YxaC0zek0zMiA4aDF2MWgtMXpNNCA5aDF2MWgtMXpNMTAgOWgxdjFoLTF6TTEyIDloM3YxaC0zek0xNiA5aDJ2MWgtMnpNMjEgOWgydjFoLTJ6TTI2IDloMXYxaC0xek0zMiA5aDF2MWgtMXpNNCAxMGg3djFoLTd6TTEyIDEwaDF2MWgtMXpNMTQgMTBoMXYxaC0xek0xNiAxMGgxdjFoLTF6TTE4IDEwaDF2MWgtMXpNMjAgMTBoMXYxaC0xek0yMiAxMGgxdjFoLTF6TTI0IDEwaDF2MWgtMXpNMjYgMTBoN3YxaC03ek0xNCAxMWgxdjFoLTF6TTIwIDExaDF2MWgtMXpNMjIgMTFoMXYxaC0xek00IDEyaDF2MWgtMXpNNiAxMmgxdjFoLTF6TTEwIDEyaDJ2MWgtMnpNMTMgMTJoMXYxaC0xek0xNyAxMmgxdjFoLTF6TTE5IDEyaDF2MWgtMXpNMjIgMTJoMnYxaC0yek0yNyAxMmgxdjFoLTF6TTMwIDEyaDF2MWgtMXpNMzIgMTJoMXYxaC0xek02IDEzaDN2MWgtM3pNMTEgMTNoMnYxaC0yek0xNCAxM2gxdjFoLTF6TTE3IDEzaDF2MWgtMXpNMTkgMTNoMnYxaC0yek0yMiAxM2gxdjFoLTF6TTI0IDEzaDF2MWgtMXpNMjcgMTNoMXYxaC0xek0yOSAxM2gydjFoLTJ6TTMyIDEzaDF2MWgtMXpNNCAxNGgydjFoLTJ6TTcgMTRoMnYxaC0yek0xMCAxNGgxdjFoLTF6TTEyIDE0aDJ2MWgtMnpNMTYgMTRoMnYxaC0yek0xOSAxNGgydjFoLTJ6TTIyIDE0aDN2MWgtM3pNMjcgMTRoM3YxaC0zek0zMiAxNGgxdjFoLTF6TTYgMTVoMnYxaC0yek05IDE1aDF2MWgtMXpNMTEgMTVoMXYxaC0xek0xNCAxNWgxdjFoLTF6TTE4IDE1aDJ2MWgtMnpNMjMgMTVoMXYxaC0xek0yNyAxNWgxdjFoLTF6TTMxIDE1aDJ2MWgtMnpNNCAxNmgxdjFoLTF6TTcgMTZoMXYxaC0xek05IDE2aDN2MWgtM3pNMTMgMTZoMnYxaC0yek0xNyAxNmgydjFoLTJ6TTIwIDE2aDF2MWgtMXpNMjIgMTZoMXYxaC0xek0yNCAxNmgxdjFoLTF6TTI2IDE2aDF2MWgtMXpNNSAxN2gzdjFoLTN6TTkgMTdoMXYxaC0xek0xNSAxN2gxdjFoLTF6TTE3IDE3aDF2MWgtMXpNMTkgMTdoMnYxaC0yek0yMiAxN2g1djFoLTV6TTMwIDE3aDF2MWgtMXpNMzIgMTdoMXYxaC0xek00IDE4aDF2MWgtMXpNNiAxOGg1djFoLTV6TTEzIDE4aDF2MWgtMXpNMTUgMThoMnYxaC0yek0xOSAxOGgxdjFoLTF6TTIzIDE4aDF2MWgtMXpNMjUgMThoMXYxaC0xek0yNyAxOGgzdjFoLTN6TTMyIDE4aDF2MWgtMXpNNCAxOWgxdjFoLTF6TTcgMTloMnYxaC0yek0xMiAxOWgxdjFoLTF6TTE0IDE5aDF2MWgtMXpNMTYgMTloMnYxaC0yek0yMiAxOWgzdjFoLTN6TTI2IDE5aDJ2MWgtMnpNMjkgMTloMXYxaC0xek0zMiAxOWgxdjFoLTF6TTQgMjBoNXYxaC01ek0xMCAyMGgxdjFoLTF6TTEyIDIwaDF2MWgtMXpNMTUgMjBoM3YxaC0zek0xOSAyMGgxdjFoLTF6TTIxIDIwaDF2MWgtMXpNMjMgMjBoMXYxaC0xek0yNSAyMGg0djFoLTR6TTMwIDIwaDN2MWgtM3pNNSAyMWg1djFoLTV6TTExIDIxaDF2MWgtMXpNMTQgMjFoM3YxaC0zek0xOSAyMWgydjFoLTJ6TTIzIDIxaDF2MWgtMXpNMjUgMjFoM3YxaC0zek0yOSAyMWgxdjFoLTF6TTMxIDIxaDJ2MWgtMnpNNCAyMmgydjFoLTJ6TTcgMjJoMXYxaC0xek05IDIyaDN2MWgtM3pNMTMgMjJoMnYxaC0yek0xNiAyMmg0djFoLTR6TTIzIDIyaDR2MWgtNHpNMjggMjJoM3YxaC0zek0zMiAyMmgxdjFoLTF6TTcgMjNoM3YxaC0zek0xMiAyM2gxdjFoLTF6TTE0IDIzaDF2MWgtMXpNMTggMjNoMXYxaC0xek0yMCAyM2gxdjFoLTF6TTI0IDIzaDF2MWgtMXpNMjYgMjNoMnYxaC0yek0yOSAyM2gxdjFoLTF6TTQgMjRoMnYxaC0yek04IDI0aDF2MWgtMXpNMTAgMjRoMXYxaC0xek0xMiAyNGgxdjFoLTF6TTE3IDI0aDJ2MWgtMnpNMjAgMjRoMnYxaC0yek0yMyAyNGg2djFoLTZ6TTMwIDI0aDF2MWgtMXpNMzIgMjRoMXYxaC0xek0xMiAyNWgxdjFoLTF6TTE0IDI1aDV2MWgtNXpNMjAgMjVoMnYxaC0yek0yNCAyNWgxdjFoLTF6TTI4IDI1aDF2MWgtMXpNMzEgMjVoMnYxaC0yek00IDI2aDd2MWgtN3pNMTIgMjZoMXYxaC0xek0xNSAyNmgxdjFoLTF6TTE5IDI2aDJ2MWgtMnpNMjIgMjZoMXYxaC0xek0yNCAyNmgxdjFoLTF6TTI2IDI2aDF2MWgtMXpNMjggMjZoMXYxaC0xek0zMCAyNmgxdjFoLTF6TTMyIDI2aDF2MWgtMXpNNCAyN2gxdjFoLTF6TTEwIDI3aDF2MWgtMXpNMTMgMjdoMXYxaC0xek0xNyAyN2gxdjFoLTF6TTIyIDI3aDN2MWgtM3pNMjggMjdoMXYxaC0xek0zMSAyN2gydjFoLTJ6TTQgMjhoMXYxaC0xek02IDI4aDN2MWgtM3pNMTAgMjhoMXYxaC0xek0xMyAyOGgzdjFoLTN6TTE3IDI4aDF2MWgtMXpNMTkgMjhoMXYxaC0xek0yMyAyOGg2djFoLTZ6TTMyIDI4aDF2MWgtMXpNNCAyOWgxdjFoLTF6TTYgMjloM3YxaC0zek0xMCAyOWgxdjFoLTF6TTE0IDI5aDF2MWgtMXpNMjAgMjloMnYxaC0yek0yMyAyOWgzdjFoLTN6TTI3IDI5aDN2MWgtM3pNMzIgMjloMXYxaC0xek00IDMwaDF2MWgtMXpNNiAzMGgzdjFoLTN6TTEwIDMwaDF2MWgtMXpNMTIgMzBoMXYxaC0xek0xNiAzMGgxdjFoLTF6TTE5IDMwaDR2MWgtNHpNMjQgMzBoMXYxaC0xek0yOCAzMGgxdjFoLTF6TTMxIDMwaDJ2MWgtMnpNNCAzMWgxdjFoLTF6TTEwIDMxaDF2MWgtMXpNMTMgMzFoMXYxaC0xek0xNSAzMWg0djFoLTR6TTIwIDMxaDF2MWgtMXpNMjMgMzFoMnYxaC0yek0yNiAzMWgydjFoLTJ6TTI5IDMxaDF2MWgtMXpNNCAzMmg3djFoLTd6TTEyIDMyaDF2MWgtMXpNMTQgMzJoMXYxaC0xek0xNiAzMmgxdjFoLTF6TTE5IDMyaDF2MWgtMXpNMjQgMzJoMXYxaC0xek0yNiAzMmgzdjFoLTN6TTMwIDMyaDF2MWgtMXpNMzIgMzJoMXYxaC0xeiIvPjwvc3ZnPg=="
+  asset qrEth = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MSA0MSIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cmVjdCB3aWR0aD0iNDEiIGhlaWdodD0iNDEiIGZpbGw9IiNmZmYiLz48cGF0aCBmaWxsPSIjMDAwIiBkPSJNNCA0aDd2MWgtN3pNMTIgNGg0djFoLTR6TTE3IDRoMnYxaC0yek0yMSA0aDJ2MWgtMnpNMjUgNGgxdjFoLTF6TTMwIDRoN3YxaC03ek00IDVoMXYxaC0xek0xMCA1aDF2MWgtMXpNMTIgNWgxdjFoLTF6TTE2IDVoM3YxaC0zek0yMiA1aDF2MWgtMXpNMjQgNWgydjFoLTJ6TTI3IDVoMXYxaC0xek0zMCA1aDF2MWgtMXpNMzYgNWgxdjFoLTF6TTQgNmgxdjFoLTF6TTYgNmgzdjFoLTN6TTEwIDZoMXYxaC0xek0xMiA2aDd2MWgtN3pNMjAgNmgxdjFoLTF6TTIzIDZoMXYxaC0xek0yNSA2aDF2MWgtMXpNMjggNmgxdjFoLTF6TTMwIDZoMXYxaC0xek0zMiA2aDN2MWgtM3pNMzYgNmgxdjFoLTF6TTQgN2gxdjFoLTF6TTYgN2gzdjFoLTN6TTEwIDdoMXYxaC0xek0xMyA3aDF2MWgtMXpNMTUgN2gydjFoLTJ6TTE4IDdoM3YxaC0zek0yMiA3aDZ2MWgtNnpNMzAgN2gxdjFoLTF6TTMyIDdoM3YxaC0zek0zNiA3aDF2MWgtMXpNNCA4aDF2MWgtMXpNNiA4aDN2MWgtM3pNMTAgOGgxdjFoLTF6TTEyIDhoNHYxaC00ek0xOSA4aDN2MWgtM3pNMjUgOGgxdjFoLTF6TTMwIDhoMXYxaC0xek0zMiA4aDN2MWgtM3pNMzYgOGgxdjFoLTF6TTQgOWgxdjFoLTF6TTEwIDloMXYxaC0xek0xNSA5aDF2MWgtMXpNMTcgOWg1djFoLTV6TTIzIDloMXYxaC0xek0yNiA5aDJ2MWgtMnpNMzAgOWgxdjFoLTF6TTM2IDloMXYxaC0xek00IDEwaDd2MWgtN3pNMTIgMTBoMXYxaC0xek0xNCAxMGgxdjFoLTF6TTE2IDEwaDF2MWgtMXpNMTggMTBoMXYxaC0xek0yMCAxMGgxdjFoLTF6TTIyIDEwaDF2MWgtMXpNMjQgMTBoMXYxaC0xek0yNiAxMGgxdjFoLTF6TTI4IDEwaDF2MWgtMXpNMzAgMTBoN3YxaC03ek0xNCAxMWg5djFoLTl6TTI1IDExaDF2MWgtMXpNMjcgMTFoMnYxaC0yek00IDEyaDF2MWgtMXpNNyAxMmg3djFoLTd6TTE1IDEyaDR2MWgtNHpNMjIgMTJoMXYxaC0xek0yNSAxMmgydjFoLTJ6TTI5IDEyaDF2MWgtMXpNMzIgMTJoMXYxaC0xek0zNCAxMmgzdjFoLTN6TTUgMTNoMXYxaC0xek03IDEzaDF2MWgtMXpNOSAxM2gxdjFoLTF6TTExIDEzaDF2MWgtMXpNMTMgMTNoMXYxaC0xek0xNSAxM2g1djFoLTV6TTIxIDEzaDJ2MWgtMnpNMjQgMTNoMXYxaC0xek0yNiAxM2gxdjFoLTF6TTI4IDEzaDF2MWgtMXpNMzEgMTNoNnYxaC02ek01IDE0aDJ2MWgtMnpNOCAxNGgxdjFoLTF6TTEwIDE0aDF2MWgtMXpNMTIgMTRoMnYxaC0yek0xNSAxNGgzdjFoLTN6TTIwIDE0aDF2MWgtMXpNMjMgMTRoMXYxaC0xek0yNyAxNGgydjFoLTJ6TTMwIDE0aDF2MWgtMXpNMzMgMTRoNHYxaC00ek02IDE1aDF2MWgtMXpNOSAxNWgxdjFoLTF6TTExIDE1aDF2MWgtMXpNMTMgMTVoMXYxaC0xek0xNSAxNWgxdjFoLTF6TTE3IDE1aDF2MWgtMXpNMTkgMTVoMnYxaC0yek0yMiAxNWgxdjFoLTF6TTI0IDE1aDJ2MWgtMnpNMjcgMTVoNnYxaC02ek0zNCAxNWgxdjFoLTF6TTM2IDE1aDF2MWgtMXpNNSAxNmg2djFoLTZ6TTE0IDE2aDF2MWgtMXpNMTcgMTZoMXYxaC0xek0xOSAxNmgxdjFoLTF6TTIxIDE2aDF2MWgtMXpNMjQgMTZoOHYxaC04ek0zMyAxNmgxdjFoLTF6TTM2IDE2aDF2MWgtMXpNNCAxN2gzdjFoLTN6TTExIDE3aDF2MWgtMXpNMTQgMTdoMnYxaC0yek0xOCAxN2gxdjFoLTF6TTIyIDE3aDN2MWgtM3pNMjYgMTdoMnYxaC0yek0yOSAxN2gxdjFoLTF6TTM0IDE3aDF2MWgtMXpNNCAxOGgydjFoLTJ6TTggMThoMXYxaC0xek0xMCAxOGgxdjFoLTF6TTEzIDE4aDF2MWgtMXpNMTUgMThoMnYxaC0yek0xOCAxOGgydjFoLTJ6TTIyIDE4aDJ2MWgtMnpNMjYgMThoMXYxaC0xek0yOCAxOGgxdjFoLTF6TTMwIDE4aDF2MWgtMXpNMzMgMThoMXYxaC0xek00IDE5aDJ2MWgtMnpNNyAxOWgxdjFoLTF6TTkgMTloMXYxaC0xek0xMiAxOWgydjFoLTJ6TTIwIDE5aDF2MWgtMXpNMjQgMTloMXYxaC0xek0yNiAxOWgxdjFoLTF6TTI5IDE5aDJ2MWgtMnpNMzIgMTloNXYxaC01ek00IDIwaDF2MWgtMXpNNiAyMGg1djFoLTV6TTE2IDIwaDJ2MWgtMnpNMTkgMjBoMnYxaC0yek0yNCAyMGgydjFoLTJ6TTI3IDIwaDF2MWgtMXpNMzAgMjBoMXYxaC0xek0zMiAyMGgxdjFoLTF6TTM0IDIwaDN2MWgtM3pNNCAyMWgydjFoLTJ6TTcgMjFoMnYxaC0yek0xMyAyMWgydjFoLTJ6TTE2IDIxaDF2MWgtMXpNMTkgMjFoMXYxaC0xek0yMSAyMWgydjFoLTJ6TTI3IDIxaDd2MWgtN3pNMzYgMjFoMXYxaC0xek01IDIyaDF2MWgtMXpNOSAyMmgydjFoLTJ6TTEyIDIyaDJ2MWgtMnpNMTUgMjJoNHYxaC00ek0yMSAyMmgzdjFoLTN6TTI2IDIyaDV2MWgtNXpNMzIgMjJoNXYxaC01ek01IDIzaDF2MWgtMXpNOSAyM2gxdjFoLTF6TTEyIDIzaDJ2MWgtMnpNMTcgMjNoM3YxaC0zek0yMyAyM2gxdjFoLTF6TTI1IDIzaDJ2MWgtMnpNMjggMjNoMXYxaC0xek0zMSAyM2gxdjFoLTF6TTMzIDIzaDJ2MWgtMnpNMzYgMjNoMXYxaC0xek00IDI0aDF2MWgtMXpNNyAyNGgxdjFoLTF6TTkgMjRoNHYxaC00ek0xNSAyNGgzdjFoLTN6TTE5IDI0aDJ2MWgtMnpNMjIgMjRoNnYxaC02ek0yOSAyNGgxdjFoLTF6TTMyIDI0aDF2MWgtMXpNMzUgMjRoMXYxaC0xek00IDI1aDF2MWgtMXpNNyAyNWgzdjFoLTN6TTExIDI1aDJ2MWgtMnpNMTQgMjVoMXYxaC0xek0xNyAyNWgydjFoLTJ6TTIzIDI1aDJ2MWgtMnpNMjcgMjVoM3YxaC0zek0zMyAyNWgydjFoLTJ6TTQgMjZoMXYxaC0xek02IDI2aDJ2MWgtMnpNOSAyNmgydjFoLTJ6TTEyIDI2aDF2MWgtMXpNMTUgMjZoM3YxaC0zek0yNSAyNmgxdjFoLTF6TTI3IDI2aDJ2MWgtMnpNMzIgMjZoNXYxaC01ek00IDI3aDF2MWgtMXpNNyAyN2gydjFoLTJ6TTExIDI3aDF2MWgtMXpNMTQgMjdoMXYxaC0xek0xNiAyN2gydjFoLTJ6TTE5IDI3aDF2MWgtMXpNMjEgMjdoMXYxaC0xek0yMyAyN2gxdjFoLTF6TTI2IDI3aDF2MWgtMXpNMzAgMjdoMXYxaC0xek0zMiAyN2gxdjFoLTF6TTM0IDI3aDN2MWgtM3pNNCAyOGg1djFoLTV6TTEwIDI4aDN2MWgtM3pNMTQgMjhoMXYxaC0xek0xOCAyOGgxdjFoLTF6TTIyIDI4aDJ2MWgtMnpNMjUgMjhoMTF2MWgtMTF6TTEyIDI5aDF2MWgtMXpNMTUgMjloM3YxaC0zek0yMSAyOWgzdjFoLTN6TTI2IDI5aDN2MWgtM3pNMzIgMjloNXYxaC01ek00IDMwaDd2MWgtN3pNMTIgMzBoM3YxaC0zek0xNyAzMGg1djFoLTV6TTI3IDMwaDJ2MWgtMnpNMzAgMzBoMXYxaC0xek0zMiAzMGgzdjFoLTN6TTQgMzFoMXYxaC0xek0xMCAzMWgxdjFoLTF6TTEyIDMxaDN2MWgtM3pNMTcgMzFoMXYxaC0xek0yMSAzMWgydjFoLTJ6TTI0IDMxaDF2MWgtMXpNMjYgMzFoM3YxaC0zek0zMiAzMWgzdjFoLTN6TTM2IDMxaDF2MWgtMXpNNCAzMmgxdjFoLTF6TTYgMzJoM3YxaC0zek0xMCAzMmgxdjFoLTF6TTEyIDMyaDR2MWgtNHpNMTcgMzJoMnYxaC0yek0yMCAzMmgydjFoLTJ6TTIzIDMyaDF2MWgtMXpNMjUgMzJoOHYxaC04ek0zNSAzMmgydjFoLTJ6TTQgMzNoMXYxaC0xek02IDMzaDN2MWgtM3pNMTAgMzNoMXYxaC0xek0xMiAzM2gydjFoLTJ6TTE2IDMzaDJ2MWgtMnpNMjAgMzNoMXYxaC0xek0yMiAzM2gzdjFoLTN6TTI3IDMzaDJ2MWgtMnpNMzMgMzNoMnYxaC0yek00IDM0aDF2MWgtMXpNNiAzNGgzdjFoLTN6TTEwIDM0aDF2MWgtMXpNMTMgMzRoNHYxaC00ek0xOSAzNGgxdjFoLTF6TTIxIDM0aDN2MWgtM3pNMjUgMzRoMXYxaC0xek0yNyAzNGgydjFoLTJ6TTMyIDM0aDF2MWgtMXpNMzUgMzRoMnYxaC0yek00IDM1aDF2MWgtMXpNMTAgMzVoMXYxaC0xek0xMyAzNWgxdjFoLTF6TTE3IDM1aDF2MWgtMXpNMjEgMzVoMnYxaC0yek0yNCAzNWg0djFoLTR6TTI5IDM1aDJ2MWgtMnpNMzIgMzVoMXYxaC0xek0zNCAzNWgzdjFoLTN6TTQgMzZoN3YxaC03ek0xMiAzNmgxdjFoLTF6TTE1IDM2aDF2MWgtMXpNMTcgMzZoMXYxaC0xek0xOSAzNmgxdjFoLTF6TTIxIDM2aDF2MWgtMXpNMjMgMzZoNHYxaC00ek0yOCAzNmgxdjFoLTF6TTMwIDM2aDR2MWgtNHoiLz48L3N2Zz4="
 
   strings {
     en {
       tile: "MODEL AVAILABILITY"
       screenTitle: "Model availability"
-      details: "DETAILS ›"
       slot: n => "Slot ${n}"
       std: "STD"
       paper: "PAPER"
@@ -52,7 +54,6 @@ widget "model availability" {
       checkAll: "CHECK ALL"
       stop: "STOP"
       stopAll: "STOP ALL"
-      list: "LIST"
       listAll: "LIST ALL"
       settings: "SETTINGS"
       openSettings: "OPEN SETTINGS"
@@ -60,8 +61,10 @@ widget "model availability" {
       retry: "RETRY"
       loadCatalog: "LOAD CATALOG"
       reloadCatalog: "RELOAD CATALOG"
+      refresh: "REFRESH"
       review: "VIEW PROBLEMS"
       settingsTitle: "Provider settings"
+      theme: "Theme"
       name: "Display name"
       url: "Base URL"
       threads: "Parallel requests (1–16)"
@@ -89,7 +92,6 @@ widget "model availability" {
       testFail: reason => "Connection test failed: ${reason}"
       saveActive: "Wait for the current check to finish, or stop it first."
       save: "SAVE"
-      cancel: "CANCEL"
       back: "BACK"
       models: "MODELS"
       charts: "CHARTS"
@@ -114,6 +116,7 @@ widget "model availability" {
       sortAttention: "PROBLEMS"
       sortFastest: "FASTEST"
       sortName: "A–Z"
+      sortShort: "SORT"
       head: "Headers"
       ttft: "TTFT"
       fullReply: "Full reply"
@@ -163,11 +166,17 @@ widget "model availability" {
       handshake: "Could not start the local check"
       interrupted: "Local check was interrupted"
       superseded: "A newer check already ran"
+      tipScan: "Scan with a wallet app"
+      tipCopy: "COPY"
+      tipShare: "SHARE"
+      tipTronNet: "TRON · TRC-20"
+      tipEthNet: "Ethereum · ERC-20"
+      tipWallet: "WALLET"
+      tipExplorer: "EXPLORER"
     }
     ru {
       tile: "ДОСТУПНОСТЬ МОДЕЛЕЙ"
       screenTitle: "Доступность моделей"
-      details: "ПОДРОБНЕЕ ›"
       slot: n => "Слот ${n}"
       std: "СТД"
       paper: "БУМАГА"
@@ -188,7 +197,7 @@ widget "model availability" {
       answered: "Ответили"
       failed: "Ошибки"
       unknown: "Неопределённо"
-      unchecked: "Не проверялись"
+      unchecked: "Не проверено"
       lastFull: whenText => "Полная проверка: ${whenText}"
       catalogAge: whenText => "Каталог: ${whenText}"
       never: "—"
@@ -204,7 +213,6 @@ widget "model availability" {
       checkAll: "ПРОВЕРИТЬ ВСЕ"
       stop: "СТОП"
       stopAll: "СТОП ВСЕ"
-      list: "КАТАЛОГ"
       listAll: "ВСЕ КАТАЛОГИ"
       settings: "НАСТРОЙКИ"
       openSettings: "ОТКРЫТЬ НАСТРОЙКИ"
@@ -212,8 +220,10 @@ widget "model availability" {
       retry: "ПОВТОРИТЬ"
       loadCatalog: "ЗАГРУЗИТЬ КАТАЛОГ"
       reloadCatalog: "ОБНОВИТЬ КАТАЛОГ"
+      refresh: "ОБНОВИТЬ"
       review: "ПОКАЗАТЬ ПРОБЛЕМЫ"
       settingsTitle: "Настройки провайдера"
+      theme: "Тема"
       name: "Имя слота"
       url: "Base URL"
       threads: "Параллельные запросы (1–16)"
@@ -241,7 +251,6 @@ widget "model availability" {
       testFail: reason => "Проверка связи не удалась: ${reason}"
       saveActive: "Дождитесь окончания текущей проверки или остановите её."
       save: "СОХРАНИТЬ"
-      cancel: "ОТМЕНА"
       back: "НАЗАД"
       models: "МОДЕЛИ"
       charts: "ГРАФИКИ"
@@ -266,6 +275,7 @@ widget "model availability" {
       sortAttention: "ПРОБЛЕМЫ"
       sortFastest: "БЫСТРЫЕ"
       sortName: "А–Я"
+      sortShort: "СОРТ"
       head: "Заголовки"
       ttft: "TTFT"
       fullReply: "Весь ответ"
@@ -315,6 +325,13 @@ widget "model availability" {
       handshake: "Не удалось запустить локальную проверку"
       interrupted: "Локальная проверка прервана"
       superseded: "Уже запущена более новая проверка"
+      tipScan: "Сканируйте приложением-кошельком"
+      tipCopy: "СКОПИРОВАТЬ"
+      tipShare: "ПОДЕЛИТЬСЯ"
+      tipTronNet: "TRON · TRC-20"
+      tipEthNet: "Ethereum · ERC-20"
+      tipWallet: "КОШЕЛЁК"
+      tipExplorer: "ОБОЗРЕВАТЕЛЬ"
     }
   }
 
@@ -377,6 +394,7 @@ widget "model availability" {
   state copiedAt = 0
   state notice = ""
   state noticeAt = 0
+  state tipOpen = ""
   state tipCopied = ""
   state tipAt = 0
   state spinTron = 0
@@ -424,7 +442,7 @@ MAX_MODELS = 1000
 MAX_ID_BYTES = 160  # With a bounded catalog and compact results, state stays below OWL's 1 MB.
 CATALOG_BYTES = 2_000_000
 REPLY_BYTES = 65_536
-USER_AGENT = "omalauncher-model-status/1.3"
+USER_AGENT = "omalauncher-model-status/1.4"
 
 
 class EndRun(Exception):
@@ -966,6 +984,8 @@ def job_auth(body, cfg, state):
         if token.get("base") != state["base_url"] or token.get("revision") != state["revision"]:
             raise EndRun("error", "key_binding")
         token = token.get("token")
+    if isinstance(token, str):
+        token = token.strip()
     if not isinstance(token, str) or not token or any(not 33 <= ord(ch) <= 126 for ch in token):
         raise EndRun("error", "key_binding")
     return "Bearer " + token
@@ -1231,9 +1251,9 @@ if __name__ == "__main__":
   let uiMaybe = amber ? #f0b23a : paper ? #8b5a00 : yellow
   let themeLabel = amber ? str.amber : paper ? str.paper : str.std
 
-  let activeKey1 = keyVer1 == 0 ? key1 != null : key1b != null
-  let activeKey2 = keyVer2 == 0 ? key2 != null : key2b != null
-  let activeKey3 = keyVer3 == 0 ? key3 != null : key3b != null
+  let activeKey1 = keyVer1 == 0 ? (key1 != null && key1 != "") : (key1b != null && key1b != "")
+  let activeKey2 = keyVer2 == 0 ? (key2 != null && key2 != "") : (key2b != null && key2b != "")
+  let activeKey3 = keyVer3 == 0 ? (key3 != null && key3 != "") : (key3b != null && key3b != "")
   let configs = [
     {i: 0, base: trim(base1), name: trim(label1) == "" ? str.slot(1) : trim(label1), threads: threads1, revision: revision1, hasKey: activeKey1, keyBase: keyBase1},
     {i: 1, base: trim(base2), name: trim(label2) == "" ? str.slot(2) : trim(label2), threads: threads2, revision: revision2, hasKey: activeKey2, keyBase: keyBase2},
@@ -1338,9 +1358,15 @@ if __name__ == "__main__":
         post("https://127.0.0.1:18766/g/${enc(offer1.token)}", j, {}, pin: offer1.pin)
       }
     } else if keyVer1 == 0 {
-      post("https://127.0.0.1:18766/g/${enc(offer1.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key1}}), {}, pin: offer1.pin)
-    } else {
+      if activeKey1 {
+        post("https://127.0.0.1:18766/g/${enc(offer1.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key1}}), {}, pin: offer1.pin)
+      } else {
+        post("https://127.0.0.1:18766/g/${enc(offer1.token)}", j, {}, pin: offer1.pin)
+      }
+    } else if activeKey1 {
       post("https://127.0.0.1:18766/g/${enc(offer1.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key1b}}), {}, pin: offer1.pin)
+    } else {
+      post("https://127.0.0.1:18766/g/${enc(offer1.token)}", j, {}, pin: offer1.pin)
     }
   }
 
@@ -1396,9 +1422,15 @@ if __name__ == "__main__":
         post("https://127.0.0.1:18767/g/${enc(offer2.token)}", j, {}, pin: offer2.pin)
       }
     } else if keyVer2 == 0 {
-      post("https://127.0.0.1:18767/g/${enc(offer2.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key2}}), {}, pin: offer2.pin)
-    } else {
+      if activeKey2 {
+        post("https://127.0.0.1:18767/g/${enc(offer2.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key2}}), {}, pin: offer2.pin)
+      } else {
+        post("https://127.0.0.1:18767/g/${enc(offer2.token)}", j, {}, pin: offer2.pin)
+      }
+    } else if activeKey2 {
       post("https://127.0.0.1:18767/g/${enc(offer2.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key2b}}), {}, pin: offer2.pin)
+    } else {
+      post("https://127.0.0.1:18767/g/${enc(offer2.token)}", j, {}, pin: offer2.pin)
     }
   }
 
@@ -1454,9 +1486,15 @@ if __name__ == "__main__":
         post("https://127.0.0.1:18768/g/${enc(offer3.token)}", j, {}, pin: offer3.pin)
       }
     } else if keyVer3 == 0 {
-      post("https://127.0.0.1:18768/g/${enc(offer3.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key3}}), {}, pin: offer3.pin)
-    } else {
+      if activeKey3 {
+        post("https://127.0.0.1:18768/g/${enc(offer3.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key3}}), {}, pin: offer3.pin)
+      } else {
+        post("https://127.0.0.1:18768/g/${enc(offer3.token)}", j, {}, pin: offer3.pin)
+      }
+    } else if activeKey3 {
       post("https://127.0.0.1:18768/g/${enc(offer3.token)}", merge(j, {credential: {base: j.base, revision: j.revision, token: key3b}}), {}, pin: offer3.pin)
+    } else {
+      post("https://127.0.0.1:18768/g/${enc(offer3.token)}", j, {}, pin: offer3.pin)
     }
   }
 
@@ -1489,10 +1527,6 @@ if __name__ == "__main__":
     }
   }
 
-  at tipAt {
-    tipCopied = ""
-    tipAt = 0
-  }
   at copiedAt {
     copiedModel = ""
     copiedAt = 0
@@ -1500,6 +1534,10 @@ if __name__ == "__main__":
   at noticeAt {
     notice = ""
     noticeAt = 0
+  }
+  at tipAt {
+    tipCopied = ""
+    tipAt = 0
   }
 
   let reasons = {auth: str.auth, quota: str.quota, access: str.access, rate: str.rate, timeout: str.timeout,
@@ -1531,8 +1569,6 @@ if __name__ == "__main__":
   let issueCta = issueAction == "setup" ? str.openSettings :
     issueAction == "list" ? (p.catalogAt == null ? str.loadCatalog : p.size == 0 || p.candidates == 0 ? str.reloadCatalog : str.retry) : str.retry
   let contextText = issue != "" ? issue : setupHint
-  let contextAction = issue != "" ? issueAction : setupHint != "" ? setupAction : ""
-  let contextCta = issue != "" ? issueCta : setupHint != "" ? setupCta : ""
   let contextTint = issue != "" ? uiNo : p.keyBlocked || !p.enabled ? uiMaybe : uiMuted
   let tileAction = p.testing ? {kind: "none", caption: str.testingButton} :
     p.active ? (p.stopping ? {kind: "none", caption: str.statusStopping} : {kind: "stop", caption: str.stop}) :
@@ -1546,173 +1582,315 @@ if __name__ == "__main__":
     setupHint != "" ? {kind: setupAction, caption: setupCta} :
     {kind: "check", caption: str.check}
   let needsCatalog = any(slots, s => s.enabled && !s.keyBlocked && s.catalogAt == null)
-  let showListButton = !p.active && !p.testing && p.enabled && !p.keyBlocked && p.catalogAt != null && p.size > 0 && p.candidates > 0 && actionPrimary.kind != "list" && actionPrimary.kind != "setup"
+  let showCatalogRefresh = !p.active && !p.testing && !p.stopping && p.enabled && !p.keyBlocked && p.catalogAt != null && actionPrimary.kind != "list" && actionPrimary.kind != "setup"
   let showStopAll = anyActive && canStopAll && (activeCount > 1 || !p.active)
   let showCheckAll = !anyActive && !anyTesting && canCheckAll && multiEnabled
   let showListAll = multiEnabled && canListAll && needsCatalog
   let showAllHint = multiEnabled && !anyActive && !anyTesting && needsCatalog && !canCheckAll
+  let globalAction = showStopAll ? {kind: "stopAll", caption: str.stopAll, tint: uiNo} :
+    showCheckAll ? {kind: "checkAll", caption: str.checkAll, tint: uiAccent} :
+    showListAll ? {kind: "listAll", caption: str.listAll, tint: uiAccent} :
+    {kind: "none", caption: "", tint: uiMuted}
+  let sortLabel = sortMode == "fastest" ? str.sortFastest : sortMode == "name" ? str.sortName : str.sortAttention
 
-  // Universal coffee tip plaque. Self-contained: copy this component into any
-  // widget; defaults hold the TRON and Ethereum wallets and the Fraunces display
-  // font (cached from Google Fonts; override typeface to change it). The caption
-  // takes the theme accent colour and the plaque carries a slow accent sheen,
-  // a gentle liquid tide and a breathing rim, all recoloured with the theme.
-  // Tapping a circle copies its full address and highlights it for 2 s.
-  // The feedback needs these top-level declarations in the host:
-  //   source now = clock every 1s
-  //   state tipCopied = ""
-  //   state tipAt = 0
-  //   state spinTron = 0
-  //   state spinEth = 0
-  //   at tipAt { tipCopied = ""; tipAt = 0 }
-  component TipPlaque(label = "Buy me a coffee", typeface = "https://raw.githubusercontent.com/google/fonts/main/ofl/fraunces/Fraunces%5BSOFT,WONK,opsz,wght%5D.ttf", tronWallet = "TQ7QuD4Lz2ywd7jPu9o27FKhtPMqjtyfjM", ethWallet = "0x496520f5Cb9A8B974BE944e5D392233cF7299e73", card = surface, frame = border, accentTint = accent, tronColor = #ef0027, ethColor = #627eea) {
-    Row {
+  component TipPlaque(label = "Buy me a coffee", typeface = "https://raw.githubusercontent.com/google/fonts/main/ofl/fraunces/Fraunces%5BSOFT,WONK,opsz,wght%5D.ttf", tronWallet = "TQ7QuD4Lz2ywd7jPu9o27FKhtPMqjtyfjM", ethWallet = "0x496520f5Cb9A8B974BE944e5D392233cF7299e73", card = surface, frame = border, accentTint = accent, ink = foreground, dim = muted, tronColor = #ef0027, ethColor = #627eea) {
+    Box {
       fill: width
-      align: center
-      gap: 6
-      Box {
-        weight: 1
-        height: 40
+      let tronLit = tipCopied == "tron" || tipOpen == "tron"
+      let ethLit = tipCopied == "eth" || tipOpen == "eth"
+      let active = tipOpen == "eth" ? "eth" : "tron"
+      let activeWallet = active == "eth" ? ethWallet : tronWallet
+      let activeTint = active == "eth" ? ethColor : tronColor
+      let activeNet = active == "eth" ? str.tipEthNet : str.tipTronNet
+      let activeUri = active == "eth" ? "ethereum:" + activeWallet : "tron:" + activeWallet
+      let activeExplorer = active == "eth" ? "https://etherscan.io/address/" + activeWallet : "https://tronscan.org/#/address/" + activeWallet
+      Row {
+        fill: width
         align: center
-        radius: 20
-        clip: true
-        border: 1
-        borderColor: mix(frame, accentTint, 0.30 + 0.22 * (0.5 + 0.5 * sin(time * 1.4)))
-        background: linear(0, 0, 1, 0, [mix(card, accentTint, 0.10), card])
-        Canvas {
-          fill: true
-          let t = time
-          let steps = 18
-          let tide = range(steps + 1).map(i => [width * i / steps, height - 6.5 + sin(i / steps * 6.28318 + t * 1.7) * 1.4 + sin(i / steps * 3.14159 - t * 0.9) * 0.7])
-          path(tide + [[width, height], [0, height]], closed: true, fill: linear(0, height - 9, 0, height, [alpha(accentTint, 0.05), alpha(accentTint, 0.20)]))
-          path(tide, stroke: alpha(accentTint, 0.32), width: 0.8)
-          let band = 64
-          let sx = ((t * 26 + width * 0.35) % (width + band * 2)) - band
-          path([[sx, 0], [sx + band * 0.55, 0], [sx + band * 0.55 + 16, height], [sx + 16, height]], closed: true, fill: linear(sx, 0, sx + band, 0, [alpha(accentTint, 0), alpha(accentTint, 0.16), alpha(accentTint, 0)]))
-        }
-        Text {
-          text: upper(label)
-          fill: width
-          padding: [12, 0]
+        gap: 6
+        Box {
+          weight: 1
+          height: 40
           align: center
-          font: typeface
-          fontWeight: 800
-          fontSize: 21
-          letterSpacing: 2.2
-          color: accentTint
-          maxLines: 1
+          radius: 20
+          clip: true
+          border: 1
+          borderColor: mix(frame, accentTint, 0.30 + 0.22 * (0.5 + 0.5 * sin(time * 1.4)))
+          background: linear(0, 0, 1, 0, [mix(card, accentTint, 0.10), card])
+          Canvas {
+            fill: true
+            let t = time
+            let steps = 18
+            let tide = range(steps + 1).map(i => [width * i / steps, height - 6.5 + sin(i / steps * 6.28318 + t * 1.7) * 1.4 + sin(i / steps * 3.14159 - t * 0.9) * 0.7])
+            path(tide + [[width, height], [0, height]], closed: true, fill: linear(0, height - 9, 0, height, [alpha(accentTint, 0.05), alpha(accentTint, 0.20)]))
+            path(tide, stroke: alpha(accentTint, 0.32), width: 0.8)
+            let band = 64
+            let sx = ((t * 26 + width * 0.35) % (width + band * 2)) - band
+            path([[sx, 0], [sx + band * 0.55, 0], [sx + band * 0.55 + 16, height], [sx + 16, height]], closed: true, fill: linear(sx, 0, sx + band, 0, [alpha(accentTint, 0), alpha(accentTint, 0.16), alpha(accentTint, 0)]))
+          }
+          Text {
+            text: upper(label)
+            fill: width
+            padding: [12, 0]
+            align: center
+            font: typeface
+            fontWeight: 800
+            fontSize: 21
+            letterSpacing: 2.2
+            color: accentTint
+            maxLines: 1
+          }
         }
-      }
-      Box {
-        width: 40
-        height: 40
-        radius: 20
-        clip: true
-        align: center
-        background: mix(card, tronColor, tipCopied == "tron" ? 0.26 : 0.12)
-        border: 1
-        borderColor: alpha(tronColor, tipCopied == "tron" ? 0.95 : 0.55)
-        onTap: {
-          tipCopied = "tron"
-          tipAt = (now ?? 0) + 2
-          spinTron = spinTron + 1
-          copy(tronWallet)
-          haptic()
+        Box {
+          width: 40
+          height: 40
+          radius: 20
+          clip: true
+          align: center
+          background: mix(card, tronColor, tronLit ? 0.26 : 0.12)
+          border: 1
+          borderColor: alpha(tronColor, tronLit ? 0.95 : 0.55)
+          onTap: {
+            haptic()
+            tipOpen = "tron"
+            spinTron = spinTron + 1
+          }
+          onLongPress: {
+            haptic()
+            copy(tronWallet)
+            tipCopied = "tron"
+            tipAt = (now ?? 0) + 2
+            spinTron = spinTron + 1
+            tipOpen = ""
+          }
+          Canvas {
+            fill: true
+            let t = time
+            let cx = width / 2
+            let cy = height / 2
+            let rr = width / 2 - 1.6
+            let sweep = ((t * 14) % (width + 22)) - 11
+            path([[sweep, 0], [sweep + 7, 0], [sweep + 20, height], [sweep + 13, height]], closed: true, fill: linear(sweep, 0, sweep + 14, 0, [alpha(#ffffff, 0), alpha(#ffffff, 0.17), alpha(#ffffff, 0)]))
+            let glint = mix(tronColor, #ffffff, 0.58)
+            let a = (t * 86) % 360
+            arc(cx, cy, rr, a, 44, stroke: alpha(glint, tronLit ? 0.98 : 0.78), width: 1.5, cap: round)
+            arc(cx, cy, rr, (a + 182) % 360, 15, stroke: alpha(glint, 0.42), width: 1.1, cap: round)
+          }
+          Canvas {
+            width: 24
+            height: 24
+            rotation: spinTron * 360
+            animate rotation: tween(680ms, "out")
+            scale(0.75, 0.75, 0, 0) {
+              circle(16, 16, 15.7, fill: tronColor)
+              arc(16, 16, 13.2, 205, 68, stroke: alpha(#ffffff, 0.26), width: 2.2, cap: round)
+              path([[21.932, 9.913], [7.5, 7.257], [15.095, 26.369], [25.678, 13.475]], closed: true, fill: #ffffff)
+              path([[21.7, 11.083], [23.908, 13.182], [17.87, 14.275]], closed: true, fill: tronColor)
+              path([[16.558, 14.056], [10.194, 8.778], [20.596, 10.692]], closed: true, fill: tronColor)
+              path([[16.105, 14.99], [15.067, 23.57], [9.472, 9.487]], closed: true, fill: tronColor)
+              path([[17.065, 15.445], [23.752, 14.235], [16.082, 23.578]], closed: true, fill: tronColor)
+            }
+          }
         }
-        Canvas {
-          fill: true
-          let t = time
-          let cx = width / 2
-          let cy = height / 2
-          let rr = width / 2 - 1.6
-          let sweep = ((t * 14) % (width + 22)) - 11
-          path([[sweep, 0], [sweep + 7, 0], [sweep + 20, height], [sweep + 13, height]], closed: true, fill: linear(sweep, 0, sweep + 14, 0, [alpha(#ffffff, 0), alpha(#ffffff, 0.17), alpha(#ffffff, 0)]))
-          let glint = mix(tronColor, #ffffff, 0.58)
-          let a = (t * 86) % 360
-          arc(cx, cy, rr, a, 44, stroke: alpha(glint, tipCopied == "tron" ? 0.98 : 0.78), width: 1.5, cap: round)
-          arc(cx, cy, rr, (a + 182) % 360, 15, stroke: alpha(glint, 0.42), width: 1.1, cap: round)
-        }
-        Canvas {
-          width: 24
-          height: 24
-          rotation: spinTron * 360
-          animate rotation: tween(680ms, "out")
-          scale(0.75, 0.75, 0, 0) {
-            circle(16, 16, 15.7, fill: tronColor)
-            arc(16, 16, 13.2, 205, 68, stroke: alpha(#ffffff, 0.26), width: 2.2, cap: round)
-            path([[21.932, 9.913], [7.5, 7.257], [15.095, 26.369], [25.678, 13.475]], closed: true, fill: #ffffff)
-            path([[21.7, 11.083], [23.908, 13.182], [17.87, 14.275]], closed: true, fill: tronColor)
-            path([[16.558, 14.056], [10.194, 8.778], [20.596, 10.692]], closed: true, fill: tronColor)
-            path([[16.105, 14.99], [15.067, 23.57], [9.472, 9.487]], closed: true, fill: tronColor)
-            path([[17.065, 15.445], [23.752, 14.235], [16.082, 23.578]], closed: true, fill: tronColor)
+        Box {
+          width: 40
+          height: 40
+          radius: 20
+          clip: true
+          align: center
+          background: mix(card, ethColor, ethLit ? 0.26 : 0.12)
+          border: 1
+          borderColor: alpha(ethColor, ethLit ? 0.95 : 0.55)
+          onTap: {
+            haptic()
+            tipOpen = "eth"
+            spinEth = spinEth + 1
+          }
+          onLongPress: {
+            haptic()
+            copy(ethWallet)
+            tipCopied = "eth"
+            tipAt = (now ?? 0) + 2
+            spinEth = spinEth + 1
+            tipOpen = ""
+          }
+          Canvas {
+            fill: true
+            let t = time
+            let cx = width / 2
+            let cy = height / 2
+            let rr = width / 2 - 1.6
+            let sweep = ((t * 14 + 17) % (width + 22)) - 11
+            path([[sweep, 0], [sweep + 7, 0], [sweep + 20, height], [sweep + 13, height]], closed: true, fill: linear(sweep, 0, sweep + 14, 0, [alpha(#ffffff, 0), alpha(#ffffff, 0.17), alpha(#ffffff, 0)]))
+            let glint = mix(ethColor, #ffffff, 0.58)
+            let a = (t * 86 + 150) % 360
+            arc(cx, cy, rr, a, 44, stroke: alpha(glint, ethLit ? 0.98 : 0.78), width: 1.5, cap: round)
+            arc(cx, cy, rr, (a + 182) % 360, 15, stroke: alpha(glint, 0.42), width: 1.1, cap: round)
+          }
+          Canvas {
+            width: 24
+            height: 24
+            rotation: spinEth * 360
+            animate rotation: tween(680ms, "out")
+            scale(0.75, 0.75, 0, 0) {
+              circle(16, 16, 15.7, fill: ethColor)
+              arc(16, 16, 13.2, 205, 68, stroke: alpha(#ffffff, 0.26), width: 2.2, cap: round)
+              path([[16.498, 4], [16.498, 12.87], [23.995, 16.22]], closed: true, fill: alpha(#ffffff, 0.62))
+              path([[16.498, 4], [9, 16.22], [16.498, 12.87]], closed: true, fill: #ffffff)
+              path([[16.498, 21.968], [16.498, 27.995], [24, 17.616]], closed: true, fill: alpha(#ffffff, 0.62))
+              path([[16.498, 27.995], [16.498, 21.967], [9, 17.616]], closed: true, fill: #ffffff)
+              path([[16.498, 20.573], [23.995, 16.22], [16.498, 12.872]], closed: true, fill: alpha(#ffffff, 0.22))
+              path([[9, 16.22], [16.498, 20.573], [16.498, 12.872]], closed: true, fill: alpha(#ffffff, 0.62))
+            }
           }
         }
       }
-      Box {
-        width: 40
-        height: 40
-        radius: 20
-        clip: true
-        align: center
-        background: mix(card, ethColor, tipCopied == "eth" ? 0.26 : 0.12)
+      Popup {
+        visible: tipOpen != ""
+        position: above
+        onDismiss: tipOpen = ""
+        width: 280
+        gap: 8
+        background: card
         border: 1
-        borderColor: alpha(ethColor, tipCopied == "eth" ? 0.95 : 0.55)
-        onTap: {
-          tipCopied = "eth"
-          tipAt = (now ?? 0) + 2
-          spinEth = spinEth + 1
-          copy(ethWallet)
-          haptic()
-        }
-        Canvas {
-          fill: true
-          let t = time
-          let cx = width / 2
-          let cy = height / 2
-          let rr = width / 2 - 1.6
-          let sweep = ((t * 14 + 17) % (width + 22)) - 11
-          path([[sweep, 0], [sweep + 7, 0], [sweep + 20, height], [sweep + 13, height]], closed: true, fill: linear(sweep, 0, sweep + 14, 0, [alpha(#ffffff, 0), alpha(#ffffff, 0.17), alpha(#ffffff, 0)]))
-          let glint = mix(ethColor, #ffffff, 0.58)
-          let a = (t * 86 + 150) % 360
-          arc(cx, cy, rr, a, 44, stroke: alpha(glint, tipCopied == "eth" ? 0.98 : 0.78), width: 1.5, cap: round)
-          arc(cx, cy, rr, (a + 182) % 360, 15, stroke: alpha(glint, 0.42), width: 1.1, cap: round)
-        }
-        Canvas {
-          width: 24
-          height: 24
-          rotation: spinEth * 360
-          animate rotation: tween(680ms, "out")
-          scale(0.75, 0.75, 0, 0) {
-            circle(16, 16, 15.7, fill: ethColor)
-            arc(16, 16, 13.2, 205, 68, stroke: alpha(#ffffff, 0.26), width: 2.2, cap: round)
-            path([[16.498, 4], [16.498, 12.87], [23.995, 16.22]], closed: true, fill: alpha(#ffffff, 0.62))
-            path([[16.498, 4], [9, 16.22], [16.498, 12.87]], closed: true, fill: #ffffff)
-            path([[16.498, 21.968], [16.498, 27.995], [24, 17.616]], closed: true, fill: alpha(#ffffff, 0.62))
-            path([[16.498, 27.995], [16.498, 21.967], [9, 17.616]], closed: true, fill: #ffffff)
-            path([[16.498, 20.573], [23.995, 16.22], [16.498, 12.872]], closed: true, fill: alpha(#ffffff, 0.22))
-            path([[9, 16.22], [16.498, 20.573], [16.498, 12.872]], closed: true, fill: alpha(#ffffff, 0.62))
+        borderColor: frame
+        radius: 12 * corners
+        Column {
+          fill: width
+          gap: 8
+          padding: 12
+          Row {
+            fill: width
+            align: center
+            gap: 6
+            Box { width: 8; height: 8; radius: 4; background: activeTint }
+            Text { text: activeNet; font: mono; fontSize: 10; bold: true; color: activeTint; weight: 1; maxLines: 1 }
+            Box {
+              width: 28
+              height: 28
+              align: center
+              radius: 14
+              onTap: { haptic(); tipOpen = "" }
+              Text { text: "✕"; fill: width; align: center; fontSize: 13; color: dim; maxLines: 1 }
+            }
+          }
+          Box {
+            fill: width
+            height: 204
+            align: center
+            radius: 10
+            background: #ffffff
+            if active == "eth" {
+              Image { src: qrEth; size: 192; fit: contain; label: activeNet }
+            } else {
+              Image { src: qrTron; size: 192; fit: contain; label: activeNet }
+            }
+          }
+          Text { text: str.tipScan; fill: width; align: center; font: mono; fontSize: 9; color: dim; maxLines: 1 }
+          Text { text: activeWallet; fill: width; align: center; font: mono; fontSize: 9; color: ink; maxLines: 1 }
+          Row {
+            fill: width
+            gap: 8
+            Box {
+              weight: 1
+              height: 38
+              align: center
+              radius: 7 * corners
+              background: alpha(activeTint, 0.18)
+              border: 1
+              borderColor: alpha(activeTint, 0.72)
+              onTap: {
+                haptic()
+                copy(activeWallet)
+                tipCopied = active
+                tipAt = (now ?? 0) + 2
+                if active == "eth" { spinEth = spinEth + 1 } else { spinTron = spinTron + 1 }
+                tipOpen = ""
+              }
+              Text { text: str.tipCopy; fill: width; align: center; font: mono; fontSize: 10; bold: true; color: activeTint; maxLines: 1 }
+            }
+            Box {
+              weight: 1
+              height: 38
+              align: center
+              radius: 7 * corners
+              background: card
+              border: 1
+              borderColor: frame
+              onTap: {
+                haptic()
+                share(activeNet + ": " + activeWallet)
+                tipOpen = ""
+              }
+              Text { text: str.tipShare; fill: width; align: center; font: mono; fontSize: 10; color: ink; maxLines: 1 }
+            }
+          }
+          Row {
+            fill: width
+            gap: 8
+            Box {
+              weight: 1
+              height: 38
+              align: center
+              radius: 7 * corners
+              background: alpha(activeTint, 0.10)
+              border: 1
+              borderColor: frame
+              onTap: {
+                haptic()
+                url(activeUri)
+                tipOpen = ""
+              }
+              Text { text: str.tipWallet; fill: width; align: center; font: mono; fontSize: 10; color: ink; maxLines: 1 }
+            }
+            Box {
+              weight: 1
+              height: 38
+              align: center
+              radius: 7 * corners
+              background: alpha(activeTint, 0.10)
+              border: 1
+              borderColor: frame
+              onTap: {
+                haptic()
+                url(activeExplorer)
+                tipOpen = ""
+              }
+              Text { text: str.tipExplorer; fill: width; align: center; font: mono; fontSize: 10; color: ink; maxLines: 1 }
+            }
           }
         }
       }
     }
   }
 
-  component Chip(caption, tint = uiAccent, chosen = false, tall = 32) {
+  component Chip(caption, tint = uiAccent, chosen = false, tall = 32, variant = "chip", fontSize = 11) {
     Text {
       text: caption
       height: tall
       fill: width
-      padding: [6, 5]
+      padding: [6, 4]
       align: center
       radius: 6 * corners
-      background: chosen ? alpha(tint, 0.16) : uiCard
-      border: 1
-      borderColor: alpha(tint, chosen ? 0.75 : 0.4)
+      background: variant == "ghost" ? transparent : variant == "primary" ? alpha(tint, chosen ? 0.22 : 0.08) : chosen ? alpha(tint, 0.16) : uiCard
+      border: variant == "ghost" ? 0 : 1
+      borderColor: alpha(tint, chosen ? (variant == "primary" ? 0.85 : 0.75) : 0.4)
       font: mono
-      fontSize: 11
-      bold: chosen
+      fontSize: fontSize
+      bold: chosen || variant == "primary"
       color: tint
       maxLines: 1
+    }
+  }
+
+  component Tab(caption, active = false, tall = 34, fontSize = 11) {
+    Column {
+      align: center
+      height: tall
+      justify: end
+      gap: 4
+      Text { text: caption; align: center; font: mono; fontSize: fontSize; bold: active; color: active ? uiAccent : uiMuted; maxLines: 1 }
+      Box { fill: width; height: 2; radius: 1; background: active ? uiAccent : transparent }
     }
   }
 
@@ -1796,6 +1974,7 @@ if __name__ == "__main__":
   component TileLatency() {
     Column {
       fill: width
+      weight: 1
       gap: 2
       padding: [5, 4]
       background: uiCard
@@ -1806,11 +1985,16 @@ if __name__ == "__main__":
       let slowest = n == 0 ? 0 : pOkMs[n - 1]
       SectionHead { titleText: str.ttft; detailText: n == 0 ? "" : slowest >= 1000 ? "${fixed(slowest / 1000, 1)}${str.sec}" : "${slowest}${str.ms}" }
       if n == 0 {
-        Text { text: str.noData; height: 38; font: mono; fontSize: 9; align: center; color: uiMuted; maxLines: 1 }
+        Box {
+          fill: width
+          weight: 1
+          align: center
+          Text { text: str.noData; fill: width; align: center; font: mono; fontSize: 9; color: uiMuted; maxLines: 1 }
+        }
       } else {
         Canvas {
           fill: width
-          height: 38
+          weight: 1
           let top = 3
           let bottom = height - 4
           for g in range(3) {
@@ -1913,10 +2097,12 @@ if __name__ == "__main__":
 
   component Tabs(tall) {
     Row {
-      gap: 5
+      gap: 2
       for s in slots key s.i {
         Box {
           weight: 1
+          align: center
+          radius: 6 * corners
           onTap: {
             haptic()
             if page != s.i {
@@ -1930,10 +2116,9 @@ if __name__ == "__main__":
               plan = []
             }
           }
-          Chip {
+          Tab {
             caption: s.name + (s.active ? "  …" : s.size > 0 ? "  ${s.counts[0]}/${s.size}" : "")
-            tint: s.i == p.i ? uiAccent : uiMuted
-            chosen: s.i == p.i
+            active: s.i == p.i
             tall: tall
           }
         }
@@ -1943,9 +2128,13 @@ if __name__ == "__main__":
 
   component ThemeButton() {
     Box {
-      width: 58
+      width: 92
+      height: 28
+      align: center
+      padding: [4, 2]
+      radius: 6 * corners
       onTap: { haptic(); evaTheme = (evaTheme + 1) % 3 }
-      Chip { caption: themeLabel; tint: uiMuted; tall: 28 }
+      Text { text: str.theme + " · " + themeLabel; font: mono; fontSize: 10; color: uiMuted; maxLines: 1 }
     }
   }
 
@@ -1968,32 +2157,35 @@ if __name__ == "__main__":
         }
       }
       Row {
-        gap: 3
+        gap: 4
         for label, i in counterLabels {
           Box {
-            weight: 1
-            StatPlate { labelText: label; valueText: p.size > 0 ? "${p.counts[i]}" : "—"; tint: p.size > 0 ? counterColors[i] : uiMuted; large: true }
+            weight: i == 0 ? 1.3 : i == 1 ? 1.0 : 1.6
+            Row {
+              gap: 3
+              align: center
+              Box { width: 5; height: 5; radius: 2; background: i == 3 ? alpha(uiMuted, 0.64) : counterColors[i] }
+              Text { text: p.size > 0 ? "${p.counts[i]}" : "—"; font: mono; fontSize: 9; bold: true; color: p.size > 0 ? (i == 3 ? uiMuted : counterColors[i]) : uiMuted; maxLines: 1 }
+              Text { text: label; weight: 1; font: mono; fontSize: 9; color: uiMuted; maxLines: 1 }
+            }
           }
         }
       }
     }
   }
 
-  component Freshness(showCatalog = false) {
+  component Freshness() {
     Column {
       gap: 2
       if showProgress {
         Text { text: str.checked(snap.checked ?? 0, snap.target); font: mono; fontSize: 10; color: uiMaybe; maxLines: 1 }
         Progress { value: snap.checked ?? 0; max: snap.target; height: 4; color: uiMaybe; track: uiCard }
       }
-      if showCatalog {
-        Text { text: str.catalogAge(catalogAge); font: mono; fontSize: 10; color: uiMuted; maxLines: 1 }
-      } else {
-        Text { text: str.lastFull(fullAge); font: mono; fontSize: 10; color: oldResults ? uiMaybe : uiMuted; maxLines: 1 }
-      }
+      Text { text: str.lastFull(fullAge); font: mono; fontSize: 10; color: oldResults ? uiMaybe : uiMuted; maxLines: 1 }
       if !p.active && (mixedResults || oldResults) {
         Text {
           text: mixedResults && oldResults ? str.partial + " · " + str.stale : mixedResults ? str.partial : str.stale
+          font: mono
           fontSize: 9
           color: uiMaybe
           maxLines: 2
@@ -2002,7 +2194,7 @@ if __name__ == "__main__":
     }
   }
 
-  component DispatchChip(caption, kind = "none", tint = uiAccent, chosen = true, tall = 34, tile = false) {
+  component DispatchChip(caption, kind = "none", tint = uiAccent, chosen = true, tall = 34, tile = false, variant = "chip", fontSize = 11) {
     Box {
       fill: width
       onTap: {
@@ -2061,7 +2253,7 @@ if __name__ == "__main__":
           }
         }
       }
-      Chip { caption: caption; tint: tint; chosen: chosen; tall: tall }
+      Chip { caption: caption; tint: tint; chosen: chosen; tall: tall; variant: variant; fontSize: fontSize }
     }
   }
 
@@ -2069,27 +2261,18 @@ if __name__ == "__main__":
     Column {
       gap: 6
       if tile {
-        DispatchChip { caption: tileAction.caption; kind: tileAction.kind; tint: tileAction.kind == "stop" || issue != "" ? uiNo : uiAccent; chosen: tileAction.kind != "none"; tall: 34; tile: true }
+        DispatchChip { caption: tileAction.caption; kind: tileAction.kind; tint: tileAction.kind == "stop" || issue != "" ? uiNo : tileAction.kind == "none" ? uiMaybe : uiAccent; chosen: tileAction.kind != "none"; tall: 36; tile: true; variant: "primary" }
       } else {
-        if p.testing {
-          DispatchChip { caption: str.testingButton; kind: "none"; tint: uiMaybe; chosen: false; tall: 38 }
-        } else if contextText == "" {
-          DispatchChip { caption: actionPrimary.caption; kind: actionPrimary.kind; tint: actionPrimary.kind == "stop" ? uiNo : uiAccent; chosen: actionPrimary.kind != "none"; tall: 38 }
-        }
-        let controls = [
-          {id: "stopAll", show: showStopAll, caption: str.stopAll, kind: "stopAll", tint: uiNo},
-          {id: "checkAll", show: showCheckAll, caption: str.checkAll, kind: "checkAll", tint: uiAccent},
-          {id: "list", show: showListButton, caption: str.list, kind: "list", tint: uiAccent},
-          {id: "listAll", show: showListAll, caption: str.listAll, kind: "listAll", tint: uiAccent}
-        ].filter(c => c.show)
-        for row in chunk(controls, 2) {
-          Row {
-            gap: 6
-            for ctl in row key ctl.id {
-              Box {
-                weight: 1
-                DispatchChip { caption: ctl.caption; kind: ctl.kind; tint: ctl.tint; tall: 34 }
-              }
+        Row {
+          gap: 6
+          Box {
+            weight: globalAction.kind != "none" ? 2 : 1
+            DispatchChip { caption: actionPrimary.caption; kind: actionPrimary.kind; tint: actionPrimary.kind == "stop" ? uiNo : actionPrimary.kind == "none" ? uiMaybe : uiAccent; chosen: actionPrimary.kind != "none"; tall: 40; variant: "primary" }
+          }
+          if globalAction.kind != "none" {
+            Box {
+              weight: 1
+              DispatchChip { caption: globalAction.caption; kind: globalAction.kind; tint: globalAction.tint; tall: 40; variant: "chip"; fontSize: 10 }
             }
           }
         }
@@ -2140,9 +2323,13 @@ if __name__ == "__main__":
             gap: 6
             align: center
             if !excluded {
-              Box {
-                width: 34
-                Chip { caption: picked ? "✓" : "+"; tint: picked ? uiAccent : uiMuted; chosen: picked; tall: 32 }
+              Canvas {
+                width: 18
+                height: 18
+                circle(9, 9, 8.1, fill: picked ? alpha(uiAccent, 0.25) : transparent, stroke: picked ? uiAccent : alpha(uiMuted, 0.55), width: 1.5)
+                if picked {
+                  path([[4.8, 9.2], [7.7, 12.0], [13.2, 6.3]], stroke: uiAccent, width: 2, cap: round)
+                }
               }
             }
             Column {
@@ -2154,20 +2341,17 @@ if __name__ == "__main__":
           }
         }
         Box {
-          width: 76
+          width: 52
           height: 44
           align: center
           radius: 6 * corners
-          background: copied ? alpha(uiYes, 0.18) : alpha(uiAccent, 0.08)
-          border: 1
-          borderColor: alpha(copied ? uiYes : uiAccent, 0.48)
           onTap: {
             haptic()
             copy(join([model, badge, reason, code, metrics, stamped].filter(v => v != ""), " · "))
             copiedModel = model
             copiedAt = (now ?? 0) + 2
           }
-          Text { text: copied ? str.copied : str.copy; font: mono; fontSize: 10; bold: copied; color: copied ? uiYes : uiAccent; align: center; maxLines: 1 }
+          Text { text: copied ? str.copied : str.copy; font: mono; fontSize: 9; bold: copied; color: copied ? uiYes : uiMuted; align: center; maxLines: 1 }
         }
       }
       if metrics != "" || stamped != "" {
@@ -2198,37 +2382,41 @@ if __name__ == "__main__":
       let shown = sortMode == "name" ? byName : sortMode == "fastest" ? byFastest : byAttention
       Input { text: searchText; placeholder: str.search; onChange: { searchText = value } }
       Row {
-        gap: 4
-        for item in [{id: "attention", title: str.sortAttention}, {id: "fastest", title: str.sortFastest}, {id: "name", title: str.sortName}] key item.id {
+        gap: 2
+        align: center
+        for item in [{id: "all", title: str.all, w: 0.6}, {id: "ok", title: str.answered, w: 1.3}, {id: "problem", title: str.problems, w: 1.3}, {id: "untested", title: str.unchecked, w: 1.9}] key item.id {
           Box {
-            weight: 1
-            onTap: { haptic(); sortMode = item.id }
-            Chip { caption: item.title; chosen: sortMode == item.id; tint: sortMode == item.id ? uiAccent : uiMuted; tall: 30 }
+            weight: item.w
+            align: center
+            radius: 6 * corners
+            onTap: { haptic(); modelFilter = item.id }
+            Tab { caption: item.title; active: modelFilter == item.id; tall: 32; fontSize: 10 }
           }
         }
-      }
-      Row {
-        gap: 4
-        for item in [{id: "all", title: str.all}, {id: "ok", title: str.answered}, {id: "problem", title: str.problems}, {id: "untested", title: str.unchecked}] key item.id {
-          Box {
-            weight: 1
-            onTap: { haptic(); modelFilter = item.id }
-            Chip { caption: item.title; chosen: modelFilter == item.id; tint: modelFilter == item.id ? uiAccent : uiMuted; tall: 30 }
-          }
+        Box {
+          width: 90
+          height: 32
+          align: center
+          radius: 6 * corners
+          onTap: { haptic(); sortMode = sortMode == "attention" ? "fastest" : sortMode == "fastest" ? "name" : "attention" }
+          Text { text: str.sortShort + ": " + sortLabel; font: mono; fontSize: 9; color: uiMuted; maxLines: 1 }
         }
       }
       if n > 0 {
         Row {
-          gap: 5
+          gap: 4
           align: center
           Text { text: str.selected(n); font: mono; fontSize: 10; color: uiFg; weight: 1; maxLines: 1 }
           Box {
-            width: 72
+            width: 54
+            height: 36
+            align: center
+            radius: 6 * corners
             onTap: { haptic(); selected = {} }
-            Chip { caption: str.clear; tint: uiMuted; tall: 34 }
+            Text { text: str.clear; font: mono; fontSize: 10; color: uiMuted; maxLines: 1 }
           }
           Box {
-            weight: 2
+            width: 176
             onTap: {
               if !p.active && !p.testing && !p.keyBlocked {
                 haptic()
@@ -2236,7 +2424,7 @@ if __name__ == "__main__":
                 view = "confirm"
               }
             }
-            Chip { caption: str.checkSelected; tint: p.active || p.testing || p.keyBlocked ? uiMuted : uiAccent; chosen: !p.active && !p.testing && !p.keyBlocked; tall: 34 }
+            Chip { caption: str.checkSelected; tint: p.active || p.testing || p.keyBlocked ? uiMuted : uiAccent; chosen: !p.active && !p.testing && !p.keyBlocked; tall: 36; variant: "primary"; fontSize: 10 }
           }
         }
       }
@@ -2283,7 +2471,12 @@ if __name__ == "__main__":
         savedMatches ? str.keySet : str.keyEnter
       let noteTint = fRemoveKey ? uiMaybe : (fKeyDirty && (!fKeyValid || !httpsForm)) || staleSaved ? uiNo :
         fKeyDirty ? uiAccent : uiMuted
-      Text { text: str.settingsTitle + " · " + p.name; fontSize: 16; bold: true; color: uiFg }
+      Row {
+        gap: 6
+        align: center
+        Text { text: str.settingsTitle; fontSize: 16; bold: true; color: uiFg; weight: 1; maxLines: 1 }
+        ThemeButton {}
+      }
       Text { text: str.name; fontSize: 11; color: uiMuted }
       Input { text: fLabel; placeholder: str.slot(p.i + 1); onChange: { fLabel = value } }
       Text { text: str.url; fontSize: 11; color: uiMuted }
@@ -2299,40 +2492,49 @@ if __name__ == "__main__":
         Input {
           placeholder: savedMatches && !fRemoveKey ? str.keyPlaceholderSaved : str.keyPlaceholderNew
           password: true
-          clear: true
           onChange: {
+            let v = trim(value)
             fRemoveKey = false
             if p.i == 0 {
-              if keyVer1 == 0 { key1b = value } else { key1 = value }
+              if keyVer1 == 0 { key1b = v } else { key1 = v }
             } else if p.i == 1 {
-              if keyVer2 == 0 { key2b = value } else { key2 = value }
+              if keyVer2 == 0 { key2b = v } else { key2 = v }
             } else {
-              if keyVer3 == 0 { key3b = value } else { key3 = value }
+              if keyVer3 == 0 { key3b = v } else { key3 = v }
             }
-            fKeyDirty = value != ""
-            fKeyValid = match(value, "^[!-~]+$") != null
+            fKeyDirty = v != ""
+            fKeyValid = v != "" && match(v, "[^!-~]") == null
           }
         }
       }
       Text { text: keyNote; fontSize: 11; color: noteTint; maxLines: 3 }
       if hasSavedKey {
-        Box {
-          onTap: {
-            haptic()
-            fRemoveKey = !fRemoveKey
-            if fRemoveKey {
-              fKeyDirty = false
-              fKeyValid = true
-              if p.i == 0 {
-                if keyVer1 == 0 { key1b = null } else { key1 = null }
-              } else if p.i == 1 {
-                if keyVer2 == 0 { key2b = null } else { key2 = null }
-              } else {
-                if keyVer3 == 0 { key3b = null } else { key3 = null }
+        Row {
+          gap: 4
+          align: center
+          Spacer { weight: 1 }
+          Box {
+            width: 162
+            height: 28
+            align: center
+            radius: 6 * corners
+            onTap: {
+              haptic()
+              fRemoveKey = !fRemoveKey
+              if fRemoveKey {
+                fKeyDirty = false
+                fKeyValid = true
+                if p.i == 0 {
+                  if keyVer1 == 0 { key1b = null } else { key1 = null }
+                } else if p.i == 1 {
+                  if keyVer2 == 0 { key2b = null } else { key2 = null }
+                } else {
+                  if keyVer3 == 0 { key3b = null } else { key3 = null }
+                }
               }
             }
+            Text { text: fRemoveKey ? str.keyRemoveUndo : str.keyRemove; fill: width; align: end; font: mono; fontSize: 9; bold: true; color: fRemoveKey ? uiMaybe : uiNo; maxLines: 1 }
           }
-          Chip { caption: fRemoveKey ? str.keyRemoveUndo : str.keyRemove; tint: fRemoveKey ? uiMaybe : uiNo; chosen: fRemoveKey; tall: 36 }
         }
       }
       if !validBase {
@@ -2350,18 +2552,23 @@ if __name__ == "__main__":
           Text { text: str.testFail(reasons[tested.reason ?? ""] ?? (tested.reason ?? "")); fontSize: 11; color: uiNo; maxLines: 3 }
         }
       }
-      Text { text: str.testNote; fontSize: 10; color: uiMuted; maxLines: 3 }
-      Box {
-        onTap: {
-          if canTest && now != null {
-            haptic()
-            let ticket = nextTicket
-            sequence = ticket
-            testResults = set(testResults, p.i, null)
-            jobs = set(jobs, p.i, {ticket: ticket, base: formBase, revision: p.revision, mode: "test", keyMode: testKeyMode, due: now + 300})
+      Row {
+        gap: 8
+        align: center
+        Text { text: str.testNote; fontSize: 9; color: uiMuted; weight: 1; maxLines: 3 }
+        Box {
+          width: 132
+          onTap: {
+            if canTest && now != null {
+              haptic()
+              let ticket = nextTicket
+              sequence = ticket
+              testResults = set(testResults, p.i, null)
+              jobs = set(jobs, p.i, {ticket: ticket, base: formBase, revision: p.revision, mode: "test", keyMode: testKeyMode, due: now + 300})
+            }
           }
+          Chip { caption: p.testing ? str.testingButton : str.test; tint: canTest || p.testing ? (p.testing ? uiMaybe : uiAccent) : uiMuted; chosen: canTest; tall: 34; variant: "chip"; fontSize: 9 }
         }
-        Chip { caption: p.testing ? str.testingButton : str.test; tint: canTest || p.testing ? (p.testing ? uiMaybe : uiAccent) : uiMuted; chosen: canTest; tall: 38 }
       }
       Row {
         gap: 6
@@ -2433,28 +2640,7 @@ if __name__ == "__main__":
               view = preferredView
             }
           }
-          Chip { caption: str.save; tint: canSave ? uiAccent : uiMuted; chosen: canSave; tall: 38 }
-        }
-        Box {
-          weight: 1
-          onTap: {
-            haptic()
-            if !p.testing {
-              if p.i == 0 {
-                if keyVer1 == 0 { key1b = null } else { key1 = null }
-              } else if p.i == 1 {
-                if keyVer2 == 0 { key2b = null } else { key2 = null }
-              } else {
-                if keyVer3 == 0 { key3b = null } else { key3 = null }
-              }
-              testResults = set(testResults, p.i, null)
-              fKeyDirty = false
-              fKeyValid = true
-              fRemoveKey = false
-            }
-            view = preferredView
-          }
-          Chip { caption: p.testing ? str.back : str.cancel; tint: uiMuted; tall: 38 }
+          Chip { caption: str.save; tint: canSave ? uiAccent : uiMuted; chosen: canSave; tall: 40; variant: "primary" }
         }
       }
     }
@@ -2495,12 +2681,7 @@ if __name__ == "__main__":
               view = "models"
             }
           }
-          Chip { caption: str.start; tint: planValid ? uiAccent : uiMuted; chosen: planValid; tall: 38 }
-        }
-        Box {
-          weight: 1
-          onTap: { haptic(); plan = []; view = preferredView }
-          Chip { caption: str.cancel; tint: uiMuted; tall: 38 }
+          Chip { caption: str.start; tint: planValid ? uiAccent : uiMuted; chosen: planValid; tall: 40; variant: "primary" }
         }
       }
     }
@@ -2582,6 +2763,13 @@ if __name__ == "__main__":
     }
   }
 
+  onTap: {
+    haptic()
+    view = preferredView
+    plan = []
+    screen()
+  }
+
   Column {
     padding: 8
     gap: 5
@@ -2590,11 +2778,7 @@ if __name__ == "__main__":
       gap: 5
       Box { width: 3; height: 18; background: uiAccent }
       Text { text: str.tile; font: mono; fontSize: 11; bold: true; color: uiFg; weight: 1; maxLines: 1 }
-      Box {
-        width: 94
-        onTap: { haptic(); view = preferredView; plan = []; screen() }
-        Chip { caption: str.details; tall: 27 }
-      }
+      Text { text: "›"; font: mono; fontSize: 18; color: uiMuted; maxLines: 1 }
     }
     Tabs { tall: 28 }
     Row {
@@ -2609,7 +2793,7 @@ if __name__ == "__main__":
     if !p.testing && (issue != "" || setupHint != "") {
       Text { text: issue != "" ? issue : setupHint; fontSize: 10; color: issue != "" ? uiNo : uiMuted; maxLines: 2 }
     }
-    Spacer { weight: 1 }
+    if p.testing { Spacer { weight: 1 } }
     ActionPanel { tile: true }
   }
 
@@ -2629,9 +2813,12 @@ if __name__ == "__main__":
           Text { text: p.name + " // " + str.telemetry; font: mono; fontSize: 11; bold: true; color: uiAccent; maxLines: 1 }
           Text { text: p.base == "" ? p.name : p.base; font: mono; fontSize: 10; color: uiMuted; maxLines: 1 }
         }
-        ThemeButton {}
         Box {
-          width: 96
+          width: 92
+          height: 34
+          align: center
+          padding: [8, 0, 4, 0]
+          radius: 6 * corners
           onTap: {
             if view == "settings" || view == "confirm" {
               haptic()
@@ -2668,7 +2855,7 @@ if __name__ == "__main__":
               view = "settings"
             }
           }
-          Chip { caption: view == "settings" || view == "confirm" ? str.back : str.settings; tint: p.testing && view != "settings" && view != "confirm" ? uiMuted : uiAccent; tall: 32 }
+          Text { text: view == "settings" || view == "confirm" ? "‹ " + str.back : str.settings; font: mono; fontSize: 11; bold: view != "settings" && view != "confirm"; color: p.testing && view != "settings" && view != "confirm" ? uiMuted : view == "settings" || view == "confirm" ? uiMuted : uiAccent; maxLines: 1 }
         }
       }
       Column {
@@ -2702,7 +2889,6 @@ if __name__ == "__main__":
           if !p.testing && contextText != "" {
             Row {
               align: center
-              gap: 6
               padding: [7, 5]
               background: uiCard
               border: 1
@@ -2716,21 +2902,45 @@ if __name__ == "__main__":
                 maxLines: 2
                 onTap: { copy(p.name + ": " + contextText); haptic() }
               }
-              Box {
-                width: 132
-                DispatchChip { caption: contextCta; kind: contextAction; tint: contextTint == uiMuted ? uiAccent : contextTint; tall: 34 }
-              }
             }
           }
           ActionPanel {}
-          Freshness { showCatalog: true }
           Row {
-            gap: 5
-            for tab in [{id: "models", title: str.models}, {id: "charts", title: str.charts}] key tab.id {
+            align: center
+            gap: 2
+            Box {
+              width: 70
+              height: 34
+              align: center
+              radius: 6 * corners
+              onTap: { haptic(); view = "models"; lastTab = "models" }
+              Tab { caption: str.models; active: view == "models"; tall: 34 }
+            }
+            Box {
+              width: 80
+              height: 34
+              align: center
+              radius: 6 * corners
+              onTap: { haptic(); view = "charts"; lastTab = "charts" }
+              Tab { caption: str.charts; active: view == "charts"; tall: 34 }
+            }
+            Spacer { weight: 1 }
+            Text { text: str.catalogAge(catalogAge); font: mono; fontSize: 9; color: uiMuted; maxLines: 1 }
+            if showCatalogRefresh {
               Box {
-                weight: 1
-                onTap: { haptic(); view = tab.id; lastTab = tab.id }
-                Chip { caption: tab.title; chosen: view == tab.id; tall: 32 }
+                width: 72
+                height: 34
+                align: center
+                radius: 6 * corners
+                onTap: {
+                  if now != null && !p.testing {
+                    haptic()
+                    let ticket = nextTicket
+                    sequence = ticket
+                    jobs = set(jobs, p.i, {ticket: ticket, base: p.base, revision: p.revision, mode: "list", due: now + 300})
+                  }
+                }
+                Text { text: str.refresh; fill: width; align: center; font: mono; fontSize: 9; bold: true; color: uiAccent; maxLines: 1 }
               }
             }
           }
@@ -2748,6 +2958,8 @@ if __name__ == "__main__":
           card: uiCard
           frame: uiLine
           accentTint: uiAccent
+          ink: uiFg
+          dim: uiMuted
         }
       }
     }
