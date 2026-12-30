@@ -232,7 +232,7 @@ widget "OmaChat" {
   let wsUrl = "wss://owlchat.omch.workers.dev/ws?room=${enc(room)}"
 
   source chat = ws(
-    connectionRequested ? "wss://owlchat.omch.workers.dev/ws?room=${enc(room)}" : null,
+    !temporaryActive && connectionRequested ? "wss://owlchat.omch.workers.dev/ws?room=${enc(room)}" : null,
     {Origin: "https://owlchat.omch.workers.dev"}
   ) json status
 
@@ -308,7 +308,7 @@ widget "OmaChat" {
   let allRooms = unique(serverRooms + savedRooms + [room])
   let cleanRoomQuery = replace(lower(trim(roomQuery)), "#", "")
   let filteredRooms = cleanRoomQuery == "" ? allRooms : allRooms.filter(r => contains(r, cleanRoomQuery))
-  let canCreateRoom = len(cleanRoomQuery) > 0 && len(match(cleanRoomQuery, "^[a-z0-9][a-z0-9_-]{0,23}$")) > 0 && !contains(allRooms, cleanRoomQuery)
+  let canCreateRoom = cleanRoomQuery != "temporary" && len(cleanRoomQuery) > 0 && len(match(cleanRoomQuery, "^[a-z0-9][a-z0-9_-]{0,23}$")) > 0 && !contains(allRooms, cleanRoomQuery)
   let cmdMenu = [
     {cmd: "/help", desc: "help", now: true},
     {cmd: "/nick", desc: "<name>", now: false},
@@ -356,7 +356,7 @@ widget "OmaChat" {
 
   let statusLine = len(keys(pending)) > 0 ? str.sendingNotice : deliveryText != "" ? deliveryText : notice != "" ? notice : (connected ? topic : str.offlineNotice)
 
-  when autoConnect && !connectionRequested && !initialJoinTimedOut {
+  when !temporaryActive && autoConnect && !connectionRequested && !initialJoinTimedOut {
     connectionRequested = true
   }
 
@@ -431,7 +431,7 @@ widget "OmaChat" {
   }
 
   on chat each {
-    if connectionRequested {
+    if !temporaryActive && connectionRequested {
       if value.type == "hello" {
         ready = false
         serverSession = value.session ?? ""
@@ -650,6 +650,243 @@ widget "OmaChat" {
     }
   }
 
+  // Temporary room: the original single-channel server has independent state.
+  // To remove this local test, restore the backed-up 1.4.2 file and retain the About credit.
+  state temporaryActive = false
+  state resumeRock = false
+  state legacyConnectionRequested = false
+  // Native initial-join deadline only; never persisted or rearmed on socket loss.
+  state legacyInitialJoinDeadline = 0
+  state legacyInitialJoinTimedOut = false
+  // Fixed URL/headers: nickname changes never reconnect the socket.
+  source legacyChat = ws(temporaryActive && legacyConnectionRequested ? "wss://chat.omachat.workers.dev/ws" : null, {Origin: "https://chat.omachat.workers.dev"}) json status
+  state legacyNick = ""
+  state legacyNickDraft = "guest"
+  state legacyNickSubmitCount = 0
+  state legacyEditingNick = false
+  state legacyDraft = ""
+  state legacySubmitCount = 0
+  state legacyNotice = "Offline. Press CONNECT to join."
+  // Per-runtime random namespace plus a monotonic counter: ASCII IDs under 64 chars.
+  state legacyDeliveryPrefix = "owl_${random(1000000000)}_${random(1000000000)}_${random(1000000000)}_${random(1000000000)}"
+  state legacyDeliverySequence = 0
+  state legacyPendingDeliveries = {}
+  state legacyDeliveryConfirmed = false
+  state legacyDeliveryFailure = ""
+  state legacyReady = false
+  state legacyRestoreAttempted = false
+  state legacyServerSession = ""
+  state legacyLatestId = 0
+  // Only confirmed preferences and the local clear boundary survive restarts.
+  state legacyPreferredNick = "" persist
+  state legacyModerationResumeToken = null secret
+  state legacyClearMark = {session: "", cutoff: 0} persist
+  state legacyEvents = []
+  state legacyServerNotices = []
+  state legacyUsers = []
+  state legacyShowingUsers = false
+  let legacyConnected = temporaryActive && legacyConnectionRequested && legacyChat.open && legacyReady
+  let legacyDeliveryFeedback = len(keys(legacyPendingDeliveries)) > 0 ? (legacyDeliveryFailure == "" ? "Sending..." : "Sending... ${legacyDeliveryFailure}") : (legacyDeliveryFailure != "" ? legacyDeliveryFailure : legacyDeliveryConfirmed ? "Message sent." : "")
+  let legacyStatusText = legacyInitialJoinTimedOut && legacyNotice == "Connection timed out. Press CONNECT to retry." ? legacyNotice : legacyDeliveryFeedback != "" ? legacyDeliveryFeedback : legacyNotice
+  // Retain at most 100 server events and expire them at 24 hours.
+  // Server times are JavaScript milliseconds; OWL formatting uses seconds.
+  let legacyMessages = (legacyEvents + legacyServerNotices).filter(e => e.time / 1000 >= now - 86400).sortBy(e => -e.time).map(e => {
+    id: e.id,
+    time: fmtTime(e.time / 1000, "HH:mm"),
+    nick: e.nick ?? "",
+    body: e.kind == "action" ? "* ${e.nick} ${e.text}" : e.text,
+    kind: e.kind == "message" ? "chat" : e.kind == "action" ? "action" : "system"
+  })
+
+  // Changing/cancelling this deadline cancels OWL's previous native timer wait.
+  at legacyInitialJoinDeadline {
+    if legacyInitialJoinDeadline > 0 && legacyConnectionRequested && !legacyConnected {
+      legacyInitialJoinTimedOut = true
+      legacyInitialJoinDeadline = 0
+      legacyConnectionRequested = false
+      legacyNotice = "Connection timed out. Press CONNECT to retry."
+    }
+  }
+
+  on legacyConnectionRequested {
+    if value {
+      legacyInitialJoinTimedOut = false
+      legacyInitialJoinDeadline = legacyConnected ? 0 : now + 15
+    } else {
+      legacyInitialJoinDeadline = 0
+      if len(keys(legacyPendingDeliveries)) > 0 {
+        legacyDeliveryFailure = "Connection lost. Message not confirmed."
+        legacyPendingDeliveries = {}
+      }
+      legacyDeliveryConfirmed = false
+      legacyReady = false
+      legacyRestoreAttempted = false
+      legacyUsers = []
+      legacyNotice = legacyInitialJoinTimedOut ? "Connection timed out. Press CONNECT to retry." : "Offline. Press CONNECT to join."
+    }
+  }
+
+  on legacyChat.open first {
+    if !value {
+      if len(keys(legacyPendingDeliveries)) > 0 {
+        legacyDeliveryFailure = "Connection lost. Message not confirmed."
+        legacyPendingDeliveries = {}
+      }
+      legacyDeliveryConfirmed = false
+      legacyReady = false
+      legacyRestoreAttempted = false
+      legacyUsers = []
+      legacyNotice = legacyConnectionRequested ? "Offline. Reconnecting; messages are not queued." : legacyInitialJoinTimedOut ? "Connection timed out. Press CONNECT to retry." : "Offline. Press CONNECT to join."
+    }
+  }
+
+  on legacyChat each {
+    // Ignore packets already queued when the user explicitly disconnected.
+    if temporaryActive && legacyConnectionRequested {
+      if value.type == "hello" {
+        // A new greeting must never carry uncertain sends into a new connection.
+        if len(keys(legacyPendingDeliveries)) > 0 {
+          legacyDeliveryFailure = "Connection lost. Message not confirmed."
+          legacyPendingDeliveries = {}
+          legacyDeliveryConfirmed = false
+        }
+        legacyReady = false
+        legacyUsers = []
+        legacyServerSession = value.session
+        if legacyClearMark.session != legacyServerSession {
+          legacyClearMark = {session: legacyServerSession, cutoff: 0}
+        }
+        legacyLatestId = value.latestId
+        // Replace history on every hello; deduplicate its IDs within this session.
+        let historyById = reduce(value.history ?? [], (acc, item) => set(acc, str(item.id), item), {})
+        legacyEvents = values(historyById).filter(e => e.id > legacyClearMark.cutoff && e.time / 1000 >= now - 86400).sortBy(e => -e.id).take(100)
+        legacyServerNotices = []
+        legacyNick = value.nick
+        legacyNickDraft = legacyPreferredNick != "" ? legacyPreferredNick : value.nick
+        legacyNotice = "Connected to Legacy #general. URLs stay plain text."
+        // First client input after hello; repeated hellos never retry this connection.
+        // Keep the saved preference until the existing nick acknowledgement confirms it.
+        if !legacyRestoreAttempted {
+          legacyRestoreAttempted = true
+          if legacyPreferredNick != "" {
+            send(legacyChat, {type: "restore_nick", nick: legacyPreferredNick})
+          }
+          // Match the deployed browser's moderation continuity across connections.
+          // Send the previous token before replacing it; never display the token.
+          if value.resumeToken != null {
+            if legacyModerationResumeToken != null {
+              send(legacyChat, {type: "resume_moderation", token: legacyModerationResumeToken})
+            }
+            legacyModerationResumeToken = value.resumeToken
+          }
+        }
+        legacyReady = true
+        legacyInitialJoinDeadline = 0
+      } else if value.type == "ack" && legacyReady {
+        // Private ACKs affect delivery feedback only, never transcript/history IDs.
+        let pendingSession = get(legacyPendingDeliveries, value.clientId)
+        if pendingSession != null && pendingSession == legacyServerSession && (value.status == "accepted" || value.status == "rejected") {
+          legacyPendingDeliveries = remove(legacyPendingDeliveries, value.clientId)
+          if value.status == "accepted" {
+            legacyDeliveryConfirmed = true
+          } else {
+            let rejection = lower(trim(str(value.reason ?? "")))
+            legacyDeliveryFailure = rejection == "muted" ? "Message not sent. You are muted." : rejection == "rate_limited" ? "Message not sent. Please slow down." : rejection == "too_long" ? "Message not sent. Your message is too long." : rejection == "" ? "Message not sent." : "Message not sent. ${capitalize(replace(rejection, "_", " "))}"
+          }
+        }
+      } else if value.type == "event" && legacyReady {
+        // IDs increase on this ordered connection. A new session resets latestId.
+        if value.id > legacyLatestId {
+          legacyLatestId = value.id
+          if value.id > legacyClearMark.cutoff {
+            legacyEvents = ([value] + legacyEvents).filter(e => e.time / 1000 >= now - 86400).take(100)
+          }
+        }
+      } else if value.type == "nick" && legacyReady {
+        legacyNick = value.nick
+        legacyNickDraft = value.nick
+        legacyPreferredNick = value.nick
+        legacyEditingNick = false
+        legacyNotice = "Nickname confirmed by server."
+      } else if value.type == "presence" && legacyReady {
+        legacyUsers = value.users ?? []
+      } else if value.type == "notice" && legacyReady {
+        legacyServerNotices = ([{time: value.time, kind: "notice", nick: "", text: value.text}] + legacyServerNotices).take(10)
+        legacyNotice = value.text
+      } else if value.type == "clear" && legacyReady {
+        legacyClearMark = {session: legacyServerSession, cutoff: legacyLatestId}
+        legacyEvents = []
+        legacyServerNotices = []
+        legacyNotice = "Chat cleared on this device only."
+      }
+    }
+  }
+
+  on legacyNickSubmitCount {
+    if len(keys(legacyPendingDeliveries)) == 0 {
+      legacyDeliveryConfirmed = false
+      legacyDeliveryFailure = ""
+    }
+    let wanted = trim(legacyNickDraft)
+    if !legacyConnected {
+      if wanted == "" {
+        legacyNotice = "Enter a nickname."
+      } else if len(match(wanted, "^([^\\s\\p{Cc}]+)$")) == 0 {
+        legacyNotice = "Use a single nickname without spaces or control characters."
+      } else {
+        legacyPreferredNick = wanted
+        legacyNickDraft = wanted
+        legacyEditingNick = false
+        legacyNotice = "Nickname saved."
+      }
+    } else if wanted == "" {
+      legacyNotice = "Enter a nickname. The server validates it."
+    } else if wanted == legacyNick {
+      legacyEditingNick = false
+      legacyNotice = "Nickname unchanged."
+    } else {
+      send(legacyChat, {type: "input", text: "/nick ${wanted}"})
+      legacyNotice = "Nickname requested; awaiting server confirmation."
+    }
+  }
+
+  // Button and keyboard submission share one path; no optimistic insert or retry.
+  on legacySubmitCount {
+    let line = trim(legacyDraft)
+    if len(keys(legacyPendingDeliveries)) == 0 {
+      legacyDeliveryConfirmed = false
+      legacyDeliveryFailure = ""
+    }
+    if line == "" {
+      legacyNotice = "Type a message or /help."
+    } else if lower(line) == "/clear" {
+      // Match the browser: /clear changes this client's cutoff, not the server.
+      legacyClearMark = {session: legacyServerSession, cutoff: legacyLatestId}
+      legacyEvents = []
+      legacyServerNotices = []
+      legacyDraft = ""
+      legacyNotice = "Chat cleared on this device only."
+    } else if !legacyConnected {
+      legacyNotice = "Offline. Draft kept; nothing was sent."
+    } else {
+      // Only ordinary messages and nonempty /me actions participate in ACK delivery.
+      let needsAck = !startsWith(line, "/") || (lower(first(words(line))) == "/me" && len(words(line)) > 1)
+      if needsAck {
+        legacyDeliverySequence = legacyDeliverySequence + 1
+        let clientId = "${legacyDeliveryPrefix}_${legacyDeliverySequence}"
+        legacyPendingDeliveries = set(legacyPendingDeliveries, clientId, legacyServerSession)
+        // Register before sending so even an immediate ACK can be matched.
+        send(legacyChat, {type: "input", text: line, clientId: clientId})
+      } else {
+        send(legacyChat, {type: "input", text: line})
+        legacyNotice = "Command sent."
+      }
+      legacyDraft = ""
+    }
+  }
+
+  // End temporary room handlers
+
   // Home screen tile
   Column {
     fill: true
@@ -661,23 +898,23 @@ widget "OmaChat" {
     Row {
       gap: 3
       align: center
-      Text { text: "OMACHAT // #${room}"; font: mono; fontSize: 12; color: pal.accent; maxLines: 1; weight: 1 }
+      Text { text: temporaryActive ? "OMACHAT // #temporary" : "OMACHAT // #${room}"; font: mono; fontSize: 12; color: pal.accent; maxLines: 1; weight: 1 }
     }
     Box { fill: width; height: 1; background: pal.ok }
     Row {
       fill: width
       gap: 4
       align: center
-      Text { text: connected ? "CONNECTED" : connectionRequested ? "CONNECTING" : "OFFLINE"; font: mono; fontSize: 9.5; color: pal.info; maxLines: 1; weight: 1 }
-      if connected {
-        Text { text: "${len(users)} ONLINE"; font: mono; fontSize: 9.5; color: pal.info; maxLines: 1 }
+      Text { text: (temporaryActive ? legacyConnected : connected) ? "CONNECTED" : (temporaryActive ? legacyConnectionRequested : connectionRequested) ? "CONNECTING" : "OFFLINE"; font: mono; fontSize: 9.5; color: pal.info; maxLines: 1; weight: 1 }
+      if (temporaryActive ? legacyConnected : connected) {
+        Text { text: "${len(temporaryActive ? legacyUsers : users)} ONLINE"; font: mono; fontSize: 9.5; color: pal.info; maxLines: 1 }
       }
     }
     Column {
       gap: 3
       weight: 1
       // Take the latest entries, then restore oldest-to-newest display order.
-      for message in messages.filter(m => m.kind != "system" && m.kind != "notice").take(3).reverse() {
+      for message in (temporaryActive ? legacyMessages : messages).filter(m => m.kind != "system" && m.kind != "notice").take(3).reverse() {
         Text {
           font: mono
           fontSize: 11.5
@@ -686,8 +923,8 @@ widget "OmaChat" {
           background: message.isMention ? pal.mentionBg : transparent
           spans: [
             {text: "[${message.time}] ", color: pal.info},
-            {text: message.kind == "action" ? "* ${message.nick} " : (message.private ? "🔒 ${message.nick}: " : "${message.nick}: "), color: message.private ? pal.warn : pal.accent},
-            {text: message.trText != "" ? message.trText : message.text, color: message.pending ? pal.muted : pal.ok}
+            {text: temporaryActive && message.kind == "action" ? "" : message.kind == "action" ? "* ${message.nick} " : (message.private ? "🔒 ${message.nick}: " : "${message.nick}: "), color: message.private ? pal.warn : pal.accent},
+            {text: temporaryActive ? message.body : message.trText != "" ? message.trText : message.text, color: message.pending ? pal.muted : pal.ok}
           ]
         }
       }
@@ -702,13 +939,144 @@ widget "OmaChat" {
 
   // Full-screen view
   screen {
-    title: "OMACHAT // #${room}"
+    title: temporaryActive ? "OMACHAT // #temporary" : "OMACHAT // #${room}"
     Column {
       fill: true
       background: pal.bg
       padding: 8
       gap: 5
 
+      // Temporary room view
+      if temporaryActive {
+        Flow {
+          gap: 5
+          align: center
+          Text { text: legacyConnected ? "● ${str.connected}" : legacyConnectionRequested ? "◌ ${str.connecting}" : "○ ${str.offline}"; font: mono; fontSize: 10.5; color: legacyConnected ? pal.ok : pal.muted }
+          Text {
+            text: legacyConnectionRequested ? str.disconnect : str.connect
+            font: mono
+            fontSize: 10
+            bold: true
+            color: btnFg
+            background: legacyConnectionRequested ? pal.bad : pal.ok
+            radius: 4 * corners
+            padding: [6, 3]
+            onTap: legacyConnectionRequested = !legacyConnectionRequested
+          }
+          if legacyConnected {
+            Text { text: str.online(len(legacyUsers)); font: mono; fontSize: 10; color: pal.info }
+          }
+          Text {
+            text: "@${legacyConnected ? legacyNick : legacyPreferredNick != "" ? legacyPreferredNick : "guest"} ▾"
+            font: mono
+            fontSize: 11
+            color: pal.accent
+            background: pal.chipBg
+            padding: [10, 7]
+            radius: 4 * corners
+            onTap: { legacyNickDraft = legacyPreferredNick != "" ? legacyPreferredNick : legacyNick; legacyEditingNick = !legacyEditingNick }
+          }
+        }
+        Text { text: "Legacy #general • Public chat on the original server"; font: mono; fontSize: 10; color: pal.muted }
+        Row {
+          fill: width
+          scroll: true
+          gap: 4
+          Text { text: "#temporary"; font: mono; fontSize: 10.5; bold: true; color: btnFg; background: pal.accent; padding: [6, 3]; radius: 4 * corners }
+          for r in allRooms {
+            Text {
+              text: "#${r}"
+              font: mono
+              fontSize: 10.5
+              color: pal.fg
+              background: pal.chipBg
+              padding: [6, 3]
+              radius: 4 * corners
+              border: 1
+              borderColor: pal.border
+              onTap: {
+                legacyConnectionRequested = false
+                legacyShowingUsers = false
+                temporaryActive = false
+                room = r
+                connectionRequested = resumeRock
+              }
+            }
+          }
+        }
+        if legacyEditingNick {
+          Row {
+            gap: 6
+            align: center
+            Input { text: legacyNickDraft; placeholder: str.nickPlaceholder; weight: 1; font: mono; fontSize: 12; color: pal.fg; onChange: legacyNickDraft = value; onSubmit: { legacyNickDraft = value; legacyNickSubmitCount = legacyNickSubmitCount + 1 } }
+            Text { text: str.save; font: mono; fontSize: 11; color: pal.accent; onTap: legacyNickSubmitCount = legacyNickSubmitCount + 1 }
+            Text { text: str.cancel; font: mono; fontSize: 11; color: pal.muted; onTap: legacyEditingNick = false }
+          }
+        }
+        Column {
+          fill: width
+          weight: 1
+          lazy: true
+          reverse: true
+          justify: start
+          gap: 5
+          padding: 6
+          border: 1
+          borderColor: pal.border
+          radius: 4 * corners
+          background: pal.panel
+          if legacyShowingUsers {
+            for user in legacyUsers {
+              Text { text: "● ${user}"; font: mono; fontSize: 13; color: pal.accent }
+            }
+          } else {
+            for message in legacyMessages {
+              Text {
+                font: mono
+                fontSize: 13
+                color: pal.fg
+                onLongPress: copy(message.body)
+                spans: [
+                  {text: "[${message.time}] ", color: pal.muted, fontSize: 10.4},
+                  {text: message.kind == "chat" ? "${message.nick}: " : "", color: pal.accent},
+                  {text: message.body, color: message.kind == "system" ? pal.warn : pal.fg}
+                ]
+              }
+            }
+          }
+        }
+        Row {
+          fill: width
+          gap: 6
+          align: center
+          Text { text: legacyStatusText; font: mono; fontSize: 10; color: pal.muted; weight: 1 }
+          Text { text: legacyShowingUsers ? str.back : str.users; font: mono; fontSize: 11; color: pal.accent; onTap: legacyShowingUsers = !legacyShowingUsers }
+        }
+        Row {
+          fill: width
+          gap: 6
+          align: center
+          Input {
+            text: legacyDraft
+            placeholder: str.placeholder("temporary")
+            color: pal.fg
+            font: mono
+            fontSize: 13.5
+            lines: 4
+            underline: false
+            weight: 1
+            background: pal.panel
+            border: 1
+            borderColor: pal.border
+            radius: 4 * corners
+            padding: [8, 6]
+            onChange: legacyDraft = value
+            onSubmit: { legacyDraft = value; legacySubmitCount = legacySubmitCount + 1 }
+          }
+          Text { text: str.send; font: mono; fontSize: 10.5; bold: true; color: btnFg; background: legacyConnected ? pal.accent : pal.muted; radius: 4 * corners; padding: [8, 5]; onTap: legacySubmitCount = legacySubmitCount + 1 }
+        }
+        Text { text: "/nick /me /users /help /clear"; font: mono; fontSize: 9; color: pal.muted }
+      } else {
       // Connection, nick, theme & language controls
       Flow {
         gap: 5
@@ -802,7 +1170,7 @@ widget "OmaChat" {
           padding: 6
           background: pal.panel
           Text { text: "OmaChat v${appVersion} • MIT"; font: mono; fontSize: 11; bold: true; color: pal.accent }
-          Text { text: "Original creator: Tarık Yolak"; font: mono; fontSize: 10; color: pal.fg }
+          Text { text: "Original creator: tarikyolak"; font: mono; fontSize: 10; color: pal.fg }
           Text { text: "Additional features: Rock (fserg37)"; font: mono; fontSize: 10; color: pal.fg }
         }
       }
@@ -837,6 +1205,27 @@ widget "OmaChat" {
           weight: 1
           scroll: true
           gap: 4
+          // Temporary room entry
+          if contains("temporary", cleanRoomQuery) {
+            Text {
+              text: "#temporary"
+              font: mono
+              fontSize: 10.5
+              color: pal.fg
+              background: pal.chipBg
+              border: 1
+              borderColor: pal.border
+              radius: 4 * corners
+              padding: [6, 3]
+              onTap: {
+                resumeRock = connectionRequested
+                temporaryActive = true
+                connectionRequested = false
+                roomFilterOpen = false
+                roomQuery = ""
+              }
+            }
+          }
           for r in filteredRooms {
             Text {
               text: "#${r}"
@@ -881,7 +1270,7 @@ widget "OmaChat" {
             onChange: roomQuery = value
             onSubmit: {
               let slug = replace(lower(trim(value)), "#", "")
-              if len(match(slug, "^[a-z0-9][a-z0-9_-]{0,23}$")) > 0 {
+              if slug != "temporary" && len(match(slug, "^[a-z0-9][a-z0-9_-]{0,23}$")) > 0 {
                 if !contains(allRooms, slug) { savedRooms = (savedRooms + [slug]).take(20) }
                 room = slug
                 roomQuery = ""
@@ -1840,6 +2229,7 @@ widget "OmaChat" {
         align: center
         Text { text: "/nick /me /lang /join /rooms /users /ping /clear /help"; font: mono; fontSize: 9; color: pal.muted; weight: 1; maxLines: 1 }
         Text { text: "${len(draft)}/1000"; font: mono; fontSize: 9; color: len(draft) > 1000 ? pal.bad : pal.muted }
+      }
       }
     }
   }
